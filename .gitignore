@@ -1,0 +1,7 @@
+secrets/
+out/
+var/
+__pycache__/
+.venv/
+node_modules/
+voices/
