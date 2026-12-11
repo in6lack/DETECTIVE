@@ -1,0 +1,17 @@
+# Голоса ElevenLabs, постоянные во всех сериях. Выбор владельца, 11.12.2026.
+# tempo — темп при сборке: доля от скорости записи (у eleven_v4 скорость не настраивается).
+# narration — рассказ за кадром (реплики LAZAR без «aloud»): медленнее, с паузами, манера «Рассказчик нуара»; диалог
+# остаётся как обычно. direction — ремарка актёру для сервиса; остальное — секунды тишины сверх той, что в записи.
+model: eleven_v4
+voices:
+  LAZAR:
+    voice: ZBRZjjBgDXDeCWXsFpnD
+    name: my voice
+    tempo: 0.93
+    narration:
+      direction: brooding film noir narrator
+      tempo: 0.88
+      sentence_s: 0.35
+      paragraph_s: 0.8
+      turn_s: 0.4
+  KIRA: {voice: XDfJB6Ui6yn0gSSCDvrf, name: Iuliia Voice}

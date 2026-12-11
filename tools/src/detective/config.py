@@ -1,0 +1,96 @@
+"""Настройки инструментов (`tools/config.yaml`)."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+import yaml
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
+
+from detective.errors import DetectiveError
+
+
+class Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+class ServiceConfig(Strict):
+    url: str
+    key_file: str  # от корня проекта
+    key_var: str
+    output_format: str
+    timeout_s: float = Field(gt=0)
+    max_chars: int = Field(gt=0)
+    char_price: float = Field(gt=0)
+    reserve: int = Field(ge=0)
+
+
+class AudioConfig(Strict):
+    rate: int = Field(gt=0)
+    bitrate: str
+    timeout_s: float = Field(gt=0)
+
+
+class CutConfig(Strict):
+    before_s: float = Field(gt=0)
+    after_s: float = Field(ge=0)
+    scan_s: float = Field(gt=0)
+    window_s: float = Field(gt=0)
+    min_s: float = Field(gt=0)
+    quiet_db: float = Field(lt=0)
+    word_s: float = Field(ge=0)
+
+
+class PauseConfig(Strict):
+    margin_s: float = Field(ge=0)
+    fragment_s: float = Field(ge=0)
+    remark_s: float = Field(ge=0)
+    scene_s: float = Field(ge=0)
+    remarks: dict[str, float]
+
+
+class RecognitionConfig(Strict):
+    model: str
+    compute: str
+    threads: int = Field(gt=0)
+    language: str
+    beam: int = Field(gt=0)
+    rate: int = Field(gt=0)
+    min_no_speech: float = Field(ge=0, le=1)
+    max_words_per_s: float = Field(gt=0)
+
+
+class CheckConfig(Strict):
+    min_name_similarity: float = Field(gt=0, le=1)
+    spelling: dict[str, str]
+    margin_s: float = Field(ge=0)
+
+
+class VoicingConfig(Strict):
+    service: ServiceConfig
+    audio: AudioConfig
+    cut: CutConfig
+    pauses: PauseConfig
+    recognition: RecognitionConfig
+    check: CheckConfig
+
+
+class Config(Strict):
+    voicing: VoicingConfig
+
+
+def read_yaml(path: Path) -> Any:
+    try:
+        return yaml.safe_load(path.read_text(encoding="utf-8"))
+    except FileNotFoundError as exc:
+        raise DetectiveError(f"нет файла {path}") from exc
+    except yaml.YAMLError as exc:
+        raise DetectiveError(f"{path} не разобран: {exc}") from exc
+
+
+def load[M: BaseModel](path: Path, model: type[M]) -> M:
+    try:
+        return model.model_validate(read_yaml(path))
+    except ValidationError as exc:
+        raise DetectiveError(f"{path} не по форме: {exc}") from exc

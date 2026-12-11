@@ -1,0 +1,125 @@
+"""Подставной сервис: каждый знак «звучит» CHAR_S секунды тоном своего голоса, ремарка в скобках не звучит; между
+фразами — тишина SENTENCE_S, между абзацами — GAP_S."""
+
+from __future__ import annotations
+
+import re
+import subprocess
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from detective.voicing.audio import Pcm
+from detective.voicing.service import Answer, ServiceError, Turn
+
+RATE = 44100
+HEARING_RATE = 16000  # с такой частотой слушает распознавание
+CHAR_S = 0.02
+GAP_S = 0.3
+SENTENCE_S = 0.2
+DIRECTION = re.compile(r"\[[^\]]*\] ")
+SENTENCE_END = ".?!"
+LOUD = 0.3
+PRICE = 0.44
+
+
+def tone(seconds: float, hz: float = 220.0) -> Pcm:
+    t = np.arange(round(seconds * RATE)) / RATE
+    return (LOUD * np.sin(2 * np.pi * hz * t)).astype(np.float32)
+
+
+def quiet(seconds: float) -> Pcm:
+    return np.zeros(round(seconds * RATE), np.float32)
+
+
+def mp3(pcm: Pcm) -> bytes:
+    done = subprocess.run(
+        ["ffmpeg", "-v", "error", "-f", "f32le", "-ac", "1", "-ar", str(RATE), "-i", "-", "-f", "mp3", "-"],
+        input=pcm.tobytes(),
+        capture_output=True,
+        check=True,
+    )
+    return done.stdout
+
+
+def speech(text: str, hz: float) -> tuple[Pcm, list[float]]:
+    """Звук абзаца и начало каждого его знака."""
+    found = DIRECTION.match(text)
+    silent = found.end() if found else 0
+    starts, gaps = [], []
+    at = 0.0
+    for index, char in enumerate(text):
+        starts.append(at)
+        if index < silent:
+            continue
+        if char == " " and text[index - 1] in SENTENCE_END:
+            gaps.append((at, at + SENTENCE_S))
+            at += SENTENCE_S
+        else:
+            at += CHAR_S
+    pcm = tone(at, hz)
+    for left, right in gaps:
+        pcm[round(left * RATE) : round(right * RATE)] = 0
+    return pcm, starts
+
+
+class FakeService:
+    """late_s — насколько граница абзаца опаздывает внутрь речи, как у настоящего сервиса."""
+
+    def __init__(self, left: int = 100_000, late_s: float = 0.1) -> None:
+        self.left = left
+        self.late_s = late_s
+        self.calls: list[tuple[list[Turn], int]] = []
+        self.fail_at: int | None = None  # на каком вызове отказать
+        self.error: ServiceError | None = None
+        self.aligned = True  # отдавать ли время знаков
+        self.drain = 0  # сколько знаков между вызовами тратит сосед по квоте
+
+    def dialogue(self, model: str, turns: list[Turn], seed: int) -> Answer:
+        if self.error is not None and len(self.calls) == self.fail_at:
+            raise self.error
+        self.calls.append((turns, seed))
+        self.left -= self.drain
+        pieces: list[Pcm] = []
+        segments = []
+        times: list[float] = []
+        at = 0.0
+        voices = sorted({t.voice for t in turns})
+        for index, turn in enumerate(turns):
+            if index:
+                pieces.append(quiet(GAP_S))
+                at += GAP_S
+            spoken, starts = speech(turn.text, 200.0 + 60.0 * voices.index(turn.voice))
+            times += [at + s for s in starts]
+            start = at + (self.late_s if index else 0.0)
+            at += len(spoken) / RATE
+            segments.append({"dialogue_input_index": index, "start_time_seconds": start, "end_time_seconds": at})
+            pieces.append(spoken)
+        charged = round(PRICE * sum(len(t.text) for t in turns))
+        marks: dict[str, Any] = {"voice_segments": segments, "alignment": None}
+        if self.aligned:
+            characters = list("".join(t.text for t in turns))
+            marks["alignment"] = {"characters": characters, "character_start_times_seconds": times}
+        return Answer(mp3(np.concatenate(pieces)), marks, float(charged))
+
+    def remaining(self) -> int:
+        return self.left
+
+
+class FakeRecognizer:
+    """Слышит заготовленное по очереди; заготовки кончились — слышит последнее. durations — длины записей в секундах."""
+
+    def __init__(self) -> None:
+        self.heard: list[str] = [""]
+        self.durations: list[float] = []
+
+    def words(self, pcm: Pcm) -> list[str]:
+        answer = self.heard[min(len(self.durations), len(self.heard) - 1)]
+        self.durations.append(len(pcm) / HEARING_RATE)
+        return answer.split()
+
+
+def write(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")

@@ -1,0 +1,51 @@
+[project]
+name = "detective-tools"
+version = "0.1.0"
+description = "Инструменты канала DETECTIVE: озвучка серии"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "pydantic>=2.9,<3",
+    "pyyaml>=6,<7",
+    "numpy>=2,<3",
+    "faster-whisper (>=1.2.1,<2)",
+]
+
+[project.scripts]
+detective = "detective.cli:main"
+
+[tool.poetry]
+packages = [{ include = "detective", from = "src" }]
+
+[tool.poetry.group.dev.dependencies]
+pytest = ">=8,<9"
+ruff = ">=0.8"
+mypy = ">=1.13"
+types-pyyaml = ">=6"
+
+[build-system]
+requires = ["poetry-core>=2.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "C4", "PTH", "DTZ", "N", "RUF"]
+# RUF001–RUF003 считают кириллицу «двусмысленными символами»; тексты и комментарии проекта — по-русски.
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.mypy]
+strict = true
+plugins = ["pydantic.mypy"]
+files = ["src", "tests"]
+mypy_path = "src:tests"
+
+[[tool.mypy.overrides]]
+module = "faster_whisper"
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests"]

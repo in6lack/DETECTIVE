@@ -1,0 +1,10 @@
+# Голоса персонажей дела из библиотеки ElevenLabs. Выбор владельца, 11.12.2026.
+# Имя роли — как перед репликой в SCRIPT-EN.md. Лазар и Кира — в series/voices.yaml.
+voices:
+  JIMMY: {voice: 2LslKNCAKrrgSuf8fLbc, name: John}
+  HALE: {voice: onwK4e9ZLuTAKqWW03F9, name: Daniel}
+  STROUD: {voice: 1TE7ou3jyxHsyRehUuMB, name: Eastend Steve}
+  TED: {voice: 7rQX8r6PVq3gfJ8rZzyE, name: John North}
+  CONSTANCE: {voice: pbVD3LqiqlzGqszOvKuT, name: Lydia}
+  LYDD: {voice: yZ3w1DL4ZAxIdOscv2t8, name: Wilf}
+  MRS DOVE: {voice: kkPJzQOWz2Oz9cUaEaQd, name: Beatrice}
