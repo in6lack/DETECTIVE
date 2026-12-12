@@ -298,18 +298,58 @@ kira-fog:
 # ------------------------------------------------------------------------------------------------- сцена 5
 ted-shouts:
   about: "Тед кричит и машет руками; на пальцах старые и свежий порез."
+  draw: >-
+    Scene: {parlour}, candles. {ted} stands alone, seen from the waist up, shouting at us, both of his big hands raised
+    and spread open in front of his chest, palms toward us: many old thin pale scars across the fingers and one fresh dark
+    cut across the index finger. Nobody else.
+  take: 4
+  faces: [{at: [0.544, 0.29], size: [0.055, 0.1]}]
 ted-cries:
   about: "Тед сидит и плачет, огромный, закрыв лицо руками."
+  draw: >-
+    Scene: {parlour}, candles. {ted} sits alone hunched forward on a small hard chair, seen from the waist up, his huge
+    shoulders bowed, his face buried in both of his broad hands; his flat cap lies on his knee. Nobody else.
+  take: 4
+  faces: none
 constance-hands:
   about: "Констанс сняла перчатки: руки целы, на пальце нет кольца."
+  draw: >-
+    Scene: {parlour}, candles. {constance} sits upright on a hard chair, seen from the waist up, her veil down; her gloves
+    are off and lie crumpled in her lap, and she holds her bare slender hands out in front of her, backs up, to be looked
+    at: not a scratch on them and no ring on any finger. Nobody else.
+  take: 4
+  faces: [{at: [0.435, 0.294], size: [0.032, 0.07]}]
 lydd-bribe:
   about: "Лидд протягивает Лазару десять фунтов: «На благотворительность»."
+  draw: >-
+    Scene: {parlour}, candles. {lydd} stands alone, seen from the waist up, sweating, smiling nervously, the briefcase
+    under his left arm; with his plump right hand he holds out toward us an old 1930s Bank of England ten-pound note,
+    folded once: a thin sheet of white paper printed in black, no portrait on it. Nobody else.
+  take: 4
+  faces: [{at: [0.557, 0.207], size: [0.055, 0.1]}]
 hale-handkerchief:
   about: "Хейл, правая рука обмотана платком: «Стекло»."
+  draw: >-
+    Scene: {parlour}, candles. {hale} stands alone, straight, seen from the waist up; he holds his right hand a little
+    up in front of his chest, wound round with a plain clean white handkerchief, no blood on it; his left hand hangs at
+    his side. Nobody else.
+  take: 4
+  faces: [{at: [0.531, 0.234], size: [0.04, 0.075]}]
 dove-angel:
   about: "Миссис Дав всплёскивает руками: «Это он за мистером Страудом подбирал»."
+  draw: >-
+    Scene: {parlour}, candles. {dove} stands alone, seen from the waist up, beaming fondly, her head tilted, her plump
+    hands clasped together at her bosom. Nobody else.
+  take: 3
+  faces: [{at: [0.61, 0.25], size: [0.042, 0.1]}]
 stroud-cigar:
   about: "Страуд в перстнях протягивает сигару, смеётся."
+  draw: >-
+    Scene: {parlour}, candles. {stroud} stands alone, seen from the waist up, laughing, no overcoat; with his big right
+    hand, heavy gold rings on three fingers, he holds out a fat cigar toward us. Nothing in his mouth, not a scratch on
+    his hands. Nobody else.
+  take: 4
+  faces: [{at: [0.547, 0.198], size: [0.058, 0.11]}]
 
 # Руки пятерых — рядом со строками описи 7–11 и во весь кадр в сцене 10. Руки рисует владелец в ChatGPT по образцу
 # out/01-london/pictures/locked-door/2.png (решение владельца, 12.12.2026); код рисовал их нечеловеческими.
