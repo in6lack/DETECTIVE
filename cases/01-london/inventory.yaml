@@ -5,3 +5,9 @@
 4: {text: "Money, £300, still tied up", evidence: money}
 5: {text: "Jewellery box, necklace in it", evidence: box}
 6: {text: "Two tickets, morning train", evidence: tickets}
+# Сцена 5: люди — под следующими номерами. Руки рядом со строками нарисует код (этап 4, часть 3).
+7: {text: "The butcher. Cuts, old and new"}
+8: {text: "The lady. Not a scratch. No ring"}
+9: {text: "The council man. Wet palms, £10"}
+10: {text: "The inspector. Handkerchief, right hand"}
+11: {text: "Mr Stroud. Rings. Not a scratch. Cognac"}

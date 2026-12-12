@@ -94,6 +94,14 @@ class EffectConfig(Strict):
     circle_s: float = Field(gt=0)
     tick_s: float = Field(gt=0)
     flash_s: float = Field(gt=0)
+    pin_s: float = Field(gt=0)
+    thread_s: float = Field(gt=0)
+    snap_s: float = Field(gt=0)
+    turn_s: float = Field(gt=0)
+
+
+class TextConfig(Strict):
+    min_px: float = Field(gt=0)  # надписи листа и документов не мельче, в точках кадра
 
 
 class DraftConfig(Strict):
@@ -187,6 +195,7 @@ class GraphicsConfig(Strict):
     frame: FrameConfig
     shots: ShotConfig
     effects: EffectConfig
+    text: TextConfig
     draft: DraftConfig
     film: FilmConfig
     chrome: ChromeConfig

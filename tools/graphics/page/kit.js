@@ -9,12 +9,18 @@ export const HAND = 'Cedarville Cursive';
 export const DISPLAY = 'Limelight';
 export const SANS = 'Oswald';
 export const TYPED = 'Special Elite';
+export const LEDGER = 'Caveat'; // карандаш Джимми
+export const SCHOOL = 'Dancing Script'; // прописи Хейла
+export const PRINT = 'IM Fell English'; // печатная книга
 /** @type {[string, string, number][]} */
 const FONTS = [
   [HAND, 'cedarville-cursive', 400],
   [DISPLAY, 'limelight', 400],
   [SANS, 'oswald', 600],
   [TYPED, 'special-elite', 400],
+  [LEDGER, 'caveat', 400],
+  [SCHOOL, 'dancing-script', 400],
+  [PRINT, 'im-fell-english', 400],
 ];
 
 /** @param {number} x */
@@ -28,6 +34,22 @@ export const lerp = (a, b, k) => a + (b - a) * k;
  * @type {(x: number, a: number, b: number) => number}
  */
 export const passed = (x, a, b) => (b > a ? clamp((x - a) / (b - a)) : Number(x >= a));
+
+/** @typedef {(text: string, size: number) => number} Measure */
+
+/**
+ * Кегль, с которым надпись помещается в ширину: не крупнее size и не мельче smallest — иначе ошибка.
+ * @param {string} text
+ * @param {number} width
+ * @param {number} size
+ * @param {number} smallest
+ * @param {Measure} measure
+ */
+export function fit(text, width, size, smallest, measure) {
+  const fits = Math.min(size, (size * width) / measure(text, size));
+  if (fits < smallest) throw new Error(`надпись «${text}» помещается только кеглем ${fits.toFixed(0)}, мельче ${smallest}`);
+  return fits;
+}
 
 /** @param {number} k */
 export const smooth = (k) => k * k * (3 - 2 * k);

@@ -102,6 +102,47 @@ export function pencilCircle(g, [x, y, rx, ry], k, seed) {
 }
 
 /**
+ * Красный карандаш ведёт линию от a к b в два нажима; k — сколько уже проведено.
+ * @param {CanvasRenderingContext2D} g
+ * @param {[number, number]} a
+ * @param {[number, number]} b
+ * @param {number} k
+ * @param {number} seed
+ */
+export function pencilLine(g, [ax, ay], [bx, by], k, seed) {
+  if (k <= 0) return;
+  const next = random(seed);
+  const length = Math.hypot(bx - ax, by - ay);
+  const steps = Math.max(2, Math.ceil(length / 14));
+  const [nx, ny] = [-(by - ay) / length, (bx - ax) / length]; // поперёк линии
+  g.save();
+  g.globalCompositeOperation = 'multiply';
+  g.strokeStyle = RED;
+  g.lineCap = 'round';
+  for (let pass = 0; pass < 2; pass++) {
+    const shake = next() * 6;
+    /** @type {[number, number] | undefined} */
+    let last;
+    for (let i = 0; i <= steps * k; i++) {
+      const u = i / steps;
+      const off = Math.sin(u * 17 + shake) * 1.5 + (pass - 0.5) * 2.5;
+      /** @type {[number, number]} */
+      const point = [lerp(ax, bx, u) + nx * off, lerp(ay, by, u) + ny * off];
+      if (last) {
+        g.globalAlpha = 0.55 + 0.35 * next();
+        g.lineWidth = 4 + 2 * next();
+        g.beginPath();
+        g.moveTo(...last);
+        g.lineTo(...point);
+        g.stroke();
+      }
+      last = point;
+    }
+  }
+  g.restore();
+}
+
+/**
  * Галочка тушью; k — сколько уже проведено.
  * @param {CanvasRenderingContext2D} g
  * @param {[number, number]} place

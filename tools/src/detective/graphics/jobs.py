@@ -16,7 +16,7 @@ from detective.config import GraphicsConfig
 from detective.files import digest, fingerprint
 from detective.graphics.gallery import Gallery
 from detective.graphics.plans import Plan, ScenePlans
-from detective.graphics.storyboard import Inventory, Picture, Storyboard, Title, Unwritten
+from detective.graphics.storyboard import Document, Inventory, Picture, Sheet, SheetBook, Storyboard, Title, Unwritten
 from detective.graphics.video import encoding
 
 PAGE = Path("tools/graphics/page")
@@ -26,13 +26,7 @@ FRAME_DIGITS = 5
 CLIP = "clip-"  # ролик плана в папке его кадров: clip-<отпечаток сжатия>.mp4
 MOMENTARY = ("flash",)  # событие, после которого кадр возвращается к прежнему
 LOCAL = re.compile(r"""['"](\.{1,2}/[^'"]+)['"]""")  # файл рядом: импорт модуля или картинка страницы
-KINDS = {
-    "picture": "иллюстрация",
-    "sheet": "лист Киры",
-    "house": "план дома",
-    "hours": "хронология",
-    "document": "документ",
-}
+KINDS = {"picture": "иллюстрация", "house": "план дома", "hours": "хронология"}  # что бывает карточкой
 
 
 @dataclass(frozen=True)
@@ -170,10 +164,71 @@ class Artist:
                     "written": len(show.written),
                     "full": show.full,
                 }
+            case Sheet():
+                assert self._board.sheet is not None  # иначе раскадровка не прошла бы проверку
+                return self._sheet(show, plan, self._board.sheet, pictures, missing)
+            case Document():
+                entry = self._board.documents[show.document]
+                return {
+                    "kind": "document",
+                    "paper": entry.paper,
+                    "hand": entry.hand,
+                    "heading": entry.heading,
+                    "rows": [row.model_dump() for row in entry.rows],
+                    "close": show.close,
+                    "smallest": self._config.text.min_px,
+                }
             case Title():
                 return {"kind": "title", "title": show.title, "above": show.above, "below": show.below}
             case Unwritten():
                 return self._card(plan, show.about)
+
+    def _sheet(
+        self, show: Sheet, plan: Plan, book: SheetBook, pictures: list[Path], missing: list[str]
+    ) -> dict[str, Any]:
+        """Лист Киры: всё, что на нём бывает за план. Место каждой вещи задаёт её номер среди всех вещей дела, поэтому
+        от плана к плану вещь лежит там же."""
+        cues = [event.cue for event in plan.events]
+        pinned = [cue.pin for cue in cues if cue.pin is not None]
+        turned = {*show.turned, *(cue.turn for cue in cues if cue.turn is not None)}
+        written = {*show.lines, *(cue.write for cue in cues if cue.write is not None)}
+        noted = [*show.notes, *(cue.note for cue in cues if cue.note is not None)]
+        ring = [name for name in book.cards if name != book.centre]
+        numbers, notes, tags = sorted(self._board.inventory), list(book.notes), list(book.nicknames)
+
+        def card(name: str) -> dict[str, Any]:
+            entry = book.cards[name]
+            file = self._picture(entry.picture, pictures, missing)
+            return {
+                "name": name,
+                "slot": -1 if name == book.centre else ring.index(name),
+                "title": entry.name,
+                "image": file,
+                "faces": self._faces(entry.picture),
+                "crop": None if entry.crop is None else list(entry.crop),
+                "missing": None if file is not None else self._board.pictures[entry.picture].about,
+            }
+
+        def nickname(name: str) -> dict[str, Any]:
+            entry = book.nicknames[name]
+            face = card(entry.card) if name in turned else None
+            return {"name": name, "slot": tags.index(name), "title": entry.name, "sum": entry.sum, "card": face}
+
+        return {
+            "kind": "sheet",
+            "slots": {"ring": len(ring), "rows": len(numbers) + len(notes), "tags": len(tags)},
+            "cards": [card(name) for name in [*show.cards, *(n for n in pinned if n in book.cards)]],
+            "nicknames": [nickname(name) for name in [*show.nicknames, *(n for n in pinned if n in book.nicknames)]],
+            "lines": [
+                {"name": f"line {n}", "row": numbers.index(n), "text": f"{n}. {self._board.inventory[n].text}"}
+                for n in sorted(written)
+            ],
+            "notes": [{"name": n, "row": len(numbers) + notes.index(n), "text": book.notes[n]} for n in noted],
+            "turned": list(show.turned),
+            "threads": list(show.threads),
+            "close": show.close,
+            "smallest": self._config.text.min_px,
+        }
 
     def _line(self, number: int, pictures: list[Path], missing: list[str]) -> dict[str, Any]:
         line = self._board.inventory[number]

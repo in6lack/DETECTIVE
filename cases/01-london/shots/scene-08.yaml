@@ -1,0 +1,72 @@
+# Сцена 8, «Dahlia». Картинки сцены рисуются на этапе 6; лист и документы — кодом.
+
+- name: book
+  at: start
+  show: {view: document, document: book}
+  cues:
+    - {at: {quote: "One thousand", role: KIRA}, circle: dahlia}
+  must: [четыре прозвища с суммами, оплаченное зачёркнуто неразборчиво]
+  never: [имена]
+
+- name: nicknames
+  at: "How much"
+  show:
+    view: sheet
+    cards: [jimmy, hale, lydd, ted, constance, stroud]
+    nicknames: [bull, copper, veil, dahlia]
+    lines: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    close: nicknames
+  cues:
+    - {at: "The Veil is a lady", circle: veil}
+    - {at: "Dahlia is a lady", circle: dahlia}
+  must: [четыре прозвища рубашкой вверх]
+  never: [чьё прозвище, нить к Страуду]
+
+- name: girls
+  at: "Everybody turned and looked at the girls"
+  show: {view: picture, picture: girls}
+
+- name: no-dahlia
+  at: "I've got no Dahlia"
+  show: {view: picture, picture: dove-no-dahlia}
+
+- name: dictionary
+  at: "So I came at it from the other side"
+  show: {view: document, document: dictionary, close: copper}
+  must: [медь, монета, мелочь]
+  never: [полицейский, красное]
+
+- name: copper-is-you
+  at: "The Copper is you, Inspector"
+  show: {view: picture, picture: hale-shrugs}
+  never: [правая ладонь Хейла]
+
+- name: one-man-left
+  at: "The Bull was the butcher"
+  show:
+    view: sheet
+    cards: [jimmy, hale, lydd, ted, constance, stroud]
+    nicknames: [bull, copper, veil, dahlia]
+    lines: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    close: nicknames
+  never: [чьё прозвище — догадок Лазара на листе Киры нет]
+
+- name: what-thousand
+  at: "A thousand? What thousand"
+  show: {view: picture, picture: lydd-protests}
+
+- name: second-time
+  at: "Mr Lydd went up a second time"
+  show: {view: picture, picture: constance-stairs}
+
+- name: lydd-dot
+  at: {remark: "On the plan, Lydd's dot lights up: the stairs, the upper floor."}
+  show: {view: house, about: "План дома: точка Лидда загорается — лестница, второй этаж."}
+
+- name: twenty-pounds
+  at: {remark: "A pause."}
+  show: {view: picture, picture: lydd-begs}
+
+- name: hand-on-shoulder
+  at: "The inspector put a hand on his shoulder"
+  show: {view: picture, picture: hale-lydd-shoulder}

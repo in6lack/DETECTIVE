@@ -3,10 +3,13 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { eye } from '../page/evidence/evidence.js';
 import { MOST_FACES, ovals } from '../page/drawing.js';
-import { passed, random } from '../page/kit.js';
+import { aim } from '../page/camera.js';
+import { fit, passed, random } from '../page/kit.js';
 import { wrap } from '../page/views/card.js';
+import { LEDGER_PAGE, ledgerRows } from '../page/views/document.js';
 import { current, layout, strokes } from '../page/views/inventory.js';
 import { darkness, framing, light } from '../page/views/picture.js';
+import { CARD, LINES, TAGS, fall, ringAt, rows, tagAt } from '../page/views/sheet.js';
 import { noise } from '../page/weather.js';
 
 /** @import { Event, InventoryLine } from '../page/types.js' */
@@ -106,4 +109,56 @@ test('длинный текст карточки делится по слова�
   const measure = (/** @type {string} */ text) => text.length;
   assert.deepEqual(wrap('one two three', 7, measure), ['one two', 'three']);
   assert.deepEqual(wrap('unbreakable', 3, measure), ['unbreakable']);
+});
+
+test('надпись ужимается до ширины, но не мельче порога', () => {
+  const measure = (/** @type {string} */ text, /** @type {number} */ size) => text.length * size * 0.5;
+  assert.equal(fit('abcd', 1000, 44, 36, measure), 44);
+  assert.equal(fit('abcd', 80, 44, 36, measure), 40);
+  assert.throws(() => fit('abcdefgh', 80, 44, 36, measure), /помещается только кеглем 20, мельче 36/);
+});
+
+test('строки листа идут сверху вниз и не выходят за низ', () => {
+  const twelve = rows(12);
+  assert.equal(twelve[0], LINES.top);
+  assert.ok(twelve.every((y, i) => i === 0 || y > twelve[i - 1]));
+  assert.ok(twelve[11] <= LINES.bottom && twelve[1] - twelve[0] >= 70);
+  assert.deepEqual(rows(1), [LINES.top]);
+});
+
+/** @param {[number, number]} at @param {number} width @param {number} height */
+const box = ([x, y], width, height) => ({ left: x - width / 2, right: x + width / 2, top: y - height / 2, bottom: y + height / 2 });
+/** @param {ReturnType<typeof box>} a @param {ReturnType<typeof box>} b */
+const overlap = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+
+test('пять карточек вокруг жертвы, прозвища и строки листа не налезают друг на друга и не выходят за кадр', () => {
+  const cards = [-1, 0, 1, 2, 3, 4].map((slot) => box(ringAt(slot, 5), CARD.width, CARD.height));
+  const tags = [0, 1, 2, 3].map((slot) => box([tagAt(slot, 4), TAGS.y], TAGS.width, TAGS.height));
+  const all = [...cards, ...tags];
+  all.forEach((a, i) => all.slice(i + 1).forEach((b) => assert.ok(!overlap(a, b), `${i}: ${JSON.stringify(a)} ${JSON.stringify(b)}`)));
+  for (const b of all) assert.ok(b.left >= LINES.x + LINES.width && b.right <= 1920 && b.top >= 0 && b.bottom <= 1080);
+});
+
+test('порванная нить опадает вниз с обеих сторон', () => {
+  for (const [anchor, end] of /** @type {[number, number][][]} */ ([[[0, 0], [100, 0]], [[100, 0], [0, 0]]])) {
+    const still = fall(/** @type {[number, number]} */ (anchor), /** @type {[number, number]} */ (end), 0);
+    const fallen = fall(/** @type {[number, number]} */ (anchor), /** @type {[number, number]} */ (end), 1);
+    assert.ok(Math.abs(still[1]) < 1e-9 && fallen[1] > 30);
+  }
+});
+
+test('камера над листом: весь лист без наезда в начале, крупный план приближает, край листа не виден', () => {
+  assert.deepEqual(aim(null, 0, 60), { zoom: 1, x: 0, y: 0 });
+  const corner = { x: 0, y: 0, width: 200, height: 100 };
+  for (const frame of [0, 59]) {
+    const { zoom, x, y } = aim(corner, frame, 60);
+    assert.ok(zoom > 2 && x <= 0 && y <= 0 && x + 1920 * zoom >= 1920 && y + 1080 * zoom >= 1080);
+  }
+  assert.ok(aim(corner, 59, 60).zoom > aim(corner, 0, 60).zoom);
+});
+
+test('разворот книги: первая половина строк слева, остальное справа', () => {
+  const placed = ledgerRows(5);
+  assert.deepEqual(placed.map((row) => row.page), [0, 0, 0, 1, 1]);
+  assert.deepEqual([placed[0].y, placed[3].y], [LEDGER_PAGE.top, LEDGER_PAGE.top]);
 });

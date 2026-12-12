@@ -20,7 +20,7 @@ from detective.graphics.generator import Generator
 from detective.graphics.jobs import CLIP, Artist, Drawing
 from detective.graphics.plans import Plan, ScenePlans, heard, place
 from detective.graphics.renderer import Renderer
-from detective.graphics.storyboard import Inventory, Picture, Storyboard, load_storyboard
+from detective.graphics.storyboard import Document, Inventory, Picture, Sheet, Storyboard, load_storyboard
 from detective.lock import exclusive
 from detective.voicing.studio import EPISODE, LOSSLESS, Say, Studio, clock
 
@@ -203,10 +203,14 @@ class Graphics:
                 f"  {plan.label:<6}{stamp(begin):>7} {plan.length / fps:5.1f} с  {what(plan)}{lack}  "
                 f"{heard(scene, plan, fps)[:PREVIEW_CHARS]}"
             )
+            show = plan.shot.show
+            if isinstance(show, Sheet) and show.threads:
+                self._say(f"        {'с начала':>7}  нити к {', '.join(show.threads)}  КРАСНОЕ")
             for event in plan.events:
                 kind, value = event.cue.action
                 red = "  КРАСНОЕ" if event.red else ""
-                self._say(f"        {stamp(begin + event.start / fps):>7}  {kind} {value} — {event.cue.at}{red}")
+                told = kind if value is True else f"{kind} {value}"
+                self._say(f"        {stamp(begin + event.start / fps):>7}  {told} — {event.cue.at}{red}")
         self._remarks(scene, drawings)
 
     def _remarks(self, scene: ScenePlans, drawings: list[Drawing]) -> None:
@@ -226,7 +230,17 @@ class Graphics:
 def what(plan: Plan) -> str:
     """План одной строкой."""
     show = plan.shot.show
-    detail = show.picture if isinstance(show, Picture) else show.full if isinstance(show, Inventory) else None
+    match show:
+        case Picture():
+            detail: str | None = show.picture
+        case Inventory():
+            detail = show.full
+        case Document():
+            detail = show.document
+        case Sheet():
+            detail = None if show.close is None else f"крупно {show.close}"
+        case _:
+            detail = None
     return f"{plan.shot.name}: {show.view}{f' {detail}' if detail else ''}"
 
 

@@ -1,0 +1,31 @@
+# Документы дела. paper — на чём: ledger — книга-разворот в линейку, print — страница печатной книги;
+# hand — чем написано; rows — строки: text и сумма right, у словаря — заглавное слово head; scrawl — строка,
+# зачёркнутая до неразборчивости; name — чтобы обвести строку или взять её крупно.
+
+# Книга долгов Джимми (сцена 8): имён нет, одни прозвища; оплаченное зачёркнуто, неоплаченных четыре.
+book:
+  paper: ledger
+  hand: jimmy
+  rows:
+    - {scrawl: true}
+    - {text: The Bull, right: £80, name: bull}
+    - {scrawl: true}
+    - {scrawl: true}
+    - {text: The Copper, right: £150, name: copper}
+    - {scrawl: true}
+    - {text: The Veil, right: £200, name: veil}
+    - {scrawl: true}
+    - {scrawl: true}
+    - {text: Dahlia, right: £1000, name: dahlia}
+    - {scrawl: true}
+
+# Словарь, по которому Лазар учил английский (сцена 8): медь, монета, мелочь — полицейского в нём нет.
+dictionary:
+  paper: print
+  hand: print
+  heading: COP — COP
+  rows:
+    - {head: copious, text: "adj. Plentiful; abundant; in great quantity."}
+    - {head: copper, text: "n. 1. A reddish metal, soft and easily worked. 2. A coin made of it; a penny; small change. 3. A large vessel for boiling.", name: copper}
+    - {head: coppice, text: "n. A small wood of low trees, cut back from time to time."}
+    - {head: copse, text: "n. The same as coppice."}

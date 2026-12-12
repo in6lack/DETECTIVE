@@ -1,0 +1,44 @@
+# Сцена 9, «Line Three». Картинки сцены рисуются на этапе 6; лист — кодом.
+
+- name: stairs
+  at: start
+  show: {view: picture, picture: stairs-night}
+
+- name: kira-columns
+  at: "Kira was sitting one step below me"
+  show: {view: picture, picture: kira-columns}
+  never: [что написано в столбцах]
+
+- name: line-three
+  at: "Line three"
+  show:
+    view: sheet
+    cards: [jimmy, hale, lydd, ted, constance, stroud]
+    nicknames: [bull, copper, veil, dahlia]
+    lines: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    close: lines
+  cues:
+    - {at: "The seal's unbroken", circle: line 3}
+    - {at: "And the whole house smells of cognac", note: cognac}
+  must: [строка 3 обведена на словах о печати, cognac пишется отдельной строкой без имён]
+
+- name: thats-stroud
+  at: "That's Stroud"
+  show: {view: picture, picture: lazar-stairs}
+
+- name: no-cognac
+  at: "Mrs Dove, would you pour me a cognac"
+  show: {view: picture, picture: dove-cognac}
+
+- name: whole-board
+  at: {remark: "The whole board: five cards, eleven lines. A clock ticking."}
+  show:
+    view: sheet
+    cards: [jimmy, hale, lydd, ted, constance, stroud]
+    nicknames: [bull, copper, veil, dahlia]
+    lines: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    notes: [cognac]
+  cues:
+    - {at: {remark: "Ten seconds. The clock."}, clock: true}
+  must: [Джимми в середине и пятеро вокруг, одиннадцать строк и cognac, четыре прозвища рубашкой вверх, все надписи читаются на телефоне]
+  never: [нить к Страуду, чьё прозвище, две колонки, красное]

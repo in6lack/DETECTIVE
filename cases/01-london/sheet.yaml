@@ -1,0 +1,20 @@
+# Лист Киры: карточки людей, прозвища из книги и заметки без номера. Строки описи — из inventory.yaml.
+# Карточка — кусок иллюстрации (crop: слева, сверху, ширина, высота в долях картинки) и подпись рукой Киры.
+# Джимми — в середине, пятеро — по кругу в этом порядке (владелец, 12.12.2026).
+centre: jimmy
+cards:
+  jimmy: {name: Jimmy Rook, picture: jimmy, crop: [0.355, 0.17, 0.227, 0.5]}
+  hale: {name: Arthur Hale, picture: hale, crop: [0.25, 0.02, 0.408, 0.9]}
+  lydd: {name: Percival Lydd, picture: lydd, crop: [0.5, 0.02, 0.43, 0.95]}
+  ted: {name: Ted Cole, picture: ted, crop: [0.17, 0.02, 0.43, 0.95]}
+  constance: {name: Constance Ware, picture: constance, crop: [0.37, 0.08, 0.363, 0.8]}
+  stroud: {name: Neville Stroud, picture: stroud, crop: [0.5, 0.02, 0.43, 0.95]}
+# Рубашкой вверх — прозвище и сумма из книги; перевёрнутое — портрет хозяина.
+nicknames:
+  bull: {name: The Bull, sum: £80, card: ted}
+  copper: {name: The Copper, sum: £150, card: lydd}
+  veil: {name: The Veil, sum: £200, card: constance}
+  dahlia: {name: Dahlia, sum: £1000, card: hale}
+# Запах — отдельной строкой, без имён и подсказок (владелец, 11.12.2026).
+notes:
+  cognac: Cognac

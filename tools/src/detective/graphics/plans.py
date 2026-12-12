@@ -13,10 +13,27 @@ from itertools import pairwise
 from detective.config import GraphicsConfig
 from detective.errors import DetectiveError
 from detective.graphics.episode import Episode, Place, PlaceError, SceneTime, Span, find, said, stamp
-from detective.graphics.storyboard import ActionKind, Cue, Inventory, Picture, Shot, Storyboard
+from detective.graphics.storyboard import (
+    GROUPS,
+    LINE,
+    ActionKind,
+    Cue,
+    Document,
+    Inventory,
+    Picture,
+    Sheet,
+    SheetBook,
+    Shot,
+    Storyboard,
+)
 
-ALLOWED: dict[str, tuple[ActionKind, ...]] = {"picture": ("flash",), "inventory": ("write", "circle", "tick")}
-RED: tuple[ActionKind, ...] = ("circle",)  # что рисуется красным (ФТ-8)
+ALLOWED: dict[str, tuple[ActionKind, ...]] = {
+    "picture": ("flash",),
+    "inventory": ("write", "circle", "tick"),
+    "sheet": ("pin", "write", "note", "thread", "snap", "turn", "circle", "clock"),
+    "document": ("circle", "tick"),
+}
+RED: tuple[ActionKind, ...] = ("circle", "thread", "snap")  # что рисуется красным (ФТ-8)
 
 
 @dataclass(frozen=True)
@@ -156,7 +173,7 @@ class _Placing:
         """Сколько длится событие: строка пишется, пока её говорят, у остальных — своя длина."""
         effects = self._config.effects
         match cue.action[0]:
-            case "write":
+            case "write" | "note" | "clock":
                 return span.end_s - span.start_s
             case "circle":
                 return effects.circle_s
@@ -164,6 +181,14 @@ class _Placing:
                 return effects.tick_s
             case "flash":
                 return effects.flash_s
+            case "pin":
+                return effects.pin_s
+            case "thread":
+                return effects.thread_s
+            case "snap":
+                return effects.snap_s
+            case "turn":
+                return effects.turn_s
 
     def _find(self, i: int, at: Place) -> Span | None:
         try:
@@ -190,6 +215,10 @@ def _references(shot: Shot, board: Storyboard) -> Iterator[str]:
         yield from _picture_references(show.picture, board)
     if isinstance(show, Inventory):
         yield from _inventory_references(show, shot.cues, board)
+    if isinstance(show, Sheet):
+        yield from _sheet_references(show, shot.cues, board)
+    if isinstance(show, Document):
+        yield from _document_references(show, shot.cues, board)
 
 
 def _picture_references(name: str, board: Storyboard) -> Iterator[str]:
@@ -234,3 +263,138 @@ def _inventory_references(show: Inventory, cues: tuple[Cue, ...], board: Storybo
             yield f"на улике {show.full} нечего обвести: {cue.circle}"
         if cue.tick is not None and (cue.tick not in spots or spots[cue.tick].tick is None):
             yield f"на улике {show.full} нечего отметить: {cue.tick}"
+
+
+def _sheet_references(show: Sheet, cues: tuple[Cue, ...], board: Storyboard) -> Iterator[str]:
+    """Лист Киры: всё названное есть в деле, и события идут в осмысленном порядке — карточка ложится раз, нить
+    тянется к лежащей карточке, рвётся только натянутая."""
+    book = board.sheet
+    if book is None:
+        yield "у дела нет sheet.yaml: карточек и заметок листа"
+        return
+    state = _SheetState(show, book, board)
+    yield from state.problems
+    for cue in cues:
+        yield from state.apply(cue)
+    if show.close is not None and not state.has(show.close):
+        yield f"крупно {show.close} — этого на листе нет"
+
+
+class _SheetState:
+    """Что лежит на листе по ходу плана."""
+
+    def __init__(self, show: Sheet, book: SheetBook, board: Storyboard) -> None:
+        self.problems: list[str] = []
+        self._book, self._board = book, board
+        self.cards: set[str] = set()
+        self.nicknames: set[str] = set()
+        self.lines: set[int] = set()
+        self.notes: set[str] = set()
+        for name in show.cards:
+            self._lay_card(name)
+        for name in show.nicknames:
+            self._lay_nickname(name)
+        for number in show.lines:
+            self._lay_line(number)
+        for name in show.notes:
+            self._lay_note(name)
+        self.turned, self.threads = set(show.turned), set(show.threads)
+        for name in self.turned:
+            self._face(name)
+        if book.centre in self.threads:
+            self.problems.append(f"нить тянется от середины, а не к ней: {book.centre}")
+
+    def apply(self, cue: Cue) -> Iterator[str]:
+        before = len(self.problems)
+        match cue.action:
+            case ("pin", str(name)):
+                self._pin(name)
+            case ("write", int(number)):
+                self._again(number in self.lines, f"строка {number}")
+                self._lay_line(number)
+            case ("note", str(name)):
+                self._again(name in self.notes, f"заметка {name}")
+                self._lay_note(name)
+            case ("thread", str(name)):
+                self._thread(name)
+            case ("snap", str(name)):
+                if name not in self.threads:
+                    self.problems.append(f"рвётся нить к {name}, а её нет")
+                self.threads.discard(name)
+            case ("turn", str(name)):
+                if name not in self.nicknames or name in self.turned:
+                    self.problems.append(f"перевернуть {name} нельзя: такого прозвища рубашкой вверх на листе нет")
+                self.turned.add(name)
+                self._face(name)
+            case ("circle", str(name)):
+                if not self.has(name) or name in GROUPS:
+                    self.problems.append(f"обвести {name} нельзя: этого на листе нет")
+            case _:
+                pass
+        yield from self.problems[before:]
+
+    def has(self, name: str) -> bool:
+        if name.startswith(LINE):
+            number = name.removeprefix(LINE)
+            return number.isdigit() and int(number) in self.lines
+        groups = {"lines": self.lines or self.notes, "cards": self.cards, "nicknames": self.nicknames}
+        return bool(groups[name]) if name in groups else name in self.cards | self.nicknames | self.notes
+
+    def _pin(self, name: str) -> None:
+        if name in self._book.nicknames:
+            self._again(name in self.nicknames, f"прозвище {name}")
+            self._lay_nickname(name)
+        else:
+            self._again(name in self.cards, f"карточка {name}")
+            self._lay_card(name)
+
+    def _thread(self, name: str) -> None:
+        if name not in self.cards or name == self._book.centre:
+            self.problems.append(f"нить к {name} не протянуть: такой карточки по кругу на листе нет")
+        elif name in self.threads:
+            self.problems.append(f"нить к {name} уже натянута")
+        elif self._book.centre not in self.cards:
+            self.problems.append(f"нить к {name} не от чего тянуть: карточки {self._book.centre} на листе нет")
+        self.threads.add(name)
+
+    def _face(self, name: str) -> None:
+        """Лицо перевёрнутого прозвища — портрет хозяина."""
+        if name in self._book.nicknames:
+            self.problems += _picture_references(self._book.cards[self._book.nicknames[name].card].picture, self._board)
+
+    def _again(self, there: bool, what: str) -> None:
+        if there:
+            self.problems.append(f"{what} уже на листе")
+
+    def _lay_card(self, name: str) -> None:
+        if name not in self._book.cards:
+            self.problems.append(f"нет карточки {name} в sheet.yaml")
+        else:
+            self.problems += _picture_references(self._book.cards[name].picture, self._board)
+        self.cards.add(name)
+
+    def _lay_nickname(self, name: str) -> None:
+        if name not in self._book.nicknames:
+            self.problems.append(f"нет прозвища {name} в sheet.yaml")
+        self.nicknames.add(name)
+
+    def _lay_line(self, number: int) -> None:
+        if number not in self._board.inventory:
+            self.problems.append(f"нет строки {number} в inventory.yaml")
+        self.lines.add(number)
+
+    def _lay_note(self, name: str) -> None:
+        if name not in self._book.notes:
+            self.problems.append(f"нет заметки {name} в sheet.yaml")
+        self.notes.add(name)
+
+
+def _document_references(show: Document, cues: tuple[Cue, ...], board: Storyboard) -> Iterator[str]:
+    if show.document not in board.documents:
+        yield f"нет документа {show.document} в documents.yaml"
+        return
+    entry = board.documents[show.document]
+    rows = [show.close, *(cue.circle or cue.tick for cue in cues)]
+    for name in rows:
+        if name is not None and entry.row(name) is None:
+            yield f"в документе {show.document} нет строки {name}"

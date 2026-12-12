@@ -25,7 +25,7 @@
 |---|---|
 | `docs/` | Замысел, бэклог, журнал; `RESEARCH/` — разведка, `ARCHIVE/` — исполненное |
 | `series/` | Библия сериала (`BIBLE.md`): главный замысел, сыщик, напарница, мир; лестница сезона (`SEASON-1.md`); голоса Лазара и Киры (`voices.yaml`); общий вид иллюстраций и приметы Лазара и Киры (`look.yaml`) |
-| `cases/<дело>/` | Библия дела, план серии, сценарий, голоса персонажей (`voices.yaml`); раскадровка (`shots/scene-NN.yaml`), иллюстрации (`pictures.yaml`), приметы людей и мест (`look.yaml`), опись (`inventory.yaml`); сверенные планы (`accepted.yaml`, пишет `accept`) |
+| `cases/<дело>/` | Библия дела, план серии, сценарий, голоса персонажей (`voices.yaml`); раскадровка (`shots/scene-NN.yaml`), иллюстрации (`pictures.yaml`), приметы людей и мест (`look.yaml`), опись (`inventory.yaml`), лист Киры (`sheet.yaml`), документы (`documents.yaml`); сверенные планы (`accepted.yaml`, пишет `accept`) |
 | `tools/` | Инструменты на Python (poetry, в WSL): озвучка и картинка; настройки — `config.yaml`. `tools/graphics/` — отрисовщик: страница, которую рисует Chrome на Windows, под управлением node из WSL. Проверка дела появится по шагам плана |
 | `channel/` | Канал YouTube: название, описание (`CHANNEL.md`), логотип и шапка |
 | `voices/<голос>/` | Исходные записи голосов для клонов ElevenLabs; в git не идёт. Текст для записи — `docs/VOICE-SAMPLE.md` |
