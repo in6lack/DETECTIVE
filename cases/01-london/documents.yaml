@@ -1,6 +1,7 @@
-# Документы дела. paper — на чём: ledger — книга-разворот в линейку, print — страница печатной книги;
-# hand — чем написано; rows — строки: text и сумма right, у словаря — заглавное слово head; scrawl — строка,
-# зачёркнутая до неразборчивости; name — чтобы обвести строку или взять её крупно.
+# Документы дела. paper — на чём: ledger — книга-разворот в линейку, print — страница печатной книги, notebook —
+# страница блокнота в два столбца; hand — чем написано; rows — строки: text и сумма right, у словаря — заглавное слово
+# head, в блокноте head — заголовок столбца, column — столбец; scrawl — строка, зачёркнутая до неразборчивости;
+# name — чтобы обвести строку, взять её крупно или дописать в блокнот (note).
 
 # Книга долгов Джимми (сцена 8): имён нет, одни прозвища; оплаченное зачёркнуто, неоплаченных четыре.
 book:
@@ -29,3 +30,16 @@ dictionary:
     - {head: copper, text: "n. 1. A reddish metal, soft and easily worked. 2. A coin made of it; a penny; small change. 3. A large vessel for boiling.", name: copper}
     - {head: coppice, text: "n. A small wood of low trees, cut back from time to time."}
     - {head: copse, text: "n. The same as coppice."}
+
+# Два столбика Киры (сцены 9 и 10): чем пахнет — коньяком, и у кого порез. Заголовки она написала на лестнице, имена
+# пишет, пока их называет Лазар; одно имя стоит в обоих.
+columns:
+  paper: notebook
+  hand: kira
+  rows:
+    - {head: Cognac, column: 0}
+    - {text: Mr Stroud, column: 0, name: stroud-cognac}
+    - {text: Inspector Hale, column: 0, name: hale-cognac}
+    - {head: Cut, column: 1}
+    - {text: Mr Cole, column: 1, name: cole-cut}
+    - {text: Inspector Hale, column: 1, name: hale-cut}

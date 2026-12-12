@@ -118,7 +118,7 @@ class Artist:
         sight = fingerprint(
             {
                 "view": view,
-                "events": [event.cue.model_dump(mode="json") for event in plan.events],  # и на каких словах
+                "events": [event.cue.settled for event in plan.events],  # и на каких словах
                 "pictures": digests,
                 "evidence": self._evidence() if view["kind"] == "inventory" else [],
             }

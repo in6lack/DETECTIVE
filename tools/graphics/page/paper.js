@@ -29,13 +29,14 @@ export function paper(g) {
  * @param {number} y
  * @param {number} size
  * @param {number} k
+ * @param {string} hand шрифт руки
  */
-export function handwriting(g, text, x, y, size, k) {
+export function handwriting(g, text, x, y, size, k, hand = HAND) {
   if (k <= 0) return;
   const pad = size / 4;
   const base = size * 2.2;
   const height = size * 3.4;
-  const font = `${size}px "${HAND}"`;
+  const font = `${size}px "${hand}"`;
   g.save();
   g.font = font;
   const width = g.measureText(text).width + 2 * pad;

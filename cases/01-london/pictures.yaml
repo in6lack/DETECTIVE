@@ -231,6 +231,59 @@ dove-angel:
 stroud-cigar:
   about: "Страуд в перстнях протягивает сигару, смеётся."
 
+# Руки пятерых — рядом со строками описи 7–11 и во весь кадр в сцене 10. Руки рисует владелец в ChatGPT по образцу
+# out/01-london/pictures/locked-door/2.png (решение владельца, 12.12.2026); код рисовал их нечеловеческими.
+hand-ted:
+  about: "Рука Теда одна на столе в круге света: большая, тыльной стороной вверх, старые тонкие шрамы и один свежий тёмный порез."
+  draw: >-
+    Scene: a close still life, looking down at a bare wooden table under one hard lamp; a pool of light, darkness all
+    around. On the table lies one single man's right hand, back of the hand up, fingers slightly spread and relaxed:
+    a huge, heavy, broad butcher's hand with thick fingers and big knuckles, a rolled-up white shirt sleeve at the
+    wrist. Many old thin pale scars across the fingers and knuckles, and one fresh dark cut across the middle of the
+    index finger. Nothing else on the table, nobody else, no face.
+  take: 1
+  faces: none
+hand-constance:
+  about: "Рука Констанс одна на столе в круге света: узкая кисть, безымянный палец пуст, рядом снятые перчатки."
+  draw: >-
+    Scene: a close still life, looking down at a bare wooden table under one hard lamp; a pool of light, darkness all
+    around. On the table rests one single woman's left hand, back of the hand up: a narrow, slender, elegant hand
+    with long fingers, a dark silk sleeve at the wrist; not a scratch on it, and no ring at all, the ring finger
+    bare. Beside the hand lies a pair of long dark ladies' gloves, just taken off, crumpled. Nothing else, nobody
+    else, no face.
+  take: 2  # дубль 1, отражённый: левая рука, где носят обручальное кольцо
+  faces: none
+hand-lydd:
+  about: "Рука Лидда одна на столе в круге света: пухлая ладонь вверх, мокрая, в ней сложенная десятифунтовая."
+  draw: >-
+    Scene: a close still life, looking down at a bare wooden table under one hard lamp; a pool of light, darkness all
+    around. On the table lies one single man's right hand, palm up, fingers half curled: a soft, plump, fleshy
+    hand, the palm glistening with beads of sweat, a dark suit cuff at the wrist. In the palm lies an old 1930s
+    Bank of England ten-pound note, folded once in half with one plain crease: a thin sheet of white paper printed in
+    black on one side only, copperplate words, no portrait and no picture on it. Not a scratch on the hand. Nothing
+    else, nobody else, no face.
+  take: 3  # дубль 2, где ChatGPT убрал портрет: у купюры 1933 года его нет
+  faces: none
+hand-hale:
+  about: "Правая рука Хейла одна на столе в круге света: кисть обмотана платком, крови нет."
+  draw: >-
+    Scene: a close still life, looking down at a bare wooden table under one hard lamp; a pool of light, darkness all
+    around. On the table rests one single man's right hand, back of the hand up, the fingers free: the palm and the
+    back of the hand are wound round with a plain white handkerchief, neatly tied; the handkerchief is clean, no
+    blood on it. A dark wool overcoat sleeve at the wrist. Nothing else, nobody else, no face.
+  take: 1
+  faces: none
+hand-stroud:
+  about: "Рука Страуда одна на столе в круге света: тыльная сторона, перстни, ни царапины."
+  draw: >-
+    Scene: a close still life, looking down at a bare wooden table under one hard lamp; a pool of light, darkness all
+    around. On the table rests one single man's right hand, back of the hand up, fingers spread: a big, well-kept
+    hand with heavy gold rings on three fingers, one with a stone, a signet ring on the little finger, a white shirt
+    cuff with a cufflink under an expensive dark suit sleeve. Not a single scratch on it. Nothing else, nobody else,
+    no face.
+  take: 1
+  faces: none
+
 # ------------------------------------------------------------------------------------------------- сцена 8
 # Описания для генератора — на этапе 6, пока в черновике карточки.
 girls:
@@ -257,3 +310,28 @@ lazar-stairs:
   about: "Лазар на ступеньке отмахивается: «Это Страуд»."
 dove-cognac:
   about: "Миссис Дав внизу лестницы: «Коньяк? Не держу, дорогой»."
+
+# ------------------------------------------------------------------------------------------------ сцена 10
+# Описания для генератора — на этапе 6, пока в черновике карточки.
+parlour-all:
+  about: "Гостиная, все в сборе: пятеро гостей, миссис Дав, девушки; Лазар стоит посередине, Кира с блокнотом."
+lydd-stands:
+  about: "Лидд встаёт, красный от облегчения: «Я же говорил!»"
+hale-spilled:
+  about: "Хейл, ровно и спокойно: «Это Страуд на меня пролил»; правая рука в платке."
+stroud-sealed:
+  about: "Страуд разводит руками: «Из чего? Она же запечатана была!»"
+lazar-aside:
+  about: "Лазар отводит глаза и едва улыбается: этой реплики он Страуду не готовил."
+hale-owes:
+  about: "Хейл, всё так же прямо: «Я должен ему сто пятьдесят фунтов. За такое не убивают»."
+dove-dahlias:
+  about: "Миссис Дав, умилённо: «Георгины. Такие крупные…»"
+hale-wife:
+  about: "Хейл сидит и смотрит в пол; говорит о жене и скачках."
+hale-knew:
+  about: "Хейл поднимает глаза: «И я знал, что привыкну»."
+coat-book:
+  about: "Пальто с бобровым воротником на вешалке, из кармана торчит книга долгов."
+hale-silent:
+  about: "Хейл молчит; Лазар напротив, между ними пустой стол."

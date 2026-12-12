@@ -1,8 +1,8 @@
-// Документ дела во весь кадр: книга-разворот в линейку или страница печатной книги. Строки по имени можно обвести,
-// отметить и взять крупно.
+// Документ дела во весь кадр: книга-разворот в линейку, страница печатной книги или страница блокнота в два столбца.
+// Строки по имени можно обвести, отметить и взять крупно; в блокнот их ещё и дописывают.
 import { aim, look } from '../camera.js';
 import { GRAPHITE, H, HANDS, INK, W, fit, lerp, makeCanvas, measurer, passed, random, smooth } from '../kit.js';
-import { inkTick, loadPaper, oldFilm, paper, pencilCircle } from '../paper.js';
+import { handwriting, inkTick, loadPaper, oldFilm, paper, pencilCircle } from '../paper.js';
 import { wrap } from './card.js';
 
 /** @import { DocumentRow, DocumentView, Draw } from '../types.js' */
@@ -14,6 +14,17 @@ import { wrap } from './card.js';
 export const LEDGER_PAGE = { top: 170, bottom: 1000, left: 150, gutter: 70, step: 82, size: 66, sum: 230, rule: 'rgba(70,70,80,0.28)' };
 // Страница карманной книги посреди кадра: её края, столбец текста, кегль и межстрочье, колонтитул.
 export const PRINT_PAGE = { page: { x: 470, y: 30, width: 980, height: 1020 }, top: 230, left: 540, width: 840, size: 46, leading: 1.36, gap: 30, heading: 34, spacing: 10 };
+// Страница блокнота: её края, левый край каждого столбца, линия заголовков, шаг строк, кегль, разделитель, линейка.
+export const NOTEBOOK = {
+  page: { x: 430, y: 30, width: 1060, height: 1020 },
+  left: [530, 1010],
+  top: 250,
+  bottom: 960,
+  step: 140,
+  size: 84,
+  room: 400,
+  rule: 'rgba(70,90,130,0.22)',
+};
 const PAGE_FACE = { color: 'rgba(246,239,222,0.82)', shadow: 'rgba(40,28,15,0.4)', blur: 40 }; // светлее бумаги листа, зерно просвечивает
 const SCRAWL = { words: 4, loops: 5, strokes: 2 }; // зачёркнутая строка: «слова» петлями и штрихи поверх
 const ROW_ROOM = 16; // поля строки, когда её обводят или берут крупно
@@ -27,24 +38,34 @@ export async function open(view, fps) {
   await loadPaper();
   const font = HANDS[view.hand];
   const measure = measurer(font);
-  const placed = view.paper === 'ledger' ? ledger(view, measure) : printed(view, measure);
+  const placed = view.paper === 'ledger' ? ledger(view, measure) : view.paper === 'print' ? printed(view, measure) : placeColumns(view, measure);
   const boxes = new Map(placed.filter((p) => p.row.name !== null).map((p) => [/** @type {string} */ (p.row.name), p.box]));
   const camera = view.close === null ? null : boxes.get(view.close) ?? null;
   if (view.close !== null && camera === null) throw new Error(`в документе нет строки ${view.close}`);
+  /** @param {Placed} p */
+  const pen = (p) => view.events.find((e) => e.kind === 'note' && e.value === p.row.name);
   const page = makeCanvas(W, H, (g) => {
     paper(g);
     if (view.paper === 'ledger') ruled(g);
-    else {
+    else if (view.paper === 'print') {
       sheetOf(g);
       heading(g, view.heading);
-    }
-    placed.forEach((p, i) => (view.paper === 'ledger' ? entry(g, p, font, i) : article(g, p, font, measure)));
+    } else notebook(g);
+    placed.forEach((p, i) => {
+      if (view.paper === 'ledger') entry(g, p, font, i);
+      else if (view.paper === 'print') article(g, p, font, measure);
+      else if (!pen(p)) column(g, p, font, measure, 1);
+    });
   });
 
   return (g, frame) => {
     g.save();
     look(g, aim(camera, frame, view.length));
     g.drawImage(page, 0, 0);
+    for (const p of placed) {
+      const event = view.paper === 'notebook' ? pen(p) : undefined;
+      if (event) column(g, p, font, measure, passed(frame, event.start, event.end));
+    }
     view.events.forEach((event, i) => {
       const box = boxes.get(String(event.value));
       if (!box) return;
@@ -184,6 +205,71 @@ function scrawl(g, x, y, room, size, seed) {
   }
 }
 
+/**
+ * Строки блокнота по столбцам: заголовок наверху, остальное — ниже по порядку.
+ * @param {Pick<DocumentView, 'rows' | 'smallest'>} view
+ * @param {Measure} measure
+ * @returns {Placed[]}
+ */
+export function placeColumns(view, measure) {
+  const count = [0, 1].map((c) => view.rows.filter((row) => row.column === c).length);
+  const seen = [0, 0];
+  return view.rows.map((row) => {
+    const c = row.column ?? 0;
+    const at = seen[c]++;
+    const step = Math.min(NOTEBOOK.step, (NOTEBOOK.bottom - NOTEBOOK.top) / Math.max(1, count[c] - 1));
+    const text = row.head ?? row.text ?? '';
+    const size = fit(text, NOTEBOOK.room, NOTEBOOK.size, view.smallest, measure);
+    const [x, y] = [NOTEBOOK.left[c], NOTEBOOK.top + at * step];
+    const box = { x: x - ROW_ROOM, y: y - size * 0.85, width: measure(text, size) + 2 * ROW_ROOM, height: size * 1.25 };
+    return { row, box, lines: [text], size };
+  });
+}
+
+/** Страница блокнота: линейка, поле и черта между столбцами. @param {CanvasRenderingContext2D} g */
+function notebook(g) {
+  sheetOf(g, NOTEBOOK.page);
+  const { x, y, width, height } = NOTEBOOK.page;
+  g.save();
+  g.strokeStyle = NOTEBOOK.rule;
+  g.lineWidth = 2;
+  for (let line = NOTEBOOK.top - NOTEBOOK.step / 2 + 12; line < y + height - 20; line += NOTEBOOK.step / 2) {
+    g.beginPath();
+    g.moveTo(x + 20, line);
+    g.lineTo(x + width - 20, line);
+    g.stroke();
+  }
+  g.strokeStyle = GRAPHITE;
+  g.lineWidth = 3;
+  g.beginPath();
+  g.moveTo((NOTEBOOK.left[0] + NOTEBOOK.room + NOTEBOOK.left[1]) / 2 - 20, NOTEBOOK.top - NOTEBOOK.size * 1.3);
+  g.lineTo((NOTEBOOK.left[0] + NOTEBOOK.room + NOTEBOOK.left[1]) / 2 - 20, NOTEBOOK.bottom);
+  g.stroke();
+  g.restore();
+}
+
+/**
+ * Строка столбца рукой того, чей блокнот; заголовок подчёркнут. k — сколько уже написано.
+ * @param {CanvasRenderingContext2D} g
+ * @param {Placed} placed
+ * @param {string} font
+ * @param {Measure} measure
+ * @param {number} k
+ */
+function column(g, { row, box, lines, size }, font, measure, k) {
+  const [x, y] = [box.x + ROW_ROOM, box.y + size * 0.85];
+  handwriting(g, lines[0], x, y, size, k, font);
+  if (!row.head || k < 1) return;
+  g.save();
+  g.strokeStyle = INK;
+  g.lineWidth = size / 18;
+  g.beginPath();
+  g.moveTo(x - 6, y + size * 0.22);
+  g.lineTo(x + measure(lines[0], size) + 10, y + size * 0.16);
+  g.stroke();
+  g.restore();
+}
+
 /** @type {(view: DocumentView, measure: Measure) => Placed[]} */
 function printed(view, measure) {
   let y = PRINT_PAGE.top;
@@ -198,9 +284,12 @@ function printed(view, measure) {
   });
 }
 
-/** Страница книги, лежащая на бумаге. @param {CanvasRenderingContext2D} g */
-function sheetOf(g) {
-  const { x, y, width, height } = PRINT_PAGE.page;
+/**
+ * Страница, лежащая на бумаге.
+ * @param {CanvasRenderingContext2D} g
+ * @param {{ x: number, y: number, width: number, height: number }} page
+ */
+function sheetOf(g, { x, y, width, height } = PRINT_PAGE.page) {
   g.save();
   g.shadowColor = PAGE_FACE.shadow;
   g.shadowBlur = PAGE_FACE.blur;

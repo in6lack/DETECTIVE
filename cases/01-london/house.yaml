@@ -106,3 +106,5 @@ routes:
   dove-supper: {who: dove, through: [dove-kitchen, kitchen-door, hall-back, hall, stairs-foot, stairs-head, landing-top, landing, jimmy-door, visitor]}
   # Сцена 8: второй подъём Лидда, около 21:20.
   lydd-again: {who: lydd, through: [seat-lydd, parlour-door, hall, stairs-foot, stairs-head, landing-top, landing, jimmy-door]}
+  # Сцена 10: второй подъём Хейла, тот, в котором он не признался.
+  hale-again: {who: hale, through: [seat-hale, parlour-door, hall, stairs-foot, stairs-head, landing-top, landing, jimmy-door]}

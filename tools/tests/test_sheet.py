@@ -38,8 +38,19 @@ BOOK = SheetBook(
 DOCUMENTS = {
     "ledger": DocumentEntry(
         paper="ledger", hand="jimmy", rows=(Row(scrawl=True), Row(text="The Owl", right="£5", name="owl"))
-    )
+    ),
+    "columns": DocumentEntry(
+        paper="notebook",
+        hand="kira",
+        rows=(
+            Row(head="Wet", column=0),
+            Row(text="Ann", column=0, name="ann-wet"),
+            Row(head="Cold", column=1),
+            Row(text="Ann", column=1, name="ann-cold"),
+        ),
+    ),
 }
+COLUMNS = {"view": "document", "document": "columns"}
 SHEET = {"view": "sheet", "cards": ["vic", "ann"], "lines": [1]}
 
 
@@ -129,6 +140,8 @@ def test_clock_is_named_without_a_value(tmp_path: Path) -> None:
         ({"view": "document", "document": "ledger", "close": "cat"}, {}, "в документе ledger нет строки cat"),
         ({"view": "document", "document": "ledger"}, {"circle": "cat"}, "в документе ledger нет строки cat"),
         ({"view": "document", "document": "ledger"}, {"pin": "ann"}, "у вида document не бывает события pin"),
+        (COLUMNS, {"note": "cat"}, "в документе columns нет строки cat"),
+        ({"view": "document", "document": "ledger"}, {"note": "owl"}, "в документе ledger не пишут"),
     ],
 )
 def test_reference_to_nothing_or_event_out_of_turn_is_refused(
@@ -186,6 +199,49 @@ def test_document_row_is_text_or_scrawl(row: dict[str, Any]) -> None:
         Row.model_validate(row)
 
 
+def test_notebook_writes_its_rows_while_they_sound_and_circles_only_what_is_written() -> None:
+    cues = [
+        {"at": "It was", "note": "ann-wet"},
+        {"at": "Who", "note": "ann-cold"},
+        {"at": "is there", "circle": "ann-cold"},
+    ]
+    (plan,) = sheet_plans(shot("a", "start", *cues, show=COLUMNS))
+    write, _, circle = plan.events
+    assert (write.end - write.start, write.red, circle.red) == (frames(1.0), False, True)  # пишется, пока звучит место
+
+
+@pytest.mark.parametrize(
+    ("cues", "why"),
+    [
+        (
+            [{"at": "It was", "circle": "ann-wet"}, {"at": "Who", "note": "ann-wet"}],
+            "обвести ann-wet нельзя: её ещё не написали",
+        ),
+        ([{"at": "It was", "note": "ann-wet"}, {"at": "Who", "note": "ann-wet"}], "строку ann-wet пишут не один раз"),
+    ],
+)
+def test_notebook_refuses_writing_out_of_turn(cues: list[dict[str, Any]], why: str) -> None:
+    assert why in refusal(shot("a", "start", *cues, show=COLUMNS))
+
+
+@pytest.mark.parametrize(
+    "rows",
+    [
+        [{"text": "Ann"}],  # в блокноте у строки есть столбец
+        [{"text": "Ann", "column": 0, "right": "£5"}],  # сумм в столбцах нет
+        [{"scrawl": True, "column": 0}],
+    ],
+)
+def test_notebook_rows_stand_in_a_column(rows: list[dict[str, Any]]) -> None:
+    with pytest.raises(ValidationError):
+        DocumentEntry.model_validate({"paper": "notebook", "hand": "kira", "rows": rows})
+
+
+def test_only_notebook_has_columns() -> None:
+    with pytest.raises(ValidationError, match="столбцы — только в блокноте"):
+        DocumentEntry.model_validate({"paper": "ledger", "hand": "jimmy", "rows": [{"text": "x", "column": 1}]})
+
+
 def test_document_rows_have_names_once() -> None:
     with pytest.raises(ValidationError, match="занято дважды: a"):
         DocumentEntry(paper="print", hand="print", rows=(Row(text="x", name="a"), Row(text="y", name="a")))
@@ -230,7 +286,20 @@ def test_nickname_that_is_not_turned_needs_no_portrait(tmp_path: Path) -> None:
 def test_document_view_carries_its_rows(tmp_path: Path) -> None:
     view, missing = view_of({"view": "document", "document": "ledger", "close": "owl"}, root=tmp_path)
     assert (view["paper"], view["hand"], view["close"], missing) == ("ledger", "jimmy", "owl", ())
-    assert view["rows"][1] == {"text": "The Owl", "right": "£5", "head": None, "scrawl": False, "name": "owl"}
+    assert view["rows"][1] == {
+        "text": "The Owl",
+        "right": "£5",
+        "head": None,
+        "scrawl": False,
+        "name": "owl",
+        "column": None,
+    }
+
+
+def test_notebook_view_carries_columns(tmp_path: Path) -> None:
+    view, _ = view_of(COLUMNS, {"at": "Who", "note": "ann-cold"}, root=tmp_path)
+    assert (view["paper"], [row["column"] for row in view["rows"]]) == ("notebook", [0, 0, 1, 1])
+    assert view["events"][0]["kind"] == "note" and view["events"][0]["value"] == "ann-cold"
 
 
 def test_plan_line_names_the_document_and_the_close_up() -> None:

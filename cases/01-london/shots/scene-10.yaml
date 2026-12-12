@@ -1,0 +1,160 @@
+# Сцена 10, «Two Columns». Улики возвращаются своими кадрами (US-2.5): горлышко, осколки, руки, стол, словарь, план
+# дома, прозвища. Два столбика — страница блокнота Киры (решение владельца, 12.12.2026). Картинки сцены рисуются на
+# этапе 6, пока в черновике карточки.
+
+- name: parlour
+  at: start
+  show: {view: picture, picture: parlour-all}
+
+- name: lydd-stands
+  at: "That's what I said"
+  show: {view: picture, picture: lydd-stands}
+
+- name: bottle
+  at: "Jimmy was killed with this bottle"
+  show: {view: inventory, full: neck}
+  cues:
+    - {at: "The seal on the neck is unbroken", circle: seal}
+  must: [сургуч на горлышке цел, обведён на словах о печати]
+
+- name: glass
+  at: "Whoever was holding it got soaked"
+  show: {view: inventory, full: glass}
+
+- name: columns
+  at: "So we are looking for two things"
+  show: {view: document, document: columns}
+  cues:
+    - {at: "Well, I do", note: stroud-cognac}
+    - {at: "And the inspector does", note: hale-cognac}
+    - {at: "Mr Cole, and", note: cole-cut}
+    - {at: {quote: "and the inspector", nth: 2}, note: hale-cut}
+  must: [заголовки Cognac и Cut с начала, имя пишется, когда его называют]
+  never: [красное]
+
+- name: no-scratch
+  at: "There isn't a scratch on you, Mr Stroud"
+  show: {view: picture, picture: hand-stroud, zoom: [1.0, 1.06]}
+  must: [перстни, ни царапины]
+
+- name: only-the-shop
+  at: "And you, Mr Cole, got the biggest hug"
+  show: {view: picture, picture: hand-ted, zoom: [1.0, 1.06]}
+  must: [старые порезы и свежий]
+
+- name: both
+  at: "Only one man has both"
+  show: {view: document, document: columns}
+  cues:
+    - {at: "Only one man has both", circle: hale-cognac}
+    - {at: {remark: "Two columns. One name is in each of them."}, circle: hale-cut}
+  must: [Inspector Hale в обоих столбцах, обведён красным в обоих]
+
+- name: spilled
+  at: "Stroud spilled it on me"
+  show: {view: picture, picture: hale-spilled}
+  never: [порез, кровь на платке]
+
+- name: sealed
+  at: {quote: "Out of what", nth: 1}
+  show: {view: picture, picture: stroud-sealed}
+
+- name: aside
+  at: "I give you my word"
+  show: {view: picture, picture: lazar-aside}
+
+- name: twice
+  at: "At eight, when you went up to Jimmy"
+  show: {view: house, dots: {hale: seat-hale}}
+  cues:
+    - {at: "So you went up twice", walk: hale-again}
+  must: [точка Хейла идёт из гостиной по лестнице к двери Джимми на словах о втором подъёме]
+  never: [другие точки, карточки]
+
+- name: glass-hand
+  at: "I asked you what happened to your hand"
+  show: {view: picture, picture: hand-hale, zoom: [1.0, 1.06]}
+  must: [платок на правой руке Хейла]
+  never: [кровь на платке, порез]
+
+- name: owes
+  at: "I owe him a hundred and fifty pounds"
+  show: {view: picture, picture: hale-owes}
+
+- name: dictionary
+  at: "The dictionary says that a copper is a coin"
+  show: {view: document, document: dictionary, close: copper}
+  must: [медь, монета, мелочь]
+
+- name: copper
+  at: "And which of us counts every penny"
+  show:
+    view: sheet
+    cards: [jimmy, hale, lydd, ted, constance, stroud]
+    nicknames: [bull, copper, veil, dahlia]
+    lines: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    notes: [cognac]
+    close: nicknames
+  cues:
+    - {at: {quote: "Mr Lydd", nth: 2}, turn: copper}
+  must: [The Copper переворачивается — на лице Лидд]
+  never: [чьё прозвище Dahlia]
+
+- name: flowers
+  at: "Mrs Dove. The inspector brings you flowers"
+  show: {view: picture, picture: dove-flowers}
+
+- name: dahlias
+  at: "Well, dahlias"
+  show: {view: picture, picture: dove-dahlias}
+
+- name: dahlia
+  at: {remark: "Silence. The clock."}
+  show:
+    view: sheet
+    cards: [jimmy, hale, lydd, ted, constance, stroud]
+    nicknames: [bull, copper, veil, dahlia]
+    turned: [copper]
+    lines: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    notes: [cognac]
+    close: nicknames
+  cues:
+    - {at: {remark: "The card marked \"Dahlia\" turns over."}, turn: dahlia}
+  must: [Dahlia переворачивается — на лице Хейл]
+
+- name: table
+  at: "There were three hundred pounds on that table"
+  show: {view: inventory, full: table}
+  cues:
+    - {at: "three hundred pounds", tick: money}
+    - {at: "would have taken her necklace", tick: box}
+    - {at: "All you took was the book", circle: book}
+
+- name: wife
+  at: "It was my wife who bred them"
+  show: {view: picture, picture: hale-wife}
+
+- name: shoulder
+  at: "He clapped me on the shoulder"
+  show: {view: picture, picture: stroud-shoulder}
+
+- name: ask
+  at: "I went up there to ask"
+  show: {view: picture, picture: jimmy}
+
+- name: knew
+  at: {remark: "A pause."}
+  show: {view: picture, picture: hale-knew}
+
+- name: neck
+  at: "He didn't remember picking up the bottle"
+  show: {view: inventory, full: neck}
+
+- name: coat
+  at: "And the book he gave to the man"
+  show: {view: picture, picture: coat-book}
+  must: [книга в кармане пальто]
+
+- name: thief
+  at: "And Lydd"
+  show: {view: picture, picture: hale-silent}

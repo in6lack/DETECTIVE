@@ -8,7 +8,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass, field
 from itertools import pairwise
 from pathlib import Path
-from typing import Annotated, Literal, Self
+from typing import Annotated, Any, Literal, Self
 
 from pydantic import BaseModel, Field, RootModel, model_validator
 
@@ -149,6 +149,12 @@ class Cue(Strict):
     def action(self) -> tuple[ActionKind, Value]:
         return next((kind, value) for kind, value in self._actions() if value is not None)
 
+    @property
+    def settled(self) -> dict[str, Any]:
+        """Событие так, как его задали, без полей по умолчанию: по нему считают отпечаток плана, и новое поле событий
+        не снимает отметки сверенных планов."""
+        return self.model_dump(mode="json", exclude_defaults=True)
+
     def _actions(self) -> Iterator[tuple[ActionKind, Value | None]]:
         yield from (("write", self.write), ("circle", self.circle), ("tick", self.tick), ("flash", self.flash))
         yield from (("pin", self.pin), ("note", self.note), ("thread", self.thread), ("snap", self.snap))
@@ -239,14 +245,15 @@ class SheetBook(Strict):
 
 
 class Row(Strict):
-    """Строка документа: текст, сумма у правого края, заглавное слово словаря — или неразборчиво зачёркнутая строка.
-    По name к строке привязывают события и крупный план."""
+    """Строка документа: текст, сумма у правого края, заглавное слово словаря или заголовок столбца — или неразборчиво
+    зачёркнутая строка. По name к строке привязывают события и крупный план; column — столбец страницы блокнота."""
 
     text: str | None = None
     right: str | None = None
     head: str | None = None
     scrawl: bool = False
     name: str | None = None
+    column: Literal[0, 1] | None = None
 
     @model_validator(mode="after")
     def _filled(self) -> Self:
@@ -256,9 +263,10 @@ class Row(Strict):
 
 
 class DocumentEntry(Strict):
-    """Документ: на какой бумаге, чьей рукой и что в нём."""
+    """Документ: на какой бумаге, чьей рукой и что в нём. Блокнот — страница в два столбца: у каждой строки свой
+    столбец, заголовок столбца — head; строки блокнота дописывают по ходу плана (note)."""
 
-    paper: Literal["ledger", "print"]  # книга-разворот в линейку; страница печатной книги
+    paper: Literal["ledger", "print", "notebook"]  # книга-разворот в линейку; страница печатной книги; блокнот
     hand: Hand
     heading: str | None = None
     rows: Annotated[tuple[Row, ...], Field(min_length=1)]
@@ -268,6 +276,10 @@ class DocumentEntry(Strict):
         names = [row.name for row in self.rows if row.name is not None]
         if twice := sorted({name for name in names if names.count(name) > 1}):
             raise ValueError(f"имя строки занято дважды: {', '.join(twice)}")
+        if self.paper != "notebook" and any(row.column is not None for row in self.rows):
+            raise ValueError("столбцы — только в блокноте")
+        if self.paper == "notebook" and any(row.column is None or row.scrawl or row.right for row in self.rows):
+            raise ValueError("в блокноте у каждой строки столбец, а сумм и зачёркнутого нет")
         return self
 
     def row(self, name: str) -> Row | None:

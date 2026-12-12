@@ -93,11 +93,12 @@ export interface DocumentRow {
   head: string | null;
   scrawl: boolean;
   name: string | null;
+  column: 0 | 1 | null; // столбец страницы блокнота
 }
 
 export interface DocumentView extends View {
   kind: 'document';
-  paper: 'ledger' | 'print';
+  paper: 'ledger' | 'print' | 'notebook';
   hand: 'kira' | 'jimmy' | 'hale' | 'typed' | 'print';
   heading: string | null;
   rows: DocumentRow[];

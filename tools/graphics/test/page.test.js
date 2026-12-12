@@ -1,12 +1,14 @@
 // Расчёты страницы: наезд, вспышка, строки описи. Сами рисунки смотрят глазами.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { eye } from '../page/evidence/evidence.js';
+import { eye, macro, shapesSource } from '../page/evidence/evidence.js';
+import { SHAPES } from '../page/evidence/shapes.js';
+import catalogue from '../page/evidence/catalogue.json' with { type: 'json' };
 import { MOST_FACES, ovals } from '../page/drawing.js';
 import { aim } from '../page/camera.js';
 import { fit, passed, random } from '../page/kit.js';
 import { wrap } from '../page/views/card.js';
-import { LEDGER_PAGE, ledgerRows } from '../page/views/document.js';
+import { LEDGER_PAGE, NOTEBOOK, ledgerRows, placeColumns } from '../page/views/document.js';
 import { current, layout, strokes } from '../page/views/inventory.js';
 import { darkness, framing, light } from '../page/views/picture.js';
 import { CARD } from '../page/cards.js';
@@ -256,4 +258,31 @@ test('окно обводит дыру каждой полосы, что в не
   assert.deepEqual([0, 2, 4].map((j) => stagger(1, j, 5)), [1, 1, 1]);
   assert.ok(stagger(0.3, 0, 5) > stagger(0.3, 4, 5));
   assert.equal(stagger(0.5, 0, 1), 0.5);
+});
+
+test('шейдер зовёт только улики из каталога, и у каждой улики своя программа', () => {
+  const names = Object.keys(catalogue);
+  const known = new Set(names.map(macro));
+  const called = new Set(SHAPES.match(/ITEM_[A-Z_]+/g));
+  assert.deepEqual([...called].filter((name) => !known.has(name)), []);
+  assert.equal(known.size, names.length, 'два имени улик дают одно имя в шейдере');
+  names.forEach((name, i) => assert.match(shapesSource(name), new RegExp(`const int item = ${i};`)));
+  assert.throws(() => shapesSource('nobody'), /nobody/);
+});
+
+test('в блокноте заголовок каждого столбца наверху, строки под ним по порядку и в своём столбце', () => {
+  /** @param {string} text @param {0 | 1} column @param {boolean} head */
+  const row = (text, column, head = false) => ({ text: head ? null : text, head: head ? text : null, right: null, scrawl: false, name: text, column });
+  const rows = [row('Cognac', 0, true), row('Stroud', 0), row('Cut', 1, true), row('Hale', 0), row('Cole', 1)];
+  const placed = placeColumns({ rows, smallest: 36 }, (text, size) => text.length * size * 0.5);
+  const at = Object.fromEntries(placed.map((p) => [p.row.name, p.box]));
+  assert.equal(at.Cognac.y, at.Cut.y);
+  assert.ok(at.Cognac.y < at.Stroud.y && at.Stroud.y < at.Hale.y);
+  assert.equal(at.Cole.y, at.Stroud.y);
+  const divider = (NOTEBOOK.left[0] + NOTEBOOK.room + NOTEBOOK.left[1]) / 2 - 20;
+  for (const p of placed) {
+    const [left, right] = [p.box.x, p.box.x + p.box.width];
+    assert.ok(p.row.column === 0 ? right < divider : left > divider, `${p.row.name} залез за черту`);
+    assert.ok(p.box.y + p.box.height < NOTEBOOK.bottom + NOTEBOOK.size);
+  }
 });

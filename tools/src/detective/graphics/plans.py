@@ -34,7 +34,7 @@ ALLOWED: dict[str, tuple[ActionKind, ...]] = {
     "picture": ("flash",),
     "inventory": ("write", "circle", "tick"),
     "sheet": ("pin", "write", "note", "thread", "snap", "turn", "circle", "clock"),
-    "document": ("circle", "tick"),
+    "document": ("circle", "tick", "note"),
     "house": ("pin", "walk", "circle"),
     "hours": ("circle",),
 }
@@ -419,10 +419,23 @@ def _document_references(show: Document, cues: tuple[Cue, ...], board: Storyboar
         yield f"нет документа {show.document} в documents.yaml"
         return
     entry = board.documents[show.document]
-    rows = [show.close, *(cue.circle or cue.tick for cue in cues)]
-    for name in rows:
-        if name is not None and entry.row(name) is None:
-            yield f"в документе {show.document} нет строки {name}"
+    rows = [show.close, *(cue.circle or cue.tick or cue.note for cue in cues)]
+    if unknown := sorted({name for name in rows if name is not None and entry.row(name) is None}):
+        yield f"в документе {show.document} нет строки {', '.join(unknown)}"
+        return
+    written = {cue.note for cue in cues if cue.note is not None}
+    if written and entry.paper != "notebook":
+        yield f"в документе {show.document} не пишут: строки дописывают только в блокноте"
+        return
+    done: set[str] = set()
+    for cue in cues:
+        if cue.note is not None:
+            if cue.note in done:
+                yield f"строку {cue.note} пишут не один раз"
+            done.add(cue.note)
+        for name in (cue.circle, cue.tick):
+            if name in written and name not in done:
+                yield f"обвести {name} нельзя: её ещё не написали"
 
 
 def _house_references(show: House, cues: tuple[Cue, ...], board: Storyboard) -> Iterator[str]:

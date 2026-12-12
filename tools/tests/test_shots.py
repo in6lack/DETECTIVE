@@ -16,6 +16,7 @@ from detective.graphics.look import Look
 from detective.graphics.plans import Plan, place
 from detective.graphics.storyboard import (
     Board,
+    Cue,
     EvidenceEntry,
     EvidenceSpot,
     InventoryLine,
@@ -219,6 +220,14 @@ def test_plans_out_of_order_repeated_or_too_short_are_refused() -> None:
     assert "план 1.2 b: начинается на 0:04.5 — позже, чем следующий за ним на 0:01.5" in later
     assert "короче 1 с" in refusal(shot("a", "start"), shot("b", "dark"), shot("c", "dark"))
     assert "такое имя" in refusal(shot("a", "start"), shot("a", "Nobody came"))
+
+
+def test_event_is_settled_by_what_is_set() -> None:
+    """Отпечаток плана берёт событие так, как его задали: новое поле событий не снимает отметки сверенных планов."""
+    cue = Cue.model_validate({"at": "It was", "circle": "door"})
+    assert cue.settled == {"at": {"quote": "It was"}, "circle": "door"}
+    nth = Cue.model_validate({"at": {"quote": "It was", "nth": 2}, "circle": "door"})
+    assert nth.settled == {"at": {"quote": "It was", "nth": 2}, "circle": "door"}
 
 
 def test_event_outside_its_plan_or_out_of_order_is_refused() -> None:

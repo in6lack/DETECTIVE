@@ -19,12 +19,27 @@ const HEAD = `#version 300 es
 precision highp float;
 out vec4 o;
 const vec2 R = vec2(${W}., ${H}.);
-${NAMES.map((name, i) => `#define ITEM_${name.toUpperCase()} ${i}`).join('\n')}
+${NAMES.map((name, i) => `#define ${macro(name)} ${i}`).join('\n')}
 ${NOISE}`;
 
-/** @typedef {{ canvas: HTMLCanvasElement, gl: WebGL2RenderingContext, shapes: Program, pen: Program, target: WebGLFramebuffer }} Studio */
+/** @typedef {{ canvas: HTMLCanvasElement, gl: WebGL2RenderingContext, shapes: Map<string, Program>, pen: Program, target: WebGLFramebuffer }} Studio */
 /** @type {Studio | undefined} */
 let studio;
+
+/** Имя улики в шейдере: glass — ITEM_GLASS. @param {string} name */
+export function macro(name) {
+  return `ITEM_${name.toUpperCase().replaceAll('-', '_')}`;
+}
+
+/**
+ * Шейдер геометрии одной улики: её номер — константа.
+ * @param {string} name
+ */
+export function shapesSource(name) {
+  const index = NAMES.indexOf(name);
+  if (index < 0) throw new Error(`улики ${name} нет в каталоге`);
+  return `${HEAD}\nconst int item = ${index};\n${SHAPES}`;
+}
 
 /** Места на рисунке улики, которые можно обвести и отметить. @param {string} name */
 export function spotsOf(name) {
@@ -43,13 +58,13 @@ export function loadEvidence() {
  */
 export function drawEvidence(name, { reveal, turn, rx, ry, seed }) {
   if (!studio) throw new Error('улики не подготовлены');
-  const { canvas, gl, shapes, pen, target } = studio;
+  const { canvas, gl, pen, target } = studio;
   const view = CATALOGUE[name];
+  const shapes = shapesOf(studio, name);
   gl.viewport(0, 0, W, H);
 
   gl.bindFramebuffer(gl.FRAMEBUFFER, target);
   shapes.use();
-  gl.uniform1i(shapes.at('item'), NAMES.indexOf(name));
   gl.uniform3f(shapes.at('from'), ...eye(view, turn));
   gl.uniform3f(shapes.at('to'), ...view.to);
   gl.uniform1f(shapes.at('lens'), view.lens);
@@ -81,11 +96,25 @@ export function eye({ from, to }, turn) {
   return [to[0] + dx * c + dz * s, to[1] + dy, to[2] + dz * c - dx * s];
 }
 
+/**
+ * Программа геометрии одной улики: собирается, когда улику рисуют впервые.
+ * @param {Studio} studio
+ * @param {string} name
+ */
+function shapesOf(studio, name) {
+  let program = studio.shapes.get(name);
+  if (!program) {
+    program = makeProgram(studio.gl, shapesSource(name));
+    studio.shapes.set(name, program);
+  }
+  return program;
+}
+
 /** @returns {Studio} */
 function makeStudio() {
   const canvas = makeCanvas(W, H);
   const gl = openGl(canvas);
-  const shapes = makeProgram(gl, HEAD + SHAPES);
+  const shapes = new Map();
   const pen = makeProgram(gl, HEAD + PEN);
   const surface = makeTexture(gl, 0, null);
   const target = gl.createFramebuffer();
