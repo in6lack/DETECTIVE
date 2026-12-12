@@ -26,17 +26,26 @@ gramophone:
     the room.
   take: 1
 stairs-empty:
-  about: Пустая тёмная лестница, наверху — полоска света.
+  about: "Пустая тёмная лестница, как в плане 1.5: один прямой пролёт, стена слева, перила справа, наверху глухая дверь."
   draw: >-
-    Scene: {stairs}, at night, seen from the bottom looking up. The stairs are empty, nobody there. At the top, far
-    above, a thin line of light under a closed door; everything else is sinking into black.
-  take: 2
+    Scene: {stairs}, at night, seen from the bottom looking up: one single straight flight of steps, a bare wall on
+    the left, the banister on the right, no other stairs going up or down. At the very top a plain solid closed wooden
+    door with no window and no light. The stairs are empty, nobody there; everything is sinking into black.
+  take: 6
+stairs-after:
+  about: "Та же лестница после крика: пусто, дверь наверху распахнута, оттуда свет."
+  draw: >-
+    Scene: {stairs}, at night, seen from the bottom looking up: one single straight flight of steps, a bare wall on
+    the left, the banister on the right, no other stairs going up or down. At the very top the plain wooden door
+    stands wide open and warm light pours out of it down the empty steps. Nobody on the stairs, nobody in the doorway.
+  take: 7
 stairs-run:
-  about: "По лестнице бегут вверх: тёмные фигуры со спины, тени на стене."
+  about: "По той же лестнице, что в плане 1.4, бегут вверх: тёмные фигуры со спины, теней на стене нет."
   draw: >-
-    Scene: {stairs}, at night, seen from the bottom looking up. Several people run up the stairs in panic, seen
-    from behind as blurred solid black silhouettes, no faces; a light from below throws their huge long shadows on the wall.
-  take: 2
+    Scene: {stairs}, at night, seen from the bottom looking up: one single straight flight of steps, the banister on
+    the right, a closed door at the very top. Several people run up this one flight in panic, seen from behind as
+    blurred solid black silhouettes, no faces, all of them on the same steps. Dim flat light, no shadows on the walls.
+  take: 8
   faces: none
 hale-doorway:
   about: Хейл на пороге тёмной комнаты загораживает вход.
@@ -118,10 +127,11 @@ stroud-opens:
   about: Ночь, туман. Страуд распахивает входную дверь, за ним — светлая прихожая; мы смотрим с улицы.
   draw: >-
     Scene: a foggy street doorstep at night, seen from outside. The front door of an old house is flung wide open,
-    and {stroud} fills the doorway, one hand on the door, as if he owned the place; the bright warm entrance hall is
-    behind him, so he is mostly a dark shape with light round the edges. Fog curls over the steps. Nobody else.
-  take: 1
-  faces: [{at: [0.478, 0.24], size: [0.025, 0.058]}]
+    and {stroud} fills the doorway as if he owned the place, one hand gripping the round doorknob, the whole hand in
+    front of the door, five fingers; the bright warm entrance hall is behind him, so he is mostly a dark shape with
+    light round the edges. Fog curls over the steps. Nobody else.
+  take: 3
+  faces: [{at: [0.451, 0.221], size: [0.024, 0.052]}]
 stroud-hug:
   about: Страуд раскидывает руки, чтобы обнять Лазара; мы — на месте Лазара.
   draw: >-
@@ -161,10 +171,8 @@ lazar-doorway:
 kira-camera:
   about: Кира с камерой в тёмной комнате.
   draw: >-
-    Scene: {room}. One single person only: {kira}, a press photographer, waist up, facing left. She holds at chest
-    height with both hands a big 1920s Speed Graphic press camera: a large square black box with a long leather
-    accordion bellows sticking out in front and a tiny lens at the end; on the side of the camera box a round silver
-    bowl-shaped flash reflector with a bulb, not lit. No lamp, no beam of light. Nothing else.
+    Scene: {room}. One single person only: {kira}, a press photographer, waist up, facing left. She holds {camera} at
+    chest height with both hands; the flash is not lit. No lamp, no beam of light. Nothing else.
   take: 1
   faces: [{at: [0.625, 0.326], size: [0.044, 0.097]}]
 kira-writes:
@@ -188,8 +196,8 @@ body:
 kira-ceiling:
   about: Кира навела камеру на потолок комнаты.
   draw: >-
-    Scene: {room}, seen from a low angle near the floor. One single person only: {kira}, a press photographer, tilts her head
-    back and points a big black 1920s bellows press camera with a round silver flash reflector straight up at the ceiling. The low dark
-    ceiling fills the top of the picture. Nothing else.
-  take: 1
-  faces: [{at: [0.664, 0.381], size: [0.036, 0.062]}]
+    Scene: {room}, seen from a low angle near the floor; no stairs and no ladder in the room. One single person only:
+    {kira}, a press photographer, tilts her head back and holds {camera} pointed straight up at the ceiling; the flash
+    is not lit. The low dark ceiling fills the top of the picture. Nothing else.
+  take: 9
+  faces: [{at: [0.674, 0.41], size: [0.032, 0.075]}]

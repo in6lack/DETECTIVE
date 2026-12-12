@@ -10,6 +10,7 @@ import pytest
 
 from detective.config import Config, PictureConfig, load
 from detective.errors import DetectiveError
+from detective.files import digest
 from detective.graphics.generator import StableDiffusion
 from detective.graphics.look import Look, load_look
 from detective.graphics.storyboard import load_storyboard
@@ -42,11 +43,21 @@ def size(file: Path) -> tuple[int, ...]:
 # ------------------------------------------------------------------------------------------------ приметы
 
 
-LOOK = Look(style="Ink\n  wash.", people={"lazar": "a tall detective"}, places={"attic": "an attic"})
+LOOK = Look(
+    style="Ink\n  wash.",
+    people={"lazar": "a tall detective"},
+    places={"attic": "an attic"},
+    things={"camera": "a camera"},
+)
 
 
 def test_description_is_the_style_and_the_scene_with_the_look_of_everyone_in_it() -> None:
     assert LOOK.prompt("{lazar} in\n{attic}.") == "Ink wash. a tall detective in an attic."
+
+
+def test_thing_is_described_but_is_not_somebody_on_the_picture() -> None:
+    assert LOOK.prompt("{lazar} holds {camera}") == "Ink wash. a tall detective holds a camera"
+    assert LOOK.people_on("{lazar} holds {camera}") == ["lazar"]
 
 
 def test_unknown_name_is_refused() -> None:
@@ -55,18 +66,27 @@ def test_unknown_name_is_refused() -> None:
 
 
 def test_look_of_the_case_joins_that_of_the_series(tmp_path: Path) -> None:
-    write(tmp_path / "series/look.yaml", "{style: Ink., people: {lazar: a detective}}")
+    write(tmp_path / "series/look.yaml", "{style: Ink., people: {lazar: a detective}, things: {camera: a camera}}")
     assert load_look(tmp_path / "series", tmp_path / "case").people == {"lazar": "a detective"}
-    write(tmp_path / "case/look.yaml", "{people: {hale: an inspector}, places: {hall: a hall}}")
+    write(tmp_path / "case/look.yaml", "{people: {hale: an inspector}, places: {hall: a hall}, things: {book: a book}}")
     look = load_look(tmp_path / "series", tmp_path / "case")
     assert (look.people, look.places) == ({"lazar": "a detective", "hale": "an inspector"}, {"hall": "a hall"})
+    assert look.things == {"camera": "a camera", "book": "a book"}
 
 
-@pytest.mark.parametrize("own", ["{people: {lazar: a butler}}", "{places: {lazar: a street}}"])
+@pytest.mark.parametrize(
+    "own",
+    [
+        "{people: {lazar: a butler}}",
+        "{places: {lazar: a street}}",
+        "{things: {lazar: a hat}}",
+        "{places: {camera: a shop}}",
+    ],
+)
 def test_look_given_twice_is_refused(tmp_path: Path, own: str) -> None:
-    write(tmp_path / "series/look.yaml", "{style: Ink., people: {lazar: a detective}}")
+    write(tmp_path / "series/look.yaml", "{style: Ink., people: {lazar: a detective}, things: {camera: a camera}}")
     write(tmp_path / "case/look.yaml", own)
-    with pytest.raises(DetectiveError, match="заданы дважды: lazar"):
+    with pytest.raises(DetectiveError, match=r"заданы дважды: (lazar|camera)$"):
         load_look(tmp_path / "series", tmp_path / "case")
 
 
@@ -89,9 +109,9 @@ def test_takes_are_drawn_and_put_on_a_sheet_and_the_old_ones_stay(film: Film) ->
 
     assert sorted(file.name for file in folder(film).glob("*.png")) == ["1.png", "2.png", "3.png"]
     assert (folder(film) / "1.png").read_bytes() == first
-    tile = CONFIG.sheet.width
-    assert sheet_of_one == (tile, tile // 2)  # подставная картинка вдвое шире своей высоты
-    assert size(sheet) == (2 * tile, tile)
+    tile, cell = CONFIG.sheet.width, CONFIG.sheet.width * CONFIG.height // CONFIG.width // 2 * 2
+    assert sheet_of_one == (tile, cell)  # клетка — в пропорциях дубля, хоть подставная картинка и уже
+    assert size(sheet) == (2 * tile, 2 * cell)  # три дубля — два ряда
 
 
 def test_number_of_takes_is_taken_from_the_settings(film: Film) -> None:
@@ -139,6 +159,64 @@ def test_busy_videocard_is_refused(film: Film) -> None:
     with exclusive(film.root / GPU_LOCK, "занято"), pytest.raises(DetectiveError, match="видеокарта занята"):
         film.graphics.picture("room", 1)
     assert film.generator.asked == []
+
+
+# --------------------------------------------------------------------------------------- дубль со стороны
+
+
+def image(file: Path, width: int, height: int) -> Path:
+    """Картинка со стороны: так её отдаёт ChatGPT — PNG своего размера."""
+    file.parent.mkdir(parents=True, exist_ok=True)
+    source = f"color=c=gray:s={width}x{height}"
+    subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", source, "-frames:v", "1", str(file)], check=True)
+    return file
+
+
+def test_take_from_outside_is_the_next_take_of_the_same_size_with_a_record_where_it_is_from(film: Film) -> None:
+    film.graphics.picture("room", 1)
+    source = image(folder(film) / "gpt-1.png", 1672, 942)
+    sheet = film.graphics.bring("room", Path("gpt-1.png"), "ChatGPT по образцу kira-camera/1")
+
+    assert size(folder(film) / "2.png") == (CONFIG.width, CONFIG.height)
+    record = json.loads((folder(film) / "2.json").read_text(encoding="utf-8"))
+    assert record["from"] == "gpt-1.png"
+    assert record["sha256"] == digest(source)
+    assert (record["width"], record["height"], record["note"]) == (1672, 942, "ChatGPT по образцу kira-camera/1")
+    assert source.is_file()
+    assert len(film.generator.asked) == 1
+    assert size(sheet) == (2 * CONFIG.sheet.width, CONFIG.sheet.width * CONFIG.height // CONFIG.width // 2 * 2)
+
+
+def test_take_from_outside_may_come_by_a_full_path_and_needs_no_description(film: Film, tmp_path: Path) -> None:
+    source = image(tmp_path / "elsewhere/stairs.png", 1666, 944)
+    film.graphics.bring("hall", source, "")
+    assert size(film.root / "out/c/pictures/hall/1.png") == (CONFIG.width, CONFIG.height)
+
+
+@pytest.mark.parametrize(
+    ("name", "make", "complaint"),
+    [
+        ("lost.png", None, "нет файла"),
+        ("note.png", "text", "note.png — не картинка"),
+        ("square.png", (1024, 1024), "обрезка срезала бы 43% кадра"),
+    ],
+)
+def test_take_from_outside_that_does_not_fit_is_refused_and_leaves_nothing(
+    film: Film, name: str, make: str | tuple[int, int] | None, complaint: str
+) -> None:
+    folder(film).mkdir(parents=True)
+    if make == "text":
+        write(folder(film) / name, "not a picture")
+    elif isinstance(make, tuple):
+        image(folder(film) / name, *make)
+    with pytest.raises(DetectiveError, match=complaint):
+        film.graphics.bring("room", Path(name), "")
+    assert not any(file.stem.isdigit() or file.name.startswith(".") for file in folder(film).iterdir())
+
+
+def test_take_from_outside_for_an_unknown_picture_is_refused(film: Film) -> None:
+    with pytest.raises(DetectiveError, match="нет картинки attic"):
+        film.graphics.bring("attic", Path("gpt-1.png"), "")
 
 
 # ---------------------------------------------------------------------------------------------- генератор

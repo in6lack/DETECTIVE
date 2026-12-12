@@ -27,6 +27,7 @@ from detective.voicing.timeline import timeline
 SCRIPT = "SCRIPT-EN.md"
 CONFIG = Path("tools/config.yaml")
 EPISODE = "episode.mp3"
+LOSSLESS = "episode.flac"  # та же серия без потерь: из неё звук чистовика, чтобы видео не сжимало его второй раз
 TIMELINE = "timeline.json"
 BUILD = "build"  # в файле времени — из чего собрана серия
 HEARD = "heard"  # папка услышанного
@@ -128,8 +129,8 @@ class Studio:
     def episode(self) -> dict[str, Any]:
         """Файл времени серии. Отказ, если он или звук — не от нынешних сценария, голосов, настроек и дублей: время
         и звук разошлись бы."""
-        file, audio = self.out / TIMELINE, self.out / EPISODE
-        if not file.is_file() or not audio.is_file():
+        file = self.out / TIMELINE
+        if not all(path.is_file() for path in (file, self.out / EPISODE, self.out / LOSSLESS)):
             raise DetectiveError("серия не собрана: сначала voice")
         told: dict[str, Any] = json.loads(file.read_text(encoding="utf-8"))
         if told.get(BUILD) != self._build():
@@ -188,6 +189,7 @@ class Studio:
         pcm, starts = self._montage.episode(sounds)
         rate = self._audio.rate
         self._audio.write(self.out / EPISODE, pcm)
+        self._audio.write(self.out / LOSSLESS, pcm)
         told = timeline(EPISODE, len(pcm) / rate, self.scenes, sounds, starts, rate) | {BUILD: self._build()}
         write(self.out / TIMELINE, json.dumps(told, ensure_ascii=False, indent=1).encode())
         return starts
@@ -209,7 +211,11 @@ class Studio:
                 for turns in (self._turns(f) for scene in self.scenes for f in self._fragments(scene))
             ],
         }
-        return {"source": fingerprint(source), "audio": digest(self.out / EPISODE)}
+        return {
+            "source": fingerprint(source),
+            "audio": digest(self.out / EPISODE),
+            "lossless": digest(self.out / LOSSLESS),
+        }
 
     def _report(self, scene: Scene, sound: SceneSound) -> None:
         length = clock(len(sound.pcm) / self._audio.rate)

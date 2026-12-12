@@ -64,6 +64,20 @@ graphics:
     label_font: DejaVu Sans
     label_px: 24               # номер плана на кадре
     timeout_s: 600
+  film:                        # чистовик
+    quality: 0.97              # сжатие кадра по дороге от Chrome к ffmpeg, как в пробе
+    preset: medium
+    crf: 17                    # как в пробе; каждый план сжимается один раз, склейка его не пережимает
+    audio_bitrate: 192k        # AAC; YouTube пережимает сам и для моно советует от 128k
+    audio_rate: 48000
+    loudness:                  # для YouTube (КУ-4): компрессор, усиление до цели по замеру, ограничитель пиков
+      target_lufs: -14
+      tolerance_lu: 1
+      # Пик записи на 24 дБ выше её громкости: громкие реплики громки по делу. Без компрессора ограничитель срезал бы
+      # 2,7 дБ, с этим — 0,4 дБ (сцена 4, 12.12.2026).
+      compressor: {threshold_db: -26, ratio: 3, attack_ms: 2, release_ms: 120, knee_db: 6}
+      limiter: {ceiling_db: -2, attack_ms: 2, release_ms: 60, rate: 192000}  # rate — пики между отсчётами тоже
+    timeout_s: 1800            # склейка и громкость серии
   chrome:                      # рисует Chrome на Windows: в WSL видеокарты нет
     program: /mnt/c/Program Files/Google/Chrome/Application/chrome.exe
     port: 9377
@@ -94,4 +108,5 @@ graphics:
     cfg_scale: 1.0
     timeout_s: 600             # дубль рисуется около 40 с
     takes: 3                   # сколько дублей за раз
+    outside_crop: 0.03         # дубль со стороны (--from) обрезается до width×height, но не больше этой доли кадра
     sheet: {columns: 2, width: 960, label_px: 48}  # лист дублей: width — ширина одного

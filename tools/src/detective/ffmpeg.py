@@ -6,12 +6,23 @@ import subprocess
 
 from detective.errors import DetectiveError
 
+COMPLAINT_LINES = 5  # столько последних строк отчёта ffmpeg показать в отказе
+
 
 def ffmpeg(args: list[str], timeout_s: float, data: bytes | None = None) -> bytes:
     """Что ffmpeg вывел; data — что подать ему на вход."""
+    return _run(["-v", "error", *args], timeout_s, data).stdout
+
+
+def report(args: list[str], timeout_s: float) -> str:
+    """Что ffmpeg рассказал о работе: так отчитываются фильтры, например loudnorm."""
+    return _run(["-hide_banner", "-nostats", "-v", "info", *args], timeout_s, None).stderr.decode("utf-8", "replace")
+
+
+def _run(args: list[str], timeout_s: float, data: bytes | None) -> subprocess.CompletedProcess[bytes]:
     try:
-        done = subprocess.run(
-            ["ffmpeg", "-v", "error", *args],
+        return subprocess.run(
+            ["ffmpeg", *args],
             input=data,
             # Без данных ввод закрыт: запущенный из терминала, ffmpeg ловил бы клавиши.
             stdin=subprocess.DEVNULL if data is None else None,
@@ -24,5 +35,5 @@ def ffmpeg(args: list[str], timeout_s: float, data: bytes | None = None) -> byte
     except subprocess.TimeoutExpired as exc:
         raise DetectiveError(f"ffmpeg не уложился в {timeout_s:g} с") from exc
     except subprocess.CalledProcessError as exc:
-        raise DetectiveError(f"ffmpeg: {exc.stderr.decode('utf-8', 'replace').strip()}") from exc
-    return done.stdout
+        told = exc.stderr.decode("utf-8", "replace").strip().splitlines()
+        raise DetectiveError(f"ffmpeg: {chr(10).join(told[-COMPLAINT_LINES:])}") from exc

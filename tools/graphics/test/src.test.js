@@ -4,6 +4,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
+import { execFileSync } from 'node:child_process';
+import { openClip } from '../src/clip.js';
 import { fromDataUrl, isSoftware, pending, save } from '../src/jobs.js';
 import { resolve } from '../src/server.js';
 
@@ -20,23 +22,76 @@ test('готовые кадры второй раз не рисуются', () =
   /** @type {Job} */
   const job = {
     frame: FRAME,
+    encode: [],
     shots: [
-      { label: '1.1', view: VIEW, stills: [{ frame: 0, file: 'a/0.jpg' }] },
-      { label: '1.2', view: VIEW, stills: [{ frame: 0, file: 'a/0.jpg' }, { frame: 9, file: 'a/9.jpg' }] },
+      { label: '1.1', view: VIEW, stills: [{ frame: 0, file: 'a/0.jpg' }], clip: null },
+      { label: '1.2', view: VIEW, stills: [{ frame: 0, file: 'a/0.jpg' }, { frame: 9, file: 'a/9.jpg' }], clip: null },
     ],
   };
-  assert.deepEqual(pending(job, root), [{ label: '1.2', view: VIEW, stills: [{ frame: 9, file: 'a/9.jpg' }] }]);
+  assert.deepEqual(pending(job, root), [
+    { label: '1.2', view: VIEW, stills: [{ frame: 9, file: 'a/9.jpg' }], clip: null },
+  ]);
 });
 
 test('оборванный кадр готовым не считается', () => {
   const root = temporary();
   fs.writeFileSync(path.join(root, '.0.jpg.7.tmp'), 'half'); // запись оборвалась до переименования
   /** @type {Job} */
-  const job = { frame: FRAME, shots: [{ label: '1.1', view: VIEW, stills: [{ frame: 0, file: '0.jpg' }] }] };
+  const job = {
+    frame: FRAME,
+    encode: [],
+    shots: [{ label: '1.1', view: VIEW, stills: [{ frame: 0, file: '0.jpg' }], clip: null }],
+  };
   assert.equal(pending(job, root).length, 1);
 
   save(path.join(root, '0.jpg'), Buffer.from('whole'));
   assert.equal(pending(job, root).length, 0);
+});
+
+test('готовый ролик второй раз не рисуется', () => {
+  const root = temporary();
+  save(path.join(root, 'a/clip-1.mp4'), Buffer.from('mp4'));
+  /** @type {Job} */
+  const job = {
+    frame: FRAME,
+    encode: [],
+    shots: [
+      { label: '1.1', view: VIEW, stills: [], clip: 'a/clip-1.mp4' },
+      { label: '1.2', view: VIEW, stills: [], clip: 'b/clip-1.mp4' },
+    ],
+  };
+  assert.deepEqual(
+    pending(job, root).map((shot) => shot.label),
+    ['1.2'],
+  );
+});
+
+/** Кадр JPEG ровного цвета. */
+const still = () =>
+  execFileSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'color=c=gray:s=64x36', '-frames:v', '1', '-f', 'mjpeg', '-']);
+const ENCODE = ['-c:v', 'libx264', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p'];
+
+test('ролик получает все кадры плана и появляется, только когда записан', async () => {
+  const file = path.join(temporary(), 'a', 'clip.mp4');
+  const clip = openClip(file, 30, ENCODE);
+  for (let i = 0; i < 7; i++) await clip.write(still());
+  assert.equal(fs.existsSync(file), false);
+  await clip.finish();
+  const told = execFileSync('ffprobe', ['-v', 'error', '-count_frames', '-show_entries', 'stream=nb_read_frames',
+    '-of', 'csv=p=0', file]);
+  assert.equal(told.toString().trim(), '7');
+});
+
+test('оборванный и отвергнутый ролики не оставляют файлов', async () => {
+  const folder = temporary();
+  const broken = openClip(path.join(folder, 'broken.mp4'), 30, ENCODE);
+  await broken.write(still());
+  await broken.abort();
+
+  const refused = openClip(path.join(folder, 'refused.mp4'), 30, ['-c:v', 'no-such-codec']);
+  await refused.write(still());
+  await assert.rejects(refused.finish(), /ffmpeg: .*no-such-codec/);
+  assert.deepEqual(fs.readdirSync(folder), []);
 });
 
 test('кадр берётся из ответа страницы, а без кадра — отказ', () => {

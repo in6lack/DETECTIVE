@@ -5,15 +5,30 @@ import path from 'node:path';
 /** @import { Job, Shot } from '../page/types.js' */
 
 /**
- * Что осталось нарисовать: готовые кадры пропускаются.
+ * Что осталось нарисовать: готовые кадры и ролики пропускаются.
  * @param {Job} job
  * @param {string} root
  * @returns {Shot[]}
  */
 export function pending(job, root) {
+  /** @param {string} file */
+  const missing = (file) => !fs.existsSync(path.join(root, file));
   return job.shots
-    .map((shot) => ({ ...shot, stills: shot.stills.filter((still) => !fs.existsSync(path.join(root, still.file))) }))
-    .filter((shot) => shot.stills.length > 0);
+    .map((shot) => ({
+      ...shot,
+      stills: shot.stills.filter((still) => missing(still.file)),
+      clip: shot.clip !== null && missing(shot.clip) ? shot.clip : null,
+    }))
+    .filter((shot) => shot.stills.length > 0 || shot.clip !== null);
+}
+
+/**
+ * Где пишется файл, пока он не готов.
+ * @param {string} file
+ */
+export function temporary(file) {
+  const { dir, name, ext } = path.parse(file);
+  return path.join(dir, `.${name}.${process.pid}.tmp${ext}`);
 }
 
 /**
@@ -23,7 +38,7 @@ export function pending(job, root) {
  */
 export function save(file, data) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  const tmp = path.join(path.dirname(file), `.${path.basename(file)}.${process.pid}.tmp`);
+  const tmp = temporary(file);
   fs.writeFileSync(tmp, data);
   fs.renameSync(tmp, file);
 }

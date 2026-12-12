@@ -1,4 +1,4 @@
-"""Картинка дела: проверка раскадровки, иллюстрации, черновик и сверка планов."""
+"""Картинка дела: проверка раскадровки, иллюстрации, черновик, сверка планов и чистовик."""
 
 from __future__ import annotations
 
@@ -11,21 +11,23 @@ from pathlib import Path
 from detective.config import GraphicsConfig, PictureConfig
 from detective.errors import DetectiveError
 from detective.files import write
+from detective.graphics import video
 from detective.graphics.acceptance import Acceptance
 from detective.graphics.draft import assemble, reel
 from detective.graphics.episode import read_episode, stamp
 from detective.graphics.gallery import Gallery
 from detective.graphics.generator import Generator
-from detective.graphics.jobs import Artist, Drawing
+from detective.graphics.jobs import CLIP, Artist, Drawing
 from detective.graphics.plans import Plan, ScenePlans, heard, place
 from detective.graphics.renderer import Renderer
-from detective.graphics.storyboard import Inventory, Picture, load_storyboard
+from detective.graphics.storyboard import Inventory, Picture, Storyboard, load_storyboard
 from detective.lock import exclusive
-from detective.voicing.studio import EPISODE, Say, Studio
+from detective.voicing.studio import EPISODE, LOSSLESS, Say, Studio, clock
 
 GPU_LOCK = Path("out/.gpu.lock")  # видеокарта одна на все дела
 GPU_BUSY = "видеокарта занята другой работой канала"
 PREVIEW_CHARS = 60  # сколько знаков слов показать у плана
+STILL, TEMPORARY = "*.jpg", ".*.tmp*"  # кадр черновика; файл, запись которого оборвалась
 
 
 class Graphics:
@@ -54,9 +56,7 @@ class Graphics:
 
     def picture(self, name: str, takes: int | None) -> Path:
         """Дубли иллюстрации: прежние остаются, все вместе — на листе."""
-        board = load_storyboard(self._studio.root, self._studio.folder, [])
-        if name not in board.pictures:
-            raise DetectiveError(f"нет картинки {name}, есть: {', '.join(sorted(board.pictures)) or 'ни одной'}")
+        board = self._board_with(name)
         draw = board.pictures[name].draw
         if draw is None:
             raise DetectiveError(f"у картинки {name} нет описания draw")
@@ -66,6 +66,15 @@ class Graphics:
             generator = self._make_generator(self._config.pictures)
             for _ in range(takes or self._config.pictures.takes):
                 self._say(f"{name} — дубль {gallery.add(generator, prompt)}")
+        sheet = gallery.sheet()
+        self._say(f"лист дублей: {sheet}")
+        return sheet
+
+    def bring(self, name: str, source: Path, note: str) -> Path:
+        """Дубль со стороны: файл в папке картинки или полный путь; встаёт следующим номером, как нарисованный."""
+        self._board_with(name)
+        gallery = Gallery(self._studio.out, name, self._config)
+        self._say(f"{name} — дубль {gallery.bring(source, note)} из {source.name}")
         sheet = gallery.sheet()
         self._say(f"лист дублей: {sheet}")
         return sheet
@@ -108,7 +117,31 @@ class Graphics:
         self._say(f"черновик — планов {sum(map(len, drawings))}, без картинки {cards}, сверено {accepted}: {out}")
         return out
 
+    def film(self, number: int | None) -> Path:
+        """Чистовик сцены или серии: ролики планов со звуком без потерь и громкостью для YouTube."""
+        scenes, artist = self._plans(number)
+        drawings = [artist.drawings(scene) for scene in scenes]
+        self._check_ready(scenes, drawings)
+        self._draw(scenes, drawings, artist, film=True)
+        out = self._film / ("episode.mp4" if number is None else f"scene-{number:02d}.mp4")
+        clips = [drawing.clip for made in drawings for drawing in made]
+        length = sum(scene.length for scene in scenes)
+        made = video.assemble(clips, self._studio.out / LOSSLESS, scenes[0].start, length, out, self._config)
+        level = self._config.film.loudness
+        off = "" if abs(made.lufs - level.target_lufs) <= level.tolerance_lu else f" — мимо цели {level.target_lufs:g}"
+        self._say(
+            f"чистовик — планов {len(clips)}, {clock(length / self._config.frame.fps)}, "
+            f"громкость {made.lufs:.1f} LUFS{off}, пик {made.peak_db:.1f} дБ: {out}"
+        )
+        return out
+
     # ------------------------------------------------------------------------------------------------ внутреннее
+
+    def _board_with(self, name: str) -> Storyboard:
+        board = load_storyboard(self._studio.root, self._studio.folder, [])
+        if name not in board.pictures:
+            raise DetectiveError(f"нет картинки {name}, есть: {', '.join(sorted(board.pictures)) or 'ни одной'}")
+        return board
 
     def _plans(self, number: int | None) -> tuple[list[ScenePlans], Artist]:
         """Планы сцены или всей серии. Отказ, если раскадровка не сходится со сценарием или звук устарел."""
@@ -121,22 +154,38 @@ class Graphics:
         scenes = place(episode, board, self._config)
         return scenes, Artist(self._studio.root, self._studio.out, board, self._config)
 
-    def _draw(self, scenes: list[ScenePlans], drawings: list[list[Drawing]], artist: Artist) -> None:
-        """Нарисовать недостающие кадры и убрать те, что уже ни к чему."""
-        jobs: list[Path] = []
+    def _check_ready(self, scenes: list[ScenePlans], drawings: list[list[Drawing]]) -> None:
+        """В чистовик идут только нарисованные и сверенные планы (ФТ-11)."""
+        problems = []
         for scene, made in zip(scenes, drawings, strict=True):
-            wanted = {file for drawing in made for file in drawing.files}
+            for drawing in made:
+                if drawing.missing:
+                    problems.append(f"план {_title(drawing)}: нет картинки {', '.join(drawing.missing)}")
+                elif not drawing.complete:
+                    problems.append(f"план {_title(drawing)}: вид {drawing.plan.shot.show.view} ещё не рисуем")
+                elif not self._accepted(scene, drawing):
+                    problems.append(f"план {_title(drawing)}: не сверен — draft, затем accept")
+        if problems:
+            raise DetectiveError("чистовик не собрать:\n  " + "\n  ".join(problems))
+
+    def _draw(
+        self, scenes: list[ScenePlans], drawings: list[list[Drawing]], artist: Artist, film: bool = False
+    ) -> None:
+        """Нарисовать недостающее — кадры черновика или ролики чистовика — и убрать то, что уже ни к чему."""
+        jobs: list[Path] = []
+        self._film.mkdir(parents=True, exist_ok=True)
+        for scene, made in zip(scenes, drawings, strict=True):
             folder = artist.folder(scene.time.number)
-            file = self._film / f"{folder.name}.json"
-            self._film.mkdir(parents=True, exist_ok=True)
-            write(file, json.dumps(artist.job(made), ensure_ascii=False, indent=1).encode())
-            if not all(still.is_file() for still in wanted):
+            file = self._film / f"{folder.name}{'.film' if film else ''}.json"
+            job = artist.clips(made) if film else artist.job(made)
+            write(file, json.dumps(job, ensure_ascii=False, indent=1).encode())
+            if not all(path.is_file() for path in _wanted(made, film)):
                 jobs.append(file)
         if jobs:
             with exclusive(self._studio.root / GPU_LOCK, GPU_BUSY):
                 self._make_renderer(self._config).draw(jobs)
         for scene, made in zip(scenes, drawings, strict=True):
-            _keep(artist.folder(scene.time.number), {file for drawing in made for file in drawing.files})
+            _keep(artist.folder(scene.time.number), _wanted(made, film), f"{CLIP}*.mp4" if film else STILL)
 
     def _accepted(self, scene: ScenePlans, drawing: Drawing) -> bool:
         return self._acceptance.has(drawing, heard(scene, drawing.plan, self._config.frame.fps))
@@ -185,9 +234,19 @@ def _title(drawing: Drawing) -> str:
     return f"{drawing.plan.label} {drawing.plan.shot.name}"
 
 
-def _keep(folder: Path, files: set[Path]) -> None:
-    """Оставить в папке кадров только нужное."""
+def _wanted(drawings: list[Drawing], film: bool) -> set[Path]:
+    """Что нарисовать: ролики чистовика или кадры черновика."""
+    return {drawing.clip for drawing in drawings} if film else {file for drawing in drawings for file in drawing.files}
+
+
+def _keep(folder: Path, files: set[Path], kind: str) -> None:
+    """Оставить в папке сцены только нужное: папки нужных планов, а в них — нужные файлы вида kind и ни одного
+    оборванного. Кадры черновика и ролики чистовика лежат в одних папках, и каждая команда чистит только своё."""
     wanted = {file.parent for file in files}
     for stale in folder.iterdir():
         if stale not in wanted:
             shutil.rmtree(stale)
+    for plan in wanted:
+        for stale in [*plan.glob(kind), *plan.glob(TEMPORARY)]:
+            if stale not in files:
+                stale.unlink()

@@ -2,14 +2,14 @@
 
 - name: house
   at: start
-  show: {view: picture, picture: house-fog, weather: fog, zoom: [1.0, 1.06]}
+  show: {view: picture, picture: house-fog, weather: fog, zoom: [1.0, 1.06], dim: 0.25}
   must: [горит ровно одно окно]
   never: [люди]
 
 - name: tram
   at: "Not the kind they write poems about"
-  show: {view: picture, picture: tram-fog, weather: fog, zoom: [1.0, 1.08]}
-  must: [трамвай едва виден]
+  show: {view: picture, picture: tram-fog, weather: fog, zoom: [1.0, 1.08], dim: 0.25}
+  must: [трамвай в тумане]
   never: [автомобили и трамваи новее 1933 года]
 
 - name: gramophone
@@ -21,13 +21,13 @@
 - name: ten-o-clock
   at: "And at ten o'clock"
   show: {view: picture, picture: stairs-empty, zoom: [1.0, 1.04]}
-  must: [на лестнице никого]
+  must: [на лестнице никого, одна лестница, перила справа, дверь наверху глухая]
 
 - name: scream
   at: "screamed"
   show: {view: picture, picture: stairs-run, zoom: [1.02, 1.1]}
-  must: [бегут вверх]
-  never: [лица, узнаваемый Хейл, его правая ладонь]
+  must: [бегут вверх, одна лестница, как в плане 1.4]
+  never: [лица, узнаваемый Хейл, его правая ладонь, вторая лестница, тени, живущие отдельно от людей]
 
 - name: stand-back
   at: "Stand back"
@@ -38,13 +38,13 @@
 - name: jimmy
   at: "The dead man's name"
   show: {view: picture, picture: jimmy, zoom: [1.0, 1.07]}
-  must: [маленький, светлый жилет]
+  must: [светлый жилет]
   never: [бутылка, имена в книге]
 
 - name: five-went-up
   at: "Five people went up"
-  show: {view: picture, picture: stairs-empty, zoom: [1.06, 1.16]}
-  must: [на лестнице никого]
+  show: {view: picture, picture: stairs-after, zoom: [1.06, 1.16]}
+  must: [на лестнице никого, та же лестница, что в планах 1.4 и 1.5, дверь наверху распахнута]
 
 - name: told-me
   at: "And later"

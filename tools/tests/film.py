@@ -35,14 +35,16 @@ BOARDS: dict[int, list[dict[str, Any]]] = {
 
 
 class FakeRenderer:
-    """Каждый кадр — ровного серого цвета, своего у каждого файла."""
+    """Каждый кадр и каждый ролик — ровного серого цвета, своего у каждого файла. fail — отказать сразу, fail_after —
+    после стольких роликов."""
 
     def __init__(self, root: Path) -> None:
         self.root = root
-        self.drawn: list[str] = []  # подписи планов, чьи кадры нарисованы
+        self.drawn: list[str] = []  # подписи планов, чьи кадры или ролики нарисованы
         self.shades: dict[str, int] = {}
         self.calls = 0
         self.fail = False
+        self.fail_after: int | None = None
 
     def draw(self, jobs: list[Path]) -> None:
         self.calls += 1
@@ -51,15 +53,26 @@ class FakeRenderer:
         for job in (json.loads(file.read_text(encoding="utf-8")) for file in jobs):
             for shot in job["shots"]:
                 missing = [still for still in shot["stills"] if not (self.root / still["file"]).is_file()]
-                if missing:
+                clip = shot["clip"] if shot["clip"] and not (self.root / shot["clip"]).is_file() else None
+                if missing or clip:
                     self.drawn.append(shot["label"])
                 for still in missing:
-                    file = self.root / still["file"]
-                    self.shades[still["file"]] = shade = 30 + 35 * (len(self.shades) % 6)
-                    file.parent.mkdir(parents=True, exist_ok=True)
-                    size = f"{job['frame']['width']}x{job['frame']['height']}"
-                    color = f"color=c=0x{shade:02x}{shade:02x}{shade:02x}:s={size}"
-                    ffmpeg("-f", "lavfi", "-i", color, "-frames:v", "1", "-y", str(file))
+                    self._paint(still["file"], job, ["-frames:v", "1"])
+                if clip:
+                    if self.fail_after is not None and self.fail_after <= 0:
+                        raise DetectiveError("отрисовщик: видеокарта отказала")
+                    frames = ["-frames:v", str(shot["view"]["length"]), *job["encode"]]
+                    self._paint(clip, job, ["-r", str(job["frame"]["fps"]), *frames])
+                    if self.fail_after is not None:
+                        self.fail_after -= 1
+
+    def _paint(self, name: str, job: dict[str, Any], args: list[str]) -> None:
+        file = self.root / name
+        self.shades[name] = shade = 30 + 35 * (len(self.shades) % 6)
+        file.parent.mkdir(parents=True, exist_ok=True)
+        size = f"{job['frame']['width']}x{job['frame']['height']}"
+        color = f"color=c=0x{shade:02x}{shade:02x}{shade:02x}:s={size}"
+        ffmpeg("-f", "lavfi", "-i", color, *args, "-y", str(file))
 
 
 class FakeGenerator:
@@ -88,6 +101,7 @@ class Film(Project):
         settings = yaml.safe_load((root / "tools/config.yaml").read_text(encoding="utf-8"))
         settings["graphics"]["frame"] |= {"width": 320, "height": 180}  # мельче — быстрее
         settings["graphics"]["draft"] |= {"height": 90, "preset": "ultrafast", "label_px": 6}
+        settings["graphics"]["film"] |= {"preset": "ultrafast"}
         settings["graphics"]["shots"]["min_s"] = 0.4  # подставные реплики коротки
         write(root / "tools/config.yaml", yaml.safe_dump(settings, allow_unicode=True))
         for file in ("tools/graphics/page/page.js", "tools/graphics/page/views/inventory.js"):

@@ -212,7 +212,7 @@ def test_board_that_does_not_fit_is_refused_before_anything_is_drawn(film: Film)
     assert film.renderer.calls == 0
 
 
-@pytest.mark.parametrize("change", ["retake", "choose", "scene", "voices", "sound", "episode"])
+@pytest.mark.parametrize("change", ["retake", "choose", "scene", "voices", "sound", "lossless", "episode"])
 def test_sound_and_time_of_different_builds_are_refused(film: Film, change: str) -> None:
     studio = film.studio
     match change:
@@ -230,6 +230,8 @@ def test_sound_and_time_of_different_builds_are_refused(film: Film, change: str)
             film.voices("{voice: a, name: A, tempo: 0.8}")
         case "sound":
             (film.root / "out/c/episode.mp3").write_bytes(b"other")
+        case "lossless":
+            (film.root / "out/c/episode.flac").unlink()
         case "episode":
             (film.root / "out/c/timeline.json").unlink()
     with pytest.raises(DetectiveError, match="сначала voice"):

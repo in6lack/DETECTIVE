@@ -1,24 +1,26 @@
 # Планы, сверенные со сценарием. Пишет detective accept; руками не править.
 1:
   constance: 4bf191031696c6c4
-  five-went-up: 71c7bba65490a35d
+  five-went-up: 7ca4546cd1b5f6e8
   gramophone: 7ce909ed34bec03a
   hale: d25514abce156a84
-  house: 4c601122c5822e56
+  house: 610c98bd0cd8696e
+  jimmy: 8a66040220a24256
   lazar: 72d15d1de326eeb0
   lydd: b305e091c45ddb00
-  scream: ae7b9c903cf37134
+  scream: 28d326c34ebbdb85
   stand-back: cd4b1ab9ecebb82e
   stroud: 1e0d5ec20608b65c
   ted: ecc73b908fcecf83
-  ten-o-clock: 356b4d6843cde748
+  ten-o-clock: 55498eaa5abff1bf
   titles: 889c97626adbfa37
   told-me: ec17463163284a5e
+  tram: a4a2b56c5f3de893
 4:
   hale-report: fba21e969bd3e0dc
   hall: 3288ea020b808fcb
   inventory: 81f6e8d22080f039
-  kira-ceiling: 38a5d88f52469901
+  kira-ceiling: 81b77b8492011478
   kira-photographs: 3cfa8e0eeb96673f
   kira-thinks: 1acf7a6448a30084
   kira-writes: 8ccba314e7119088
@@ -27,4 +29,4 @@
   locked-door: e490d41b6e0f2f4c
   no-book: 8c6adfdb1d3d584c
   stroud-hug: 31d1ff7393d6272f
-  stroud-opens: 8238ee9ad645020b
+  stroud-opens: 2d0e4190790e7907

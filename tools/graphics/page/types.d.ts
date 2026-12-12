@@ -72,7 +72,8 @@ export interface Still {
 export interface Shot {
   label: string;
   view: AnyView;
-  stills: Still[];
+  stills: Still[]; // кадры черновика
+  clip: string | null; // ролик чистовика: все кадры плана
 }
 
 export interface Frame {
@@ -84,6 +85,7 @@ export interface Frame {
 
 export interface Job {
   frame: Frame;
+  encode: string[]; // как сжимать ролик: всё, что идёт в ffmpeg после входа
   shots: Shot[];
 }
 

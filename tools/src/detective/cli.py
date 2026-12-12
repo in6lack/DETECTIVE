@@ -1,4 +1,4 @@
-"""Команды канала: `detective voice|check|estimate|retake|choose|shots|picture|draft|accept`."""
+"""Команды канала: `detective voice|check|estimate|retake|choose|shots|picture|draft|accept|film`."""
 
 from __future__ import annotations
 
@@ -29,6 +29,7 @@ def parser() -> argparse.ArgumentParser:
         ("estimate", "сколько знаков уйдёт на недостающее; ничего не тратит"),
         ("shots", "проверить раскадровку и показать планы со временем; ничего не рисует"),
         ("draft", "черновик: неподвижные кадры с номерами планов под звук"),
+        ("film", "чистовик сцены или серии: только нарисованные и сверенные планы"),
     ):
         command = commands.add_parser(name, help=about)
         command.add_argument("case", help="папка дела в cases/")
@@ -43,10 +44,13 @@ def parser() -> argparse.ArgumentParser:
         command.add_argument("fragment", type=int)
         if name == "choose":
             command.add_argument("take", type=int)
-    command = commands.add_parser("picture", help="нарисовать дубли иллюстрации и лист с ними")
+    command = commands.add_parser("picture", help="нарисовать дубли иллюстрации или внести дубль со стороны")
     command.add_argument("case", help="папка дела в cases/")
     command.add_argument("name", help="имя иллюстрации в pictures.yaml")
-    command.add_argument("--takes", type=_count, help="сколько дублей; без него — сколько в config.yaml")
+    way = command.add_mutually_exclusive_group()
+    way.add_argument("--takes", type=_count, help="сколько дублей; без него — сколько в config.yaml")
+    way.add_argument("--from", dest="source", type=Path, help="внести дубль из файла: в папке картинки или полный путь")
+    command.add_argument("--note", default="", help="откуда дубль со стороны: чем и по какому образцу нарисован")
     command = commands.add_parser("accept", help="отметить план сверенным со сценарием")
     command.add_argument("case", help="папка дела в cases/")
     command.add_argument("plan", help="сцена и номер или имя плана: 4.3 или 4.hall")
@@ -97,6 +101,10 @@ def main(argv: list[str] | None = None) -> int:
                     studio.voice(args.scene)
                 case "draft":
                     graphics.draft(args.scene)
+                case "film":
+                    graphics.film(args.scene)
+                case "picture" if args.source is not None:
+                    graphics.bring(args.name, args.source, args.note)
                 case "picture":
                     graphics.picture(args.name, args.takes)
                 case "accept":

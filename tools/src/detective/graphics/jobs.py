@@ -17,11 +17,13 @@ from detective.files import digest, fingerprint
 from detective.graphics.gallery import Gallery
 from detective.graphics.plans import Plan, ScenePlans
 from detective.graphics.storyboard import Inventory, Picture, Storyboard, Title, Unwritten
+from detective.graphics.video import encoding
 
 PAGE = Path("tools/graphics/page")
 EVIDENCE = PAGE / "evidence"  # рисунки улик
 KEY_CHARS = 16  # столько знаков отпечатка в имени папки
 FRAME_DIGITS = 5
+CLIP = "clip-"  # ролик плана в папке его кадров: clip-<отпечаток сжатия>.mp4
 MOMENTARY = ("flash",)  # событие, после которого кадр возвращается к прежнему
 LOCAL = re.compile(r"""['"](\.{1,2}/[^'"]+)['"]""")  # файл рядом: импорт модуля или картинка страницы
 KINDS = {
@@ -51,6 +53,7 @@ class Drawing:
     missing: tuple[str, ...]  # картинки, которых ещё нет
     stills: tuple[Still, ...]  # что показывает черновик
     last: Path  # последний кадр: черновик его не показывает, но по нему план сверяют
+    clip: Path  # ролик плана для чистовика
     sight: str  # отпечаток того, что на экране, без времени
 
     @property
@@ -73,6 +76,8 @@ class Artist:
         self._board = board
         self._config = config
         self._digests: dict[Path, str] = {}
+        # Папку кадров определяет то, что на экране; ролик в ней — ещё и то, как он сжат.
+        self._encoding = fingerprint([encoding(config), config.film.quality])[:KEY_CHARS]
 
     def drawings(self, scene: ScenePlans) -> list[Drawing]:
         return [self._drawing(plan) for plan in scene.plans]
@@ -82,12 +87,21 @@ class Artist:
         return self._out / "film" / f"scene-{scene:02d}"
 
     def job(self, drawings: list[Drawing]) -> dict[str, Any]:
-        """Задание целиком; готовые кадры отрисовщик пропустит сам."""
+        """Задание черновика: неподвижные кадры. Готовые кадры отрисовщик пропустит сам."""
         shots = []
         for drawing in drawings:
             files = [{"frame": frame, "file": self._path(file)} for file, frame in drawing.files.items()]
-            shots.append({"label": drawing.plan.label, "view": drawing.view, "stills": files})
-        return {"frame": self._config.frame.model_dump(), "shots": shots}
+            shots.append({"label": drawing.plan.label, "view": drawing.view, "stills": files, "clip": None})
+        return {"frame": self._config.frame.model_dump(), "encode": [], "shots": shots}
+
+    def clips(self, drawings: list[Drawing]) -> dict[str, Any]:
+        """Задание чистовика: ролик каждого плана. Готовые ролики отрисовщик пропустит сам."""
+        shots = [
+            {"label": drawing.plan.label, "view": drawing.view, "stills": [], "clip": self._path(drawing.clip)}
+            for drawing in drawings
+        ]
+        frame = self._config.frame.model_dump() | {"quality": self._config.film.quality}
+        return {"frame": frame, "encode": encoding(self._config), "shots": shots}
 
     def _drawing(self, plan: Plan) -> Drawing:
         pictures: list[Path] = []
@@ -128,7 +142,8 @@ class Artist:
             return folder / f"{frame:0{FRAME_DIGITS}d}.jpg"
 
         stills = tuple(Still(since, frame, file(frame)) for since, frame in changes(plan))
-        return Drawing(plan, view, tuple(missing), stills, file(plan.length - 1), sight)
+        clip = folder / f"{CLIP}{self._encoding}.mp4"
+        return Drawing(plan, view, tuple(missing), stills, file(plan.length - 1), clip, sight)
 
     def _view(self, plan: Plan, pictures: list[Path], missing: list[str]) -> dict[str, Any]:
         """Что нарисовать; pictures и missing пополняются картинками: теми, что есть, и теми, которых нет."""

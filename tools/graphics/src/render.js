@@ -1,9 +1,10 @@
-// Рисует недостающие кадры заданий:
+// Рисует недостающие кадры и ролики заданий:
 //   node render.js --root <проект> --chrome <программа> --port <порт> --profile <папка> --start-s <с> --frame-s <с> <задание>…
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { openChrome } from './chrome.js';
+import { openClip } from './clip.js';
 import { fromDataUrl, isSoftware, pending, save } from './jobs.js';
 import { serve } from './server.js';
 
@@ -39,17 +40,46 @@ function option(name) {
 async function draw(page, job, root) {
   await page.setViewport({ width: job.frame.width, height: job.frame.height });
   for (const shot of pending(job, root)) {
+    const began = Date.now();
     try {
       await page.evaluate((view, frame) => window.film?.open(view, frame), shot.view, job.frame);
       for (const still of shot.stills) {
-        const url = await page.evaluate((number) => window.film?.still(number), still.frame);
-        save(path.join(root, still.file), fromDataUrl(url ?? ''));
+        save(path.join(root, still.file), await frame(page, still.frame));
       }
+      if (shot.clip !== null) await record(page, shot.view.length, path.join(root, shot.clip), job);
     } catch (error) {
       throw new Error(`план ${shot.label}: ${error instanceof Error ? error.message : error}`, { cause: error });
     }
-    console.log(`план ${shot.label} — кадров ${shot.stills.length}`);
+    const drawn = shot.clip === null ? `кадров ${shot.stills.length}` : `ролик, кадров ${shot.view.length}`;
+    console.log(`план ${shot.label} — ${drawn} за ${((Date.now() - began) / 1000).toFixed(1)} с`);
   }
+}
+
+/**
+ * Кадр плана, открытого на странице.
+ * @param {Page} page
+ * @param {number} number
+ */
+async function frame(page, number) {
+  return fromDataUrl((await page.evaluate((n) => window.film?.still(n), number)) ?? '');
+}
+
+/**
+ * Все кадры плана — в ролик.
+ * @param {Page} page
+ * @param {number} length
+ * @param {string} file
+ * @param {Job} job
+ */
+async function record(page, length, file, job) {
+  const clip = openClip(file, job.frame.fps, job.encode);
+  try {
+    for (let number = 0; number < length; number++) await clip.write(await frame(page, number));
+  } catch (error) {
+    await clip.abort();
+    throw error;
+  }
+  await clip.finish();
 }
 
 async function main() {

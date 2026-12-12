@@ -3,7 +3,7 @@
 - name: stroud-opens
   at: start
   show: {view: picture, picture: stroud-opens, weather: fog, zoom: [1.0, 1.08]}
-  must: [дверь открывает Страуд, за ним свет прихожей]
+  must: [дверь открывает Страуд, за ним свет прихожей, рука на дверной ручке, ладонь цела]
   never: [сигара у Страуда, пальто с бобровым воротником]
 
 - name: stroud-hug
@@ -80,4 +80,6 @@
   at: {remark: "Flash."}
   show: {view: picture, picture: kira-ceiling, zoom: [1.0, 1.06]}
   cues:
-    - {at: {remark: "Flash.", plus_s: 0.15}, flash: [0.51, 0.28]}
+    - {at: {remark: "Flash.", plus_s: 0.15}, flash: [0.459, 0.108]}
+  must: [та же камера, что в плане 4.7]
+  never: [лестница или стремянка в комнате]

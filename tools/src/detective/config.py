@@ -138,6 +138,38 @@ class SheetConfig(Strict):
     label_px: int = Field(gt=0)
 
 
+class CompressorConfig(Strict):
+    threshold_db: float = Field(lt=0)
+    ratio: float = Field(ge=1)
+    attack_ms: float = Field(gt=0)
+    release_ms: float = Field(gt=0)
+    knee_db: float = Field(ge=1)
+
+
+class LimiterConfig(Strict):
+    ceiling_db: float = Field(lt=0)
+    attack_ms: float = Field(gt=0)
+    release_ms: float = Field(gt=0)
+    rate: int = Field(gt=0)  # на какой частоте ловить пики
+
+
+class LoudnessConfig(Strict):
+    target_lufs: float = Field(lt=0)
+    tolerance_lu: float = Field(gt=0)
+    compressor: CompressorConfig
+    limiter: LimiterConfig
+
+
+class FilmConfig(Strict):
+    quality: float = Field(gt=0, le=1)
+    preset: str
+    crf: int = Field(ge=0)
+    audio_bitrate: str
+    audio_rate: int = Field(gt=0)
+    loudness: LoudnessConfig
+    timeout_s: float = Field(gt=0)
+
+
 class PictureConfig(Strict):
     folder: str  # от корня проекта
     files: GeneratorFiles
@@ -147,6 +179,7 @@ class PictureConfig(Strict):
     cfg_scale: float = Field(gt=0)
     timeout_s: float = Field(gt=0)
     takes: int = Field(gt=0)
+    outside_crop: float = Field(ge=0, lt=1)  # сколько кадра можно срезать с картинки со стороны
     sheet: SheetConfig
 
 
@@ -155,6 +188,7 @@ class GraphicsConfig(Strict):
     shots: ShotConfig
     effects: EffectConfig
     draft: DraftConfig
+    film: FilmConfig
     chrome: ChromeConfig
     pictures: PictureConfig
 

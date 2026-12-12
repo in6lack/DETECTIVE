@@ -13,6 +13,7 @@ from detective.ffmpeg import ffmpeg
 type Pcm = np.ndarray[tuple[int], np.dtype[np.float32]]
 
 FLOOR = 1e-9  # чтобы не брать логарифм нуля
+LOSSLESS = ["-c:a", "flac", "-sample_fmt", "s32"]  # FLAC из s32 ffmpeg пишет 24-битным
 
 
 @dataclass(frozen=True)
@@ -34,10 +35,11 @@ class Audio:
         return self._pcm(self._ffmpeg(["-i", str(path), *self._raw, "-"]))
 
     def write(self, path: Path, pcm: Pcm) -> None:
-        """MP3 целиком или никак: файл готовится рядом и заменяет прежний."""
+        """MP3 или, по расширению .flac, без потерь — целиком или никак: файл готовится рядом и заменяет прежний."""
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_name(f".{path.stem}.tmp{path.suffix}")
-        self._ffmpeg([*self._raw, "-i", "-", "-b:a", self._config.bitrate, "-y", str(tmp)], pcm.tobytes())
+        codec = LOSSLESS if path.suffix == ".flac" else ["-b:a", self._config.bitrate]
+        self._ffmpeg([*self._raw, "-i", "-", *codec, "-y", str(tmp)], pcm.tobytes())
         tmp.replace(path)
 
     def tempo(self, pcm: Pcm, tempo: float) -> Pcm:

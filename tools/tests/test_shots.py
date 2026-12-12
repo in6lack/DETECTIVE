@@ -70,7 +70,7 @@ def board(*shots: dict[str, Any], scene: int = 1, hall: dict[str, Any] | None = 
             "glass": EvidenceEntry(),
             "table": EvidenceEntry(spots={"book": Spot(circle=(1, 1, 1, 1)), "money": Spot(tick=(1, 1))}),
         },
-        look=Look(style="Ink.", people={"lazar": "a detective"}, places={"attic": "an attic"}),
+        look=Look(style="Ink.", people={"lazar": "a detective"}, places={"attic": "an attic"}, things={}),
     )
 
 

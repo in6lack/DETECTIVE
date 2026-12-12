@@ -103,3 +103,12 @@ def test_unreadable_sound_is_refused(tmp_path: Path) -> None:
     file.write_bytes(b"not audio")
     with pytest.raises(DetectiveError, match="ffmpeg"):
         AUDIO.read(file)
+
+
+def test_lossless_file_keeps_the_sound_as_it_is(tmp_path: Path) -> None:
+    """Звук чистовика сжимается один раз: в серии без потерь он такой же, каким его собрали."""
+    pcm = np.concatenate([tone(0.5), quiet(0.1), 0.5 * tone(0.3, 330.0)])
+    AUDIO.write(tmp_path / "episode.flac", pcm)
+    back = AUDIO.read(tmp_path / "episode.flac")
+    assert len(back) == len(pcm)
+    assert np.max(np.abs(back - pcm)) < 2**-22, "24 бита, а не 16"
