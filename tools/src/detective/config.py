@@ -76,8 +76,54 @@ class VoicingConfig(Strict):
     check: CheckConfig
 
 
+class FrameConfig(Strict):
+    width: int = Field(gt=0, multiple_of=2)
+    height: int = Field(gt=0, multiple_of=2)
+    fps: int = Field(gt=0)
+    quality: float = Field(gt=0, le=1)
+
+
+class ShotConfig(Strict):
+    min_s: float = Field(gt=0)
+    max_still_s: float = Field(gt=0)
+    max_shift_s: float = Field(ge=0)
+
+
+class EffectConfig(Strict):
+    reveal_s: float = Field(gt=0)
+    circle_s: float = Field(gt=0)
+    tick_s: float = Field(gt=0)
+    flash_s: float = Field(gt=0)
+
+
+class DraftConfig(Strict):
+    height: int = Field(gt=0, multiple_of=2)
+    preset: str
+    crf: int = Field(ge=0)
+    audio_bitrate: str
+    label_font: str
+    label_px: int = Field(gt=0)
+    timeout_s: float = Field(gt=0)
+
+
+class ChromeConfig(Strict):
+    program: str
+    port: int = Field(gt=0)
+    start_s: float = Field(gt=0)
+    frame_s: float = Field(gt=0)
+
+
+class GraphicsConfig(Strict):
+    frame: FrameConfig
+    shots: ShotConfig
+    effects: EffectConfig
+    draft: DraftConfig
+    chrome: ChromeConfig
+
+
 class Config(Strict):
     voicing: VoicingConfig
+    graphics: GraphicsConfig
 
 
 def read_yaml(path: Path) -> Any:

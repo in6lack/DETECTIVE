@@ -45,3 +45,27 @@ voicing:
       alright: all right
       altogether: all together
     margin_s: 0.3              # сколько тишины оставить по краям реплики, когда она слушается отдельно
+graphics:
+  frame: {width: 1920, height: 1080, fps: 30, quality: 0.92}  # quality — сжатие неподвижного кадра
+  shots:
+    min_s: 1.0                 # план короче зритель не успеет увидеть
+    max_still_s: 20            # дольше картинка без перемен не стоит (КУ-3)
+    max_shift_s: 0.5           # дальше улика от своего слова не отходит (КУ-3)
+  effects:                     # сколько длится событие
+    reveal_s: 0.85             # улика проступает на бумаге
+    circle_s: 0.8              # красный карандаш обводит
+    tick_s: 0.35               # ставится галочка
+    flash_s: 0.7               # гаснет вспышка
+  draft:
+    height: 720
+    preset: veryfast
+    crf: 26
+    audio_bitrate: 128k
+    label_font: DejaVu Sans
+    label_px: 24               # номер плана на кадре
+    timeout_s: 600
+  chrome:                      # рисует Chrome на Windows: в WSL видеокарты нет
+    program: /mnt/c/Program Files/Google/Chrome/Application/chrome.exe
+    port: 9377
+    start_s: 20                # сколько ждать запуска
+    frame_s: 60                # сколько ждать одного кадра

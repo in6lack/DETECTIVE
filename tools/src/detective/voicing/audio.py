@@ -2,14 +2,13 @@
 
 from __future__ import annotations
 
-import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 
 from detective.config import AudioConfig, CutConfig
-from detective.errors import DetectiveError
+from detective.ffmpeg import ffmpeg
 
 type Pcm = np.ndarray[tuple[int], np.dtype[np.float32]]
 
@@ -56,23 +55,7 @@ class Audio:
         return np.zeros(round(seconds * self.rate), np.float32)
 
     def _ffmpeg(self, args: list[str], data: bytes | None = None) -> bytes:
-        try:
-            done = subprocess.run(
-                ["ffmpeg", "-v", "error", *args],
-                input=data,
-                # Без данных ввод закрыт: запущенный из терминала, ffmpeg ловил бы клавиши.
-                stdin=subprocess.DEVNULL if data is None else None,
-                capture_output=True,
-                check=True,
-                timeout=self._config.timeout_s,
-            )
-        except FileNotFoundError as exc:
-            raise DetectiveError("нет программы ffmpeg: команда работает в WSL") from exc
-        except subprocess.TimeoutExpired as exc:
-            raise DetectiveError(f"ffmpeg не уложился в {self._config.timeout_s:g} с") from exc
-        except subprocess.CalledProcessError as exc:
-            raise DetectiveError(f"ffmpeg: {exc.stderr.decode('utf-8', 'replace').strip()}") from exc
-        return done.stdout
+        return ffmpeg(args, self._config.timeout_s, data)
 
     @staticmethod
     def _pcm(raw: bytes) -> Pcm:

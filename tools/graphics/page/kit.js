@@ -1,0 +1,88 @@
+// Общее для видов: кадр, движение, случайность, холсты, картинки и шрифты.
+
+export const W = 1920;
+export const H = 1080;
+export const INK = '#17120d';
+export const RED = '#b3121d';
+
+export const HAND = 'Cedarville Cursive';
+export const DISPLAY = 'Limelight';
+export const SANS = 'Oswald';
+export const TYPED = 'Special Elite';
+/** @type {[string, string, number][]} */
+const FONTS = [
+  [HAND, 'cedarville-cursive', 400],
+  [DISPLAY, 'limelight', 400],
+  [SANS, 'oswald', 600],
+  [TYPED, 'special-elite', 400],
+];
+
+/** @param {number} x */
+export const clamp = (x, low = 0, high = 1) => Math.max(low, Math.min(high, x));
+
+/** @type {(a: number, b: number, k: number) => number} */
+export const lerp = (a, b, k) => a + (b - a) * k;
+
+/**
+ * Какая доля отрезка от a до b пройдена к x.
+ * @type {(x: number, a: number, b: number) => number}
+ */
+export const passed = (x, a, b) => (b > a ? clamp((x - a) / (b - a)) : Number(x >= a));
+
+/** @param {number} k */
+export const smooth = (k) => k * k * (3 - 2 * k);
+
+/** @param {number} k */
+export const easeOut = (k) => 1 - (1 - k) ** 3;
+
+/**
+ * Случайные числа от 0 до 1: у одного семени — всегда одни и те же.
+ * @param {number} seed
+ */
+export function random(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * @param {number} width
+ * @param {number} height
+ * @param {(g: CanvasRenderingContext2D) => void} [paint]
+ */
+export function makeCanvas(width, height, paint) {
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  if (paint) paint(/** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d')));
+  return canvas;
+}
+
+/** @param {string | URL} url */
+export async function loadImage(url) {
+  const image = new Image();
+  image.src = String(url);
+  await image.decode().catch(() => {
+    throw new Error(`картинка не открылась: ${url}`);
+  });
+  return image;
+}
+
+/** @type {Promise<void> | undefined} */
+let fonts;
+
+export function loadFonts() {
+  fonts ??= Promise.all(
+    FONTS.map(async ([family, name, weight]) => {
+      const file = `../node_modules/@fontsource/${name}/files/${name}-latin-${weight}-normal.woff2`;
+      const font = new FontFace(family, `url(${new URL(file, import.meta.url)})`, { weight: String(weight) });
+      document.fonts.add(await font.load());
+    }),
+  ).then(() => undefined);
+  return fonts;
+}

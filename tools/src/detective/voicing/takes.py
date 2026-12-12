@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -17,6 +16,7 @@ from typing import Any
 from pydantic import BaseModel, ValidationError
 
 from detective.errors import DetectiveError
+from detective.files import write
 from detective.voicing.service import Answer, Turn
 
 KEY_CHARS = 16  # столько знаков хеша в имени папки
@@ -88,6 +88,10 @@ class Takes:
 
     def chosen(self, turns: list[Turn]) -> Take | None:
         """Выбранный дубль; None — отрывок ещё не озвучен."""
+        number = self.chosen_number(turns)
+        return None if number is None else self._load(turns, number)
+
+    def chosen_number(self, turns: list[Turn]) -> int | None:
         known = self.numbers(turns)
         if not known:
             return None
@@ -96,9 +100,7 @@ class Takes:
             number = int(file.read_text())
         except (FileNotFoundError, ValueError):
             number = known[-1]
-        if number not in known:
-            number = known[-1]
-        return self._load(turns, number)
+        return number if number in known else known[-1]
 
     def _load(self, turns: list[Turn], number: int) -> Take:
         folder = self.folder(turns)
@@ -138,10 +140,3 @@ def _chars(turns: list[Turn], alignment: Alignment | None) -> tuple[tuple[float,
         out.append(tuple(times[at : at + len(turn.text)]))
         at += len(turn.text)
     return tuple(out)
-
-
-def write(path: Path, data: bytes) -> None:
-    """Запись целиком или никак: оборванный процесс не оставит половину файла."""
-    tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
-    tmp.write_bytes(data)
-    tmp.replace(path)

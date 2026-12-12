@@ -13,8 +13,8 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from detective.config import RecognitionConfig
+from detective.files import write
 from detective.voicing.audio import Audio, Pcm
-from detective.voicing.takes import write
 
 KEY_CHARS = 16
 

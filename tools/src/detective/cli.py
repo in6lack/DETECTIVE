@@ -1,4 +1,4 @@
-"""Команды канала: `detective voice|check|estimate|retake|choose`."""
+"""Команды канала: `detective voice|check|estimate|retake|choose|shots|draft`."""
 
 from __future__ import annotations
 
@@ -6,14 +6,17 @@ import argparse
 import sys
 from pathlib import Path
 
-from detective.config import Config
+from detective.config import Config, GraphicsConfig
 from detective.errors import DetectiveError
+from detective.graphics.renderer import Chrome
+from detective.graphics.studio import Graphics
 from detective.lock import exclusive
 from detective.voicing.elevenlabs import ElevenLabs, read_key
 from detective.voicing.recognition import Whisper
 from detective.voicing.studio import Studio
 
 ROOT = Path(__file__).resolve().parents[3]
+CASE_BUSY = "с этим делом уже идёт работа"
 
 
 def parser() -> argparse.ArgumentParser:
@@ -23,6 +26,8 @@ def parser() -> argparse.ArgumentParser:
         ("voice", "озвучить недостающее и собрать сцену или всю серию"),
         ("check", "найти реплики, где сказано не то, что написано; знаков не тратит"),
         ("estimate", "сколько знаков уйдёт на недостающее; ничего не тратит"),
+        ("shots", "проверить раскадровку и показать планы со временем; ничего не рисует"),
+        ("draft", "черновик: неподвижные кадры с номерами планов под звук"),
     ):
         command = commands.add_parser(name, help=about)
         command.add_argument("case", help="папка дела в cases/")
@@ -50,11 +55,18 @@ def main(argv: list[str] | None = None) -> int:
     def recognizer(config: Config) -> Whisper:
         return Whisper(config.voicing.recognition)
 
+    def renderer(config: GraphicsConfig) -> Chrome:
+        return Chrome(ROOT, config.chrome, say)
+
     def say(text: str) -> None:
         print(text, flush=True)
 
     try:
         studio = Studio(ROOT, args.case, service, recognizer, say)
+        graphics = Graphics(studio, renderer, say)
+        if args.command == "shots":
+            graphics.shots(args.scene)
+            return 0
         if args.command == "estimate":
             found = studio.estimate(args.scene)
             say(
@@ -62,10 +74,12 @@ def main(argv: list[str] | None = None) -> int:
                 f"осталось {studio.remaining()}, запас {studio.config.voicing.service.reserve}"
             )
             return 0
-        with exclusive(studio.out / ".lock"):
+        with exclusive(studio.out / ".lock", CASE_BUSY):
             match args.command:
                 case "voice":
                     studio.voice(args.scene)
+                case "draft":
+                    graphics.draft(args.scene)
                 case "check":
                     studio.check(args.scene)
                 case "retake":

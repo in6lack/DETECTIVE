@@ -1,0 +1,210 @@
+"""Задание отрисовщику: что и на каких кадрах рисовать. Про сценарий отрисовщик не знает.
+
+Готовый кадр лежит под отпечатком всего, от чего зависит: самого плана, картинок, модулей страницы, настроек кадра
+(ФТ-3). Поэтому правка одного плана остальных не трогает.
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Iterator
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from detective.config import GraphicsConfig
+from detective.files import digest, fingerprint
+from detective.graphics.plans import Plan, ScenePlans
+from detective.graphics.storyboard import Inventory, Picture, Storyboard, Title, Unwritten
+
+PAGE = Path("tools/graphics/page")
+KEY_CHARS = 16  # столько знаков отпечатка в имени папки
+FRAME_DIGITS = 5
+MOMENTARY = ("flash",)  # событие, после которого кадр возвращается к прежнему
+LOCAL = re.compile(r"""['"](\.{1,2}/[^'"]+)['"]""")  # файл рядом: импорт модуля или картинка страницы
+KINDS = {
+    "picture": "иллюстрация",
+    "sheet": "лист Киры",
+    "house": "план дома",
+    "hours": "хронология",
+    "document": "документ",
+}
+
+
+@dataclass(frozen=True)
+class Still:
+    """Неподвижный кадр плана: виден с кадра since, нарисован в кадре frame — оба от начала плана."""
+
+    since: int
+    frame: int
+    file: Path
+
+
+@dataclass(frozen=True)
+class Drawing:
+    """Что рисовать на плане."""
+
+    plan: Plan
+    view: dict[str, Any]
+    missing: tuple[str, ...]  # картинки, которых ещё нет
+    stills: tuple[Still, ...]
+
+    @property
+    def complete(self) -> bool:
+        """Нарисовано то, что задумано, а не карточка вместо него."""
+        return not self.missing and self.view["kind"] != "card"
+
+
+class Artist:
+    """Переводит планы в задания."""
+
+    def __init__(self, root: Path, out: Path, board: Storyboard, config: GraphicsConfig) -> None:
+        self._root = root
+        self._out = out
+        self._board = board
+        self._config = config
+        self._digests: dict[Path, str] = {}
+
+    def drawings(self, scene: ScenePlans) -> list[Drawing]:
+        return [self._drawing(plan) for plan in scene.plans]
+
+    def folder(self, scene: int) -> Path:
+        """Где лежат готовые кадры сцены."""
+        return self._out / "film" / f"scene-{scene:02d}"
+
+    def job(self, drawings: list[Drawing]) -> dict[str, Any]:
+        """Задание целиком; готовые кадры отрисовщик пропустит сам."""
+        shots = []
+        for drawing in drawings:
+            stills = {still.file: still.frame for still in drawing.stills}
+            files = [{"frame": frame, "file": self._path(file)} for file, frame in stills.items()]
+            shots.append({"label": drawing.plan.label, "view": drawing.view, "stills": files})
+        return {"frame": self._config.frame.model_dump(), "shots": shots}
+
+    def _drawing(self, plan: Plan) -> Drawing:
+        pictures: list[Path] = []
+        missing: list[str] = []
+        view = self._view(plan, pictures, missing)
+        effects = self._config.effects
+        view |= {
+            "length": plan.length,
+            "reveal": round(effects.reveal_s * self._config.frame.fps),
+            "events": [
+                {"kind": kind, "value": value, "start": event.start, "end": event.end}
+                for event in plan.events
+                for kind, value in [event.cue.action]
+            ],
+        }
+        page = self._root / PAGE
+        modules = sorted(parts(page / "page.js") | parts(page / "views" / f"{view['kind']}.js"))
+        key = fingerprint(
+            {
+                "view": view,
+                "frame": self._config.frame.model_dump(),
+                "pictures": [self._digest(file) for file in pictures],
+                "modules": [[self._path(file), self._digest(file)] for file in modules],
+            }
+        )
+        folder = self.folder(plan.scene) / key[:KEY_CHARS]
+        stills = tuple(Still(since, frame, folder / f"{frame:0{FRAME_DIGITS}d}.jpg") for since, frame in changes(plan))
+        return Drawing(plan, view, tuple(missing), stills)
+
+    def _view(self, plan: Plan, pictures: list[Path], missing: list[str]) -> dict[str, Any]:
+        """Что нарисовать; pictures и missing пополняются картинками: теми, что есть, и теми, которых нет."""
+        show = plan.shot.show
+        match show:
+            case Picture():
+                file = self._picture(show.picture, pictures, missing)
+                if file is None:
+                    return self._card(plan, self._board.pictures[show.picture].about)
+                return {
+                    "kind": "picture",
+                    "image": file,
+                    "zoom": list(show.zoom),
+                    "focus": list(show.focus),
+                    "weather": show.weather,
+                    "dim": show.dim,
+                }
+            case Inventory():
+                written = [*show.written, *(e.cue.write for e in plan.events if e.cue.write is not None)]
+                return {
+                    "kind": "inventory",
+                    "lines": [self._line(number, pictures, missing) for number in written],
+                    "written": len(show.written),
+                    "full": show.full,
+                }
+            case Title():
+                return {"kind": "title", "title": show.title, "above": show.above, "below": show.below}
+            case Unwritten():
+                return self._card(plan, show.about)
+
+    def _line(self, number: int, pictures: list[Path], missing: list[str]) -> dict[str, Any]:
+        line = self._board.inventory[number]
+        file = None if line.picture is None else self._picture(line.picture, pictures, missing)
+        return {
+            "number": number,
+            "text": line.text,
+            "evidence": line.evidence,
+            "image": file,
+            "crop": None if line.crop is None else list(line.crop),
+            "missing": self._board.pictures[line.picture].about if line.picture is not None and file is None else None,
+        }
+
+    def _card(self, plan: Plan, about: str) -> dict[str, Any]:
+        """Карточка вместо того, чего ещё нет."""
+        shot = plan.shot
+        return {
+            "kind": "card",
+            "heading": KINDS[shot.show.view],
+            "about": about,
+            "must": list(shot.must),
+            "never": list(shot.never),
+        }
+
+    def _picture(self, name: str, pictures: list[Path], missing: list[str]) -> str | None:
+        """Выбранный дубль иллюстрации."""
+        take = self._board.pictures[name].take
+        file = None if take is None else self._out / "pictures" / name / f"{take}.png"
+        if file is None or not file.is_file():
+            missing.append(name)
+            return None
+        pictures.append(file)
+        return self._path(file)
+
+    def _digest(self, file: Path) -> str:
+        if file not in self._digests:
+            self._digests[file] = digest(file)
+        return self._digests[file]
+
+    def _path(self, file: Path) -> str:
+        """Путь от корня проекта: так файл зовут и отрисовщик, и страница."""
+        return file.relative_to(self._root).as_posix()
+
+
+def changes(plan: Plan) -> Iterator[tuple[int, int]]:
+    """Кадры черновика: с какого кадра виден и какой рисовать. Событие видно сразу уже законченным, а вспышка —
+    посередине, и после неё кадр возвращается."""
+    seen = {0: 0}
+    for event in plan.events:
+        last = min(event.end, plan.length - 1)
+        if event.cue.action[0] in MOMENTARY:
+            seen[event.start] = (event.start + last) // 2
+            if last > event.start:
+                seen[last] = last
+        else:
+            seen[event.start] = last
+    yield from sorted(seen.items())
+
+
+def parts(entry: Path) -> set[Path]:
+    """Модуль страницы и всё, что он за собой тянет."""
+    found: set[Path] = set()
+    ahead = [entry]
+    while ahead:
+        file = ahead.pop()
+        if file in found or not file.is_file():
+            continue
+        found.add(file)
+        if file.suffix == ".js":
+            ahead += [(file.parent / match[1]).resolve() for match in LOCAL.finditer(file.read_text(encoding="utf-8"))]
+    return found

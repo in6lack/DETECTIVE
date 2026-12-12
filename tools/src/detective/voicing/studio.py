@@ -5,11 +5,13 @@ from __future__ import annotations
 import json
 import math
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
+from typing import Any
 
 from detective.config import Config, load
 from detective.errors import DetectiveError
+from detective.files import digest, fingerprint, write
 from detective.voicing.audio import Audio
 from detective.voicing.cast import check_cast, load_cast
 from detective.voicing.check import Mismatch, verify
@@ -19,13 +21,14 @@ from detective.voicing.montage import Montage, SceneSound
 from detective.voicing.recognition import Listener, Recognizer
 from detective.voicing.script import Scene, parse
 from detective.voicing.service import Turn, VoiceService
-from detective.voicing.takes import Take, Takes, write
+from detective.voicing.takes import Take, Takes
 from detective.voicing.timeline import timeline
 
 SCRIPT = "SCRIPT-EN.md"
 CONFIG = Path("tools/config.yaml")
 EPISODE = "episode.mp3"
 TIMELINE = "timeline.json"
+BUILD = "build"  # в файле времени — из чего собрана серия
 HEARD = "heard"  # папка услышанного
 PREVIEW_CHARS = 50  # сколько знаков первой реплики показывать у отрывка
 
@@ -48,7 +51,8 @@ class Studio:
         recognizer: Callable[[Config], Recognizer],
         say: Say,
     ) -> None:
-        folder = root / "cases" / case
+        self.root = root
+        self.folder = folder = root / "cases" / case
         if not folder.is_dir():
             raise DetectiveError(f"нет дела {folder}")
         script = folder / SCRIPT
@@ -121,6 +125,17 @@ class Studio:
         self.takes.choose(self._turns(self._fragment(scene, number)), take)
         self._reassemble(self._scene(scene))
 
+    def episode(self) -> dict[str, Any]:
+        """Файл времени серии. Отказ, если он или звук — не от нынешних сценария, голосов, настроек и дублей: время
+        и звук разошлись бы."""
+        file, audio = self.out / TIMELINE, self.out / EPISODE
+        if not file.is_file() or not audio.is_file():
+            raise DetectiveError("серия не собрана: сначала voice")
+        told: dict[str, Any] = json.loads(file.read_text(encoding="utf-8"))
+        if told.get(BUILD) != self._build():
+            raise DetectiveError("звук серии и время реплик — не от нынешних сценария, голосов и дублей: сначала voice")
+        return told
+
     # ------------------------------------------------------------------------------------------------ внутреннее
 
     def _record(self, wanted: list[Fragment]) -> None:
@@ -173,9 +188,28 @@ class Studio:
         pcm, starts = self._montage.episode(sounds)
         rate = self._audio.rate
         self._audio.write(self.out / EPISODE, pcm)
-        told = timeline(EPISODE, len(pcm) / rate, self.scenes, sounds, starts, rate)
+        told = timeline(EPISODE, len(pcm) / rate, self.scenes, sounds, starts, rate) | {BUILD: self._build()}
         write(self.out / TIMELINE, json.dumps(told, ensure_ascii=False, indent=1).encode())
         return starts
+
+    def _build(self) -> dict[str, str]:
+        """Из чего собрана серия: отпечатки источников и самого звука."""
+        voicing = self.config.voicing
+        source = {
+            "scenes": [asdict(scene) for scene in self.scenes],
+            "cast": self.cast.model_dump(),
+            "settings": [
+                voicing.audio.rate,
+                voicing.audio.bitrate,
+                voicing.cut.model_dump(),
+                voicing.pauses.model_dump(),
+            ],
+            "takes": [
+                [self.takes.folder(turns).name, self.takes.chosen_number(turns)]
+                for turns in (self._turns(f) for scene in self.scenes for f in self._fragments(scene))
+            ],
+        }
+        return {"source": fingerprint(source), "audio": digest(self.out / EPISODE)}
 
     def _report(self, scene: Scene, sound: SceneSound) -> None:
         length = clock(len(sound.pcm) / self._audio.rate)

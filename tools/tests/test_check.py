@@ -15,8 +15,8 @@ from detective.config import RecognitionConfig
 from detective.errors import DetectiveError
 from detective.voicing.audio import loudness
 from detective.voicing.recognition import spoken
-from fakes import CHAR_S, RATE
-from test_studio import ANN, BEN, LAST, NARRATOR, NEXT, SCRIPT, STORY_SCRIPT, Project
+from fakes import ANN, BEN, CHAR_S, LAST, NEXT, RATE, SCRIPT, Project
+from test_studio import NARRATOR, STORY_SCRIPT
 
 EDGE = 0.04  # кодек и окно поиска тишины
 CONFIG = RecognitionConfig(

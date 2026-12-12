@@ -9,32 +9,11 @@ import pytest
 
 from detective.errors import DetectiveError
 from detective.lock import exclusive
-from detective.voicing.audio import Audio, Pcm, loudness
+from detective.voicing.audio import loudness
 from detective.voicing.service import Failure, ServiceError
 from detective.voicing.studio import Studio
-from fakes import CHAR_S, GAP_S, RATE, SENTENCE_S, FakeRecognizer, FakeService, write
+from fakes import ANN, BEN, CHAR_S, GAP_S, LAST, NEXT, RATE, SCRIPT, SENTENCE_S, Project
 
-REPO = Path(__file__).resolve().parents[2]
-ANN = "I am Ann and I speak for a while here."
-BEN = "I am Ben and I answer her."
-LAST = "And that is all there is."
-NEXT = "Second scene begins right now."
-SCRIPT = f"""## 1. First
-
-**ANN.** {ANN}
-
-**BEN.** {BEN}
-
-*A pause.*
-
-**ANN.** {LAST}
-
-*Ten seconds. The clock.*
-
-## 2. Second
-
-**BEN.** {NEXT}
-"""
 SLACK = 0.15  # кодек и окна поиска тишины
 NARRATOR = (
     "{voice: a, name: A, narration: {direction: low voice, tempo: 0.8, sentence_s: %s, paragraph_s: %s, turn_s: %s}}"
@@ -53,38 +32,6 @@ STORY_SCRIPT = f"""## 1. Story
 
 **ANN.** {STORY[2]}
 """
-
-
-class Project:
-    def __init__(self, root: Path) -> None:
-        self.root = root
-        self.service = FakeService()
-        self.recognizer = FakeRecognizer()
-        self.said: list[str] = []
-        write(root / "tools/config.yaml", (REPO / "tools/config.yaml").read_text(encoding="utf-8"))
-        self.voices("{voice: a, name: A}")
-        write(root / "cases/c/voices.yaml", "voices: {BEN: {voice: b, name: B}}")
-        self.script(SCRIPT)
-
-    def voices(self, ann: str) -> None:
-        write(self.root / "series/voices.yaml", f"model: m\nvoices: {{ANN: {ann}}}")
-
-    def script(self, text: str) -> None:
-        write(self.root / "cases/c/SCRIPT-EN.md", text)
-
-    @property
-    def studio(self) -> Studio:
-        return Studio(self.root, "c", lambda _: self.service, lambda _: self.recognizer, self.said.append)
-
-    def sound(self, name: str) -> Pcm:
-        return Audio(self.studio.config.voicing.audio).read(self.root / "out/c" / name)
-
-    def seconds(self, name: str) -> float:
-        return len(self.sound(name)) / RATE
-
-    @property
-    def sent(self) -> list[list[str]]:
-        return [[t.text for t in turns] for turns, _ in self.service.calls]
 
 
 @pytest.fixture
@@ -328,9 +275,9 @@ def test_retake_buys_only_the_asked_fragment(project: Project) -> None:
 def test_second_run_at_the_same_time_is_refused(tmp_path: Path) -> None:
     """Ревью Codex 11.12.2026: два запуска сразу купили бы один отрывок дважды."""
     file = tmp_path / "out" / ".lock"
-    with exclusive(file), pytest.raises(DetectiveError, match="уже идёт"), exclusive(file):
+    with exclusive(file, "занято"), pytest.raises(DetectiveError, match="занято"), exclusive(file, "занято"):
         pass
-    with exclusive(file):  # отпущен — можно снова
+    with exclusive(file, "занято"):  # отпущен — можно снова
         pass
 
 

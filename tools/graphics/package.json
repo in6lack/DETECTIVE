@@ -1,0 +1,22 @@
+{
+  "name": "detective-graphics",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "eslint . && tsc && node --test"
+  },
+  "dependencies": {
+    "@fontsource/cedarville-cursive": "^5.3.1",
+    "@fontsource/limelight": "^5.3.1",
+    "@fontsource/oswald": "^5.3.1",
+    "@fontsource/special-elite": "^5.3.1",
+    "puppeteer-core": "^26.1.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "@types/node": "^22.20.0",
+    "eslint": "^10.16.0",
+    "globals": "^17.0.0",
+    "typescript": "^7.0.2"
+  }
+}
