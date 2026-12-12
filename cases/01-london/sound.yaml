@@ -10,6 +10,7 @@ pauses:                        # сколько тишины озвучка ос
   "A telephone. Fog. Two figures feel their way along the railings.": 2.5         # звонок до снятой трубки
   "A scream, the same one. The music stops.": 2.5
   "Ten seconds. The clock.": 10
+  "Silence. The clock.": 3.0                                                       # три тика часов до «Oh.»
   "A long pause.": 1.5
 
 scenes:
@@ -34,3 +35,6 @@ scenes:
     - {play: telephone, at: {remark: "A telephone. Fog. Two figures feel their way along the railings."}, to: {quote: "In weather like that", plus_s: -0.8}, end: cut}
     - {play: click, at: {quote: "In weather like that", plus_s: -0.7}}
     - {play: fog-street, at: "In weather like that", begin: fade, level: -12}
+  10:
+    # Тишина после «георгинов»: часы тикают, пока не перевернётся карточка Dahlia.
+    - {play: clock, at: {remark: "Silence. The clock."}, to: {remark: "The card marked \"Dahlia\" turns over."}}

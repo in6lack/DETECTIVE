@@ -432,26 +432,105 @@ dove-cognac:
   about: "Миссис Дав внизу лестницы: «Коньяк? Не держу, дорогой»."
 
 # ------------------------------------------------------------------------------------------------ сцена 10
-# Описания для генератора — на этапе 6, пока в черновике карточки.
 parlour-all:
   about: "Гостиная, все в сборе: пятеро гостей, миссис Дав, девушки; Лазар стоит посередине, Кира с блокнотом."
+  draw: >-
+    Scene: {parlour}, late at night, a few candles. A wide view of the whole room: in the middle of the room, alone on
+    the bare carpet, {lazar} stands with his back to us, hands in his coat pockets. Around him, along the walls, a
+    quiet audience of dark figures half lost in shadow, sitting on chairs and sofas, all turned towards him: a man in a
+    bowler hat, a huge young man in a flat cap, a lady in a black veil, a small fat bald man with a briefcase, a big
+    man in a pinstripe suit, a stout grey-haired old lady, three young women in evening dresses. At the edge on the
+    right {kira} stands with a small notebook and a pencil. Nobody looks at us.
+  take: 4  # ChatGPT: все одиннадцать без лишних, Лазар спиной (владелец, 12.12.2026)
+  faces:
+    - {at: [0.09, 0.43], size: [0.02, 0.035]}
+    - {at: [0.159, 0.508], size: [0.018, 0.035]}
+    - {at: [0.191, 0.408], size: [0.018, 0.035]}
+    - {at: [0.273, 0.418], size: [0.016, 0.03]}
+    - {at: [0.369, 0.418], size: [0.018, 0.035]}
+    - {at: [0.661, 0.408], size: [0.02, 0.038]}
+    - {at: [0.754, 0.254], size: [0.013, 0.025]}
+    - {at: [0.736, 0.482], size: [0.016, 0.03]}
+    - {at: [0.823, 0.418], size: [0.016, 0.03]}
+    - {at: [0.922, 0.424], size: [0.02, 0.04]}
 lydd-stands:
   about: "Лидд встаёт, красный от облегчения: «Я же говорил!»"
-hale-spilled:
-  about: "Хейл, ровно и спокойно: «Это Страуд на меня пролил»; правая рука в платке."
-stroud-sealed:
-  about: "Страуд разводит руками: «Из чего? Она же запечатана была!»"
+  draw: >-
+    Scene: {parlour}, candles. {lydd} alone, seen from the waist up, rising from a chair, half standing, sweating and
+    beaming with relief, his mouth open in a cry; the briefcase is clutched to his chest with both arms. Nobody else.
+  take: 4  # ChatGPT по дублю 1 (владелец, 12.12.2026)
+  faces: [{at: [0.646, 0.201], size: [0.05, 0.09]}]
 lazar-aside:
   about: "Лазар отводит глаза и едва улыбается: этой реплики он Страуду не готовил."
+  draw: >-
+    Scene: {parlour}, candles. {lazar} alone, seen from the chest up, his head turned aside away from the room,
+    looking down at the floor; the corner of his mouth lifts in the faintest smile. His face is mostly charcoal
+    shadow under the hat brim. Nobody else.
+  take: 3
+  faces: [{at: [0.656, 0.268], size: [0.03, 0.065]}]
+hale-spilled:
+  about: "Хейл, ровно и спокойно: «Это Страуд на меня пролил»; правая рука в платке."
+  draw: >-
+    Scene: {parlour}, candles. {hale} alone stands straight and calm, seen from the waist up, facing us, his chin up;
+    his right hand rests at his side, wound round with a plain clean white handkerchief, no blood on it; his left hand
+    in his overcoat pocket. Nobody else.
+  take: 4  # ChatGPT по дублю 3: платок на правой руке (владелец, 12.12.2026)
+  faces: [{at: [0.52, 0.196], size: [0.04, 0.075]}]
+stroud-sealed:
+  about: "Страуд разводит руками: «Из чего? Она же запечатана была!»"
+  draw: >-
+    Scene: {parlour}, candles. {stroud} alone, seen from the waist up, no overcoat, both arms flung wide apart, palms
+    up, his big hands with heavy gold rings; eyebrows raised, his mouth open in loud indignant astonishment. Nothing in
+    his hands, nothing in his mouth. Nobody else.
+  take: 2
+  faces: [{at: [0.52, 0.272], size: [0.04, 0.09]}]
 hale-owes:
   about: "Хейл, всё так же прямо: «Я должен ему сто пятьдесят фунтов. За такое не убивают»."
+  draw: >-
+    Scene: {parlour}, candles. {hale} alone, seen from the chest up, perfectly straight, looking us in the eye, his
+    face hard and closed; one candle lights half of his face, the other half is in black shadow. Arms and hands outside
+    the picture. Nobody else.
+  take: 3
+  faces: [{at: [0.635, 0.287], size: [0.03, 0.065]}]
 dove-dahlias:
   about: "Миссис Дав, умилённо: «Георгины. Такие крупные…»"
+  draw: >-
+    Scene: {parlour}, candles. {dove} with a low round neckline and a string of pearls, alone, seen from the waist up,
+    smiling fondly and dreamily, her head tilted, her eyes half closed, her plump empty hands clasped together under
+    her chin. Nobody else.
+  take: 6
+  faces: [{at: [0.594, 0.29], size: [0.035, 0.08]}]
 hale-wife:
   about: "Хейл сидит и смотрит в пол; говорит о жене и скачках."
+  draw: >-
+    Scene: {parlour}, one candle. {hale} sits alone on a hard chair, seen from the waist up, his bowler hat on his head,
+    leaning forward, elbows on his knees, his empty hands clasped together between his knees, staring down at the
+    floor. A dark empty room behind him. Nobody else.
+  take: 4
+  faces: [{at: [0.5625, 0.232], size: [0.022, 0.05]}]
 hale-knew:
   about: "Хейл поднимает глаза: «И я знал, что привыкну»."
+  draw: >-
+    Scene: {parlour}, one candle. A close view: {hale}, head and shoulders, bareheaded, his bowler hat gone, short
+    grey hair, sitting; he has just raised his eyes and looks straight at us, tired and empty. Deep shadow all
+    around. Nobody else.
+  take: 1
+  faces: [{at: [0.568, 0.303], size: [0.04, 0.085]}]
 coat-book:
   about: "Пальто с бобровым воротником на вешалке, из кармана торчит книга долгов."
+  draw: >-
+    Scene: {hall}, dim gaslight. A close view of a wall coat rack: on one hook hangs a heavy dark expensive man's
+    overcoat with a big fur beaver collar, and from its side pocket sticks out the top of a thick account book in a
+    dark cloth binding. Nothing else on the rack, nobody in the hall.
+  take: 3
+  faces: none
 hale-silent:
   about: "Хейл молчит; Лазар напротив, между ними пустой стол."
+  draw: >-
+    Scene: {parlour}, one candle on a bare empty table. Two men across the table from each other, seen from the side,
+    waist up: on the left {hale} sits straight and silent, his hands under the table; on the right {lazar} stands,
+    looking down at him. Nothing on the table but the candle. Nobody else.
+  take: 4  # ChatGPT по дублю 2 (владелец, 12.12.2026)
+  faces:
+    - {at: [0.264, 0.355], size: [0.03, 0.06]}
+    - {at: [0.709, 0.175], size: [0.03, 0.06]}
