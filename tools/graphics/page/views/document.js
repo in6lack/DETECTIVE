@@ -1,7 +1,7 @@
 // Документ дела во весь кадр: книга-разворот в линейку или страница печатной книги. Строки по имени можно обвести,
 // отметить и взять крупно.
 import { aim, look } from '../camera.js';
-import { H, HAND, INK, LEDGER, PRINT, SCHOOL, TYPED, W, fit, lerp, makeCanvas, passed, random, smooth } from '../kit.js';
+import { GRAPHITE, H, HANDS, INK, W, fit, lerp, makeCanvas, measurer, passed, random, smooth } from '../kit.js';
 import { inkTick, loadPaper, oldFilm, paper, pencilCircle } from '../paper.js';
 import { wrap } from './card.js';
 
@@ -10,8 +10,6 @@ import { wrap } from './card.js';
 /** @import { Measure } from '../kit.js' */
 /** @typedef {{ row: DocumentRow, box: Box, lines: string[], size: number }} Placed */
 
-const FONTS = { kira: HAND, jimmy: LEDGER, hale: SCHOOL, typed: TYPED, print: PRINT };
-const GRAPHITE = '#3b3732';
 // Разворот: страницы, линейка, столбец сумм.
 export const LEDGER_PAGE = { top: 170, bottom: 1000, left: 150, gutter: 70, step: 82, size: 66, sum: 230, rule: 'rgba(70,70,80,0.28)' };
 // Страница карманной книги посреди кадра: её края, столбец текста, кегль и межстрочье, колонтитул.
@@ -27,7 +25,7 @@ const ROW_ROOM = 16; // поля строки, когда её обводят и
  */
 export async function open(view, fps) {
   await loadPaper();
-  const font = FONTS[view.hand];
+  const font = HANDS[view.hand];
   const measure = measurer(font);
   const placed = view.paper === 'ledger' ? ledger(view, measure) : printed(view, measure);
   const boxes = new Map(placed.filter((p) => p.row.name !== null).map((p) => [/** @type {string} */ (p.row.name), p.box]));
@@ -56,15 +54,6 @@ export async function open(view, fps) {
     });
     g.restore();
     oldFilm(g, frame, fps);
-  };
-}
-
-/** @param {string} font @returns {Measure} */
-function measurer(font) {
-  const g = /** @type {CanvasRenderingContext2D} */ (makeCanvas(1, 1).getContext('2d'));
-  return (text, size) => {
-    g.font = `${size}px "${font}"`;
-    return g.measureText(text).width;
   };
 }
 
@@ -225,7 +214,7 @@ function heading(g, text) {
   if (!text) return;
   g.save();
   g.fillStyle = INK;
-  g.font = `${PRINT_PAGE.heading}px "${PRINT}"`;
+  g.font = `${PRINT_PAGE.heading}px "${HANDS.print}"`;
   g.letterSpacing = `${PRINT_PAGE.spacing}px`;
   g.textAlign = 'center';
   g.fillText(text, PRINT_PAGE.left + PRINT_PAGE.width / 2, PRINT_PAGE.top - 100);

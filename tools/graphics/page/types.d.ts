@@ -1,7 +1,7 @@
 // Задание: что и на каких кадрах рисовать. Его пишет tools/src/detective/graphics/jobs.py.
 
 export interface Event {
-  kind: 'write' | 'circle' | 'tick' | 'flash' | 'pin' | 'note' | 'thread' | 'snap' | 'turn' | 'clock';
+  kind: 'write' | 'circle' | 'tick' | 'flash' | 'pin' | 'note' | 'thread' | 'snap' | 'turn' | 'clock' | 'walk';
   value: number | string | [number, number] | boolean;
   start: number; // кадры от начала плана
   end: number;
@@ -105,6 +105,59 @@ export interface DocumentView extends View {
   smallest: number;
 }
 
+// План дома: всё в футах от левого верхнего угла этажа.
+export type Point = [number, number];
+export type Rect = [number, number, number, number]; // слева, сверху, ширина, высота
+
+export interface Spot {
+  floor: string;
+  at: Point;
+}
+
+export interface Walk {
+  who: string;
+  through: string[]; // места из places
+}
+
+export interface Dot {
+  name: string;
+  label: string;
+  at: string | null; // где стоит с начала плана; null — появится там, откуда пойдёт
+}
+
+export interface HouseView extends View {
+  kind: 'house';
+  floors: { name: string; title: string }[]; // слева направо
+  rooms: { floor: string; box: Rect }[];
+  doors: { floor: string; line: [Point, Point] }[];
+  stairs: { floor: string; box: Rect; run: 'x' | 'y'; steps: number }[]; // идут вдоль run, концы открыты
+  labels: { floor: string; at: Point; text: string }[];
+  places: Record<string, Spot>; // только те, где стоят и через которые идут точки плана
+  dots: Dot[];
+  routes: Record<string, Walk>;
+  slots: number; // сколько мест для карточек
+  cards: SheetCard[]; // всё, что лежит за план; что появится, говорят события
+  smallest: number;
+}
+
+// Хронология: минуты от начала шкалы.
+export interface HoursSpan {
+  from: number;
+  to: number;
+  text: string; // «9.30–9.42»
+}
+
+export interface HoursView extends View {
+  kind: 'hours';
+  hand: 'kira' | 'jimmy' | 'hale' | 'typed' | 'print';
+  heading: string | null;
+  minutes: number; // минут на шкале
+  ticks: { at: number; text: string }[];
+  window: HoursSpan | null;
+  rows: { name: string; title: string; out: HoursSpan[] }[];
+  smallest: number;
+}
+
 export interface TitleView extends View {
   kind: 'title';
   title: string;
@@ -120,7 +173,7 @@ export interface CardView extends View {
   never: string[];
 }
 
-export type AnyView = PictureView | InventoryView | SheetView | DocumentView | TitleView | CardView;
+export type AnyView = PictureView | InventoryView | SheetView | DocumentView | HouseView | HoursView | TitleView | CardView;
 
 export interface Still {
   frame: number;
@@ -156,10 +209,10 @@ export interface Evidence {
   to: [number, number, number];
   lens: number;
   spot: number;
-  spots?: Record<string, Spot>;
+  spots?: Record<string, EvidenceSpot>;
 }
 
-export interface Spot {
+export interface EvidenceSpot {
   circle?: [number, number, number, number];
   tick?: [number, number];
 }

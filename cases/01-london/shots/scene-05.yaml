@@ -1,0 +1,92 @@
+# Сцена 5, «Hands». Хронология — список Хейла из hours.yaml, опись — кодом; руки рядом со строками 7–11 нарисует
+# код на части 3 этапа 4; новые картинки рисуются на этапе 6, пока в черновике карточки.
+
+- name: timeline
+  at: start
+  show: {view: hours}
+  must: [пять полос, у каждой дыра между 9.30 и 10.00]
+  never: [красное, куда кто выходил]
+
+- name: line-seven
+  at: "Kira put the people in the same inventory"
+  show: {view: inventory, written: [1, 2, 3, 4, 5, 6]}
+  cues:
+    - {at: "Seven: the butcher", write: 7}
+
+- name: ted-shouts
+  at: "All right, I shouted"
+  show: {view: picture, picture: ted-shouts}
+  must: [свежий порез на пальцах Теда]
+
+- name: ted-cries
+  at: "Then he sat down and cried"
+  show: {view: picture, picture: ted-cries}
+
+- name: line-eight
+  at: "Eight: the lady"
+  show: {view: inventory, written: [1, 2, 3, 4, 5, 6, 7]}
+  cues:
+    - {at: "Eight: the lady", write: 8}
+
+- name: constance-ring
+  at: "The ring went in November"
+  show: {view: picture, picture: constance-hands}
+  must: [руки без перчаток целы, кольца нет]
+
+- name: line-nine
+  at: "Nine: the gentleman from the council"
+  show: {view: inventory, written: [1, 2, 3, 4, 5, 6, 7, 8]}
+  cues:
+    - {at: "Nine: the gentleman from the council", write: 9}
+
+- name: lydd-bribe
+  at: "It's… for charity"
+  show: {view: picture, picture: lydd-bribe}
+  must: [десять фунтов в правой руке Лидда, ладони целы]
+
+- name: line-ten
+  at: "Ten: the inspector"
+  show: {view: inventory, written: [1, 2, 3, 4, 5, 6, 7, 8, 9]}
+  cues:
+    - {at: "Ten: the inspector", write: 10}
+
+- name: hale-hand
+  at: "What happened to your hand"
+  show: {view: picture, picture: hale-handkerchief}
+  must: [платок на правой руке Хейла]
+  never: [кровь на платке, порез]
+
+- name: dove-angel
+  at: "That's from picking up after Mr Stroud"
+  show: {view: picture, picture: dove-angel}
+
+- name: hale-list
+  at: "Here. You'll want this"
+  show: {view: hours}
+  must: [список рукой Хейла, у Лидда выход около 9.20]
+  never: [красное, куда кто выходил]
+
+- name: hale-liked
+  at: "He had handwriting like a schoolbook"
+  show: {view: picture, picture: hale, zoom: [1.0, 1.08]}
+  never: [руки Хейла]
+
+- name: line-eleven
+  at: "Eleven: Mr Stroud"
+  show: {view: inventory, written: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}
+  cues:
+    - {at: "Eleven: Mr Stroud", write: 11}
+
+- name: stroud-cigar
+  at: "You write that down, beautiful"
+  show: {view: picture, picture: stroud-cigar}
+  must: [перстни, сигара, руки целы]
+  never: [пальто с бобровым воротником]
+
+- name: half-hour
+  at: "So there were five of them"
+  show: {view: hours}
+  cues:
+    - {at: "Each with half an hour that nobody could vouch for", circle: window}
+  must: [на словах о получасе красным обведена дыра каждого из пятерых между 9.30 и 10.00]
+  never: [один овал на весь столбец, обведён выход Лидда в 9.18]

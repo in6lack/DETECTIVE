@@ -16,9 +16,12 @@ from detective.graphics.episode import Episode, Place, PlaceError, SceneTime, Sp
 from detective.graphics.storyboard import (
     GROUPS,
     LINE,
+    WINDOW,
     ActionKind,
     Cue,
     Document,
+    Hours,
+    House,
     Inventory,
     Picture,
     Sheet,
@@ -32,6 +35,8 @@ ALLOWED: dict[str, tuple[ActionKind, ...]] = {
     "inventory": ("write", "circle", "tick"),
     "sheet": ("pin", "write", "note", "thread", "snap", "turn", "circle", "clock"),
     "document": ("circle", "tick"),
+    "house": ("pin", "walk", "circle"),
+    "hours": ("circle",),
 }
 RED: tuple[ActionKind, ...] = ("circle", "thread", "snap")  # что рисуется красным (ФТ-8)
 
@@ -78,6 +83,22 @@ def heard(scene: ScenePlans, plan: Plan, fps: int) -> str:
     # Граница плана — кадр, ближайший к слову: он бывает и на полкадра позже начала слова.
     begin = (plan.start - 0.5) / fps
     return said(scene.time, begin, begin + plan.length / fps)
+
+
+def longest_still(scene: ScenePlans) -> tuple[int, int]:
+    """Самый долгий кадр без перемен (КУ-3): сколько кадров и с какого. Перемена — начало плана и всё время события:
+    пока точка идёт или строка пишется, кадр меняется."""
+    changes = sorted(
+        [(plan.start, plan.start) for plan in scene.plans]
+        + [(plan.start + event.start, plan.start + event.end) for plan in scene.plans for event in plan.events]
+        + [(scene.start + scene.length, scene.start + scene.length)]
+    )
+    longest, at, still_from = 0, scene.start, scene.start
+    for begin, until in changes:
+        if begin - still_from > longest:
+            longest, at = begin - still_from, still_from
+        still_from = max(still_from, until)
+    return longest, at
 
 
 def place(episode: Episode, board: Storyboard, config: GraphicsConfig) -> list[ScenePlans]:
@@ -170,10 +191,10 @@ class _Placing:
             yield Event(cue, start, min(max(end, start + 1), length))
 
     def _lasting(self, cue: Cue, span: Span) -> float:
-        """Сколько длится событие: строка пишется, пока её говорят, у остальных — своя длина."""
+        """Сколько длится событие: строка пишется и точка идёт, пока звучит место, у остальных — своя длина."""
         effects = self._config.effects
         match cue.action[0]:
-            case "write" | "note" | "clock":
+            case "write" | "note" | "clock" | "walk":
                 return span.end_s - span.start_s
             case "circle":
                 return effects.circle_s
@@ -219,6 +240,10 @@ def _references(shot: Shot, board: Storyboard) -> Iterator[str]:
         yield from _sheet_references(show, shot.cues, board)
     if isinstance(show, Document):
         yield from _document_references(show, shot.cues, board)
+    if isinstance(show, House):
+        yield from _house_references(show, shot.cues, board)
+    if isinstance(show, Hours):
+        yield from _hours_references(shot.cues, board)
 
 
 def _picture_references(name: str, board: Storyboard) -> Iterator[str]:
@@ -398,3 +423,62 @@ def _document_references(show: Document, cues: tuple[Cue, ...], board: Storyboar
     for name in rows:
         if name is not None and entry.row(name) is None:
             yield f"в документе {show.document} нет строки {name}"
+
+
+def _house_references(show: House, cues: tuple[Cue, ...], board: Storyboard) -> Iterator[str]:
+    """План дома: точки и места есть в house.yaml, карточки — в sheet.yaml; точка идёт оттуда, где стоит, карточка
+    ложится раз, обводят только точку, которая на плане."""
+    house = board.house
+    if house is None:
+        yield "у дела нет house.yaml: плана дома"
+        return
+    standing: dict[str, str] = {}
+    for name, spot in show.dots.items():
+        if name not in house.people:
+            yield f"нет точки {name} в house.yaml"
+        if spot not in house.places:
+            yield f"нет места {spot} в house.yaml"
+        standing[name] = spot
+    pins = [cue.pin for cue in cues if cue.pin is not None]
+    if show.cards or pins:
+        yield from _house_cards(show.cards, pins, board)
+    for cue in cues:
+        if cue.walk is not None:
+            route = house.routes.get(cue.walk)
+            if route is None:
+                yield f"нет пути {cue.walk} в house.yaml"
+                continue
+            first = route.through[0]
+            if standing.get(route.who, first) != first:
+                yield f"путь {cue.walk} начинается в {first}, а точка {route.who} стоит в {standing[route.who]}"
+            standing[route.who] = route.through[-1]
+        if cue.circle is not None and cue.circle not in standing:
+            yield f"обвести {cue.circle} нельзя: такой точки на плане нет"
+
+
+def _house_cards(laid: tuple[str, ...], pins: list[str], board: Storyboard) -> Iterator[str]:
+    """Карточки рядом с планом дома — из sheet.yaml, каждая ложится раз."""
+    book = board.sheet
+    if book is None:
+        yield "у дела нет sheet.yaml: карточек"
+        return
+    seen: set[str] = set()
+    for name in [*laid, *pins]:
+        if name in seen:
+            yield f"карточка {name} уже на плане"
+        seen.add(name)
+        if name not in book.cards:
+            yield f"нет карточки {name} в sheet.yaml"
+        else:
+            yield from _picture_references(book.cards[name].picture, board)
+
+
+def _hours_references(cues: tuple[Cue, ...], board: Storyboard) -> Iterator[str]:
+    hours = board.hours
+    if hours is None:
+        yield "у дела нет hours.yaml: хронологии"
+        return
+    known = {*hours.rows, *([WINDOW] if hours.window else [])}
+    for cue in cues:
+        if cue.circle is not None and cue.circle not in known:
+            yield f"обвести {cue.circle} нельзя: такой полосы в хронологии нет"

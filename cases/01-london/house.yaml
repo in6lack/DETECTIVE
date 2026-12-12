@@ -1,0 +1,108 @@
+# План дома миссис Дав: этажи слева направо, всё в футах от левого верхнего угла этажа; верх — двор, низ — улица.
+# Придумал агент по сценарию (ТЗ графики, допущение «План дома»); владелец смотрит его в черновике сцены 2.
+# Узкий лондонский дом: внизу прихожая с лестницей, гостиная с граммофоном и кухня с чёрным ходом во двор; наверху
+# комната Джимми прямо над гостиной — граммофон заглушил удар — и три комнаты девушек. Умывальной наверху нет: кто
+# выходил «вымыть руки», мимо двери Джимми не шёл.
+floors:
+  ground: {title: Ground floor}
+  first: {title: First floor}
+
+rooms:                                     # слева, сверху, ширина, высота
+  - {floor: ground, box: [0, 0, 20, 13]}   # кухня
+  - {floor: ground, box: [0, 13, 6, 23]}   # прихожая
+  - {floor: ground, box: [6, 13, 14, 23]}  # гостиная
+  - {floor: first, box: [0, 0, 7, 12]}     # Роза
+  - {floor: first, box: [7, 0, 6.5, 12]}   # Лилия
+  - {floor: first, box: [13.5, 0, 6.5, 12]}  # Виолетта
+  - {floor: first, box: [0, 12, 6, 24]}    # площадка
+  - {floor: first, box: [6, 12, 14, 3]}    # коридор к комнатам девушек
+  - {floor: first, box: [6, 15, 14, 21]}   # комната Джимми
+
+doors:
+  - {floor: ground, line: [[9, 0], [12, 0]]}      # чёрный ход
+  - {floor: ground, line: [[3.5, 13], [5.5, 13]]}  # из прихожей в кухню
+  - {floor: ground, line: [[6, 27], [6, 30]]}     # в гостиную
+  - {floor: ground, line: [[2, 36], [5, 36]]}     # парадная дверь
+  - {floor: first, line: [[3.5, 12], [5.5, 12]]}
+  - {floor: first, line: [[8.5, 12], [10.5, 12]]}
+  - {floor: first, line: [[15.5, 12], [17.5, 12]]}
+  - {floor: first, line: [[6, 12], [6, 15]]}      # с площадки в коридор
+  - {floor: first, line: [[6, 28], [6, 31]]}      # к Джимми
+
+stairs:
+  - {floor: ground, box: [0, 16, 3, 12], run: y, steps: 13}  # пролёт вдоль стены, внизу — у парадной двери
+  - {floor: ground, box: [2, 36, 3, 1.8], run: y, steps: 3}  # ступени крыльца
+  - {floor: first, box: [0, 16, 3, 12], run: y, steps: 13}
+
+labels:
+  - {floor: ground, at: [4, -2.6], text: Yard}
+  - {floor: ground, at: [14.5, 9], text: Kitchen}
+  - {floor: ground, at: [13, 16], text: Parlour}
+  - {floor: ground, at: [3, 33.2], text: Hall}
+  - {floor: ground, at: [13, 39.5], text: Street}
+  - {floor: first, at: [3.5, 6], text: Rose}
+  - {floor: first, at: [10.25, 6], text: Lily}
+  - {floor: first, at: [16.75, 6], text: Violet}
+
+places:
+  street: {floor: ground, at: [3.5, 39.5]}
+  steps: {floor: ground, at: [3.5, 37]}
+  front-door: {floor: ground, at: [3.5, 34.5]}
+  hall: {floor: ground, at: [4.5, 30.5]}
+  hall-back: {floor: ground, at: [4.5, 15]}
+  parlour-door: {floor: ground, at: [7.5, 28.5]}
+  stairs-foot: {floor: ground, at: [1.5, 29.2]}
+  stairs-head: {floor: ground, at: [1.5, 16.6]}
+  kitchen-door: {floor: ground, at: [4.5, 11.5]}
+  back-door: {floor: ground, at: [10.5, 1.2]}
+  yard: {floor: ground, at: [10.5, -2.6]}
+  dove-kitchen: {floor: ground, at: [4, 5]}
+  # Гостиная: где сидит каждый, и куда они расходятся под граммофон — не дальше гостиной: куда кто выходил,
+  # картинка не утверждает.
+  seat-hale: {floor: ground, at: [9, 20]}
+  seat-lydd: {floor: ground, at: [9, 23.5]}
+  seat-ted: {floor: ground, at: [9, 27]}
+  seat-constance: {floor: ground, at: [9, 30.5]}
+  seat-stroud: {floor: ground, at: [9, 34]}
+  drift-hale: {floor: ground, at: [13.5, 20.5]}
+  drift-lydd: {floor: ground, at: [12, 24]}
+  drift-ted: {floor: ground, at: [13.5, 27.5]}
+  drift-constance: {floor: ground, at: [10.5, 31.5]}
+  drift-stroud: {floor: ground, at: [12.5, 34.3]}
+  landing-top: {floor: first, at: [1.5, 14]}
+  landing: {floor: first, at: [4.5, 18]}
+  jimmy-door: {floor: first, at: [4.5, 29.5]}
+  visitor: {floor: first, at: [9.5, 29.5]}
+  jimmy: {floor: first, at: [12.5, 24]}
+
+people:
+  jimmy: Jimmy
+  hale: Hale
+  lydd: Lydd
+  ted: Ted
+  constance: Constance
+  stroud: Stroud
+  dove: Mrs Dove
+
+routes:
+  # Сцена 2: гости входят и по одному поднимаются к Джимми.
+  hale-in: {who: hale, through: [street, steps, front-door, hall]}
+  hale-up: {who: hale, through: [hall, stairs-foot, stairs-head, landing-top, landing, jimmy-door, visitor]}
+  hale-down: {who: hale, through: [visitor, jimmy-door, landing, landing-top, stairs-head, stairs-foot, hall, parlour-door, seat-hale]}
+  lydd-up: {who: lydd, through: [street, steps, front-door, hall, stairs-foot, stairs-head, landing-top, landing, jimmy-door, visitor]}
+  lydd-down: {who: lydd, through: [visitor, jimmy-door, landing, landing-top, stairs-head, stairs-foot, hall, parlour-door, seat-lydd]}
+  ted-up: {who: ted, through: [street, steps, front-door, hall, stairs-foot, stairs-head, landing-top, landing, jimmy-door, visitor]}
+  ted-down: {who: ted, through: [visitor, jimmy-door, landing, landing-top, stairs-head, stairs-foot, hall, parlour-door, seat-ted]}
+  constance-up: {who: constance, through: [yard, back-door, kitchen-door, hall-back, hall, stairs-foot, stairs-head, landing-top, landing, jimmy-door, visitor]}
+  constance-down: {who: constance, through: [visitor, jimmy-door, landing, landing-top, stairs-head, stairs-foot, hall, parlour-door, seat-constance]}
+  stroud-in: {who: stroud, through: [street, steps, front-door, hall]}
+  stroud-up: {who: stroud, through: [hall, stairs-foot, stairs-head, landing-top, landing, jimmy-door, visitor]}
+  stroud-down: {who: stroud, through: [visitor, jimmy-door, landing, landing-top, stairs-head, stairs-foot, hall, parlour-door, seat-stroud]}
+  hale-drift: {who: hale, through: [seat-hale, drift-hale]}
+  lydd-drift: {who: lydd, through: [seat-lydd, drift-lydd]}
+  ted-drift: {who: ted, through: [seat-ted, drift-ted]}
+  constance-drift: {who: constance, through: [seat-constance, drift-constance]}
+  stroud-drift: {who: stroud, through: [seat-stroud, drift-stroud]}
+  dove-supper: {who: dove, through: [dove-kitchen, kitchen-door, hall-back, hall, stairs-foot, stairs-head, landing-top, landing, jimmy-door, visitor]}
+  # Сцена 8: второй подъём Лидда, около 21:20.
+  lydd-again: {who: lydd, through: [seat-lydd, parlour-door, hall, stairs-foot, stairs-head, landing-top, landing, jimmy-door]}

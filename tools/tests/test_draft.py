@@ -117,13 +117,6 @@ def test_faces_of_the_picture_go_to_the_renderer(film: Film) -> None:
     assert film.job(1)[1]["view"]["faces"] == []
 
 
-def test_view_not_written_yet_is_a_card(film: Film) -> None:
-    film.board(2, [{"name": "house", "at": "start", "show": {"view": "house", "about": "План дома"}, "never": ["кот"]}])
-    film.graphics.draft(2)
-    view = film.job(2)[0]["view"]
-    assert (view["kind"], view["about"], view["never"]) == ("card", "План дома", ["кот"])
-
-
 def test_event_is_a_still_of_its_own(film: Film) -> None:
     film.graphics.draft(2)
     (shot,) = film.job(2)

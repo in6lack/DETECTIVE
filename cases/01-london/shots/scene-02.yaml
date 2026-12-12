@@ -1,0 +1,139 @@
+# Сцена 2, «The Evening». План дома и карточки — кодом; новые картинки рисуются на этапе 6, пока в черновике карточки.
+# Точки идут по путям из house.yaml; где точка стоит в начале плана, повторяет, где её оставил прошлый план дома.
+
+- name: house
+  at: start
+  show: {view: house, dots: {jimmy: jimmy}}
+  cues:
+    - {at: "What happened before I came", pin: jimmy}
+  must: [план дома сверху, два этажа, точка Джимми в его комнате]
+
+- name: parlour
+  at: "Mrs Dove's is the kind of house"
+  show: {view: picture, picture: dove-parlour}
+  never: [бокалы шампанского, граммофон]
+
+- name: jimmy
+  at: "He used to be a jockey"
+  show: {view: picture, picture: jimmy, zoom: [1.0, 1.08]}
+
+- name: jimmy-says
+  at: "There's no money in a broken leg"
+  show: {view: picture, picture: jimmy, zoom: [1.3, 1.38], focus: [0.47, 0.3]}
+
+- name: jimmy-worse
+  at: "He did something worse"
+  show: {view: picture, picture: jimmy, zoom: [1.12, 1.02]}
+
+- name: tickets
+  at: "That Thursday, he had come to say goodbye"
+  show: {view: picture, picture: jimmy-tickets}
+  must: [два билета и книга долгов на столе]
+  never: [что написано в книге, деньги на столе, бутылка]
+
+- name: book
+  at: "There were no names in it"
+  show: {view: picture, picture: jimmy, zoom: [1.35, 1.45], focus: [0.5, 0.75]}
+  never: [что написано в книге]
+
+- name: arrivals
+  at: "Four people had left it to the last day"
+  show: {view: house, dots: {jimmy: jimmy}, cards: [jimmy]}
+  cues:
+    - {at: "The first, at eight o'clock", walk: hale-in}
+    - {at: "was Arthur Hale", pin: hale}
+  must: [точка Хейла входит с улицы и останавливается в прихожей у лестницы]
+
+- name: flowers
+  at: "You spoil me, Inspector"
+  show: {view: picture, picture: dove-flowers}
+  must: [букет без узнаваемого цветка]
+  never: [георгины]
+
+- name: four-up
+  at: "The flowers went into a vase"
+  show: {view: house, dots: {jimmy: jimmy, hale: hall}, cards: [jimmy, hale]}
+  cues:
+    - {at: "the inspector went upstairs", walk: hale-up}
+    - {at: "Five minutes later he came down grey in the face", walk: hale-down}
+    - {at: {remark: "A card: Lydd."}, pin: lydd}
+    - {at: "The second was Percival Lydd. A round little man, head of the borough's sanitary department", walk: lydd-up}
+    - {at: "Percival. I haven't got a stable", walk: lydd-down}
+    - {at: {remark: "A card: Ted."}, pin: ted}
+    - {at: "The third was the butcher, Ted Cole", walk: ted-up}
+    - {at: "I'll see you buried first", walk: ted-down}
+    - {at: {remark: "A card: Constance."}, pin: constance}
+    - {at: "The fourth came by the back door, in a veil", walk: constance-up}
+    - {at: "I have, ma'am. But my wife's coughing", walk: constance-down}
+  must: [каждый гость поднимается к Джимми один и спускается в гостиную, Констанс входит с чёрного хода]
+
+- name: lamps
+  at: {remark: "Outside, a street lamp goes out. Then a second. A third. A card: Stroud."}
+  show: {view: picture, picture: lamps-out, weather: fog}
+
+- name: buyer
+  at: "And with the fog, three hours early, came the buyer"
+  show:
+    view: house
+    dots: {jimmy: jimmy, hale: seat-hale, lydd: seat-lydd, ted: seat-ted, constance: seat-constance}
+    cards: [jimmy, hale, lydd, ted, constance]
+  cues:
+    - {at: "And with the fog, three hours early", walk: stroud-in}
+    - {at: "came the buyer", pin: stroud}
+
+- name: stroud
+  at: "Neville Stroud. A big betting firm"
+  show: {view: picture, picture: stroud, zoom: [1.0, 1.1], focus: [0.6, 0.4]}
+  never: [сигара у Страуда, пальто с бобровым воротником]
+
+- name: deposit
+  at: "He was merry already"
+  show:
+    view: house
+    dots: {jimmy: jimmy, hale: seat-hale, lydd: seat-lydd, ted: seat-ted, constance: seat-constance, stroud: hall}
+    cards: [jimmy, hale, lydd, ted, constance, stroud]
+  cues:
+    - {at: "He went up to Jimmy and gave him a deposit", walk: stroud-up}
+    - {at: "Downstairs, he bought champagne for everybody", walk: stroud-down}
+
+- name: friends
+  at: "We're going to be great friends, Inspector"
+  show: {view: picture, picture: stroud-shoulder}
+  must: [Страуд хлопает Хейла по плечу]
+  never: [сигара у Страуда, бутылка коньяка]
+
+- name: gramophone
+  at: {remark: "The gramophone. The dots on the plan drift apart."}
+  show:
+    view: house
+    dots:
+      {jimmy: jimmy, hale: seat-hale, lydd: seat-lydd, ted: seat-ted, constance: seat-constance, stroud: seat-stroud}
+    cards: [jimmy, hale, lydd, ted, constance, stroud]
+  cues:
+    - {at: "People slipped out to smoke, to breathe, to wash their hands", walk: hale-drift}
+    - {at: "People slipped out to smoke, to breathe, to wash their hands", walk: lydd-drift}
+    - {at: "People slipped out to smoke, to breathe, to wash their hands", walk: ted-drift}
+    - {at: "People slipped out to smoke, to breathe, to wash their hands", walk: constance-drift}
+    - {at: "People slipped out to smoke, to breathe, to wash their hands", walk: stroud-drift}
+    - {at: "At ten, Mrs Dove took Jimmy his supper", walk: dove-supper}
+  must: [точки расходятся по гостиной, миссис Дав несёт ужин наверх]
+  never: [точка гостя на лестнице или наверху, точка гостя вне гостиной]
+
+- name: body
+  at: "Jimmy was lying on the floor"
+  show: {view: picture, picture: body, zoom: [1.0, 1.06]}
+
+- name: running
+  at: "They all came running"
+  show: {view: picture, picture: stairs-run, zoom: [1.0, 1.1]}
+
+- name: doorway
+  at: "The inspector stood in the doorway"
+  show: {view: picture, picture: hale-doorway, zoom: [1.0, 1.06]}
+  never: [правая ладонь Хейла]
+
+- name: key
+  at: "He locked the room and gave Mrs Dove the key"
+  show: {view: picture, picture: locked-door, zoom: [1.04, 1.12]}
+  must: [дверь закрыта, ключ у миссис Дав]
+  never: [ключ у Хейла]

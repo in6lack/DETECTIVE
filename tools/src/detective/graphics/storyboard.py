@@ -1,10 +1,12 @@
 """Раскадровка дела: `shots/scene-NN.yaml` — планы сцен, `pictures.yaml` — иллюстрации, `inventory.yaml` — опись,
-`sheet.yaml` — карточки и заметки листа Киры, `documents.yaml` — документы дела."""
+`sheet.yaml` — карточки и заметки листа Киры, `documents.yaml` — документы дела, `house.yaml` — план дома и пути точек,
+`hours.yaml` — хронология."""
 
 from __future__ import annotations
 
 from collections.abc import Iterator
 from dataclasses import dataclass, field
+from itertools import pairwise
 from pathlib import Path
 from typing import Annotated, Literal, Self
 
@@ -19,13 +21,20 @@ PICTURES = "pictures.yaml"
 INVENTORY = "inventory.yaml"
 SHEET = "sheet.yaml"
 DOCUMENTS = "documents.yaml"
+HOUSE = "house.yaml"
+HOURS = "hours.yaml"
+WINDOW = "window"  # окно хронологии, которое можно обвести
 LINE = "line "  # строка описи на листе: «line 3»
 GROUPS = ("lines", "cards", "nicknames")  # части листа, которые можно взять крупно целиком
 CATALOGUE = Path("tools/graphics/page/evidence/catalogue.json")  # улики, которые умеет рисовать код
 
 type Share = Annotated[float, Field(ge=0, le=1)]  # доля кадра
 type Zoom = Annotated[float, Field(ge=1)]  # меньше единицы картинка не закрыла бы кадр
-type ActionKind = Literal["write", "circle", "tick", "flash", "pin", "note", "thread", "snap", "turn", "clock"]
+type ActionKind = Literal["write", "circle", "tick", "flash", "pin", "note", "thread", "snap", "turn", "clock", "walk"]
+type Hand = Literal["kira", "jimmy", "hale", "typed", "print"]  # чьей рукой: у каждой руки свой шрифт
+type Point = tuple[float, float]  # точка плана дома, в футах от левого верхнего угла этажа
+type Box = tuple[float, float, float, float]  # слева, сверху, ширина, высота
+type Clock = Annotated[str, Field(pattern=r"^([01][0-9]|2[0-3]):[0-5][0-9]$")]  # «21:30»
 
 
 class Picture(Strict):
@@ -92,20 +101,29 @@ class Title(Strict):
     below: str | None = None
 
 
-class Unwritten(Strict):
-    """Вид, который ещё не умеем рисовать: в черновике — карточка с описанием."""
+class House(Strict):
+    """План дома из house.yaml: точки людей и карточки сбоку. dots — какие точки стоят с начала плана и где: имя
+    места; cards — какие карточки из sheet.yaml уже лежат."""
 
-    view: Literal["house", "hours"]
-    about: str
+    view: Literal["house"]
+    dots: dict[str, str] = Field(default_factory=dict)
+    cards: tuple[str, ...] = ()
 
 
-type Show = Annotated[Picture | Inventory | Sheet | Document | Title | Unwritten, Field(discriminator="view")]
+class Hours(Strict):
+    """Хронология из hours.yaml: все полосы целиком."""
+
+    view: Literal["hours"]
+
+
+type Show = Annotated[Picture | Inventory | Sheet | Document | Title | House | Hours, Field(discriminator="view")]
 type Value = int | str | tuple[float, float] | bool
 
 
 class Cue(Strict):
     """Что случается внутри плана: пишется строка описи или заметка, красный карандаш обводит место, ставится галочка,
-    вспышка; на листе Киры ещё ложится карточка, тянется и рвётся нить, переворачивается прозвище, идут часы."""
+    вспышка; на листе Киры ещё ложится карточка, тянется и рвётся нить, переворачивается прозвище, идут часы; на плане
+    дома идёт точка."""
 
     at: Place
     write: int | None = None
@@ -113,6 +131,7 @@ class Cue(Strict):
     tick: str | None = None
     flash: tuple[Share, Share] | None = None  # где вспыхивает на картинке
     pin: str | None = None  # карточка или прозвище
+    walk: str | None = None  # путь точки из house.yaml: идёт, пока звучит место
     note: str | None = None
     thread: str | None = None  # к какой карточке
     snap: str | None = None
@@ -133,7 +152,7 @@ class Cue(Strict):
     def _actions(self) -> Iterator[tuple[ActionKind, Value | None]]:
         yield from (("write", self.write), ("circle", self.circle), ("tick", self.tick), ("flash", self.flash))
         yield from (("pin", self.pin), ("note", self.note), ("thread", self.thread), ("snap", self.snap))
-        yield from (("turn", self.turn), ("clock", self.clock))
+        yield from (("turn", self.turn), ("clock", self.clock), ("walk", self.walk))
 
 
 class Shot(Strict):
@@ -240,7 +259,7 @@ class DocumentEntry(Strict):
     """Документ: на какой бумаге, чьей рукой и что в нём."""
 
     paper: Literal["ledger", "print"]  # книга-разворот в линейку; страница печатной книги
-    hand: Literal["kira", "jimmy", "hale", "typed", "print"]
+    hand: Hand
     heading: str | None = None
     rows: Annotated[tuple[Row, ...], Field(min_length=1)]
 
@@ -259,6 +278,141 @@ class Documents(RootModel[dict[str, DocumentEntry]]):
     pass
 
 
+class Floor(Strict):
+    title: str
+
+
+class Room(Strict):
+    """Комната — прямоугольник; стены — её края, кроме дверей."""
+
+    floor: str
+    box: Box
+
+
+class Door(Strict):
+    """Проём в стене: отрезок на краю комнаты."""
+
+    floor: str
+    line: tuple[Point, Point]
+
+
+class Stairs(Strict):
+    """Лестница: прямоугольник, по которому идут вдоль оси run; ступени — поперёк, концы пролёта открыты."""
+
+    floor: str
+    box: Box
+    run: Literal["x", "y"]
+    steps: int = Field(ge=1)
+
+
+class Label(Strict):
+    """Надпись на плане: середина надписи."""
+
+    floor: str
+    at: Point
+    text: str
+
+
+class Spot(Strict):
+    """Место, где стоит или через которое идёт точка."""
+
+    floor: str
+    at: Point
+
+
+class Route(Strict):
+    """Путь точки по местам; между этажами точка переходит по лестнице."""
+
+    who: str
+    through: Annotated[tuple[str, ...], Field(min_length=2)]
+
+
+class HouseBook(Strict):
+    """План дома: этажи слева направо, всё в футах от левого верхнего угла этажа; people — подписи точек."""
+
+    floors: Annotated[dict[str, Floor], Field(min_length=1)]
+    rooms: Annotated[tuple[Room, ...], Field(min_length=1)]
+    doors: tuple[Door, ...] = ()
+    stairs: tuple[Stairs, ...] = ()
+    labels: tuple[Label, ...] = ()
+    places: dict[str, Spot]
+    people: dict[str, str]
+    routes: dict[str, Route] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def _known(self) -> Self:
+        problems = []
+        things: list[Room | Door | Stairs | Label | Spot] = [*self.rooms, *self.doors, *self.stairs, *self.labels]
+        things += self.places.values()
+        if floors := sorted({thing.floor for thing in things} - set(self.floors)):
+            problems.append(f"нет этажей {', '.join(floors)}")
+        problems += [f"дверь {door.line} не на краю комнаты" for door in self.doors if not self._on_wall(door)]
+        for name, route in self.routes.items():
+            if route.who not in self.people:
+                problems.append(f"путь {name}: нет точки {route.who} в people")
+            if strange := [place for place in route.through if place not in self.places]:
+                problems.append(f"путь {name}: нет мест {', '.join(strange)}")
+            if any(a == b for a, b in pairwise(route.through)):
+                problems.append(f"путь {name}: место повторяется подряд")
+        if problems:
+            raise ValueError("; ".join(problems))
+        return self
+
+    def _on_wall(self, door: Door) -> bool:
+        (x1, y1), (x2, y2) = door.line
+        if (x1 == x2) == (y1 == y2):
+            return False  # проём идёт вдоль стены, а стены здесь только прямые
+        for room in self.rooms:
+            left, top, width, height = room.box
+            if room.floor != door.floor:
+                continue
+            if x1 == x2 and x1 in (left, left + width) and top <= min(y1, y2) and max(y1, y2) <= top + height:
+                return True
+            if y1 == y2 and y1 in (top, top + height) and left <= min(x1, x2) and max(x1, x2) <= left + width:
+                return True
+        return False
+
+
+class HoursRow(Strict):
+    """Полоса хронологии: подпись и когда человека не было на месте."""
+
+    name: str
+    out: tuple[tuple[Clock, Clock], ...] = ()
+
+
+class HoursBook(Strict):
+    """Хронология: чьей рукой, заголовок, шкала от start до end с отметками через tick_min минут, окно, полосы."""
+
+    hand: Hand
+    heading: str | None = None
+    start: Clock
+    end: Clock
+    tick_min: int = Field(gt=0)
+    window: tuple[Clock, Clock] | None = None
+    rows: Annotated[dict[str, HoursRow], Field(min_length=1)]
+
+    @model_validator(mode="after")
+    def _in_order(self) -> Self:
+        start, end = minutes(self.start), minutes(self.end)
+        if start >= end:
+            raise ValueError(f"шкала начинается в {self.start} — не раньше конца {self.end}")
+        if WINDOW in self.rows:
+            raise ValueError(f"имя {WINDOW} занято окном")
+        spans = {f"окно {self.window[0]}–{self.window[1]}": [self.window]} if self.window else {}
+        spans |= {f"полоса {name}": list(row.out) for name, row in self.rows.items()}
+        for what, times in spans.items():
+            edges = [minutes(clock) for span in times for clock in span]
+            if edges != sorted(set(edges)) or not all(start <= edge <= end for edge in edges):
+                raise ValueError(f"{what}: время не по порядку или вне шкалы {self.start}–{self.end}")
+        return self
+
+
+def minutes(clock: str) -> int:
+    """Минуты от полуночи: «21:30» — 1290."""
+    hours, mins = clock.split(":")
+    return int(hours) * 60 + int(mins)
+
+
 class Pictures(RootModel[dict[str, PictureEntry]]):
     pass
 
@@ -267,7 +421,7 @@ class InventoryLines(RootModel[dict[int, InventoryLine]]):
     pass
 
 
-class Spot(BaseModel):
+class EvidenceSpot(BaseModel):
     """Место на рисунке улики: что обвести и где поставить галочку."""
 
     circle: tuple[float, float, float, float] | None = None
@@ -275,7 +429,7 @@ class Spot(BaseModel):
 
 
 class EvidenceEntry(BaseModel):
-    spots: dict[str, Spot] = {}
+    spots: dict[str, EvidenceSpot] = {}
 
 
 class Catalogue(RootModel[dict[str, EvidenceEntry]]):
@@ -293,6 +447,8 @@ class Storyboard:
     look: Look
     sheet: SheetBook | None = None
     documents: dict[str, DocumentEntry] = field(default_factory=dict)
+    house: HouseBook | None = None
+    hours: HoursBook | None = None
 
 
 def load_storyboard(root: Path, case: Path, scenes: list[int]) -> Storyboard:
@@ -301,6 +457,7 @@ def load_storyboard(root: Path, case: Path, scenes: list[int]) -> Storyboard:
     if missing := [str(number) for number, file in files.items() if not file.is_file()]:
         raise DetectiveError(f"нет раскадровки сцен {', '.join(missing)}: {case / 'shots'}")
     pictures, inventory, sheet, documents = case / PICTURES, case / INVENTORY, case / SHEET, case / DOCUMENTS
+    house, hours = case / HOUSE, case / HOURS
     return Storyboard(
         boards={number: load(file, Board).root for number, file in files.items()},
         pictures=load(pictures, Pictures).root if pictures.is_file() else {},
@@ -309,6 +466,8 @@ def load_storyboard(root: Path, case: Path, scenes: list[int]) -> Storyboard:
         look=load_look(root / "series", case),
         sheet=load(sheet, SheetBook) if sheet.is_file() else None,
         documents=load(documents, Documents).root if documents.is_file() else {},
+        house=load(house, HouseBook) if house.is_file() else None,
+        hours=load(hours, HoursBook) if hours.is_file() else None,
     )
 
 

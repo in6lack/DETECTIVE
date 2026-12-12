@@ -16,7 +16,20 @@ from detective.config import GraphicsConfig
 from detective.files import digest, fingerprint
 from detective.graphics.gallery import Gallery
 from detective.graphics.plans import Plan, ScenePlans
-from detective.graphics.storyboard import Document, Inventory, Picture, Sheet, SheetBook, Storyboard, Title, Unwritten
+from detective.graphics.storyboard import (
+    Document,
+    Hours,
+    HoursBook,
+    House,
+    HouseBook,
+    Inventory,
+    Picture,
+    Sheet,
+    SheetBook,
+    Storyboard,
+    Title,
+    minutes,
+)
 from detective.graphics.video import encoding
 
 PAGE = Path("tools/graphics/page")
@@ -26,7 +39,7 @@ FRAME_DIGITS = 5
 CLIP = "clip-"  # ролик плана в папке его кадров: clip-<отпечаток сжатия>.mp4
 MOMENTARY = ("flash",)  # событие, после которого кадр возвращается к прежнему
 LOCAL = re.compile(r"""['"](\.{1,2}/[^'"]+)['"]""")  # файл рядом: импорт модуля или картинка страницы
-KINDS = {"picture": "иллюстрация", "house": "план дома", "hours": "хронология"}  # что бывает карточкой
+CARD_HEADING = "иллюстрация"  # карточка в черновике бывает только вместо иллюстрации
 
 
 @dataclass(frozen=True)
@@ -57,8 +70,8 @@ class Drawing:
 
     @property
     def complete(self) -> bool:
-        """Нарисовано то, что задумано, а не карточка вместо него."""
-        return not self.missing and self.view["kind"] != "card"
+        """Нарисовано то, что задумано: картинки есть, карточек вместо них нет."""
+        return not self.missing
 
 
 class Artist:
@@ -180,8 +193,12 @@ class Artist:
                 }
             case Title():
                 return {"kind": "title", "title": show.title, "above": show.above, "below": show.below}
-            case Unwritten():
-                return self._card(plan, show.about)
+            case House():
+                assert self._board.house is not None  # иначе раскадровка не прошла бы проверку
+                return self._house(show, plan, self._board.house, pictures, missing)
+            case Hours():
+                assert self._board.hours is not None
+                return self._hours(self._board.hours)
 
     def _sheet(
         self, show: Sheet, plan: Plan, book: SheetBook, pictures: list[Path], missing: list[str]
@@ -197,17 +214,7 @@ class Artist:
         numbers, notes, tags = sorted(self._board.inventory), list(book.notes), list(book.nicknames)
 
         def card(name: str) -> dict[str, Any]:
-            entry = book.cards[name]
-            file = self._picture(entry.picture, pictures, missing)
-            return {
-                "name": name,
-                "slot": -1 if name == book.centre else ring.index(name),
-                "title": entry.name,
-                "image": file,
-                "faces": self._faces(entry.picture),
-                "crop": None if entry.crop is None else list(entry.crop),
-                "missing": None if file is not None else self._board.pictures[entry.picture].about,
-            }
+            return self._person(book, name, -1 if name == book.centre else ring.index(name), pictures, missing)
 
         def nickname(name: str) -> dict[str, Any]:
             entry = book.nicknames[name]
@@ -230,6 +237,82 @@ class Artist:
             "smallest": self._config.text.min_px,
         }
 
+    def _person(
+        self, book: SheetBook, name: str, slot: int, pictures: list[Path], missing: list[str]
+    ) -> dict[str, Any]:
+        """Карточка человека из sheet.yaml на месте slot."""
+        entry = book.cards[name]
+        file = self._picture(entry.picture, pictures, missing)
+        return {
+            "name": name,
+            "slot": slot,
+            "title": entry.name,
+            "image": file,
+            "faces": self._faces(entry.picture),
+            "crop": None if entry.crop is None else list(entry.crop),
+            "missing": None if file is not None else self._board.pictures[entry.picture].about,
+        }
+
+    def _house(
+        self, show: House, plan: Plan, house: HouseBook, pictures: list[Path], missing: list[str]
+    ) -> dict[str, Any]:
+        """План дома: весь чертёж, точки плана с местами, по которым они ходят, и карточки сбоку. Место карточки — её
+        номер в sheet.yaml, поэтому от плана к плану она лежит там же."""
+        cues = [event.cue for event in plan.events]
+        routes = {cue.walk: house.routes[cue.walk] for cue in cues if cue.walk is not None}
+        moving = {*show.dots, *(route.who for route in routes.values())}
+        spots = {*show.dots.values(), *(spot for route in routes.values() for spot in route.through)}
+        book = self._board.sheet
+        laid = [*show.cards, *(cue.pin for cue in cues if cue.pin is not None)]
+        names = [] if book is None else list(book.cards)
+        return {
+            "kind": "house",
+            "floors": [{"name": name, "title": floor.title} for name, floor in house.floors.items()],
+            "rooms": [room.model_dump(mode="json") for room in house.rooms],
+            "doors": [door.model_dump(mode="json") for door in house.doors],
+            "stairs": [stairs.model_dump(mode="json") for stairs in house.stairs],
+            "labels": [label.model_dump(mode="json") for label in house.labels],
+            "places": {name: house.places[name].model_dump(mode="json") for name in sorted(spots)},
+            "dots": [
+                {"name": name, "label": label, "at": show.dots.get(name)}
+                for name, label in house.people.items()
+                if name in moving
+            ],
+            "routes": {name: route.model_dump(mode="json") for name, route in routes.items()},
+            "slots": len(names),
+            "cards": [self._person(book, name, names.index(name), pictures, missing) for name in laid if book],
+            "smallest": self._config.text.min_px,
+        }
+
+    def _hours(self, hours: HoursBook) -> dict[str, Any]:
+        """Хронология: минуты от начала шкалы и подписи времени так, как их пишут: «9.30»."""
+        start, end = minutes(hours.start), minutes(hours.end)
+
+        def span(clocks: tuple[str, str]) -> dict[str, Any]:
+            begin, until = clocks
+            return {
+                "from": minutes(begin) - start,
+                "to": minutes(until) - start,
+                "text": f"{told(begin)}–{told(until)}",
+            }
+
+        return {
+            "kind": "hours",
+            "hand": hours.hand,
+            "heading": hours.heading,
+            "minutes": end - start,
+            "ticks": [
+                {"at": at - start, "text": told(f"{at // 60:02d}:{at % 60:02d}")}
+                for at in range(start, end + 1, hours.tick_min)
+            ],
+            "window": None if hours.window is None else span(hours.window),
+            "rows": [
+                {"name": name, "title": row.name, "out": [span(out) for out in row.out]}
+                for name, row in hours.rows.items()
+            ],
+            "smallest": self._config.text.min_px,
+        }
+
     def _line(self, number: int, pictures: list[Path], missing: list[str]) -> dict[str, Any]:
         line = self._board.inventory[number]
         file = None if line.picture is None else self._picture(line.picture, pictures, missing)
@@ -248,7 +331,7 @@ class Artist:
         shot = plan.shot
         return {
             "kind": "card",
-            "heading": KINDS[shot.show.view],
+            "heading": CARD_HEADING,
             "about": about,
             "must": list(shot.must),
             "never": list(shot.never),
@@ -280,6 +363,12 @@ class Artist:
     def _path(self, file: Path) -> str:
         """Путь от корня проекта: так файл зовут и отрисовщик, и страница."""
         return file.relative_to(self._root).as_posix()
+
+
+def told(clock: str) -> str:
+    """Время так, как его пишут от руки: «21:30» — «9.30», «22:00» — «10.00»."""
+    hours, mins = clock.split(":")
+    return f"{(int(hours) - 1) % 12 + 1}.{mins}"
 
 
 def changes(plan: Plan) -> Iterator[tuple[int, int]]:

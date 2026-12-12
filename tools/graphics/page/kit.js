@@ -4,6 +4,7 @@ export const W = 1920;
 export const H = 1080;
 export const INK = '#17120d';
 export const RED = '#b3121d';
+export const GRAPHITE = '#3b3732';
 
 export const HAND = 'Cedarville Cursive';
 export const DISPLAY = 'Limelight';
@@ -12,6 +13,8 @@ export const TYPED = 'Special Elite';
 export const LEDGER = 'Caveat'; // карандаш Джимми
 export const SCHOOL = 'Dancing Script'; // прописи Хейла
 export const PRINT = 'IM Fell English'; // печатная книга
+/** Шрифт каждой руки. @type {Record<'kira' | 'jimmy' | 'hale' | 'typed' | 'print', string>} */
+export const HANDS = { kira: HAND, jimmy: LEDGER, hale: SCHOOL, typed: TYPED, print: PRINT };
 /** @type {[string, string, number][]} */
 const FONTS = [
   [HAND, 'cedarville-cursive', 400],
@@ -36,6 +39,19 @@ export const lerp = (a, b, k) => a + (b - a) * k;
 export const passed = (x, a, b) => (b > a ? clamp((x - a) / (b - a)) : Number(x >= a));
 
 /** @typedef {(text: string, size: number) => number} Measure */
+
+/**
+ * Мерило надписей шрифтом font: ширина текста при кегле size.
+ * @param {string} font
+ * @returns {Measure}
+ */
+export function measurer(font) {
+  const g = /** @type {CanvasRenderingContext2D} */ (makeCanvas(1, 1).getContext('2d'));
+  return (text, size) => {
+    g.font = `${size}px "${font}"`;
+    return g.measureText(text).width;
+  };
+}
 
 /**
  * Кегль, с которым надпись помещается в ширину: не крупнее size и не мельче smallest — иначе ошибка.

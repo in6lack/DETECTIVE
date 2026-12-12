@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 import shutil
 from collections.abc import Callable
-from itertools import pairwise
 from pathlib import Path
 
 from detective.config import GraphicsConfig, PictureConfig
@@ -18,7 +17,7 @@ from detective.graphics.episode import read_episode, stamp
 from detective.graphics.gallery import Gallery
 from detective.graphics.generator import Generator
 from detective.graphics.jobs import CLIP, Artist, Drawing
-from detective.graphics.plans import Plan, ScenePlans, heard, place
+from detective.graphics.plans import Plan, ScenePlans, heard, longest_still, place
 from detective.graphics.renderer import Renderer
 from detective.graphics.storyboard import Document, Inventory, Picture, Sheet, Storyboard, load_storyboard
 from detective.lock import exclusive
@@ -161,8 +160,6 @@ class Graphics:
             for drawing in made:
                 if drawing.missing:
                     problems.append(f"план {_title(drawing)}: нет картинки {', '.join(drawing.missing)}")
-                elif not drawing.complete:
-                    problems.append(f"план {_title(drawing)}: вид {drawing.plan.shot.show.view} ещё не рисуем")
                 elif not self._accepted(scene, drawing):
                     problems.append(f"план {_title(drawing)}: не сверен — draft, затем accept")
         if problems:
@@ -216,9 +213,8 @@ class Graphics:
     def _remarks(self, scene: ScenePlans, drawings: list[Drawing]) -> None:
         """Что измеряет КУ-3: самый долгий кадр без перемен и сдвиг событий от слов."""
         fps, limits = self._config.frame.fps, self._config.shots
-        changes = [plan.start + event.start for plan in scene.plans for event in plan.events]
-        marks = sorted({*(plan.start for plan in scene.plans), *changes, scene.start + scene.length})
-        longest, at = max(((after - before) / fps, before) for before, after in pairwise(marks))
+        frames, at = longest_still(scene)
+        longest = frames / fps
         late = "" if longest <= limits.max_still_s else f" — дольше {limits.max_still_s:g} с"
         self._say(f"  самый долгий кадр без перемен — {longest:.1f} с на {stamp(at / fps)}{late}")
         for plan in scene.plans:

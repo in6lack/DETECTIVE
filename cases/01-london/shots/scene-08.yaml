@@ -1,4 +1,4 @@
-# Сцена 8, «Dahlia». Картинки сцены рисуются на этапе 6; лист и документы — кодом.
+# Сцена 8, «Dahlia». Картинки сцены рисуются на этапе 6; лист, документы и план дома — кодом.
 
 - name: book
   at: start
@@ -61,7 +61,12 @@
 
 - name: lydd-dot
   at: {remark: "On the plan, Lydd's dot lights up: the stairs, the upper floor."}
-  show: {view: house, about: "План дома: точка Лидда загорается — лестница, второй этаж."}
+  show: {view: house, dots: {lydd: seat-lydd}}
+  cues:
+    - {at: "All right! I went up", walk: lydd-again}
+    - {at: "But he was alive, I swear to you", circle: lydd}
+  must: [точка Лидда идёт из гостиной по лестнице к двери Джимми, обведена, когда она уже наверху]
+  never: [другие точки, карточки]
 
 - name: twenty-pounds
   at: {remark: "A pause."}

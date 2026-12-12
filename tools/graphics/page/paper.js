@@ -102,14 +102,15 @@ export function pencilCircle(g, [x, y, rx, ry], k, seed) {
 }
 
 /**
- * Красный карандаш ведёт линию от a к b в два нажима; k — сколько уже проведено.
+ * Карандаш ведёт линию от a к b в два нажима, по умолчанию красный; k — сколько уже проведено.
  * @param {CanvasRenderingContext2D} g
  * @param {[number, number]} a
  * @param {[number, number]} b
  * @param {number} k
  * @param {number} seed
+ * @param {string} [color]
  */
-export function pencilLine(g, [ax, ay], [bx, by], k, seed) {
+export function pencilLine(g, [ax, ay], [bx, by], k, seed, color = RED) {
   if (k <= 0) return;
   const next = random(seed);
   const length = Math.hypot(bx - ax, by - ay);
@@ -117,7 +118,7 @@ export function pencilLine(g, [ax, ay], [bx, by], k, seed) {
   const [nx, ny] = [-(by - ay) / length, (bx - ax) / length]; // поперёк линии
   g.save();
   g.globalCompositeOperation = 'multiply';
-  g.strokeStyle = RED;
+  g.strokeStyle = color;
   g.lineCap = 'round';
   for (let pass = 0; pass < 2; pass++) {
     const shake = next() * 6;

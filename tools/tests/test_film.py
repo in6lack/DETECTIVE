@@ -169,15 +169,13 @@ def test_other_compression_redraws_the_clips_and_removes_the_old_ones(film: Film
 # ------------------------------------------------------------------------------------------------- отказы
 
 
-def test_plan_without_its_picture_or_with_a_view_not_drawn_yet_is_refused(film: Film) -> None:
+def test_plan_without_its_picture_is_refused(film: Film) -> None:
     """Граничный случай: иллюстрации нет — отказ со списком недостающих."""
     film.pictures(room={"about": ABOUT})
-    film.board(2, [{"name": "house", "at": "start", "show": {"view": "house", "about": "План дома"}}])
     calls = film.renderer.calls
     with pytest.raises(DetectiveError) as refused:
         film.graphics.film(None)
     assert "план 1.2 room: нет картинки room" in str(refused.value)
-    assert "план 2.1 house: вид house ещё не рисуем" in str(refused.value)
     assert film.renderer.calls == calls
 
 

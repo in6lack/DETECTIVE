@@ -17,9 +17,9 @@ from detective.graphics.plans import Plan, place
 from detective.graphics.storyboard import (
     Board,
     EvidenceEntry,
+    EvidenceSpot,
     InventoryLine,
     PictureEntry,
-    Spot,
     Storyboard,
     load_storyboard,
 )
@@ -68,7 +68,9 @@ def board(*shots: dict[str, Any], scene: int = 1, hall: dict[str, Any] | None = 
         inventory={1: InventoryLine(text="The body"), 2: InventoryLine(text="Glass", evidence="glass")},
         evidence={
             "glass": EvidenceEntry(),
-            "table": EvidenceEntry(spots={"book": Spot(circle=(1, 1, 1, 1)), "money": Spot(tick=(1, 1))}),
+            "table": EvidenceEntry(
+                spots={"book": EvidenceSpot(circle=(1, 1, 1, 1)), "money": EvidenceSpot(tick=(1, 1))}
+            ),
         },
         look=Look(style="Ink.", people={"lazar": "a detective"}, places={"attic": "an attic"}, things={}),
     )

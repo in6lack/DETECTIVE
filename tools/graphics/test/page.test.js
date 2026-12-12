@@ -9,10 +9,13 @@ import { wrap } from '../page/views/card.js';
 import { LEDGER_PAGE, ledgerRows } from '../page/views/document.js';
 import { current, layout, strokes } from '../page/views/inventory.js';
 import { darkness, framing, light } from '../page/views/picture.js';
-import { CARD, LINES, TAGS, fall, ringAt, rows, tagAt } from '../page/views/sheet.js';
+import { CARD } from '../page/cards.js';
+import { AREA, GRID, along, gridAt, layout as house, screen, walls, whereabouts } from '../page/views/house.js';
+import { AXIS, ROWS, inWindow, present, rowsAt, stagger, timeX } from '../page/views/hours.js';
+import { LINES, TAGS, fall, ringAt, rows, tagAt } from '../page/views/sheet.js';
 import { noise } from '../page/weather.js';
 
-/** @import { Event, InventoryLine } from '../page/types.js' */
+/** @import { Event, InventoryLine, Spot } from '../page/types.js' */
 
 const RATIO = 1088 / 1920;
 
@@ -161,4 +164,96 @@ test('разворот книги: первая половина строк сл
   const placed = ledgerRows(5);
   assert.deepEqual(placed.map((row) => row.page), [0, 0, 0, 1, 1]);
   assert.deepEqual([placed[0].y, placed[3].y], [LEDGER_PAGE.top, LEDGER_PAGE.top]);
+});
+
+test('стены плана: общий край — одна линия, в проёме двери стены нет', () => {
+  /** @type {[number, number, number, number][]} */
+  const rooms = [[0, 0, 10, 10], [10, 0, 10, 10]];
+  /** @type {[[number, number], [number, number]][]} */
+  const doors = [[[10, 4], [10, 6]], [[2, 10], [4, 10]]];
+  const key = (/** @type {[[number, number], [number, number]]} */ [[a, b], [c, d]]) => `${a},${b}-${c},${d}`;
+  const made = walls(rooms, doors).map(key).sort();
+  assert.deepEqual(made, ['0,0-0,10', '0,0-20,0', '0,10-2,10', '10,0-10,4', '10,6-10,10', '20,0-20,10', '4,10-20,10'].sort());
+});
+
+const FLOORS = {
+  floors: [{ name: 'ground', title: 'Ground floor' }, { name: 'first', title: 'First floor' }],
+  rooms: [{ floor: 'ground', box: /** @type {[number, number, number, number]} */ ([0, 0, 20, 36]) }, { floor: 'first', box: /** @type {[number, number, number, number]} */ ([0, 0, 20, 36]) }],
+  stairs: [],
+  labels: [{ floor: 'ground', at: /** @type {[number, number]} */ ([10, 39.5]), text: 'Street' }],
+  cards: [{ name: 'vic', slot: 0, title: 'Vic', image: null, faces: [], crop: null, missing: null }],
+};
+
+test('этажи ложатся рядом в своё место кадра, слева от карточек, и не налезают друг на друга', () => {
+  const plan = house(FLOORS);
+  const [g0, g1] = [screen(plan, 'ground', [0, -1.5]), screen(plan, 'ground', [20, 41])];
+  const [f0, f1] = [screen(plan, 'first', [0, -1.5]), screen(plan, 'first', [20, 41])];
+  for (const [x, y] of [g0, g1, f0, f1]) assert.ok(x >= AREA.x - 1e-6 && x <= AREA.x + AREA.width + 1e-6 && y >= AREA.y && y <= AREA.y + AREA.height + 1e-6);
+  assert.ok(g1[0] < f0[0], 'первый этаж правее нижнего');
+  assert.equal(g0[1], f0[1]);
+  assert.ok(AREA.x + AREA.width < gridAt(0)[0] - CARD.width / 2);
+  assert.throws(() => screen(plan, 'attic', [0, 0]), /этажа attic на плане нет/);
+});
+
+test('план без карточек стоит посередине кадра', () => {
+  const plan = house({ ...FLOORS, cards: [] });
+  const [left, right] = [screen(plan, 'ground', [-1.5, 0])[0], screen(plan, 'first', [21.5, 0])[0]];
+  assert.ok(Math.abs((left + right) / 2 - 960) < 1e-6);
+});
+
+test('шесть карточек рядом с планом не налезают друг на друга и не выходят за кадр', () => {
+  const cards = Array.from({ length: GRID.most }, (_, slot) => box(gridAt(slot), CARD.width, CARD.height));
+  cards.forEach((a, i) => cards.slice(i + 1).forEach((b) => assert.ok(!overlap(a, b))));
+  for (const b of cards) assert.ok(b.left >= 0 && b.right <= 1920 && b.top >= 0 && b.bottom <= 1080);
+});
+
+/** @type {(floor: string, x: number, y: number) => Spot} */
+const spot = (floor, x, y) => ({ floor, at: [x, y] });
+
+test('точка идёт по пути, по лестнице гаснет на одном этаже и проступает на другом', () => {
+  const path = [spot('ground', 0, 0), spot('ground', 10, 0), spot('first', 10, 0)];
+  assert.deepEqual(along(path, 0, false), { floor: 'ground', at: [0, 0], alpha: 1 });
+  const half = along(path, 5 / 14, false);
+  assert.ok(Math.abs(half.at[0] - 5) < 1e-9 && half.floor === 'ground');
+  const leaving = along(path, 11 / 14, false);
+  const coming = along(path, 13 / 14, false);
+  assert.ok(leaving.floor === 'ground' && leaving.alpha < 1 && coming.floor === 'first' && coming.alpha < 1);
+  assert.deepEqual(along(path, 1, false), { floor: 'first', at: [10, 0], alpha: 1 });
+  assert.ok(along(path, 0.01, true).alpha < 1, 'входящая точка проступает');
+});
+
+test('точка стоит, пока не пошла, идёт по своему пути и остаётся там, где он кончился', () => {
+  const view = {
+    places: { door: spot('ground', 0, 0), hall: spot('ground', 4, 0), seat: spot('ground', 4, 4) },
+    routes: { in: { who: 'ann', through: ['door', 'hall'] }, sit: { who: 'ann', through: ['hall', 'seat'] }, ben: { who: 'ben', through: ['door', 'seat'] } },
+    /** @type {Event[]} */
+    events: [{ kind: 'walk', value: 'in', start: 10, end: 20 }, { kind: 'walk', value: 'ben', start: 12, end: 14 }, { kind: 'walk', value: 'sit', start: 30, end: 40 }],
+  };
+  const ann = { name: 'ann', label: 'Ann', at: null };
+  assert.equal(whereabouts(ann, view, 5), null);
+  assert.deepEqual(whereabouts(ann, view, 25)?.at, [4, 0]);
+  assert.deepEqual(whereabouts(ann, view, 99)?.at, [4, 4]);
+  assert.ok((/** @type {number} */ (whereabouts(ann, view, 35)?.at[1])) > 0);
+  assert.deepEqual(whereabouts({ name: 'ann', label: 'Ann', at: 'seat' }, { ...view, events: [] }, 0)?.at, [4, 4]);
+});
+
+test('хронология: на месте — вся шкала без выходов, полосы и шкала в своих границах', () => {
+  const out = [{ from: 18, to: 25, text: '' }, { from: 50, to: 57, text: '' }];
+  assert.deepEqual(present(out, 60), [[0, 18], [25, 50], [57, 60]]);
+  assert.deepEqual(present([{ from: 0, to: 60, text: '' }], 60), []);
+  assert.deepEqual([timeX(0, 60), timeX(60, 60)], [AXIS.left, AXIS.right]);
+  const five = rowsAt(5);
+  assert.equal(five[0], ROWS.top);
+  assert.ok(five[4] <= ROWS.bottom && five[1] - five[0] >= ROWS.size + ROWS.below);
+  assert.ok(ROWS.x + ROWS.width <= AXIS.left);
+});
+
+test('окно обводит дыру каждой полосы, что в него попадает; овалы идут друг за другом и кончаются вместе', () => {
+  const window = { from: 30, to: 60, text: '' };
+  const out = [{ from: 18, to: 25, text: 'a' }, { from: 28, to: 33, text: 'b' }, { from: 50, to: 57, text: 'c' }];
+  assert.deepEqual(inWindow(out, window).map((span) => span.text), ['b', 'c']);
+  assert.deepEqual([0, 2, 4].map((j) => stagger(0, j, 5)), [0, 0, 0]);
+  assert.deepEqual([0, 2, 4].map((j) => stagger(1, j, 5)), [1, 1, 1]);
+  assert.ok(stagger(0.3, 0, 5) > stagger(0.3, 4, 5));
+  assert.equal(stagger(0.5, 0, 1), 0.5);
 });
