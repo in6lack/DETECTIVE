@@ -372,11 +372,13 @@ def told(clock: str) -> str:
 
 
 def changes(plan: Plan) -> Iterator[tuple[int, int]]:
-    """Кадры черновика: с какого кадра виден и какой рисовать. Событие видно сразу уже законченным, а вспышка —
-    посередине, и после неё кадр возвращается."""
+    """Кадры черновика: с какого кадра виден и какой рисовать. Событие видно сразу уже законченным, но не позже начала
+    следующего, а вспышка — посередине, и после неё кадр возвращается."""
     seen = {0: 0}
+    starts = sorted({event.start for event in plan.events})
     for event in plan.events:
-        last = min(event.end, plan.length - 1)
+        later = [start - 1 for start in starts if start > event.start]
+        last = min(event.end, plan.length - 1, *later[:1])
         if event.cue.action[0] in MOMENTARY:
             seen[event.start] = (event.start + last) // 2
             if last > event.start:

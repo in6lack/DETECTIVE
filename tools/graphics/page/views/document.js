@@ -38,7 +38,7 @@ export async function open(view, fps) {
   await loadPaper();
   const font = HANDS[view.hand];
   const measure = measurer(font);
-  const placed = view.paper === 'ledger' ? ledger(view, measure) : view.paper === 'print' ? printed(view, measure) : placeColumns(view, measure);
+  const placed = view.paper === 'ledger' ? placeLedger(view, measure) : view.paper === 'print' ? printed(view, measure) : placeColumns(view, measure);
   const boxes = new Map(placed.filter((p) => p.row.name !== null).map((p) => [/** @type {string} */ (p.row.name), p.box]));
   const camera = view.close === null ? null : boxes.get(view.close) ?? null;
   if (view.close !== null && camera === null) throw new Error(`в документе нет строки ${view.close}`);
@@ -102,14 +102,19 @@ function pageWidth() {
   return W / 2 - LEDGER_PAGE.gutter - LEDGER_PAGE.left;
 }
 
-/** @type {(view: DocumentView, measure: Measure) => Placed[]} */
-function ledger(view, measure) {
+/**
+ * Строки разворота на своих местах; строка с суммой тянется до суммы у правого края страницы.
+ * @param {Pick<DocumentView, 'rows' | 'smallest'>} view
+ * @param {Measure} measure
+ * @returns {Placed[]}
+ */
+export function placeLedger(view, measure) {
   const room = pageWidth() - LEDGER_PAGE.sum;
   return ledgerRows(view.rows.length).map(({ page, y }, i) => {
     const row = view.rows[i];
     const text = row.text ?? '';
     const size = row.scrawl ? LEDGER_PAGE.size : fit(text, room, LEDGER_PAGE.size, view.smallest, measure);
-    const width = row.scrawl ? room : measure(text, size) + (row.right ? LEDGER_PAGE.sum : 0);
+    const width = row.scrawl ? room : row.right ? pageWidth() : measure(text, size);
     const box = { x: pageLeft(page) - ROW_ROOM, y: y - size * 0.85, width: width + 2 * ROW_ROOM, height: size * 1.25 };
     return { row, box, lines: [text], size };
   });

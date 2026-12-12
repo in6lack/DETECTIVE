@@ -280,6 +280,10 @@ class DocumentEntry(Strict):
             raise ValueError("столбцы — только в блокноте")
         if self.paper == "notebook" and any(row.column is None or row.scrawl or row.right for row in self.rows):
             raise ValueError("в блокноте у каждой строки столбец, а сумм и зачёркнутого нет")
+        if self.paper == "ledger" and any(row.head is not None for row in self.rows):
+            raise ValueError("в книге нет заглавных слов (head)")
+        if self.paper == "print" and any(row.scrawl or row.right is not None for row in self.rows):
+            raise ValueError("на печатной странице нет сумм и зачёркнутого")
         return self
 
     def row(self, name: str) -> Row | None:
@@ -358,6 +362,13 @@ class HouseBook(Strict):
         things += self.places.values()
         if floors := sorted({thing.floor for thing in things} - set(self.floors)):
             problems.append(f"нет этажей {', '.join(floors)}")
+        drawn: set[str] = (
+            {room.floor for room in self.rooms}
+            | {s.floor for s in self.stairs}
+            | {label.floor for label in self.labels}
+        )
+        if empty := [name for name in self.floors if name not in drawn]:
+            problems.append(f"на этажах {', '.join(empty)} ничего нет")
         problems += [f"дверь {door.line} не на краю комнаты" for door in self.doors if not self._on_wall(door)]
         for name, route in self.routes.items():
             if route.who not in self.people:
@@ -417,6 +428,18 @@ class HoursBook(Strict):
             if edges != sorted(set(edges)) or not all(start <= edge <= end for edge in edges):
                 raise ValueError(f"{what}: время не по порядку или вне шкалы {self.start}–{self.end}")
         return self
+
+    def inside_window(self) -> list[tuple[str, tuple[Clock, Clock]]]:
+        """Выходы, что заходят в окно, — их обводит окно: у каждого своя дыра."""
+        if self.window is None:
+            return []
+        begin, until = (minutes(clock) for clock in self.window)
+        return [
+            (name, out)
+            for name, row in self.rows.items()
+            for out in row.out
+            if minutes(out[0]) < until and minutes(out[1]) > begin
+        ]
 
 
 def minutes(clock: str) -> int:

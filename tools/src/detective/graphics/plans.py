@@ -172,6 +172,7 @@ class _Placing:
 
     def _events(self, i: int, shot: Shot, start_s: float, length: int) -> Iterator[Event]:
         before = 0
+        walking: dict[str, int] = {}  # до какого кадра точка ещё идёт
         for cue in shot.cues:
             if cue.at.start:
                 self._problem(i, "событие привязывают к словам или ремарке, а не к началу сцены")
@@ -187,8 +188,19 @@ class _Placing:
                 self._problem(i, f"событие {cue.at} идёт раньше предыдущего")
                 continue
             before = start
-            end = self._frame(span.start_s - start_s + self._lasting(cue, span))
-            yield Event(cue, start, min(max(end, start + 1), length))
+            end = min(max(self._frame(span.start_s - start_s + self._lasting(cue, span)), start + 1), length)
+            if (who := self._walker(cue)) is not None:
+                if start < walking.get(who, 0):
+                    self._problem(i, f"путь {cue.walk} начинается, пока точка {who} ещё идёт по прежнему")
+                    continue
+                walking[who] = end
+            yield Event(cue, start, end)
+
+    def _walker(self, cue: Cue) -> str | None:
+        """Чья точка идёт по событию; путь, которого нет, уже назван в проверке ссылок."""
+        house = self._board.house
+        route = None if cue.walk is None or house is None else house.routes.get(cue.walk)
+        return None if route is None else route.who
 
     def _lasting(self, cue: Cue, span: Span) -> float:
         """Сколько длится событие: строка пишется и точка идёт, пока звучит место, у остальных — своя длина."""
@@ -328,6 +340,9 @@ class _SheetState:
             self._face(name)
         if book.centre in self.threads:
             self.problems.append(f"нить тянется от середины, а не к ней: {book.centre}")
+        elif self.threads and book.centre not in self.cards:
+            self.problems.append(f"нитям не от чего тянуться: карточки {book.centre} на листе нет")
+        self.snapped: set[str] = set()
 
     def apply(self, cue: Cue) -> Iterator[str]:
         before = len(self.problems)
@@ -346,6 +361,7 @@ class _SheetState:
                 if name not in self.threads:
                     self.problems.append(f"рвётся нить к {name}, а её нет")
                 self.threads.discard(name)
+                self.snapped.add(name)
             case ("turn", str(name)):
                 if name not in self.nicknames or name in self.turned:
                     self.problems.append(f"перевернуть {name} нельзя: такого прозвища рубашкой вверх на листе нет")
@@ -361,7 +377,7 @@ class _SheetState:
     def has(self, name: str) -> bool:
         if name.startswith(LINE):
             number = name.removeprefix(LINE)
-            return number.isdigit() and int(number) in self.lines
+            return number.isdigit() and name == f"{LINE}{int(number)}" and int(number) in self.lines
         groups = {"lines": self.lines or self.notes, "cards": self.cards, "nicknames": self.nicknames}
         return bool(groups[name]) if name in groups else name in self.cards | self.nicknames | self.notes
 
@@ -374,7 +390,9 @@ class _SheetState:
             self._lay_card(name)
 
     def _thread(self, name: str) -> None:
-        if name not in self.cards or name == self._book.centre:
+        if name in self.snapped:
+            self.problems.append(f"нить к {name} в этом плане уже порвана: новую тянут в следующем")
+        elif name not in self.cards or name == self._book.centre:
             self.problems.append(f"нить к {name} не протянуть: такой карточки по кругу на листе нет")
         elif name in self.threads:
             self.problems.append(f"нить к {name} уже натянута")
@@ -495,3 +513,5 @@ def _hours_references(cues: tuple[Cue, ...], board: Storyboard) -> Iterator[str]
     for cue in cues:
         if cue.circle is not None and cue.circle not in known:
             yield f"обвести {cue.circle} нельзя: такой полосы в хронологии нет"
+        elif cue.circle == WINDOW and not hours.inside_window():
+            yield "обвести окно нельзя: в него никто не выходил"

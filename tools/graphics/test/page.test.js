@@ -8,7 +8,7 @@ import { MOST_FACES, ovals } from '../page/drawing.js';
 import { aim } from '../page/camera.js';
 import { fit, passed, random } from '../page/kit.js';
 import { wrap } from '../page/views/card.js';
-import { LEDGER_PAGE, NOTEBOOK, ledgerRows, placeColumns } from '../page/views/document.js';
+import { LEDGER_PAGE, NOTEBOOK, ledgerRows, placeColumns, placeLedger } from '../page/views/document.js';
 import { current, layout, strokes } from '../page/views/inventory.js';
 import { darkness, framing, light } from '../page/views/picture.js';
 import { CARD } from '../page/cards.js';
@@ -154,6 +154,7 @@ test('порванная нить опадает вниз с обеих стор
 
 test('камера над листом: весь лист без наезда в начале, крупный план приближает, край листа не виден', () => {
   assert.deepEqual(aim(null, 0, 60), { zoom: 1, x: 0, y: 0 });
+  assert.deepEqual(aim(null, 59, 60), { zoom: 1, x: 0, y: 0 }, 'весь лист весь и остаётся в кадре');
   const corner = { x: 0, y: 0, width: 200, height: 100 };
   for (const frame of [0, 59]) {
     const { zoom, x, y } = aim(corner, frame, 60);
@@ -270,6 +271,13 @@ test('шейдер зовёт только улики из каталога, и 
   assert.throws(() => shapesSource('nobody'), /nobody/);
 });
 
+test('у каждой улики каталога своя геометрия: без ветки в scene() рисуется только стол', () => {
+  const scene = SHAPES.slice(SHAPES.indexOf('vec2 scene(vec3 p)'), SHAPES.indexOf('\n}\n', SHAPES.indexOf('vec2 scene(vec3 p)')));
+  const drawn = new Set([...scene.matchAll(/item == (ITEM_[A-Z_]+)\)/g)].map((m) => m[1]));
+  const bare = Object.keys(catalogue).filter((name) => !drawn.has(macro(name)));
+  assert.deepEqual(bare, ['table'], 'стол — то, что scene() рисует после всех веток');
+});
+
 test('в блокноте заголовок каждого столбца наверху, строки под ним по порядку и в своём столбце', () => {
   /** @param {string} text @param {0 | 1} column @param {boolean} head */
   const row = (text, column, head = false) => ({ text: head ? null : text, head: head ? text : null, right: null, scrawl: false, name: text, column });
@@ -285,4 +293,13 @@ test('в блокноте заголовок каждого столбца на�
     assert.ok(p.row.column === 0 ? right < divider : left > divider, `${p.row.name} залез за черту`);
     assert.ok(p.box.y + p.box.height < NOTEBOOK.bottom + NOTEBOOK.size);
   }
+});
+
+test('строка книги с суммой обводится вместе с суммой у правого края страницы', () => {
+  /** @param {string} text @param {string | null} right */
+  const row = (text, right) => ({ text, head: null, right, scrawl: false, name: text, column: null });
+  const [owl, plain] = placeLedger({ rows: [row('The Owl', '£5'), row('Paid', null)], smallest: 36 }, (text, size) => text.length * size * 0.5);
+  const page = 1920 / 2 - LEDGER_PAGE.gutter - LEDGER_PAGE.left;
+  assert.ok(owl.box.x + owl.box.width >= LEDGER_PAGE.left + page - 10, 'сумма внутри рамки');
+  assert.ok(plain.box.width < page / 2, 'строка без суммы — по своему тексту');
 });

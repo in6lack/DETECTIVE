@@ -117,6 +117,22 @@ def test_reference_to_nothing_or_walk_from_elsewhere_is_refused(
     assert why in refusal(house_board(shot("a", "start", *cues, show=show)))
 
 
+def test_dot_does_not_start_a_new_route_while_still_walking() -> None:
+    cues = [{"at": "It was", "walk": "ann-in"}, {"at": "It was", "walk": "ann-up"}]
+    show = {**HOUSE_SHOW, "dots": {"ann": "street"}}
+    assert "путь ann-up начинается, пока точка ann ещё идёт по прежнему" in refusal(
+        house_board(shot("a", "start", *cues, show=show))
+    )
+
+
+def test_window_nobody_went_out_in_is_not_circled() -> None:
+    empty = HOURS.model_copy(update={"window": ("21:00", "21:10")})
+    made = replace(
+        house_board(shot("a", "start", {"at": "Nobody came", "circle": "window"}, show={"view": "hours"})), hours=empty
+    )
+    assert "обвести окно нельзя: в него никто не выходил" in refusal(made)
+
+
 def test_case_without_house_hours_or_sheet_is_refused() -> None:
     made = board(
         shot("a", "start", show={"view": "house"}),
@@ -139,6 +155,10 @@ def test_case_without_house_hours_or_sheet_is_refused() -> None:
         ({"routes": {"r": {"who": "ann", "through": ["street", "attic"]}}}, "нет мест attic"),
         ({"routes": {"r": {"who": "ann", "through": ["hall", "hall"]}}}, "место повторяется подряд"),
         ({"routes": {"r": {"who": "ann", "through": ["hall"]}}}, "at least 2"),
+        (
+            {"floors": {"ground": {"title": "G"}, "first": {"title": "F"}, "attic": {"title": "A"}}},
+            "на этажах attic ничего нет",
+        ),
     ],
 )
 def test_house_out_of_form_is_refused(change: dict[str, Any], why: str) -> None:

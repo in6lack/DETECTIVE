@@ -12,8 +12,10 @@ import pytest
 
 from detective.config import ChromeConfig, GraphicsConfig
 from detective.errors import DetectiveError
-from detective.graphics.jobs import parts
+from detective.graphics.jobs import changes, parts
+from detective.graphics.plans import Event, Plan
 from detective.graphics.renderer import Chrome
+from detective.graphics.storyboard import Cue, Shot
 from detective.graphics.studio import GPU_LOCK
 from detective.lock import exclusive
 from fakes import REPO, write
@@ -123,6 +125,16 @@ def test_event_is_a_still_of_its_own(film: Film) -> None:
     (event,) = shot["view"]["events"]
     assert [still["frame"] for still in shot["stills"]] == [0, event["end"], shot["view"]["length"] - 1]
     assert (event["kind"], event["value"]) == ("write", 1)
+
+
+def test_event_still_stops_where_the_next_event_starts() -> None:
+    """Событие видно законченным, но не позже начала следующего: иначе кадр покажет и чужое начало."""
+    shot = Shot.model_validate({"name": "n", "at": "start", "show": {"view": "title", "title": "T"}})
+    first, second, flash = (
+        Cue.model_validate({"at": "x", **action}) for action in ({"write": 1}, {"write": 2}, {"flash": [0.5, 0.5]})
+    )
+    plan = Plan(1, 1, shot, 0, 100, (Event(first, 10, 40), Event(second, 30, 60), Event(flash, 50, 70)))
+    assert list(changes(plan)) == [(0, 0), (10, 29), (30, 49), (50, 60), (70, 70)]
 
 
 # ------------------------------------------------------------------------------------- что рисуется заново

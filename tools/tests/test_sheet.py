@@ -128,6 +128,9 @@ def test_clock_is_named_without_a_value(tmp_path: Path) -> None:
         ({**SHEET, "cards": ["ann", "ben"]}, {"thread": "ben"}, "не от чего тянуть: карточки vic на листе нет"),
         ({**SHEET, "threads": ["ann"]}, {"thread": "ann"}, "нить к ann уже натянута"),
         (SHEET, {"snap": "ann"}, "рвётся нить к ann, а её нет"),
+        ({**SHEET, "cards": ["ann"], "threads": ["ann"]}, {}, "нитям не от чего тянуться: карточки vic на листе нет"),
+        ({**SHEET, "close": "line 01"}, {}, "крупно line 01 — этого на листе нет"),
+        (SHEET, {"circle": "line 01"}, "обвести line 01 нельзя"),
         (SHEET, {"turn": "owl"}, "перевернуть owl нельзя"),
         ({**SHEET, "nicknames": ["owl"], "turned": ["owl"]}, {"turn": "owl"}, "перевернуть owl нельзя"),
         (SHEET, {"circle": "line 2"}, "обвести line 2 нельзя"),
@@ -150,6 +153,14 @@ def test_reference_to_nothing_or_event_out_of_turn_is_refused(
     """ФТ-2: всё названное есть в деле, и лист не делает невозможного."""
     cues = [{"at": "Nobody came", **cue}] if cue else []
     assert why in refusal(shot("a", "start", *cues, show=show))
+
+
+def test_thread_snapped_in_a_plan_is_not_pulled_again_in_it() -> None:
+    """Порванная нить в том же плане не тянется заново: лист рисует одну нить к карточке за план."""
+    cues = [{"at": "It was", "snap": "ann"}, {"at": "Nobody came", "thread": "ann"}]
+    assert "нить к ann в этом плане уже порвана" in refusal(
+        shot("a", "start", *cues, show={**SHEET, "threads": ["ann"]})
+    )
 
 
 def test_case_without_a_sheet_is_refused() -> None:
@@ -235,6 +246,19 @@ def test_notebook_refuses_writing_out_of_turn(cues: list[dict[str, Any]], why: s
 def test_notebook_rows_stand_in_a_column(rows: list[dict[str, Any]]) -> None:
     with pytest.raises(ValidationError):
         DocumentEntry.model_validate({"paper": "notebook", "hand": "kira", "rows": rows})
+
+
+@pytest.mark.parametrize(
+    ("paper", "row", "why"),
+    [
+        ("ledger", {"head": "copper", "name": "a"}, "в книге нет заглавных слов"),
+        ("print", {"scrawl": True}, "на печатной странице нет сумм и зачёркнутого"),
+        ("print", {"text": "x", "right": "£5"}, "на печатной странице нет сумм и зачёркнутого"),
+    ],
+)
+def test_document_row_holds_only_what_its_paper_draws(paper: str, row: dict[str, Any], why: str) -> None:
+    with pytest.raises(ValidationError, match=why):
+        DocumentEntry.model_validate({"paper": paper, "hand": "jimmy", "rows": [row]})
 
 
 def test_only_notebook_has_columns() -> None:
