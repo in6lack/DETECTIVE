@@ -1,0 +1,55 @@
+# Сцена 6, «The Book». Книга находится в пальто Страуда; лист Киры впервые в кадре — с нитью к Страуду.
+
+- name: search
+  at: start
+  show: {view: picture, picture: search}
+
+- name: girls
+  at: "At first the girls giggled"
+  show: {view: picture, picture: girls-search}
+
+- name: coat
+  at: "The book was in the hall"
+  show: {view: picture, picture: coat-book}
+  must: [книга в кармане пальто]
+
+- name: mine
+  at: "Mine"
+  show: {view: picture, picture: stroud-mine}
+
+- name: swine
+  at: "You swine"
+  show: {view: picture, picture: ted-swine}
+
+- name: eight
+  at: "So you've got me at last"
+  show: {view: picture, picture: stroud-hale}
+
+- name: take-it-away
+  at: "Inspector, dear, take it away"
+  show: {view: picture, picture: dove-take-it}
+
+- name: breathe
+  at: "He nodded"
+  show: {view: picture, picture: parlour-relief}
+
+- name: thread
+  at: "The guilty man was one that nobody would miss"
+  show:
+    view: sheet
+    cards: [jimmy, hale, lydd, ted, constance, stroud]
+    lines: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+  cues:
+    - {at: {remark: "The board: a red thread runs to Stroud. A sheet of paper lands on the table."}, thread: stroud}
+  must: [нить к Страуду тянется на ремарке]
+  never: [прозвища, cognac]
+
+- name: two-lines
+  at: "That the book was found in your presence"
+  show: {view: picture, picture: lydd-paper}
+
+- name: paper
+  at: "It was a perfect piece of paper"
+  show: {view: picture, picture: statement}
+  must: [влажный отпечаток ладони на полях]
+  never: [читаемый текст]

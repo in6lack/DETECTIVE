@@ -8,8 +8,12 @@
   must: [четыре прозвища с суммами, оплаченное зачёркнуто неразборчиво]
   never: [имена]
 
-- name: nicknames
+- name: how-much
   at: "How much"
+  show: {view: picture, picture: ted-how-much}
+
+- name: nicknames
+  at: "The Veil is a lady"
   show:
     view: sheet
     cards: [jimmy, hale, lydd, ted, constance, stroud]
@@ -35,6 +39,10 @@
   show: {view: document, document: dictionary, close: copper}
   must: [медь, монета, мелочь]
   never: [полицейский, красное]
+
+- name: street
+  at: "The rest of my English I learned in the street"
+  show: {view: picture, picture: street-copper}
 
 - name: copper-is-you
   at: "The Copper is you, Inspector"

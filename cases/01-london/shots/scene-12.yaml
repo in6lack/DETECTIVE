@@ -1,0 +1,50 @@
+# Сцена 12, «Morning». Туман ушёл; конец — лист Киры, строка 3 её рукой.
+
+- name: morning
+  at: start
+  show: {view: picture, picture: morning-street}
+
+- name: handcuffs
+  at: "The constable they sent was young"
+  show: {view: picture, picture: constable-handcuffs}
+
+- name: sea
+  at: "Jimmy's widow went to the sea"
+  show: {view: picture, picture: widow-sea}
+
+- name: necklace
+  at: "She sent the necklace back"
+  show: {view: inventory, full: box}
+
+- name: deposit
+  at: "As for the three hundred pounds"
+  show: {view: picture, picture: stroud-deposit}
+
+- name: door
+  at: "Mrs Dove saw us to the door"
+  show: {view: picture, picture: dove-door}
+
+- name: case
+  at: "Kira snapped her case shut"
+  show: {view: picture, picture: kira-case}
+
+- name: street
+  at: {remark: "The street. Two figures. We can see them clearly now."}
+  show: {view: picture, picture: street-two}
+
+- name: what-for
+  at: "What for"
+  show: {view: picture, picture: kira-what-for}
+
+- name: line-three
+  at: {remark: "The board. We move in slowly: line three, in her handwriting."}
+  show:
+    view: sheet
+    cards: [jimmy, hale, lydd, ted, constance, stroud]
+    nicknames: [bull, copper, veil, dahlia]
+    turned: [copper, dahlia]
+    lines: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    notes: [cognac]
+    close: line 3
+  must: [строка 3 рукой Киры крупно]
+  never: [нить к Страуду]

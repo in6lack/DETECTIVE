@@ -1,0 +1,42 @@
+# Сцена 11, «The Telephone». Предложение Страуда, Хейл звонит в участок, георгины.
+
+- name: applause
+  at: start
+  show: {view: picture, picture: stroud-applause}
+
+- name: audience
+  at: "Who heard all that"
+  show: {view: picture, picture: parlour-all}
+
+- name: fell
+  at: "Jimmy fell"
+  show: {view: picture, picture: stairs-empty}
+
+- name: offer
+  at: "Inspector! I'll even forget the thousand"
+  show: {view: picture, picture: stroud-offer}
+
+- name: there-it-was
+  at: "There it was"
+  show: {view: picture, picture: hale-owes}
+
+- name: flowers
+  at: "He sat and looked at the flowers"
+  show: {view: picture, picture: hale-flowers}
+
+- name: click
+  at: {remark: "The click of a receiver."}
+  show: {view: picture, picture: telephone-hall}
+
+- name: call
+  at: "Is that the desk"
+  show: {view: picture, picture: hale-telephone}
+  never: [правая рука Хейла]
+
+- name: fool
+  at: "No, Sergeant"
+  show: {view: picture, picture: stroud-waits}
+
+- name: fresh-water
+  at: "Those flowers want fresh water"
+  show: {view: picture, picture: dahlias-vase}

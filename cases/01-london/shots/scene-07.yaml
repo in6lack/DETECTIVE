@@ -1,0 +1,70 @@
+# Сцена 7, «A Convenient Truth». Белград — короткой вставкой без лиц; деньги на столе и нить, которая рвётся.
+
+- name: pen
+  at: start
+  show: {view: picture, picture: pen-paper}
+
+- name: factory
+  at: "I worked for an insurance company then"
+  show: {view: picture, picture: factory-burned}
+
+- name: office
+  at: "It was convenient for everyone"
+  show: {view: picture, picture: belgrade-office}
+  never: [лица]
+
+- name: drink
+  at: "I didn't sign"
+  show: {view: picture, picture: lazar-drinks}
+
+- name: kira-asks
+  at: {remark: "The parlour again."}
+  show: {view: picture, picture: kira-asks}
+
+- name: money
+  at: {remark: "Silence."}
+  show: {view: inventory, full: table}
+  cues:
+    - {at: "Three hundred pounds", tick: money}
+  must: [деньги Страуда на столе, отмечены на словах о трёхстах фунтах]
+
+- name: stroud-money
+  at: "If you kill a man to get out of paying him"
+  show: {view: picture, picture: stroud-cigar}
+
+- name: jimmy
+  at: "And it didn't end there"
+  show: {view: picture, picture: jimmy}
+
+- name: better-off
+  at: "With Jimmy dead"
+  show:
+    view: sheet
+    cards: [jimmy, hale, lydd, ted, constance, stroud]
+    lines: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    threads: [stroud]
+  never: [прозвища, cognac]
+
+- name: pen-down
+  at: "I put down the pen"
+  show: {view: picture, picture: statement}
+
+- name: pocket
+  at: "Somebody put that book in your pocket"
+  show: {view: picture, picture: lazar-tells}
+
+- name: count
+  at: "That's what I'm telling you"
+  show: {view: picture, picture: stroud-count}
+
+- name: snap
+  at: "Kira said nothing"
+  show:
+    view: sheet
+    cards: [jimmy, hale, lydd, ted, constance, stroud]
+    lines: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    threads: [stroud]
+  cues:
+    - {at: {remark: "On the board, the red thread snaps."}, snap: stroud}
+  must: [нить к Страуду рвётся на ремарке]
+  never: [прозвища, cognac]

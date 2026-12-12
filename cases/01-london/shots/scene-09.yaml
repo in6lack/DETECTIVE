@@ -1,7 +1,15 @@
 # Сцена 9, «Line Three». Картинки сцены рисуются на этапе 6; лист — кодом.
 
-- name: stairs
+- name: window
   at: start
+  show: {view: picture, picture: window-fog}
+
+- name: hiccups
+  at: "Lydd was downstairs, with the hiccups"
+  show: {view: picture, picture: lydd-hiccups}
+
+- name: stairs
+  at: "I sat on the stairs"
   show: {view: picture, picture: stairs-night}
 
 - name: kira-columns
@@ -26,9 +34,23 @@
   at: "That's Stroud"
   show: {view: picture, picture: lazar-stairs}
 
+- name: back-to-columns
+  at: "If you say so"
+  show: {view: picture, picture: kira-columns}
+  never: [что написано в столбцах]
+
 - name: no-cognac
   at: "Mrs Dove, would you pour me a cognac"
   show: {view: picture, picture: dove-cognac}
+
+- name: drinks
+  at: "Whisky, gin, champagne"
+  show: {view: picture, picture: drinks}
+  never: [коньяк, надписи на бутылках]
+
+- name: no-drink
+  at: "And all of a sudden"
+  show: {view: picture, picture: lazar-still}
 
 - name: whole-board
   at: {remark: "The whole board: five cards, eleven lines. A clock ticking."}

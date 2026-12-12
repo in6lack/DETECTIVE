@@ -404,32 +404,290 @@ hand-stroud:
   take: 1
   faces: none
 
+# ------------------------------------------------------------------------------------------------- сцена 6
+search:
+  about: "Обыск всем домом: выдвинутые ящики, скатанные ковры, кочерга в золе камина."
+  draw: >-
+    Scene: {parlour}, candles, turned upside down: the drawers of a chest pulled out and left hanging, a carpet rolled
+    back from the bare floorboards, sofa cushions thrown on the floor; at the fireplace a dark figure seen from behind
+    rakes the grey ashes in the grate with a poker. Two or three more figures searching, seen from behind, no faces.
+  take: 4  # ChatGPT: ищут свои гости (владелец, 12.12.2026)
+  faces:
+    - {at: [0.115, 0.31], size: [0.025, 0.05]}
+    - {at: [0.46, 0.55], size: [0.03, 0.06]}
+    - {at: [0.795, 0.455], size: [0.03, 0.06]}
+    - {at: [0.262, 0.24], size: [0.02, 0.04]}
+girls-search:
+  about: "Девушки сначала хихикают, ворошат подушки дивана."
+  draw: >-
+    Scene: {parlour}, candles. Exactly three young women in 1930s evening dresses, no more, kneel on a sofa and lift
+    its cushions to look underneath, giggling together, seen from across the room, soft and half lost in shadow.
+    Nobody else.
+  take: 4  # ChatGPT по образцу girls/4 (владелец, 12.12.2026)
+  faces:
+    - {at: [0.383, 0.43], size: [0.028, 0.055]}
+    - {at: [0.505, 0.435], size: [0.028, 0.055]}
+    - {at: [0.61, 0.43], size: [0.028, 0.055]}
+stroud-mine:
+  about: "Страуд впервые не смеётся: «…Моё»."
+  draw: >-
+    Scene: {hall}, dim gaslight. {stroud} alone, seen from the chest up, no overcoat, not laughing for once: his face
+    gone heavy and grim, his mouth shut tight, looking aside at something we cannot see. His hands are outside the
+    picture. Nobody else.
+  take: 2
+  faces: [{at: [0.565, 0.225], size: [0.05, 0.12]}]
+ted-swine:
+  about: "Тед рвётся к Страуду: «Свинья! Взял и не заплатил!»"
+  draw: >-
+    Scene: {hall}, dim gaslight. {ted} alone, seen from the chest up, lunging forward in a rage, roaring, his face
+    dark with fury, his flat cap askew. His hands are outside the picture. Nobody else.
+  take: 1
+  faces: [{at: [0.555, 0.27], size: [0.055, 0.1]}]
+stroud-hale:
+  about: "Страуд криво усмехается Хейлу: «Попался-таки, инспектор? Шесть лет?» — «Восемь»."
+  draw: >-
+    Scene: {hall}, dim gaslight. Two men facing each other, waist up: on the left {hale} in profile, stiff and
+    straight, his hands in his overcoat pockets; on the right {stroud} faces him with a crooked bitter smile, his
+    hands in his trouser pockets. Nobody else.
+  take: 2
+  faces:
+    - {at: [0.352, 0.22], size: [0.03, 0.06]}
+    - {at: [0.645, 0.21], size: [0.035, 0.08]}
+dove-take-it:
+  about: "Миссис Дав умоляет: «Инспектор, голубчик, унесите её»."
+  draw: >-
+    Scene: {hall}, dim gaslight. {dove} alone, seen from the waist up, distressed and pleading, turning her face away,
+    one plump hand pressed to her bosom. Nothing in her hands. Nobody else.
+  take: 4  # ChatGPT по образцу dove-dahlias/6: вырез и жемчуг (владелец, 12.12.2026)
+  faces: [{at: [0.59, 0.265], size: [0.075, 0.14]}]
+parlour-relief:
+  about: "Гостиная выдыхает: гости откидываются в креслах; Страуд один посреди комнаты, все отвернулись."
+  draw: >-
+    Scene: {parlour}, candles. A wide view of the room: guests sink back into chairs and sofas along the walls,
+    relieved, half lost in shadow, one of them lighting a cigarette; in the middle of the room {stroud} stands alone
+    on the bare carpet, shunned, everybody turned away from him. Nobody looks at us.
+  take: 5  # ChatGPT по дублю 4: Страуд в полоску один, спиной (владелец, 12.12.2026)
+  faces:
+    - {at: [0.07, 0.44], size: [0.025, 0.05]}
+    - {at: [0.165, 0.43], size: [0.025, 0.045]}
+    - {at: [0.235, 0.43], size: [0.02, 0.045]}
+    - {at: [0.33, 0.43], size: [0.02, 0.045]}
+    - {at: [0.66, 0.42], size: [0.025, 0.05]}
+    - {at: [0.745, 0.28], size: [0.018, 0.04]}
+    - {at: [0.755, 0.455], size: [0.02, 0.045]}
+    - {at: [0.835, 0.45], size: [0.02, 0.045]}
+    - {at: [0.08, 0.565], size: [0.025, 0.05]}
+lydd-paper:
+  about: "Лидд склоняется над столом, подаёт бумагу на подпись: «Всего две строчки»."
+  draw: >-
+    Scene: {parlour}, candles. {lydd} alone leans over a small table towards us, smiling eagerly and sweating, the
+    briefcase under his arm; on the table in front of us lies a single sheet of paper with a fountain pen on it.
+    Nobody else.
+  take: 4  # ChatGPT по образцу lydd-stands/4: тот же портфель (владелец, 12.12.2026)
+  faces: [{at: [0.515, 0.25], size: [0.085, 0.15]}]
+statement:
+  about: "Бумага Лидда: две строчки чиновничьим почерком, пустая строка подписи, влажный отпечаток ладони на полях."
+  draw: >-
+    Scene: a close still life, looking down at a dark wooden table lit by one candle. A single sheet of official
+    paper: two short lines of neat tiny handwriting too small to read and an empty signature line at the bottom; in
+    the left margin a faint damp print of a plump palm. A fountain pen lies beside the sheet. Nothing else, nobody.
+  take: 4  # ChatGPT по дублю 1: ладонь в пять пальцев (владелец, 12.12.2026)
+  faces: none
+
+# ------------------------------------------------------------------------------------------------- сцена 7
+# Белград — короткие вставки без лиц и примет: прошлое Лазара зрителю намёком (PROGRESS, «Осознанно не делаем»).
+pen-paper:
+  about: "Перо над бумагой; капля чернил расплывается и уходит дымом."
+  draw: >-
+    Scene: a close view, one candle. A man's hand in a dark coat sleeve holds an open fountain pen just above a blank
+    sheet of paper; a drop of black ink has fallen from the nib and spreads into a blot that rises off the page as a
+    thin curl of smoke. Nothing else, no face.
+  take: 3
+  faces: none
+factory-burned:
+  about: "Сгоревшая фабрика: чёрные стены, пустые окна, дым."
+  draw: >-
+    Scene: a burned-out factory in a European city of the 1920s, the morning after the fire: tall black scorched brick
+    walls, empty window holes, a fallen roof, wisps of smoke still rising, puddles. A small dark figure in a hat stands
+    far off with a notebook, seen from behind. Nobody else.
+  take: 2
+  faces: none  # фигурка вдали спиной
+belgrade-office:
+  about: "Контора: через стол пододвигают бумагу; лица в тени."
+  draw: >-
+    Scene: a dim office of the 1920s, one desk lamp. Across a bare desk a man in a dark suit, his face lost in black
+    shadow above the lamp, slides a single sheet of paper towards us with two fingers; a pen lies on it. Nobody else.
+  take: 4  # ChatGPT: лицо в тени (владелец, 12.12.2026)
+  faces: none  # лицо целиком в черноте
+lazar-drinks:
+  about: "Лазар один, со стаканом: «Пью, что нальют»."
+  draw: >-
+    Scene: a cheap bare rented room at night, one bulb. {lazar} sits alone at a small table, seen from the chest up,
+    his hat on, a glass of cheap drink in front of him, staring at nothing; his face mostly charcoal shadow under the
+    hat brim. Nobody else.
+  take: 4  # ChatGPT по дублю 3: стакан для виски (владелец, 12.12.2026)
+  faces: [{at: [0.635, 0.25], size: [0.035, 0.08]}]
+kira-asks:
+  about: "Кира в гостиной спрашивает: «Почему его деньги всё ещё на столе?»"
+  draw: >-
+    Scene: {parlour}, candles. {kira} alone, seen from the chest up, a small notebook held against her chest, looking
+    straight at us, calm and serious, asking a question. Nobody else.
+  take: 1
+  faces: [{at: [0.6, 0.255], size: [0.04, 0.09]}]
+lazar-tells:
+  about: "Лазар Страуду: «Кто-то сунул эту книгу вам в карман»."
+  draw: >-
+    Scene: {parlour}, candles. {lazar} alone, seen from the chest up, turned to one side, speaking to somebody we
+    cannot see, calm and certain; his face mostly charcoal shadow under the hat brim. His hands are outside the
+    picture. Nobody else.
+  take: 1
+  faces: [{at: [0.625, 0.29], size: [0.035, 0.08]}]
+stroud-count:
+  about: "Страуд торжествует, руки в карманах: «Наконец хоть кто-то в этом доме умеет считать!»"
+  draw: >-
+    Scene: {parlour}, candles. {stroud} alone, seen from the waist up, no overcoat, triumphant and loud, laughing
+    again, flinging one big ringed hand up in the air. Nothing in his mouth, no bottle, no glass. Nobody else.
+  take: 4  # ChatGPT: руки в карманах — перстни на поднятой руке не выходили (владелец, 12.12.2026)
+  faces: [{at: [0.635, 0.21], size: [0.05, 0.11]}]
+
 # ------------------------------------------------------------------------------------------------- сцена 8
-# Описания для генератора — на этапе 6, пока в черновике карточки.
+ted-how-much:
+  about: "Тед ошарашен: «Сколько?!»"
+  draw: >-
+    Scene: {parlour}, candles. {ted} alone, seen from the chest up, staring at us in open-mouthed astonishment, his
+    eyes wide, his flat cap pushed back on his head. His hands are outside the picture. Nobody else.
+  take: 1
+  faces: [{at: [0.545, 0.32], size: [0.07, 0.11]}]
 girls:
-  about: "Все оборачиваются на девушек: Роза, Лилия, Виолетта у лестницы."
+  about: "Все оборачиваются на девушек: Роза, Лилия, Виолетта."
+  draw: >-
+    Scene: {parlour}, late at night, candles. Exactly three young women in 1930s evening dresses, no more, stand close
+    together against the far wall, startled, all three looking straight at us. In the dark foreground the backs of
+    heads and shoulders of a few people turned towards them, solid black silhouettes. Nobody else.
+  take: 4  # ChatGPT по дублю 2: три девушки, без зрителей (владелец, 12.12.2026)
+  faces:
+    - {at: [0.393, 0.295], size: [0.028, 0.05]}
+    - {at: [0.493, 0.29], size: [0.028, 0.05]}
+    - {at: [0.593, 0.295], size: [0.028, 0.05]}
 dove-no-dahlia:
   about: "Миссис Дав всплёскивает руками: «Никакой Далии у меня нет!»"
+  draw: >-
+    Scene: {parlour}, candles. {dove} alone, seen from the waist up, flustered and indignant, her mouth open in
+    protest, both plump hands flung up beside her shoulders, palms out. Nothing in her hands. Nobody else.
+  take: 2
+  faces: [{at: [0.555, 0.31], size: [0.055, 0.09]}]
+street-copper:
+  about: "Улица в тумане: лондонский констебль под фонарём — copper с улицы."
+  draw: >-
+    Scene: a deserted London street at night in fog. A 1930s London police constable in a tall dark custodian helmet
+    and a long dark cape stands alone under a single lit gas street lamp, seen from a distance, half turned away, his
+    face lost in shadow. Spiked iron railings, wet cobblestones. Nobody else.
+  take: 1
+  faces: none  # констебль спиной
 hale-shrugs:
-  about: "Хейл пожимает плечами; правая рука в платке или за краем кадра."
+  about: "Хейл пожимает плечами; руки за краем кадра."
+  draw: >-
+    Scene: {parlour}, candles. {hale} alone, seen from the chest up, giving a small indifferent shrug, his shoulders
+    raised, his face calm and closed, looking aside. His arms and hands are outside the picture. Nobody else.
+  take: 2
+  faces: [{at: [0.57, 0.285], size: [0.055, 0.09]}]
 lydd-protests:
   about: "Лидд, красный, вскакивает: «Какая тысяча?!»"
+  draw: >-
+    Scene: {parlour}, candles. {lydd} alone, seen from the waist up, jumping up from a chair, red-faced, sweating,
+    furious and frightened, his eyes bulging, his mouth wide open in a shout; the briefcase clutched to his chest with
+    both arms. Nobody else.
+  take: 4  # ChatGPT по образцу lydd-stands/4 (владелец, 12.12.2026)
+  faces: [{at: [0.61, 0.21], size: [0.085, 0.14]}]
 constance-stairs:
   about: "Констанс, спокойная, говорит про второй подъём Лидда."
+  draw: >-
+    Scene: {parlour}, candles. {constance} sits upright and perfectly still on a hard chair, seen from the chest up,
+    her veil down, her head turned a little towards us, cool and calm. Her hands are outside the picture. Nobody else.
+  take: 1
+  faces: [{at: [0.53, 0.31], size: [0.055, 0.09]}]
 lydd-begs:
   about: "Лидд сник, говорит тихо: «Двадцать фунтов»."
+  draw: >-
+    Scene: {parlour}, candles. {lydd} alone, seen from the chest up, sitting slumped and crumpled, his head bowed,
+    looking up at us from under his brows, pleading quietly, close to tears. His hands are outside the picture. Nobody
+    else.
+  take: 1
+  faces: [{at: [0.615, 0.3], size: [0.065, 0.12]}]
 hale-lydd-shoulder:
   about: "Хейл кладёт руку Лидду на плечо — мягко, привычно."
+  draw: >-
+    Scene: {parlour}, candles. Two men, waist up: on the left {lydd} sits slumped on a chair, his head bowed; on the
+    right {hale} stands beside him and has laid his left hand gently on Lydd's near shoulder, his face calm and tired.
+    Hale's right hand is deep in his overcoat pocket, out of sight. Nobody else.
+  take: 4  # дубль 3, отражённый: на плече левая рука, правая в платке не видна (владелец, 12.12.2026)
+  faces:
+    - {at: [0.715, 0.455], size: [0.04, 0.075]}
+    - {at: [0.487, 0.225], size: [0.04, 0.075]}
 
 # ------------------------------------------------------------------------------------------------- сцена 9
+window-fog:
+  about: "Третий час ночи: окно на лестнице, за чёрным стеклом туман."
+  draw: >-
+    Scene: a tall narrow sash window on a dark staircase landing of an old London house, deep night. Behind the black
+    glass grey fog presses against the panes; somewhere far off in the fog the faint glow of one street lamp. Nobody
+    there.
+  take: 4  # ChatGPT: окно на площадке нашей лестницы (владелец, 12.12.2026)
+  faces: none
+lydd-hiccups:
+  about: "Лидд внизу в кресле, расстёгнутый, икает; рядом стакан воды."
+  draw: >-
+    Scene: {parlour}, one candle, deep night. {lydd} sits alone, sunk in a big armchair, seen from the waist up, his
+    jacket unbuttoned, his collar loose, his cheeks puffed in a hiccup, the briefcase on his knees; a glass of water
+    stands on a small table beside him. Nobody else.
+  take: 1
+  faces: [{at: [0.56, 0.28], size: [0.05, 0.08]}]
 stairs-night:
-  about: "Третий час ночи: Лазар сидит на лестнице, в окне темнота и туман."
+  about: "Лазар сидит на лестнице; в окне темнота и туман."
+  draw: >-
+    Scene: {stairs}, deep night, seen from the bottom looking up the single straight flight. Halfway up {lazar} sits
+    alone on a step, his elbows on his knees, his hat on; on the wall above him a small black window with grey fog
+    against the glass. One dim gas lamp. Nobody else.
+  take: 4  # ChatGPT по образцу stairs-empty/6: наша лестница (владелец, 12.12.2026)
+  faces: [{at: [0.485, 0.4], size: [0.025, 0.045]}]
 kira-columns:
   about: "Кира ступенькой ниже переписывает что-то в два столбца; написанного не видно."
+  draw: >-
+    Scene: {stairs}, deep night, dim gaslight. A close view: {kira} sits on a step, bent over a small open notebook on
+    her knees, writing with a pencil; the page is tilted away from us, nothing on it can be read. Nobody else.
+  take: 4  # ChatGPT: наша лестница (владелец, 12.12.2026)
+  faces: [{at: [0.495, 0.32], size: [0.035, 0.06]}]
 lazar-stairs:
   about: "Лазар на ступеньке отмахивается: «Это Страуд»."
+  draw: >-
+    Scene: {stairs}, deep night. A close view: {lazar} sits on a step, seen from the chest up, half turned away,
+    dismissive, not interested; his face mostly charcoal shadow under the hat brim. His hands are outside the picture.
+    Nobody else.
+  take: 4  # ChatGPT: сидит на нашей лестнице, отмахивается (владелец, 12.12.2026)
+  faces: [{at: [0.6, 0.4], size: [0.075, 0.14]}]
 dove-cognac:
   about: "Миссис Дав внизу лестницы: «Коньяк? Не держу, дорогой»."
+  draw: >-
+    Scene: {stairs}, deep night, seen from above, looking down the single straight flight. At the foot of the stairs
+    {dove} stands alone, looking up at us, kindly and puzzled, her head tilted. Nothing in her hands. Nobody else.
+  take: 4  # ChatGPT: лестница кончается в прихожей (владелец, 12.12.2026)
+  faces: [{at: [0.595, 0.155], size: [0.035, 0.07]}]
+drinks:
+  about: "Буфет миссис Дав: виски, джин, шампанское — коньяка нет."
+  draw: >-
+    Scene: {parlour}, candles. A close still life of a sideboard with drinks: a cut-glass decanter of whisky, a plain
+    square bottle of gin, two bottles of champagne in an ice bucket, a few glasses. Plain bottles, no labels, no
+    writing anywhere. Nobody there.
+  take: 5  # ChatGPT, вторая попытка по дублю 1 (владелец, 12.12.2026)
+  faces: none
+lazar-still:
+  about: "Лазар замер на ступеньке: пить расхотелось."
+  draw: >-
+    Scene: {stairs}, deep night, one dim gas lamp, seen from a few steps below. {lazar} is sitting down on a stair
+    step, his knees bent up high, his forearms on his knees, perfectly still, staring at nothing; a thought has just
+    struck him. His face mostly charcoal shadow under the hat brim. He is not standing. Nobody else.
+  take: 5  # ChatGPT по дублю 4: без усов (владелец, 12.12.2026)
+  faces: [{at: [0.517, 0.21], size: [0.03, 0.065]}]
 
 # ------------------------------------------------------------------------------------------------ сцена 10
 parlour-all:
@@ -466,8 +724,8 @@ lazar-aside:
     Scene: {parlour}, candles. {lazar} alone, seen from the chest up, his head turned aside away from the room,
     looking down at the floor; the corner of his mouth lifts in the faintest smile. His face is mostly charcoal
     shadow under the hat brim. Nobody else.
-  take: 3
-  faces: [{at: [0.656, 0.268], size: [0.03, 0.065]}]
+  take: 4  # ChatGPT по дублю 3: без усов (владелец, 12.12.2026)
+  faces: [{at: [0.63, 0.23], size: [0.035, 0.08]}]
 hale-spilled:
   about: "Хейл, ровно и спокойно: «Это Страуд на меня пролил»; правая рука в платке."
   draw: >-
@@ -534,3 +792,89 @@ hale-silent:
   faces:
     - {at: [0.264, 0.355], size: [0.03, 0.06]}
     - {at: [0.709, 0.175], size: [0.03, 0.06]}
+
+# ------------------------------------------------------------------------------------------------ сцена 11
+stroud-applause:
+  about: "Страуд медленно хлопает: «Красиво. Нет, правда, красиво»."
+  draw: >-
+    Scene: {parlour}, candles. {stroud} alone, seen from the waist up, no overcoat, clapping slowly with his big
+    ringed hands, a broad mocking smile, his head tilted. Nothing in his mouth, no bottle, no glass. Nobody else.
+stroud-offer:
+  about: "Страуд склоняется к Хейлу: «Инспектор! Даже тысячу забуду»."
+  draw: >-
+    Scene: {parlour}, candles. Two men, waist up: on the left {hale} sits straight and silent on a hard chair, his
+    hands out of sight; on the right {stroud} leans over him, friendly and confiding, smiling, speaking close to his
+    ear. Nothing in Stroud's hands or mouth. Nobody else.
+hale-flowers:
+  about: "Хейл сидит и смотрит на цветы — георгины в вазе."
+  draw: >-
+    Scene: {parlour}, one candle. {hale} sits alone on a hard chair, seen from the side, waist up, perfectly still,
+    looking at a vase of big heavy dahlias on a small table in front of him. His hands out of sight. Nobody else.
+telephone-hall:
+  about: "Щелчок: в прихожей снят рожок телефона-подсвечника. По образцу `telephone`."
+  draw: >-
+    Scene: {hall}, dim gaslight. A close view of an old 1910s upright candlestick telephone on a small wall shelf: a
+    tall thin black stem on a round base, a mouthpiece at the top, and its cone-shaped earpiece lifted off the hook,
+    hanging in the air on a straight cloth cord. No dial, no handset, no coiled cord. Nobody in sight.
+hale-telephone:
+  about: "Хейл звонит в участок: силуэт у телефона в прихожей."
+  draw: >-
+    Scene: {hall}, dim gaslight. {hale} stands alone at an old candlestick telephone on the wall, seen from behind as
+    a black silhouette against the light of an open doorway, the earpiece held to his ear with his left hand, his
+    right hand out of sight. Nobody else.
+stroud-waits:
+  about: "Страуд сидит, без улыбки: «Дурак» — почти с уважением."
+  draw: >-
+    Scene: {parlour}, candles. {stroud} sits alone in an armchair, seen from the waist up, no overcoat, no longer
+    smiling, leaning back heavily, looking aside at something we cannot see with grudging respect. His hands rest on
+    the arms of the chair. Nothing in his mouth. Nobody else.
+dahlias-vase:
+  about: "Георгины в вазе на столе, одна свеча: «Им нужна свежая вода. Каждый день»."
+  draw: >-
+    Scene: {parlour}, late at night, one candle. A close still life: a vase of big heavy dark dahlias on a bare small
+    table, a few petals fallen beside it, the candle burning low. Nothing else, nobody there.
+
+# ------------------------------------------------------------------------------------------------ сцена 12
+morning-street:
+  about: "Утро: туман уходит, крыши, первый трамвай."
+  draw: >-
+    Scene: a London street at early morning, the fog lifting and thinning into pale light: rooftops and chimney pots
+    against a grey sky, wet cobblestones, and far down the street the first old double-decker tram coming, its
+    headlamp still lit. Nobody close.
+constable-handcuffs:
+  about: "Молодой констебль не может застегнуть наручники; Хейл показывает как."
+  draw: >-
+    Scene: {hall}, grey morning light. Two men, waist up: on the left a very young London police constable in a tall
+    custodian helmet, fumbling, embarrassed, with a pair of handcuffs; on the right {hale}, calm, holds out his wrists
+    to him, his right hand still wound in a plain white handkerchief. Nobody else.
+widow-sea:
+  about: "Вдова Джимми у моря: маленькая женщина в чёрном на гальке."
+  draw: >-
+    Scene: a grey English seaside in the morning: an empty pebble beach, a calm pale sea, a low sky. A small woman in
+    a black coat and a black hat stands alone at the water's edge, seen from behind, far away. Nobody else.
+stroud-deposit:
+  about: "Страуд у себя в конторе, с сигарой: «Задаток есть задаток»."
+  draw: >-
+    Scene: a smart office in the daytime, blinds half down. {stroud} sits behind a big desk, seen from the waist up,
+    leaning back, cheerful, a fat cigar in his ringed hand, shrugging. Nobody else.
+dove-door:
+  about: "Миссис Дав провожает на пороге, утро: «Как же вы догадались?»"
+  draw: >-
+    Scene: the open front door of {house}, grey morning light. {dove} stands alone in the doorway, seen from the
+    street, waist up, kindly and curious, a shawl round her shoulders. Nobody else.
+kira-case:
+  about: "Кира защёлкивает футляр камеры — громче, чем нужно."
+  draw: >-
+    Scene: {hall}, grey morning light. {kira} alone, seen from the waist up, snapping shut a square black leather
+    camera case, her mouth set firm, not looking at us. Nobody else.
+street-two:
+  about: "Улица, утро: две фигуры, теперь их хорошо видно — Лазар и Кира идут рядом."
+  draw: >-
+    Scene: a London street in clear grey morning light after the fog, wet cobblestones, railings, rooftops. {lazar}
+    and {kira} walk side by side away from a tall dark house, seen from the side, full figures, clearly visible, the
+    camera case in her hand. Nobody else.
+kira-what-for:
+  about: "Кира на ходу, с усмешкой: «Зачем? Всё есть в описи»."
+  draw: >-
+    Scene: a London street in clear grey morning light. A close view: {kira} walking, head and shoulders, a small wry
+    smile, looking straight ahead and not at the man beside her. Nobody else.
