@@ -12,7 +12,7 @@ from itertools import pairwise
 
 from detective.config import GraphicsConfig
 from detective.errors import DetectiveError
-from detective.graphics.episode import Episode, Place, PlaceError, SceneTime, Span, find, stamp
+from detective.graphics.episode import Episode, Place, PlaceError, SceneTime, Span, find, said, stamp
 from detective.graphics.storyboard import ActionKind, Cue, Inventory, Picture, Shot, Storyboard
 
 ALLOWED: dict[str, tuple[ActionKind, ...]] = {"picture": ("flash",), "inventory": ("write", "circle", "tick")}
@@ -54,6 +54,13 @@ class ScenePlans:
     start: int  # кадры от начала серии
     length: int
     plans: tuple[Plan, ...]
+
+
+def heard(scene: ScenePlans, plan: Plan, fps: int) -> str:
+    """Слова, которые звучат под планом."""
+    # Граница плана — кадр, ближайший к слову: он бывает и на полкадра позже начала слова.
+    begin = (plan.start - 0.5) / fps
+    return said(scene.time, begin, begin + plan.length / fps)
 
 
 def place(episode: Episode, board: Storyboard, config: GraphicsConfig) -> list[ScenePlans]:
@@ -179,10 +186,22 @@ def _references(shot: Shot, board: Storyboard) -> Iterator[str]:
     for cue in shot.cues:
         if (kind := cue.action[0]) not in allowed:
             yield f"у вида {show.view} не бывает события {kind}"
-    if isinstance(show, Picture) and show.picture not in board.pictures:
-        yield f"нет картинки {show.picture} в pictures.yaml"
+    if isinstance(show, Picture):
+        yield from _picture_references(show.picture, board)
     if isinstance(show, Inventory):
         yield from _inventory_references(show, shot.cues, board)
+
+
+def _picture_references(name: str, board: Storyboard) -> Iterator[str]:
+    if name not in board.pictures:
+        yield f"нет картинки {name} в pictures.yaml"
+        return
+    entry, look = board.pictures[name], board.look
+    if entry.draw is not None and (unknown := look.unknown(entry.draw)):
+        yield f"у картинки {name} нет примет: {', '.join(unknown)}"
+    # Кто на картинке без описания, неизвестно, поэтому о лицах говорят и тут.
+    if entry.take is not None and entry.faces is None and (entry.draw is None or look.people_on(entry.draw)):
+        yield f"на картинке {name} люди, а лица не отмечены: в faces нужны овалы или none"
 
 
 def _inventory_references(show: Inventory, cues: tuple[Cue, ...], board: Storyboard) -> Iterator[str]:
@@ -196,8 +215,8 @@ def _inventory_references(show: Inventory, cues: tuple[Cue, ...], board: Storybo
         line = board.inventory[number]
         if line.evidence is not None and line.evidence not in board.evidence:
             yield f"улику {line.evidence} у строки {number} рисовать не умеем"
-        if line.picture is not None and line.picture not in board.pictures:
-            yield f"нет картинки {line.picture} в pictures.yaml"
+        if line.picture is not None:
+            yield from _picture_references(line.picture, board)
     if show.full is None:
         if any(cue.circle or cue.tick for cue in cues):
             yield "обводить и отмечать можно на улике во весь кадр (full)"

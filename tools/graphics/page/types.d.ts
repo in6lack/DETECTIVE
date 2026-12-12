@@ -7,6 +7,13 @@ export interface Event {
   end: number;
 }
 
+// Лицо на картинке, в долях её размера.
+export interface Face {
+  at: [number, number]; // середина
+  size: [number, number]; // полуоси
+  strength: number;
+}
+
 interface View {
   length: number; // кадров в плане
   reveal: number; // кадров, за которые проступает улика
@@ -16,6 +23,7 @@ interface View {
 export interface PictureView extends View {
   kind: 'picture';
   image: string; // путь от корня проекта
+  faces: Face[];
   zoom: [number, number];
   focus: [number, number];
   weather: 'rain' | 'fog' | null;
@@ -27,6 +35,7 @@ export interface InventoryLine {
   text: string;
   evidence: string | null;
   image: string | null;
+  faces: Face[];
   crop: [number, number, number, number] | null;
   missing: string | null; // что было бы нарисовано, если бы картинка была
 }

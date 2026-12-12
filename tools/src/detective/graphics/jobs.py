@@ -14,10 +14,12 @@ from typing import Any
 
 from detective.config import GraphicsConfig
 from detective.files import digest, fingerprint
+from detective.graphics.gallery import Gallery
 from detective.graphics.plans import Plan, ScenePlans
 from detective.graphics.storyboard import Inventory, Picture, Storyboard, Title, Unwritten
 
 PAGE = Path("tools/graphics/page")
+EVIDENCE = PAGE / "evidence"  # рисунки улик
 KEY_CHARS = 16  # столько знаков отпечатка в имени папки
 FRAME_DIGITS = 5
 MOMENTARY = ("flash",)  # событие, после которого кадр возвращается к прежнему
@@ -47,7 +49,14 @@ class Drawing:
     plan: Plan
     view: dict[str, Any]
     missing: tuple[str, ...]  # картинки, которых ещё нет
-    stills: tuple[Still, ...]
+    stills: tuple[Still, ...]  # что показывает черновик
+    last: Path  # последний кадр: черновик его не показывает, но по нему план сверяют
+    sight: str  # отпечаток того, что на экране, без времени
+
+    @property
+    def files(self) -> dict[Path, int]:
+        """Все кадры, которые нужно нарисовать."""
+        return {still.file: still.frame for still in self.stills} | {self.last: self.plan.length - 1}
 
     @property
     def complete(self) -> bool:
@@ -76,8 +85,7 @@ class Artist:
         """Задание целиком; готовые кадры отрисовщик пропустит сам."""
         shots = []
         for drawing in drawings:
-            stills = {still.file: still.frame for still in drawing.stills}
-            files = [{"frame": frame, "file": self._path(file)} for file, frame in stills.items()]
+            files = [{"frame": frame, "file": self._path(file)} for file, frame in drawing.files.items()]
             shots.append({"label": drawing.plan.label, "view": drawing.view, "stills": files})
         return {"frame": self._config.frame.model_dump(), "shots": shots}
 
@@ -85,6 +93,15 @@ class Artist:
         pictures: list[Path] = []
         missing: list[str] = []
         view = self._view(plan, pictures, missing)
+        digests = [self._digest(file) for file in pictures]
+        sight = fingerprint(
+            {
+                "view": view,
+                "events": [event.cue.model_dump(mode="json") for event in plan.events],  # и на каких словах
+                "pictures": digests,
+                "evidence": self._evidence() if view["kind"] == "inventory" else [],
+            }
+        )
         effects = self._config.effects
         view |= {
             "length": plan.length,
@@ -101,13 +118,17 @@ class Artist:
             {
                 "view": view,
                 "frame": self._config.frame.model_dump(),
-                "pictures": [self._digest(file) for file in pictures],
+                "pictures": digests,
                 "modules": [[self._path(file), self._digest(file)] for file in modules],
             }
         )
         folder = self.folder(plan.scene) / key[:KEY_CHARS]
-        stills = tuple(Still(since, frame, folder / f"{frame:0{FRAME_DIGITS}d}.jpg") for since, frame in changes(plan))
-        return Drawing(plan, view, tuple(missing), stills)
+
+        def file(frame: int) -> Path:
+            return folder / f"{frame:0{FRAME_DIGITS}d}.jpg"
+
+        stills = tuple(Still(since, frame, file(frame)) for since, frame in changes(plan))
+        return Drawing(plan, view, tuple(missing), stills, file(plan.length - 1), sight)
 
     def _view(self, plan: Plan, pictures: list[Path], missing: list[str]) -> dict[str, Any]:
         """Что нарисовать; pictures и missing пополняются картинками: теми, что есть, и теми, которых нет."""
@@ -120,6 +141,7 @@ class Artist:
                 return {
                     "kind": "picture",
                     "image": file,
+                    "faces": self._faces(show.picture),
                     "zoom": list(show.zoom),
                     "focus": list(show.focus),
                     "weather": show.weather,
@@ -146,6 +168,7 @@ class Artist:
             "text": line.text,
             "evidence": line.evidence,
             "image": file,
+            "faces": [] if line.picture is None else self._faces(line.picture),
             "crop": None if line.crop is None else list(line.crop),
             "missing": self._board.pictures[line.picture].about if line.picture is not None and file is None else None,
         }
@@ -164,12 +187,20 @@ class Artist:
     def _picture(self, name: str, pictures: list[Path], missing: list[str]) -> str | None:
         """Выбранный дубль иллюстрации."""
         take = self._board.pictures[name].take
-        file = None if take is None else self._out / "pictures" / name / f"{take}.png"
+        file = None if take is None else Gallery(self._out, name, self._config).file(take)
         if file is None or not file.is_file():
             missing.append(name)
             return None
         pictures.append(file)
         return self._path(file)
+
+    def _faces(self, name: str) -> list[dict[str, Any]]:
+        faces = self._board.pictures[name].faces
+        return [] if faces is None or faces == "none" else [face.model_dump(mode="json") for face in faces]
+
+    def _evidence(self) -> list[list[str]]:
+        """Отпечатки рисунков улик: исправленная улика — уже не та, что сверяли."""
+        return [[file.name, self._digest(file)] for file in sorted((self._root / EVIDENCE).glob("*")) if file.is_file()]
 
     def _digest(self, file: Path) -> str:
         if file not in self._digests:

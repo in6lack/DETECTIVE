@@ -9,6 +9,7 @@ from typing import Protocol
 
 from detective.config import ChromeConfig
 from detective.errors import DetectiveError
+from detective.windows import windows_path
 
 GRAPHICS = Path("tools/graphics")
 
@@ -26,12 +27,14 @@ class Chrome:
 
     def draw(self, jobs: list[Path]) -> None:
         config = self._config
+        profile = self._root / "out/.chrome"
         if not (self._root / GRAPHICS / "node_modules").is_dir():
             raise DetectiveError(f"отрисовщик не установлен: npm ci в {GRAPHICS}")
+        profile.mkdir(parents=True, exist_ok=True)
         command = [
             "node", str(self._root / GRAPHICS / "src/render.js"),
             "--root", str(self._root), "--chrome", config.program, "--port", str(config.port),
-            "--profile", self._windows(self._root / "out/.chrome"),
+            "--profile", windows_path(profile),
             "--start-s", str(config.start_s), "--frame-s", str(config.frame_s),
             *map(str, jobs),
         ]  # fmt: skip
@@ -47,13 +50,3 @@ class Chrome:
             raise DetectiveError("нет программы node: команда работает в WSL") from exc
         if process.returncode:
             raise DetectiveError(f"отрисовщик: {complaint or f'код {process.returncode}'}")
-
-    @staticmethod
-    def _windows(path: Path) -> str:
-        """Путь так, как его видит Windows."""
-        path.mkdir(parents=True, exist_ok=True)
-        try:
-            done = subprocess.run(["wslpath", "-w", str(path)], capture_output=True, check=True, encoding="utf-8")
-        except (FileNotFoundError, subprocess.CalledProcessError) as exc:
-            raise DetectiveError("нет программы wslpath: команда работает в WSL") from exc
-        return done.stdout.strip()

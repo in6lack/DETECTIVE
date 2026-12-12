@@ -1,25 +1,6 @@
 // Улики как трёхмерная геометрия: шейдер пускает луч в каждую точку кадра и пишет свет, грани и глубину — по ним
 // потом рисует перо (pen.js). Единица длины — дециметр.
 
-export const NOISE = `
-float hash(vec2 p) {
-  vec3 q = fract(vec3(p.xyx) * .1031);
-  q += dot(q, q.yzx + 33.33);
-  return fract((q.x + q.y) * q.z);
-}
-float vn(vec2 p) {
-  vec2 i = floor(p), f = fract(p);
-  f = f * f * (3. - 2. * f);
-  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
-}
-float fbm(vec2 p) {
-  float a = .5, s = 0.;
-  for (int i = 0; i < 5; i++) { s += a * vn(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p + 7.3; a *= .5; }
-  return s;
-}
-mat2 rot(float a) { float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
-`;
-
 // Номер улики приходит именем: ITEM_GLASS и так далее — по каталогу.
 export const SHAPES = `
 uniform int item;

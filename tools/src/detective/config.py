@@ -113,12 +113,50 @@ class ChromeConfig(Strict):
     frame_s: float = Field(gt=0)
 
 
+class FileConfig(Strict):
+    """Файл, который лежит не в git: как называется, где взять и как проверить."""
+
+    name: str
+    url: str
+    sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+
+class GeneratorFiles(Strict):
+    program: FileConfig
+    model: FileConfig
+    text: FileConfig
+    vae: FileConfig
+
+    @property
+    def all(self) -> tuple[FileConfig, ...]:
+        return (self.program, self.model, self.text, self.vae)
+
+
+class SheetConfig(Strict):
+    columns: int = Field(gt=0)
+    width: int = Field(gt=0, multiple_of=2)
+    label_px: int = Field(gt=0)
+
+
+class PictureConfig(Strict):
+    folder: str  # от корня проекта
+    files: GeneratorFiles
+    width: int = Field(gt=0, multiple_of=16)
+    height: int = Field(gt=0, multiple_of=16)
+    steps: int = Field(gt=0)
+    cfg_scale: float = Field(gt=0)
+    timeout_s: float = Field(gt=0)
+    takes: int = Field(gt=0)
+    sheet: SheetConfig
+
+
 class GraphicsConfig(Strict):
     frame: FrameConfig
     shots: ShotConfig
     effects: EffectConfig
     draft: DraftConfig
     chrome: ChromeConfig
+    pictures: PictureConfig
 
 
 class Config(Strict):

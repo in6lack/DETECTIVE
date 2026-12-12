@@ -1,0 +1,90 @@
+# Сцена 1, «The Scream».
+
+- name: house
+  at: start
+  show: {view: picture, picture: house-fog, weather: fog, zoom: [1.0, 1.06]}
+  must: [горит ровно одно окно]
+  never: [люди]
+
+- name: tram
+  at: "Not the kind they write poems about"
+  show: {view: picture, picture: tram-fog, weather: fog, zoom: [1.0, 1.08]}
+  must: [трамвай едва виден]
+  never: [автомобили и трамваи новее 1933 года]
+
+- name: gramophone
+  at: "At Mrs Dove's house"
+  show: {view: picture, picture: gramophone}
+  must: [граммофон, шампанское]
+  never: [коньяк, узнаваемые георгины]
+
+- name: ten-o-clock
+  at: "And at ten o'clock"
+  show: {view: picture, picture: stairs-empty, zoom: [1.0, 1.04]}
+  must: [на лестнице никого]
+
+- name: scream
+  at: "screamed"
+  show: {view: picture, picture: stairs-run, zoom: [1.02, 1.1]}
+  must: [бегут вверх]
+  never: [лица, узнаваемый Хейл, его правая ладонь]
+
+- name: stand-back
+  at: "Stand back"
+  show: {view: picture, picture: hale-doorway, zoom: [1.02, 1.08]}
+  must: [Хейл снаружи комнаты, правая рука в тени или за краем кадра]
+  never: [правая ладонь Хейла, платок, порез, Хейл в комнате]
+
+- name: jimmy
+  at: "The dead man's name"
+  show: {view: picture, picture: jimmy, zoom: [1.0, 1.07]}
+  must: [маленький, светлый жилет]
+  never: [бутылка, имена в книге]
+
+- name: five-went-up
+  at: "Five people went up"
+  show: {view: picture, picture: stairs-empty, zoom: [1.06, 1.16]}
+  must: [на лестнице никого]
+
+- name: told-me
+  at: "And later"
+  show: {view: picture, picture: five, zoom: [1.0, 1.06]}
+  must: [ровно пять человек, все стоят]
+  never: [правая ладонь Хейла, платок, сигара у Страуда]
+
+- name: ted
+  at: "When I left him"
+  show: {view: picture, picture: ted, zoom: [1.0, 1.05]}
+  must: [широкий, выходной костюм]
+  never: [фартук]
+
+- name: constance
+  at: {quote: "He was alive", role: CONSTANCE}
+  show: {view: picture, picture: constance, zoom: [1.0, 1.04]}
+  must: [вуаль, перчатки]
+  never: [обручальное кольцо]
+
+- name: lydd
+  at: "Very much alive"
+  show: {view: picture, picture: lydd, zoom: [1.0, 1.04]}
+  must: [круглый, портфель]
+
+- name: stroud
+  at: "More alive"
+  show: {view: picture, picture: stroud, zoom: [1.0, 1.04]}
+  must: [перстни, ладони целы]
+  never: [сигара у Страуда, пальто с бобровым воротником]
+
+- name: hale
+  at: {quote: "He was alive", role: HALE}
+  show: {view: picture, picture: hale, zoom: [1.0, 1.04]}
+  must: [котелок, тёмное пальто]
+  never: [правая ладонь Хейла, платок, порез]
+
+- name: lazar
+  at: "Four of them"
+  show: {view: picture, picture: lazar-fog, weather: fog, zoom: [1.0, 1.05]}
+
+- name: titles
+  at: {remark: "Titles."}
+  show: {view: title, above: "Detective Vidak", title: "Jimmy Rook’s Last Night"}

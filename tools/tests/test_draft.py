@@ -4,124 +4,25 @@ from __future__ import annotations
 
 import json
 import re
-import subprocess
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import pytest
-import yaml
 
 from detective.config import ChromeConfig, GraphicsConfig
 from detective.errors import DetectiveError
 from detective.graphics.jobs import parts
 from detective.graphics.renderer import Chrome
-from detective.graphics.studio import GPU_LOCK, Graphics
+from detective.graphics.studio import GPU_LOCK
 from detective.lock import exclusive
-from fakes import NEXT, REPO, SCRIPT, Project, write
-
-ABOUT = "Тёмная комната"
-LONG = "Second scene begins right now, and it goes on for quite a while, longer than anybody here expected."
-TEXT = SCRIPT.replace(NEXT, LONG)
-BOARDS: dict[int, list[dict[str, Any]]] = {
-    1: [
-        {"name": "ann", "at": "start", "show": {"view": "title", "title": "One"}},
-        {"name": "room", "at": {"remark": "A pause."}, "show": {"view": "picture", "picture": "room"}},
-    ],
-    2: [
-        {
-            "name": "list",
-            "at": "start",
-            "show": {"view": "inventory"},
-            "cues": [{"at": "scene begins", "write": 1}],
-            "must": ["стекло"],
-        }
-    ],
-}
-
-
-class FakeRenderer:
-    """Каждый кадр — ровного серого цвета, своего у каждого файла."""
-
-    def __init__(self, root: Path) -> None:
-        self.root = root
-        self.drawn: list[str] = []  # подписи планов, чьи кадры нарисованы
-        self.shades: dict[str, int] = {}
-        self.calls = 0
-        self.fail = False
-
-    def draw(self, jobs: list[Path]) -> None:
-        self.calls += 1
-        if self.fail:
-            raise DetectiveError("отрисовщик: видеокарта отказала")
-        for job in (json.loads(file.read_text(encoding="utf-8")) for file in jobs):
-            for shot in job["shots"]:
-                for still in shot["stills"]:
-                    file = self.root / still["file"]
-                    if file.is_file():
-                        continue
-                    self.drawn.append(shot["label"])
-                    self.shades[still["file"]] = shade = 30 + 35 * (len(self.shades) % 6)
-                    file.parent.mkdir(parents=True, exist_ok=True)
-                    size = f"{job['frame']['width']}x{job['frame']['height']}"
-                    color = f"color=c=0x{shade:02x}{shade:02x}{shade:02x}:s={size}"
-                    ffmpeg("-f", "lavfi", "-i", color, "-frames:v", "1", "-y", str(file))
-
-
-class Film(Project):
-    """Проект с раскадровкой: озвучен и готов к черновику."""
-
-    def __init__(self, root: Path) -> None:
-        super().__init__(root)
-        self.renderer = FakeRenderer(root)
-        settings = yaml.safe_load((root / "tools/config.yaml").read_text(encoding="utf-8"))
-        settings["graphics"]["frame"] |= {"width": 320, "height": 180}  # мельче — быстрее
-        settings["graphics"]["draft"] |= {"height": 90, "preset": "ultrafast", "label_px": 6}
-        settings["graphics"]["shots"]["min_s"] = 0.4  # подставные реплики коротки
-        write(root / "tools/config.yaml", yaml.safe_dump(settings, allow_unicode=True))
-        for file in ("tools/graphics/page/page.js", "tools/graphics/page/views/inventory.js"):
-            write(root / file, f"// {file}")
-        write(root / "tools/graphics/page/evidence/catalogue.json", '{"glass": {}}')
-        self.pictures(room={"about": ABOUT})
-        self.case("inventory.yaml", {1: {"text": "Glass", "evidence": "glass"}})
-        for scene, shots in BOARDS.items():
-            self.board(scene, shots)
-        self.script(TEXT)
-        self.studio.voice(None)
-
-    def case(self, name: str, value: Any) -> None:
-        write(self.root / "cases/c" / name, yaml.safe_dump(value, allow_unicode=True))
-
-    def pictures(self, **entries: dict[str, Any]) -> None:
-        self.case("pictures.yaml", entries)
-
-    def board(self, scene: int, shots: list[dict[str, Any]]) -> None:
-        self.case(f"shots/scene-{scene:02d}.yaml", shots)
-
-    @property
-    def graphics(self) -> Graphics:
-        return Graphics(self.studio, lambda _: self.renderer, self.said.append)
-
-    def job(self, scene: int) -> list[dict[str, Any]]:
-        told = json.loads((self.root / f"out/c/film/scene-{scene:02d}.json").read_text(encoding="utf-8"))
-        shots: list[dict[str, Any]] = told["shots"]
-        return shots
-
-    def redrawn(self) -> list[str]:
-        """Планы, нарисованные следующим черновиком."""
-        self.renderer.drawn.clear()
-        self.graphics.draft(None)
-        return self.renderer.drawn
+from fakes import REPO, write
+from film import ABOUT, BOARDS, TEXT, Film, ffmpeg, programs
 
 
 @pytest.fixture
 def film(tmp_path: Path) -> Film:
     return Film(tmp_path)
-
-
-def ffmpeg(*args: str) -> bytes:
-    done = subprocess.run(["ffmpeg", "-v", "error", *args], stdin=subprocess.DEVNULL, capture_output=True, check=True)
-    return done.stdout
 
 
 def brightness(file: Path) -> list[int]:
@@ -172,7 +73,7 @@ def test_draft_of_a_scene_is_cut_out_of_the_episode(film: Film) -> None:
     length = told["duration_s"] - told["scenes"][1]["start_s"]
     assert out.name == "draft-scene-02.mp4"
     assert len(brightness(out)) == pytest.approx(length * fps, abs=1)
-    assert film.renderer.drawn == ["2.1", "2.1"]
+    assert film.renderer.drawn == ["2.1"]
 
 
 def test_number_of_the_plan_is_written_over_its_still(film: Film) -> None:
@@ -196,11 +97,24 @@ def test_plan_without_its_picture_is_a_card_and_the_draft_is_still_made(film: Fi
     assert any("без картинки 1" in line for line in film.said)
 
     write(film.root / "out/c/pictures/room/2.png", "png")
-    film.pictures(room={"about": ABOUT, "take": 2})
+    film.pictures(room={"about": ABOUT, "take": 2, "faces": "none"})
     film.renderer.drawn.clear()
     film.graphics.draft(1)
     assert film.job(1)[1]["view"]["image"] == "out/c/pictures/room/2.png"
     assert film.renderer.drawn == ["1.2"]
+
+
+def test_faces_of_the_picture_go_to_the_renderer(film: Film) -> None:
+    """ФТ-6: лица затушёвывает страница — одинаково во всех сценах."""
+    write(film.root / "out/c/pictures/room/1.png", "png")
+    face = {"at": [0.5, 0.2], "size": [0.05, 0.1], "strength": 0.5}
+    film.pictures(room={"about": ABOUT, "take": 1, "faces": [face]})
+    film.graphics.draft(1)
+    assert film.job(1)[1]["view"]["faces"] == [face]
+
+    film.pictures(room={"about": ABOUT, "take": 1, "faces": "none"})
+    film.graphics.draft(1)
+    assert film.job(1)[1]["view"]["faces"] == []
 
 
 def test_view_not_written_yet_is_a_card(film: Film) -> None:
@@ -214,7 +128,7 @@ def test_event_is_a_still_of_its_own(film: Film) -> None:
     film.graphics.draft(2)
     (shot,) = film.job(2)
     (event,) = shot["view"]["events"]
-    assert [still["frame"] for still in shot["stills"]] == [0, event["end"]]
+    assert [still["frame"] for still in shot["stills"]] == [0, event["end"], shot["view"]["length"] - 1]
     assert (event["kind"], event["value"]) == ("write", 1)
 
 
@@ -260,7 +174,7 @@ def test_changed_module_redraws_the_plans_that_use_it(film: Film) -> None:
 
 
 def test_replaced_picture_redraws_its_plan(film: Film) -> None:
-    film.pictures(room={"about": ABOUT, "take": 1})
+    film.pictures(room={"about": ABOUT, "take": 1, "faces": "none"})
     write(film.root / "out/c/pictures/room/1.png", "one")
     film.graphics.draft(None)
     write(film.root / "out/c/pictures/room/1.png", "another")
@@ -369,14 +283,6 @@ def chrome(root: Path, said: list[str]) -> Chrome:
     return Chrome(root, CHROME, said.append)
 
 
-def programs(root: Path, monkeypatch: pytest.MonkeyPatch, node: str) -> None:
-    """Подставные программы: node делает то, что велено."""
-    for name, body in (("node", node), ("wslpath", "echo 'E:\\profile'")):
-        write(root / "bin" / name, f"#!/bin/sh\n{body}\n")
-        (root / "bin" / name).chmod(0o755)
-    monkeypatch.setenv("PATH", f"{root / 'bin'}:/usr/bin:/bin")
-
-
 def test_renderer_not_installed_is_refused(tmp_path: Path) -> None:
     with pytest.raises(DetectiveError, match="npm ci"):
         chrome(tmp_path, []).draw([])
@@ -386,7 +292,8 @@ def test_complaint_of_the_renderer_is_the_reason_of_the_refusal(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     (tmp_path / "tools/graphics/node_modules").mkdir(parents=True)
-    programs(tmp_path, monkeypatch, "echo 'план 1.1'; echo 'Chrome рисует процессором' >&2; exit 1")
+    node = "echo 'план 1.1'; echo 'Chrome рисует процессором' >&2; exit 1"
+    programs(tmp_path, monkeypatch, node=node, wslpath="echo 'E:\\profile'")
     said: list[str] = []
     with pytest.raises(DetectiveError, match="отрисовщик: Chrome рисует процессором"):
         chrome(tmp_path, said).draw([tmp_path / "job.json"])

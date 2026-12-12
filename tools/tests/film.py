@@ -1,0 +1,139 @@
+"""Подставной фильм: дело с раскадровкой, озвученное и готовое к черновику; отрисовщик и генератор — подставные."""
+
+from __future__ import annotations
+
+import json
+import subprocess
+from pathlib import Path
+from typing import Any
+
+import pytest
+import yaml
+
+from detective.errors import DetectiveError
+from detective.graphics.studio import Graphics
+from fakes import NEXT, SCRIPT, Project, write
+
+ABOUT = "Тёмная комната"
+LONG = "Second scene begins right now, and it goes on for quite a while, longer than anybody here expected."
+TEXT = SCRIPT.replace(NEXT, LONG)
+BOARDS: dict[int, list[dict[str, Any]]] = {
+    1: [
+        {"name": "ann", "at": "start", "show": {"view": "title", "title": "One"}},
+        {"name": "room", "at": {"remark": "A pause."}, "show": {"view": "picture", "picture": "room"}},
+    ],
+    2: [
+        {
+            "name": "list",
+            "at": "start",
+            "show": {"view": "inventory"},
+            "cues": [{"at": "scene begins", "write": 1}],
+            "must": ["стекло"],
+        }
+    ],
+}
+
+
+class FakeRenderer:
+    """Каждый кадр — ровного серого цвета, своего у каждого файла."""
+
+    def __init__(self, root: Path) -> None:
+        self.root = root
+        self.drawn: list[str] = []  # подписи планов, чьи кадры нарисованы
+        self.shades: dict[str, int] = {}
+        self.calls = 0
+        self.fail = False
+
+    def draw(self, jobs: list[Path]) -> None:
+        self.calls += 1
+        if self.fail:
+            raise DetectiveError("отрисовщик: видеокарта отказала")
+        for job in (json.loads(file.read_text(encoding="utf-8")) for file in jobs):
+            for shot in job["shots"]:
+                missing = [still for still in shot["stills"] if not (self.root / still["file"]).is_file()]
+                if missing:
+                    self.drawn.append(shot["label"])
+                for still in missing:
+                    file = self.root / still["file"]
+                    self.shades[still["file"]] = shade = 30 + 35 * (len(self.shades) % 6)
+                    file.parent.mkdir(parents=True, exist_ok=True)
+                    size = f"{job['frame']['width']}x{job['frame']['height']}"
+                    color = f"color=c=0x{shade:02x}{shade:02x}{shade:02x}:s={size}"
+                    ffmpeg("-f", "lavfi", "-i", color, "-frames:v", "1", "-y", str(file))
+
+
+class FakeGenerator:
+    """Каждая картинка — ровного серого цвета; fail — оборваться на половине."""
+
+    def __init__(self) -> None:
+        self.asked: list[tuple[str, int]] = []  # описание и сид
+        self.fail = False
+
+    def draw(self, prompt: str, seed: int, out: Path) -> None:
+        if self.fail:
+            out.write_bytes(b"half")
+            raise DetectiveError("генератор: видеокарта отказала")
+        self.asked.append((prompt, seed))
+        color = f"color=c=0x{40 * len(self.asked):02x}0000:s=64x32"
+        ffmpeg("-f", "lavfi", "-i", color, "-frames:v", "1", "-y", str(out))
+
+
+class Film(Project):
+    """Проект с раскадровкой: озвучен и готов к черновику."""
+
+    def __init__(self, root: Path) -> None:
+        super().__init__(root)
+        self.renderer = FakeRenderer(root)
+        self.generator = FakeGenerator()
+        settings = yaml.safe_load((root / "tools/config.yaml").read_text(encoding="utf-8"))
+        settings["graphics"]["frame"] |= {"width": 320, "height": 180}  # мельче — быстрее
+        settings["graphics"]["draft"] |= {"height": 90, "preset": "ultrafast", "label_px": 6}
+        settings["graphics"]["shots"]["min_s"] = 0.4  # подставные реплики коротки
+        write(root / "tools/config.yaml", yaml.safe_dump(settings, allow_unicode=True))
+        for file in ("tools/graphics/page/page.js", "tools/graphics/page/views/inventory.js"):
+            write(root / file, f"// {file}")
+        write(root / "tools/graphics/page/evidence/catalogue.json", '{"glass": {}}')
+        write(root / "series/look.yaml", "{style: Ink., people: {lazar: a detective}}")
+        self.pictures(room={"about": ABOUT})
+        self.case("inventory.yaml", {1: {"text": "Glass", "evidence": "glass"}})
+        for scene, shots in BOARDS.items():
+            self.board(scene, shots)
+        self.script(TEXT)
+        self.studio.voice(None)
+
+    def case(self, name: str, value: Any) -> None:
+        write(self.root / "cases/c" / name, yaml.safe_dump(value, allow_unicode=True))
+
+    def pictures(self, **entries: dict[str, Any]) -> None:
+        self.case("pictures.yaml", entries)
+
+    def board(self, scene: int, shots: list[dict[str, Any]]) -> None:
+        self.case(f"shots/scene-{scene:02d}.yaml", shots)
+
+    @property
+    def graphics(self) -> Graphics:
+        return Graphics(self.studio, lambda _: self.renderer, lambda _: self.generator, self.said.append)
+
+    def job(self, scene: int) -> list[dict[str, Any]]:
+        told = json.loads((self.root / f"out/c/film/scene-{scene:02d}.json").read_text(encoding="utf-8"))
+        shots: list[dict[str, Any]] = told["shots"]
+        return shots
+
+    def redrawn(self) -> list[str]:
+        """Планы, нарисованные следующим черновиком."""
+        self.renderer.drawn.clear()
+        self.graphics.draft(None)
+        return self.renderer.drawn
+
+
+def ffmpeg(*args: str) -> bytes:
+    done = subprocess.run(["ffmpeg", "-v", "error", *args], stdin=subprocess.DEVNULL, capture_output=True, check=True)
+    return done.stdout
+
+
+def programs(root: Path, monkeypatch: pytest.MonkeyPatch, **bodies: str) -> None:
+    """Подставные программы: каждая делает то, что велено."""
+    for name, body in bodies.items():
+        write(root / "bin" / name, f"#!/bin/sh\n{body}\n")
+        (root / "bin" / name).chmod(0o755)
+    monkeypatch.setenv("PATH", f"{root / 'bin'}:/usr/bin:/bin")

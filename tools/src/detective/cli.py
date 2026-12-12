@@ -1,4 +1,4 @@
-"""Команды канала: `detective voice|check|estimate|retake|choose|shots|draft`."""
+"""Команды канала: `detective voice|check|estimate|retake|choose|shots|picture|draft|accept`."""
 
 from __future__ import annotations
 
@@ -6,8 +6,9 @@ import argparse
 import sys
 from pathlib import Path
 
-from detective.config import Config, GraphicsConfig
+from detective.config import Config, GraphicsConfig, PictureConfig
 from detective.errors import DetectiveError
+from detective.graphics.generator import StableDiffusion
 from detective.graphics.renderer import Chrome
 from detective.graphics.studio import Graphics
 from detective.lock import exclusive
@@ -42,7 +43,20 @@ def parser() -> argparse.ArgumentParser:
         command.add_argument("fragment", type=int)
         if name == "choose":
             command.add_argument("take", type=int)
+    command = commands.add_parser("picture", help="нарисовать дубли иллюстрации и лист с ними")
+    command.add_argument("case", help="папка дела в cases/")
+    command.add_argument("name", help="имя иллюстрации в pictures.yaml")
+    command.add_argument("--takes", type=_count, help="сколько дублей; без него — сколько в config.yaml")
+    command = commands.add_parser("accept", help="отметить план сверенным со сценарием")
+    command.add_argument("case", help="папка дела в cases/")
+    command.add_argument("plan", help="сцена и номер или имя плана: 4.3 или 4.hall")
     return top
+
+
+def _count(text: str) -> int:
+    if (number := int(text)) < 1:
+        raise argparse.ArgumentTypeError("нужен хотя бы один")
+    return number
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -58,12 +72,15 @@ def main(argv: list[str] | None = None) -> int:
     def renderer(config: GraphicsConfig) -> Chrome:
         return Chrome(ROOT, config.chrome, say)
 
+    def generator(config: PictureConfig) -> StableDiffusion:
+        return StableDiffusion(ROOT, config)
+
     def say(text: str) -> None:
         print(text, flush=True)
 
     try:
         studio = Studio(ROOT, args.case, service, recognizer, say)
-        graphics = Graphics(studio, renderer, say)
+        graphics = Graphics(studio, renderer, generator, say)
         if args.command == "shots":
             graphics.shots(args.scene)
             return 0
@@ -80,6 +97,10 @@ def main(argv: list[str] | None = None) -> int:
                     studio.voice(args.scene)
                 case "draft":
                     graphics.draft(args.scene)
+                case "picture":
+                    graphics.picture(args.name, args.takes)
+                case "accept":
+                    graphics.accept(args.plan)
                 case "check":
                     studio.check(args.scene)
                 case "retake":

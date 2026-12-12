@@ -1,9 +1,11 @@
 // Опись Киры: строки от руки и рядом улика — или одна улика во весь кадр, с карандашом и галочками.
+import { loadDrawing } from '../drawing.js';
 import { drawEvidence, loadEvidence, spotsOf } from '../evidence/evidence.js';
-import { H, HAND, INK, W, easeOut, lerp, loadImage, makeCanvas, passed, smooth } from '../kit.js';
+import { H, HAND, INK, W, easeOut, lerp, makeCanvas, passed, smooth } from '../kit.js';
 import { handwriting, inkTick, loadPaper, oldFilm, paper, pencilCircle } from '../paper.js';
 
 /** @import { Draw, InventoryLine, InventoryView } from '../types.js' */
+/** @typedef {HTMLImageElement | HTMLCanvasElement} Drawing */
 
 const LIST = { x: 92, y: 250, bottom: 960, step: 118, size: 41 };
 const ART = { x: 1405, y: 550, scale: 0.9, rx: 540, ry: 445 }; // улика рядом со строками: середина и края рисунка
@@ -19,9 +21,11 @@ const AGAIN = { rx: 0.12, ry: 0.15 }; // второй раз обводят с �
 export async function open(view, fps) {
   await loadPaper();
   if (view.full !== null || view.lines.some((line) => line.evidence)) loadEvidence();
-  /** @type {Map<number, HTMLImageElement>} */
+  /** @type {Map<number, Drawing>} */
   const images = new Map();
-  for (const line of view.lines) if (line.image) images.set(line.number, await loadImage(`/${line.image}`));
+  for (const line of view.lines) {
+    if (line.image) images.set(line.number, await loadDrawing(line.image, line.faces));
+  }
   return (g, frame) => {
     paper(g);
     if (view.full === null) page(g, view, images, frame);
@@ -30,7 +34,7 @@ export async function open(view, fps) {
   };
 }
 
-/** @type {(g: CanvasRenderingContext2D, view: InventoryView, images: Map<number, HTMLImageElement>, frame: number) => void} */
+/** @type {(g: CanvasRenderingContext2D, view: InventoryView, images: Map<number, Drawing>, frame: number) => void} */
 function page(g, view, images, frame) {
   const rows = layout(view.lines.length);
   const pens = strokes(view);
@@ -73,7 +77,7 @@ export function current(pens, frame) {
   return pens.findLastIndex((pen) => pen.start <= frame);
 }
 
-/** @type {(g: CanvasRenderingContext2D, view: InventoryView, line: InventoryLine, images: Map<number, HTMLImageElement>, start: number, frame: number) => void} */
+/** @type {(g: CanvasRenderingContext2D, view: InventoryView, line: InventoryLine, images: Map<number, Drawing>, start: number, frame: number) => void} */
 function beside(g, view, line, images, start, frame) {
   const reveal = easeOut(passed(frame, start, start + view.reveal));
   const image = images.get(line.number);
@@ -100,7 +104,7 @@ function beside(g, view, line, images, start, frame) {
 
 /**
  * Кусок иллюстрации, края которого растворяются в бумаге.
- * @param {HTMLImageElement} image
+ * @param {Drawing} image
  * @param {[number, number, number, number]} crop
  */
 function clipping(image, [left, top, width, height]) {

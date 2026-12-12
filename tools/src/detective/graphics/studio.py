@@ -1,4 +1,4 @@
-"""Картинка дела: проверка раскадровки и черновик."""
+"""Картинка дела: проверка раскадровки, иллюстрации, черновик и сверка планов."""
 
 from __future__ import annotations
 
@@ -8,13 +8,16 @@ from collections.abc import Callable
 from itertools import pairwise
 from pathlib import Path
 
-from detective.config import GraphicsConfig
+from detective.config import GraphicsConfig, PictureConfig
 from detective.errors import DetectiveError
 from detective.files import write
+from detective.graphics.acceptance import Acceptance
 from detective.graphics.draft import assemble, reel
-from detective.graphics.episode import read_episode, said, stamp
+from detective.graphics.episode import read_episode, stamp
+from detective.graphics.gallery import Gallery
+from detective.graphics.generator import Generator
 from detective.graphics.jobs import Artist, Drawing
-from detective.graphics.plans import Plan, ScenePlans, place
+from detective.graphics.plans import Plan, ScenePlans, heard, place
 from detective.graphics.renderer import Renderer
 from detective.graphics.storyboard import Inventory, Picture, load_storyboard
 from detective.lock import exclusive
@@ -26,12 +29,20 @@ PREVIEW_CHARS = 60  # сколько знаков слов показать у �
 
 
 class Graphics:
-    def __init__(self, studio: Studio, renderer: Callable[[GraphicsConfig], Renderer], say: Say) -> None:
+    def __init__(
+        self,
+        studio: Studio,
+        renderer: Callable[[GraphicsConfig], Renderer],
+        generator: Callable[[PictureConfig], Generator],
+        say: Say,
+    ) -> None:
         self._studio = studio
         self._config = studio.config.graphics
         self._make_renderer = renderer
+        self._make_generator = generator
         self._say = say
         self._film = studio.out / "film"
+        self._acceptance = Acceptance(studio.folder)
 
     # ------------------------------------------------------------------------------------------------- команды
 
@@ -41,6 +52,48 @@ class Graphics:
         for scene in scenes:
             self._report(scene, artist.drawings(scene))
 
+    def picture(self, name: str, takes: int | None) -> Path:
+        """Дубли иллюстрации: прежние остаются, все вместе — на листе."""
+        board = load_storyboard(self._studio.root, self._studio.folder, [])
+        if name not in board.pictures:
+            raise DetectiveError(f"нет картинки {name}, есть: {', '.join(sorted(board.pictures)) or 'ни одной'}")
+        draw = board.pictures[name].draw
+        if draw is None:
+            raise DetectiveError(f"у картинки {name} нет описания draw")
+        prompt = board.look.prompt(draw)
+        gallery = Gallery(self._studio.out, name, self._config)
+        with exclusive(self._studio.root / GPU_LOCK, GPU_BUSY):
+            generator = self._make_generator(self._config.pictures)
+            for _ in range(takes or self._config.pictures.takes):
+                self._say(f"{name} — дубль {gallery.add(generator, prompt)}")
+        sheet = gallery.sheet()
+        self._say(f"лист дублей: {sheet}")
+        return sheet
+
+    def accept(self, name: str) -> None:
+        """Отметить план сверенным: name — сцена и номер или имя плана, «4.3» или «4.hall»."""
+        number, _, wanted = name.partition(".")
+        if not number.isdigit() or not wanted:
+            raise DetectiveError(f"{name} — не план: нужны сцена и номер или имя, 4.3 или 4.hall")
+        (scene,), artist = self._plans(int(number))
+        drawings = artist.drawings(scene)
+        found = [d for d in drawings if wanted in (str(d.plan.number), d.plan.shot.name)]
+        if not found:
+            raise DetectiveError(f"плана {wanted} в сцене {number} нет, есть: {', '.join(map(_title, drawings))}")
+        (drawing,) = found
+        plan, words = drawing.plan, heard(scene, drawing.plan, self._config.frame.fps)
+        if not drawing.complete:
+            raise DetectiveError(f"план {_title(drawing)} ещё не нарисован: сверять нечего")
+        if not all(file.is_file() for file in drawing.files):
+            raise DetectiveError(f"у плана {_title(drawing)} нет свежих кадров: сначала draft")
+        self._acceptance.mark(drawing, words)
+        self._say(f"сверен план {_title(drawing)}")
+        self._say(f"  звучит: {words or '—'}")
+        self._say(f"  обязано быть: {'; '.join(plan.shot.must) or '—'}")
+        self._say(f"  быть не может: {'; '.join(plan.shot.never) or '—'}")
+        for file in sorted(drawing.files):
+            self._say(f"  {file}")
+
     def draft(self, number: int | None) -> Path:
         """Черновик: неподвижные кадры с номерами под звук."""
         scenes, artist = self._plans(number)
@@ -49,7 +102,10 @@ class Graphics:
         out = self._film / ("draft.mp4" if number is None else f"draft-scene-{number:02d}.mp4")
         assemble(reel(scenes, drawings, self._config.frame.fps), self._studio.out / EPISODE, out, self._config)
         cards = sum(not drawing.complete for scene in drawings for drawing in scene)
-        self._say(f"черновик — планов {sum(map(len, drawings))}, без картинки {cards}: {out}")
+        accepted = sum(
+            self._accepted(scene, drawing) for scene, made in zip(scenes, drawings, strict=True) for drawing in made
+        )
+        self._say(f"черновик — планов {sum(map(len, drawings))}, без картинки {cards}, сверено {accepted}: {out}")
         return out
 
     # ------------------------------------------------------------------------------------------------ внутреннее
@@ -69,7 +125,7 @@ class Graphics:
         """Нарисовать недостающие кадры и убрать те, что уже ни к чему."""
         jobs: list[Path] = []
         for scene, made in zip(scenes, drawings, strict=True):
-            wanted = {still.file for drawing in made for still in drawing.stills}
+            wanted = {file for drawing in made for file in drawing.files}
             folder = artist.folder(scene.time.number)
             file = self._film / f"{folder.name}.json"
             self._film.mkdir(parents=True, exist_ok=True)
@@ -80,19 +136,23 @@ class Graphics:
             with exclusive(self._studio.root / GPU_LOCK, GPU_BUSY):
                 self._make_renderer(self._config).draw(jobs)
         for scene, made in zip(scenes, drawings, strict=True):
-            _keep(artist.folder(scene.time.number), {still.file for drawing in made for still in drawing.stills})
+            _keep(artist.folder(scene.time.number), {file for drawing in made for file in drawing.files})
+
+    def _accepted(self, scene: ScenePlans, drawing: Drawing) -> bool:
+        return self._acceptance.has(drawing, heard(scene, drawing.plan, self._config.frame.fps))
 
     def _report(self, scene: ScenePlans, drawings: list[Drawing]) -> None:
         fps = self._config.frame.fps
-        half = 0.5 / fps  # граница плана — кадр, ближайший к слову: он бывает и чуть позже начала слова
         title = f"сцена {scene.time.number} «{scene.time.title}»"
         self._say(f"{title} — {stamp(scene.start / fps)}, планов {len(drawings)}")
         for drawing in drawings:
             plan, begin = drawing.plan, drawing.plan.start / fps
             lack = f"  [нет картинки {', '.join(drawing.missing)}]" if drawing.missing else ""
+            if drawing.complete and not self._accepted(scene, drawing):
+                lack += "  [не сверен]"
             self._say(
                 f"  {plan.label:<6}{stamp(begin):>7} {plan.length / fps:5.1f} с  {what(plan)}{lack}  "
-                f"{said(scene.time, begin - half, begin - half + plan.length / fps)[:PREVIEW_CHARS]}"
+                f"{heard(scene, plan, fps)[:PREVIEW_CHARS]}"
             )
             for event in plan.events:
                 kind, value = event.cue.action
@@ -119,6 +179,10 @@ def what(plan: Plan) -> str:
     show = plan.shot.show
     detail = show.picture if isinstance(show, Picture) else show.full if isinstance(show, Inventory) else None
     return f"{plan.shot.name}: {show.view}{f' {detail}' if detail else ''}"
+
+
+def _title(drawing: Drawing) -> str:
+    return f"{drawing.plan.label} {drawing.plan.shot.name}"
 
 
 def _keep(folder: Path, files: set[Path]) -> None:

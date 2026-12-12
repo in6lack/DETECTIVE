@@ -9,8 +9,8 @@
 - name: stroud-hug
   at: "The detective!"
   show: {view: picture, picture: stroud-hug, zoom: [1.0, 1.12]}
-  must: [перстни на пальцах Страуда, руки раскинуты, ладони целы]
-  never: [сигара у Страуда, бутылка]
+  must: [руки раскинуты, ладони целы]
+  never: [перстни, сигара у Страуда, бутылка]
 
 - name: hall
   at: "I ducked"
@@ -20,7 +20,7 @@
 
 - name: hale-report
   at: "James Rook, aged"
-  show: {view: picture, picture: hale-report}
+  show: {view: picture, picture: hale-report, zoom: [1.5, 1.6], focus: [0.78, 0.15]}
   must: [Хейл снаружи комнаты, правая рука в тени или за краем кадра]
   never: [правая ладонь Хейла, платок, порез, Хейл в комнате]
 
@@ -80,4 +80,4 @@
   at: {remark: "Flash."}
   show: {view: picture, picture: kira-ceiling, zoom: [1.0, 1.06]}
   cues:
-    - {at: {remark: "Flash.", plus_s: 0.15}, flash: [0.5, 0.2]}
+    - {at: {remark: "Flash.", plus_s: 0.15}, flash: [0.51, 0.28]}

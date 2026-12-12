@@ -1,25 +1,195 @@
-# Иллюстрации дела. about — что нарисовано; take — выбранный дубль в out/01-london/pictures/<имя>/.
+# Иллюстрации дела. about — что нарисовано; draw — описание для генератора, {имена} — приметы из look.yaml;
+# take — выбранный дубль в out/01-london/pictures/<имя>/; faces — лица на нём, в долях картинки: середина и полуоси.
+
+# ------------------------------------------------------------------------------------------------- сцена 1
+house-fog:
+  about: Ночь, густой туман. Тёмный дом миссис Дав, горит одно окно.
+  draw: >-
+    Scene: a deserted London street in deep night, drowned in very thick fog. {house} stands on the right as one
+    black mass of ink; every window is dark except a single small upstairs window, a glowing pale rectangle, the only
+    light in the whole picture. Dead unlit street lamps and spiked iron railings fade into the fog.
+  take: 2
+
+tram-fog:
+  about: Трамвай, почти пропавший в тумане.
+  draw: >-
+    Scene: a deserted London street at night, so thick with fog that almost nothing is left. Out of the fog looms the
+    faint grey ghost of an old double-decker tram, its outline dissolving, only the soft blurred glow of its single
+    headlamp is clear; two tram rails on wet cobblestones run into the whiteness. Blank, wordless, unlit.
+  take: 6
+
+gramophone:
+  about: "Гостиная: граммофон с трубой, бокалы с шампанским, свечи."
+  draw: >-
+    Scene: a corner of {parlour}. Close view of an old wind-up gramophone with a big brass horn on a low table, a
+    record turning on it; beside it a few tall thin champagne glasses, half full, and one burning candle. Nobody in
+    the room.
+  take: 1
+stairs-empty:
+  about: Пустая тёмная лестница, наверху — полоска света.
+  draw: >-
+    Scene: {stairs}, at night, seen from the bottom looking up. The stairs are empty, nobody there. At the top, far
+    above, a thin line of light under a closed door; everything else is sinking into black.
+  take: 2
+stairs-run:
+  about: "По лестнице бегут вверх: тёмные фигуры со спины, тени на стене."
+  draw: >-
+    Scene: {stairs}, at night, seen from the bottom looking up. Several people run up the stairs in panic, seen
+    from behind as blurred solid black silhouettes, no faces; a light from below throws their huge long shadows on the wall.
+  take: 2
+  faces: none
+hale-doorway:
+  about: Хейл на пороге тёмной комнаты загораживает вход.
+  draw: >-
+    Scene: {corridor}. A tight close-up: only the head, bowler hat and shoulders of {hale} fill the picture; he
+    shouts at us from in front of the open doorway of a pitch-black room. The gas lamp lights one side of his hat.
+    Nobody else.
+  take: 4
+  faces: [{at: [0.70, 0.447], size: [0.085, 0.15]}]
+
+jimmy:
+  about: Джимми Рук живой, за столом под лампой, перед ним раскрытая книга долгов.
+  draw: >-
+    Scene: {room}. One single person only: {jimmy} sits alone behind a small table under a hanging lamp, seen from
+    the waist up, grinning, both hands resting flat on a big open account book. On the table only the book. The chair
+    and the table look too big for him. Nobody else in the room.
+  take: 8
+  faces: [{at: [0.467, 0.347], size: [0.027, 0.048]}]
+
+five:
+  about: "Пятеро в гостиной силуэтами: котелок, великан в кепке, дама под вуалью, толстяк с портфелем, здоровяк в костюме."
+  draw: >-
+    Scene: {parlour}. A group of exactly five people standing side by side in one row, full length, nobody sitting,
+    from left to right: {hale}, both hands deep in his overcoat pockets; {ted}; {constance}; {lydd}; {stroud},
+    his hands empty. Pale window light behind them, long shadows on the floor towards us.
+  take: 3
+  faces:
+    - {at: [0.157, 0.225], size: [0.03, 0.05]}
+    - {at: [0.329, 0.219], size: [0.025, 0.05]}
+    - {at: [0.453, 0.248], size: [0.027, 0.052]}
+    - {at: [0.588, 0.326], size: [0.025, 0.053]}
+    - {at: [0.734, 0.165], size: [0.023, 0.05]}
+ted:
+  about: Портрет Теда — широкий, в кепке и лучшем костюме, тесном в плечах.
+  draw: >-
+    Portrait study on an empty sheet of paper: {ted}, head and broad shoulders filling the picture, facing us, hot-tempered,
+    chin down. Wide empty bare paper around him. Nobody else.
+  take: 3
+  faces: [{at: [0.396, 0.329], size: [0.065, 0.105]}]
+constance:
+  about: Портрет Констанс — вуаль, перчатки.
+  draw: >-
+    Scene: {parlour}. One woman only: {constance} sits upright on a hard chair, seen from the waist up, chin raised,
+    her gloved hands folded together on a small handbag in her lap; the black veil hangs over her whole face down to
+    the chin. Dark curtains behind her. Nobody else.
+  take: 6
+  faces: [{at: [0.552, 0.3], size: [0.045, 0.075]}]
+lydd:
+  about: Портрет Лидда — круглый, лысый, с портфелем.
+  draw: >-
+    Portrait study on an empty sheet of paper: {lydd} to his chest with both arms, head and shoulders, shrinking a little,
+    looking sideways. Wide empty bare paper around him. Nobody else.
+  take: 1
+  faces: [{at: [0.711, 0.252], size: [0.055, 0.105]}]
+stroud:
+  about: Портрет Страуда — дорогой костюм, перстни.
+  draw: >-
+    Portrait study on an empty sheet of paper: {stroud}, head and shoulders, leaning back, laughing, one ringed hand
+    holding the lapel of his jacket. Nothing in his mouth. Wide empty bare paper around him. Nobody else.
+  take: 1
+  faces: [{at: [0.718, 0.34], size: [0.08, 0.125]}]
+hale:
+  about: Портрет Хейла — котелок, тёмное пальто; рук не видно.
+  draw: >-
+    Portrait study on an empty sheet of paper: {hale}, buttoned to the collar, head and shoulders only, in three-quarter
+    view, calm, arms and hands outside the picture. Wide empty bare paper around him. Nobody else.
+  take: 2
+  faces: [{at: [0.453, 0.296], size: [0.057, 0.085]}]
+lazar-fog:
+  about: Лазар в тумане, один.
+  draw: >-
+    Scene: a foggy London street at night. {lazar}, alone, waist up, in three-quarter view, hands in his coat pockets, looks at us
+    from the fog. Behind him the pale fog and the blurred shape of a dark house. Nobody else.
+  take: 1
+  faces: [{at: [0.513, 0.249], size: [0.042, 0.07]}]
+
+# ------------------------------------------------------------------------------------------------- сцена 4
 stroud-opens:
   about: Ночь, туман. Страуд распахивает входную дверь, за ним — светлая прихожая; мы смотрим с улицы.
+  draw: >-
+    Scene: a foggy street doorstep at night, seen from outside. The front door of an old house is flung wide open,
+    and {stroud} fills the doorway, one hand on the door, as if he owned the place; the bright warm entrance hall is
+    behind him, so he is mostly a dark shape with light round the edges. Fog curls over the steps. Nobody else.
+  take: 1
+  faces: [{at: [0.478, 0.24], size: [0.025, 0.058]}]
 stroud-hug:
   about: Страуд раскидывает руки, чтобы обнять Лазара; мы — на месте Лазара.
+  draw: >-
+    Scene: {hall}, empty except for one man. {stroud} stands alone in the middle of the hall, seen from the knees
+    up, both arms flung wide open in welcome, laughing. His hands are small in the picture, bare and empty, five
+    fingers each. Nothing in his mouth. Bare walls around him.
+  take: 11
+  faces: [{at: [0.496, 0.156], size: [0.028, 0.055]}]
 hall:
-  about: "Прихожая дома миссис Дав: ваза с цветами на столике и вешалка с пальто, на ней — котелок."
+  about: "Прихожая дома миссис Дав: ваза с цветами на столике и вешалка с пальто."
+  draw: >-
+    Scene: {hall}. On the left a small hall table with a vase of flowers, the flowers only a few loose smudged pale
+    blots; on the right a tall coat rack crowded with plain dark woollen coats. One candle. Nobody there.
+  take: 1
 hale-report:
   about: Инспектор Хейл докладывает, стоя в коридоре перед закрытой дверью.
+  draw: >-
+    Scene: {corridor}. {hale} stands in front of a closed panelled door, shown from the chest up, turned in
+    profile to the left, reporting dryly, arms and hands outside the picture. The whole right half of the picture is
+    the closed door. Nobody else.
+  take: 2
+  faces: [{at: [0.492, 0.237], size: [0.045, 0.065]}]
 locked-door:
   about: Закрытая дверь наверху, в руке миссис Дав — ключ.
+  draw: >-
+    Scene: {corridor}. A closed panelled wooden door with an old keyhole fills the picture. From the left edge
+    comes only the forearm and hand of a woman in a dark silk sleeve, holding up a big old iron key on a ring. Nobody
+    else is visible, no face.
+  take: 2
 lazar-doorway:
   about: Лазар в дверях комнаты, руки в карманах плаща; красный галстук.
+  draw: >-
+    Scene: portrait in a dark doorway. {lazar}, waist up, facing us, light behind him, hands in his coat pockets.
+    His face is a charcoal smudge of shadow in which eyes and nose are barely guessed.
   take: 1
+  faces: [{at: [0.552, 0.267], size: [0.052, 0.11]}]
 kira-camera:
   about: Кира с камерой в тёмной комнате.
+  draw: >-
+    Scene: {room}. One single person only: {kira}, a press photographer, waist up, facing left. She holds at chest
+    height with both hands a big 1920s Speed Graphic press camera: a large square black box with a long leather
+    accordion bellows sticking out in front and a tiny lens at the end; on the side of the camera box a round silver
+    bowl-shaped flash reflector with a bulb, not lit. No lamp, no beam of light. Nothing else.
   take: 1
+  faces: [{at: [0.625, 0.326], size: [0.044, 0.097]}]
 kira-writes:
   about: Кира пишет в блокнот, Лазар — в тени напротив.
+  draw: >-
+    Scene: close view over the shoulder. {kira}, seen from behind in three-quarter view at the left, writes with a
+    pencil in a small open notebook; opposite her, in deep shadow, {lazar}. A kerosene lantern stands on a table beside
+    her. Nothing else on the table. Wide empty bare paper on the right side.
   take: 1
+  faces:
+    - {at: [0.284, 0.345], size: [0.032, 0.087], strength: 0.55}
+    - {at: [0.447, 0.276], size: [0.05, 0.101], strength: 0.55}
 body:
-  about: Джимми на полу, видны сапоги и клетчатый жилет; лица не видно.
-  take: 1
+  about: Джимми на полу, маленький, в светлом жилете; лицо затушёвано.
+  draw: >-
+    Scene: the bare floorboards of {room}, seen from the side at floor level. {jimmy} lies dead and still on his back,
+    straight, both arms along his body, his flat cap fallen over his face, the bright pale waistcoat clearly lit. One
+    hard flash throws a single long black shadow. Only the floor and the dead man.
+  take: 7
+  faces: [{at: [0.292, 0.427], size: [0.033, 0.055]}]
 kira-ceiling:
   about: Кира навела камеру на потолок комнаты.
+  draw: >-
+    Scene: {room}, seen from a low angle near the floor. One single person only: {kira}, a press photographer, tilts her head
+    back and points a big black 1920s bellows press camera with a round silver flash reflector straight up at the ceiling. The low dark
+    ceiling fills the top of the picture. Nothing else.
+  take: 1
+  faces: [{at: [0.664, 0.381], size: [0.036, 0.062]}]

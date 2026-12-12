@@ -12,6 +12,7 @@ from pydantic import ValidationError
 from detective.config import Config, GraphicsConfig, load
 from detective.errors import DetectiveError
 from detective.graphics.episode import Episode, Place, PlaceError, Span, find, read_episode
+from detective.graphics.look import Look
 from detective.graphics.plans import Plan, place
 from detective.graphics.storyboard import (
     Board,
@@ -59,15 +60,17 @@ def told(*scenes: list[tuple[str, str]], word_s: float = WORD_S) -> Episode:
     return read_episode({"duration_s": at, "scenes": out})
 
 
-def board(*shots: dict[str, Any], scene: int = 1) -> Storyboard:
+def board(*shots: dict[str, Any], scene: int = 1, hall: dict[str, Any] | None = None) -> Storyboard:
+    """hall — что ещё известно о единственной картинке."""
     return Storyboard(
         boards={scene: Board.model_validate(list(shots)).root},
-        pictures={"hall": PictureEntry(about="Прихожая")},
+        pictures={"hall": PictureEntry.model_validate({"about": "Прихожая", **(hall or {})})},
         inventory={1: InventoryLine(text="The body"), 2: InventoryLine(text="Glass", evidence="glass")},
         evidence={
             "glass": EvidenceEntry(),
             "table": EvidenceEntry(spots={"book": Spot(circle=(1, 1, 1, 1)), "money": Spot(tick=(1, 1))}),
         },
+        look=Look(style="Ink.", people={"lazar": "a detective"}, places={"attic": "an attic"}),
     )
 
 
@@ -245,6 +248,38 @@ def test_reference_to_nothing_is_refused(show: dict[str, Any], cue: dict[str, An
     """ФТ-2: все ссылки на картинки, строки и улики верны."""
     cues = [{"at": "Nobody came", **cue}] if cue else []
     assert why in refusal(shot("a", "start", *cues, show=show))
+
+
+FACES = [{"at": [0.5, 0.2], "size": [0.05, 0.1]}]
+
+
+@pytest.mark.parametrize(
+    ("hall", "fits"),
+    [
+        ({"draw": "{lazar} in {attic}"}, True),  # дубль ещё не выбран
+        ({"draw": "{lazar} in {attic}", "take": 1}, False),
+        ({"draw": "{lazar} in {attic}", "take": 1, "faces": FACES}, True),
+        ({"draw": "{lazar} in {attic}", "take": 1, "faces": "none"}, True),
+        ({"draw": "{attic}, empty", "take": 1}, True),
+        ({"take": 1}, False),  # кто на картинке, неизвестно
+    ],
+)
+@pytest.mark.parametrize("show", [PICTURE, {"view": "inventory", "written": [3]}])
+def test_people_on_the_picture_need_their_faces_marked(show: dict[str, Any], hall: dict[str, Any], fits: bool) -> None:
+    """ФТ-6: неотмеченное лицо осталось бы узнаваемым."""
+    made = board(shot("a", "start", show=show), hall=hall)
+    made.inventory[3] = InventoryLine(text="The hall", picture="hall", crop=(0, 0, 1, 1))
+    if fits:
+        place(told(TALK), made, CONFIG)
+        return
+    with pytest.raises(DetectiveError, match="на картинке hall люди, а лица не отмечены"):
+        place(told(TALK), made, CONFIG)
+
+
+def test_unknown_name_in_the_description_is_refused() -> None:
+    made = board(shot("a", "start"), hall={"draw": "{watson} in {attic}"})
+    with pytest.raises(DetectiveError, match="у картинки hall нет примет: watson"):
+        place(told(TALK), made, CONFIG)
 
 
 @pytest.mark.parametrize(

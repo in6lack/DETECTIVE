@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { eye } from '../page/evidence/evidence.js';
+import { MOST_FACES, ovals } from '../page/drawing.js';
 import { passed, random } from '../page/kit.js';
 import { wrap } from '../page/views/card.js';
 import { current, layout, strokes } from '../page/views/inventory.js';
@@ -13,7 +14,7 @@ import { noise } from '../page/weather.js';
 const RATIO = 1088 / 1920;
 
 /** @param {number} number @returns {InventoryLine} */
-const line = (number) => ({ number, text: 'x', evidence: null, image: null, crop: null, missing: null });
+const line = (number) => ({ number, text: 'x', evidence: null, image: null, faces: [], crop: null, missing: null });
 /** @param {number} value @param {number} start @param {number} end @returns {Event} */
 const write = (value, start, end) => ({ kind: 'write', value, start, end });
 
@@ -47,6 +48,13 @@ test('наезд идёт от первой крупности ко второй
   assert.equal(widths[0], 1920);
   assert.ok(widths[0] < widths[1] && widths[1] < widths[2]);
   assert.ok(Math.abs(widths[2] - 1920 * 1.1) < 1e-6);
+});
+
+test('овалы лиц — в точках картинки', () => {
+  /** @type {{ at: [number, number], size: [number, number] }} */
+  const face = { at: [0.5, 0.25], size: [0.1, 0.2] };
+  assert.deepEqual(ovals([face, face], 200, 100), [100, 25, 20, 20, 100, 25, 20, 20]);
+  assert.throws(() => ovals(Array(MOST_FACES + 1).fill(face), 200, 100), /затушевать можно 12/);
 });
 
 test('вспышка вспыхивает на своём кадре и гаснет к концу', () => {

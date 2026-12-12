@@ -1,5 +1,6 @@
 // Иллюстрация: медленный наезд, погода, вспышка.
-import { H, W, clamp, lerp, loadImage, passed, smooth } from '../kit.js';
+import { loadDrawing } from '../drawing.js';
+import { H, W, clamp, lerp, passed, smooth } from '../kit.js';
 import { oldFilm } from '../paper.js';
 import { fog, rain } from '../weather.js';
 
@@ -14,7 +15,7 @@ const REACH = 1500; // докуда достаёт свет вспышки
  * @returns {Promise<Draw>}
  */
 export async function open(view, fps) {
-  const image = await loadImage(`/${view.image}`);
+  const image = await loadDrawing(view.image, view.faces);
   const flashes = view.events.filter((event) => event.kind === 'flash');
   return (g, frame) => {
     const { x, y, width, height } = framing(view, image.height / image.width, frame);

@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field, RootModel, model_validator
 from detective.config import Strict, load
 from detective.errors import DetectiveError
 from detective.graphics.episode import Place
+from detective.graphics.look import Look, load_look
 
 PICTURES = "pictures.yaml"
 INVENTORY = "inventory.yaml"
@@ -104,9 +105,19 @@ class Board(RootModel[Annotated[tuple[Shot, ...], Field(min_length=1)]]):
     """Планы сцены."""
 
 
+class Face(Strict):
+    """Лицо на картинке — овал, который затушёвывают углём (ФТ-6); всё — в долях картинки."""
+
+    at: tuple[Share, Share]  # середина
+    size: tuple[Share, Share]  # полуоси
+    strength: Share = 1.0
+
+
 class PictureEntry(Strict):
     about: str  # что нарисовано — по-русски, для карточки в черновике
+    draw: str | None = None  # описание для генератора — по-английски, приметы людей и мест в скобках
     take: int | None = Field(default=None, ge=1)  # выбранный дубль
+    faces: Literal["none"] | Annotated[tuple[Face, ...], Field(min_length=1)] | None = None  # лица на этом дубле
 
 
 class InventoryLine(Strict):
@@ -157,6 +168,7 @@ class Storyboard:
     pictures: dict[str, PictureEntry]
     inventory: dict[int, InventoryLine]
     evidence: dict[str, EvidenceEntry]
+    look: Look
 
 
 def load_storyboard(root: Path, case: Path, scenes: list[int]) -> Storyboard:
@@ -170,6 +182,7 @@ def load_storyboard(root: Path, case: Path, scenes: list[int]) -> Storyboard:
         pictures=load(pictures, Pictures).root if pictures.is_file() else {},
         inventory=load(inventory, InventoryLines).root if inventory.is_file() else {},
         evidence=load(root / CATALOGUE, Catalogue).root,
+        look=load_look(root / "series", case),
     )
 
 
