@@ -31,8 +31,10 @@ class Audio:
     def _raw(self) -> list[str]:
         return ["-f", "f32le", "-ac", "1", "-ar", str(self.rate)]
 
-    def read(self, path: Path) -> Pcm:
-        return self._pcm(self._ffmpeg(["-i", str(path), *self._raw, "-"]))
+    def read(self, path: Path, chain: str | None = None) -> Pcm:
+        """Звук файла; chain — фильтры ffmpeg по дороге."""
+        filters = ["-af", chain] if chain else []
+        return self._pcm(self._ffmpeg(["-i", str(path), *filters, *self._raw, "-"]))
 
     def write(self, path: Path, pcm: Pcm) -> None:
         """MP3 или, по расширению .flac, без потерь — целиком или никак: файл готовится рядом и заменяет прежний."""

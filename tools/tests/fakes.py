@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 import subprocess
 from pathlib import Path
@@ -27,6 +28,7 @@ PRICE = 0.44
 ANN = "I am Ann and I speak for a while here."
 BEN = "I am Ben and I answer her."
 LAST = "And that is all there is."
+PAUSES = {"Ten seconds. The clock.": 10.0}  # ремарки со своей паузой
 NEXT = "Second scene begins right now."
 SCRIPT = f"""## 1. First
 
@@ -164,7 +166,10 @@ class Project:
         write(self.root / "series/voices.yaml", f"model: m\nvoices: {{ANN: {ann}}}")
 
     def script(self, text: str) -> None:
+        """Сценарий и паузы тех ремарок из PAUSES, что в нём есть: пауза чужой ремарки — отказ."""
         write(self.root / "cases/c/SCRIPT-EN.md", text)
+        pauses = {remark: seconds for remark, seconds in PAUSES.items() if f"*{remark}*" in text}
+        write(self.root / "cases/c/sound.yaml", json.dumps({"pauses": pauses}))
 
     @property
     def studio(self) -> Studio:

@@ -72,10 +72,12 @@ class Reel:
 
 
 class Montage:
-    def __init__(self, config: VoicingConfig, audio: Audio, cast: Cast) -> None:
+    def __init__(self, config: VoicingConfig, audio: Audio, cast: Cast, remarks: Mapping[str, float]) -> None:
+        """remarks — ремарки со своей паузой, в секундах: действуют и на краю сцены."""
         self._config = config
         self._audio = audio
         self._cast = cast
+        self._remarks = remarks
 
     def scene(self, scene: Scene, runs: list[Run], takes: Mapping[int, Take]) -> SceneSound:
         """takes — дубль каждого отрывка по его номеру."""
@@ -86,7 +88,7 @@ class Montage:
         lines: list[SpokenLine] = []
         sounds = {number: self._audio.read(take.audio) for number, take in takes.items()}
         for index, run in enumerate(runs):
-            reel.add(self._audio.silence(_before(run, index == 0, pauses)))
+            reel.add(self._audio.silence(_before(run, index == 0, pauses, self._remarks)))
             previous: Fragment | None = None
             for span in spans(run):
                 fragment = span.fragment
@@ -100,7 +102,7 @@ class Montage:
                 reel.add(pcm)
                 cuts += made
                 previous = fragment
-        reel.add(self._audio.silence(_own_pause(scene.tail, pauses) or 0.0))
+        reel.add(self._audio.silence(_own_pause(scene.tail, self._remarks) or 0.0))
         return SceneSound(reel.pcm, placed, cuts, lines)
 
     def episode(self, scenes: list[SceneSound]) -> tuple[Pcm, list[float]]:
@@ -206,9 +208,9 @@ def spans(run: Run) -> list[Span]:
     return out
 
 
-def _before(run: Run, first: bool, pauses: PauseConfig) -> float:
+def _before(run: Run, first: bool, pauses: PauseConfig, remarks: Mapping[str, float]) -> float:
     """Пауза перед заходом."""
-    own = _own_pause(run.remarks, pauses)
+    own = _own_pause(run.remarks, remarks)
     if own is not None:
         return own
     return 0.0 if first else pauses.remark_s
@@ -222,6 +224,6 @@ def _between(left: Fragment, right: Fragment, pauses: PauseConfig) -> float:
     return narration.turn_s if narration is not None else pauses.fragment_s
 
 
-def _own_pause(remarks: tuple[str, ...], pauses: PauseConfig) -> float | None:
+def _own_pause(remarks: tuple[str, ...], pauses: Mapping[str, float]) -> float | None:
     """Пауза, заданная самой ремарке."""
-    return max((pauses.remarks[r] for r in remarks if r in pauses.remarks), default=None)
+    return max((pauses[r] for r in remarks if r in pauses), default=None)

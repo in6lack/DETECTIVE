@@ -21,7 +21,10 @@ from detective.graphics.plans import Plan, ScenePlans, heard, longest_still, pla
 from detective.graphics.renderer import Renderer
 from detective.graphics.storyboard import Document, Inventory, Picture, Sheet, Storyboard, load_storyboard
 from detective.lock import exclusive
-from detective.voicing.studio import EPISODE, LOSSLESS, Say, Studio, clock
+from detective.sound.layers import Layer, describe, layers
+from detective.sound.mixer import Mixed, Mixer
+from detective.sound.score import load_library
+from detective.voicing.studio import LOSSLESS, Say, Studio, clock
 
 GPU_LOCK = Path("out/.gpu.lock")  # видеокарта одна на все дела
 GPU_BUSY = "видеокарта занята другой работой канала"
@@ -44,14 +47,20 @@ class Graphics:
         self._say = say
         self._film = studio.out / "film"
         self._acceptance = Acceptance(studio.folder)
+        self._library = load_library(studio.root / studio.config.sound.library)
+        self._mixer = Mixer(studio.root, studio.config, self._library)
 
     # ------------------------------------------------------------------------------------------------- команды
 
     def shots(self, number: int | None) -> None:
         """Планы со временем: раскадровка проверена, ничего не нарисовано."""
         scenes, artist = self._plans(number)
+        sounds = self._layers(scenes)
         for scene in scenes:
             self._report(scene, artist.drawings(scene))
+            self._report_sounds([layer for layer in sounds if layer.scene == scene.time.number])
+        if missing := self._mixer.missing(sounds):
+            self._say(f"нет файлов звуков: {self._files(missing)}")
 
     def picture(self, name: str, takes: int | None) -> Path:
         """Дубли иллюстрации: прежние остаются, все вместе — на листе."""
@@ -106,32 +115,38 @@ class Graphics:
         """Черновик: неподвижные кадры с номерами под звук."""
         scenes, artist = self._plans(number)
         drawings = [artist.drawings(scene) for scene in scenes]
+        sounds = self._layers(scenes)
         self._draw(scenes, drawings, artist)
         out = self._film / ("draft.mp4" if number is None else f"draft-scene-{number:02d}.mp4")
-        assemble(reel(scenes, drawings, self._config.frame.fps), self._studio.out / EPISODE, out, self._config)
+        mixed, sound = self._mix(scenes, sounds, number)
+        assemble(reel(scenes, drawings, self._config.frame.fps), sound, out, self._config)
         cards = sum(not drawing.complete for scene in drawings for drawing in scene)
         accepted = sum(
             self._accepted(scene, drawing) for scene, made in zip(scenes, drawings, strict=True) for drawing in made
         )
         self._say(f"черновик — планов {sum(map(len, drawings))}, без картинки {cards}, сверено {accepted}: {out}")
+        self._report_mix(mixed)
         return out
 
     def film(self, number: int | None) -> Path:
         """Чистовик сцены или серии: ролики планов со звуком без потерь и громкостью для YouTube."""
         scenes, artist = self._plans(number)
         drawings = [artist.drawings(scene) for scene in scenes]
-        self._check_ready(scenes, drawings)
+        sounds = self._layers(scenes)
+        self._check_ready(scenes, drawings, sounds)
         self._draw(scenes, drawings, artist, film=True)
         out = self._film / ("episode.mp4" if number is None else f"scene-{number:02d}.mp4")
         clips = [drawing.clip for made in drawings for drawing in made]
         length = sum(scene.length for scene in scenes)
-        made = video.assemble(clips, self._studio.out / LOSSLESS, scenes[0].start, length, out, self._config)
+        mixed, sound = self._mix(scenes, sounds, number)
+        made = video.assemble(clips, sound, length, out, self._config)
         level = self._config.film.loudness
         off = "" if abs(made.lufs - level.target_lufs) <= level.tolerance_lu else f" — мимо цели {level.target_lufs:g}"
         self._say(
             f"чистовик — планов {len(clips)}, {clock(length / self._config.frame.fps)}, "
             f"громкость {made.lufs:.1f} LUFS{off}, пик {made.peak_db:.1f} дБ: {out}"
         )
+        self._report_mix(mixed)
         return out
 
     # ------------------------------------------------------------------------------------------------ внутреннее
@@ -153,9 +168,11 @@ class Graphics:
         scenes = place(episode, board, self._config)
         return scenes, Artist(self._studio.root, self._studio.out, board, self._config)
 
-    def _check_ready(self, scenes: list[ScenePlans], drawings: list[list[Drawing]]) -> None:
-        """В чистовик идут только нарисованные и сверенные планы (ФТ-11)."""
+    def _check_ready(self, scenes: list[ScenePlans], drawings: list[list[Drawing]], sounds: list[Layer]) -> None:
+        """В чистовик идут только нарисованные и сверенные планы (ФТ-11) и только со всеми звуками."""
         problems = []
+        if missing := self._mixer.missing(sounds):
+            problems.append(f"нет файлов звуков: {self._files(missing)}")
         for scene, made in zip(scenes, drawings, strict=True):
             for drawing in made:
                 if drawing.missing:
@@ -183,6 +200,39 @@ class Graphics:
                 self._make_renderer(self._config).draw(jobs)
         for scene, made in zip(scenes, drawings, strict=True):
             _keep(artist.folder(scene.time.number), _wanted(made, film), f"{CLIP}*.mp4" if film else STILL)
+
+    def _layers(self, scenes: list[ScenePlans]) -> list[Layer]:
+        """Звуки сцен на своих местах; отказ, если sound.yaml не сходится со сценарием."""
+        episode = read_episode(self._studio.episode())
+        return layers(episode, scenes, self._studio.score, self._library, self._studio.config)
+
+    def _mix(self, scenes: list[ScenePlans], sounds: list[Layer], number: int | None) -> tuple[Mixed, Path]:
+        """Свести звук ровно на кадры сцен: голоса, шумы и музыку."""
+        rate, fps = self._studio.config.voicing.audio.rate, self._config.frame.fps
+        start, stop = scenes[0].start, scenes[-1].start + scenes[-1].length
+        out = self._film / ("sound.flac" if number is None else f"sound-scene-{number:02d}.flac")
+        episode = read_episode(self._studio.episode())
+        first, last = (round(frame * rate / fps) for frame in (start, stop))
+        return self._mixer.mix(episode, self._studio.out / LOSSLESS, sounds, first, last, out), out
+
+    def _files(self, names: list[str]) -> str:
+        return ", ".join(f"{name} ({self._mixer.file(name).relative_to(self._studio.root)})" for name in names)
+
+    def _report_sounds(self, sounds: list[Layer]) -> None:
+        rate = self._studio.config.voicing.audio.rate
+        for layer in sounds:
+            if not layer.event:
+                self._say(f"  звук {describe(layer, rate)}")
+
+    def _report_mix(self, mixed: Mixed) -> None:
+        sound = self._studio.config.sound
+        if mixed.missing:
+            self._say(f"  без звуков, их файлов нет: {self._files(list(mixed.missing))}")
+        if mixed.under_db is not None:
+            low = "" if mixed.under_db >= sound.min_under_db else f" — меньше {sound.min_under_db:g}"
+            self._say(f"  музыка под речью тише голоса на {mixed.under_db:.1f} дБ{low}")
+        if round(mixed.quieter_db, 1):
+            self._say(f"  сведение убавлено на {mixed.quieter_db:.1f} дБ: пик выходил за {sound.ceiling_db:g} дБ")
 
     def _accepted(self, scene: ScenePlans, drawing: Drawing) -> bool:
         return self._acceptance.has(drawing, heard(scene, drawing.plan, self._config.frame.fps))

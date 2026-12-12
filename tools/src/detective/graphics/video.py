@@ -1,34 +1,25 @@
-"""Чистовик: как сжимается ролик плана и как ролики склеиваются со звуком серии (US-1).
+"""Чистовик: как сжимается ролик плана и как ролики склеиваются со звуком (US-1).
 
-Каждый план сжимается один раз, когда его рисуют; склейка его не пережимает. Звук берётся из серии без потерь и
-сжимается тоже один раз, уже с громкостью для YouTube (КУ-4). Пик записи намного выше её громкости, поэтому громкость
-не поднять одним усилением: речь проходит компрессор, усиливается до цели и упирается в ограничитель пиков. Сколько
-усилить, говорит замер: первый — после компрессора, второй — уточняет то, что срезал ограничитель.
+Каждый план сжимается один раз, когда его рисуют; склейка его не пережимает. Звук — сведение без потерь ровно на
+отрезок ролика, и сжимается он тоже один раз, уже с громкостью для YouTube (КУ-4). Пик записи намного выше её
+громкости, поэтому громкость не поднять одним усилением: звук проходит компрессор, усиливается до цели и упирается в
+ограничитель пиков. Сколько усилить, говорит замер: первый — после компрессора, второй — уточняет то, что срезал
+ограничитель.
 """
 
 from __future__ import annotations
 
-import re
-from dataclasses import dataclass
 from pathlib import Path
 
 from detective.config import GraphicsConfig, LoudnessConfig
-from detective.errors import DetectiveError
 from detective.ffmpeg import report
 from detective.files import write
+from detective.loudness import Loudness, measure
 
 # Кадр из Chrome — JPEG: полный размах яркости и цвета по BT.601. Ролик HD ждут в BT.709 с урезанным размахом —
 # так его покажет любой плеер.
 COLOR = "scale=in_color_matrix=bt601:in_range=full:out_color_matrix=bt709:out_range=limited,format=yuv420p"
 TAGS = ["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv"]
-SUMMARY = re.compile(r"Summary:.*?I:\s+(-?[\d.]+|-inf) LUFS.*?Peak:\s+(-?[\d.]+|-inf) dBFS", re.DOTALL)
-LUFS_FLOOR = -70.0  # тише этого ebur128 звука не слышит
-
-
-@dataclass(frozen=True)
-class Loudness:
-    lufs: float
-    peak_db: float  # истинный пик
 
 
 def encoding(config: GraphicsConfig) -> list[str]:
@@ -37,17 +28,16 @@ def encoding(config: GraphicsConfig) -> list[str]:
     return ["-vf", COLOR, "-c:v", "libx264", "-preset", film.preset, "-crf", str(film.crf), *TAGS]
 
 
-def assemble(clips: list[Path], sound: Path, start: int, length: int, out: Path, config: GraphicsConfig) -> Loudness:
-    """Склеить ролики планов со звуком серии в файл out; start и length — кадры серии. Вернуть громкость файла."""
-    film, fps = config.film, config.frame.fps
+def assemble(clips: list[Path], sound: Path, length: int, out: Path, config: GraphicsConfig) -> Loudness:
+    """Склеить ролики планов со звуком в файл out; sound — сведение на те же length кадров. Вернуть громкость файла."""
+    film = config.film
     listing = out.with_suffix(".ffconcat")
     lines = ["ffconcat version 1.0", *(f"file '{_quoted(clip)}'" for clip in clips)]
     write(listing, ("\n".join(lines) + "\n").encode())
-    trim = f"atrim=start={start / fps:.6f}:end={(start + length) / fps:.6f},asetpts=PTS-STARTPTS"
     level = film.loudness
-    compressor = f"{trim},{_compressor(level)}"
-    gain = level.target_lufs - _measure(["-i", str(sound)], compressor, film.timeout_s).lufs
-    gain += level.target_lufs - _measure(["-i", str(sound)], _chain(compressor, gain, config), film.timeout_s).lufs
+    compressor = _compressor(level)
+    gain = level.target_lufs - measure(["-i", str(sound)], compressor, film.timeout_s).lufs
+    gain += level.target_lufs - measure(["-i", str(sound)], _chain(compressor, gain, config), film.timeout_s).lufs
     tmp = out.with_name(f".{out.stem}.tmp{out.suffix}")
     report(
         [
@@ -58,7 +48,7 @@ def assemble(clips: list[Path], sound: Path, start: int, length: int, out: Path,
         ],
         film.timeout_s,
     )  # fmt: skip
-    made = _measure(["-i", str(tmp)], "anull", film.timeout_s)
+    made = measure(["-i", str(tmp)], "anull", film.timeout_s)
     tmp.replace(out)
     return made
 
@@ -80,18 +70,6 @@ def _chain(compressor: str, gain_db: float, config: GraphicsConfig) -> str:
         f"alimiter=limit={ceiling:.4f}:attack={limiter.attack_ms:g}:release={limiter.release_ms:g}:level=false,"
         f"aresample={rate}"
     )
-
-
-def _measure(source: list[str], chain: str, timeout_s: float) -> Loudness:
-    """Громкость и истинный пик звука после цепочки фильтров."""
-    told = report([*source, "-af", f"{chain},ebur128=peak=true", "-f", "null", "-"], timeout_s)
-    found = SUMMARY.findall(told)
-    if not found:
-        raise DetectiveError("ffmpeg не сказал, какой громкости звук")
-    lufs, peak = (float(value) for value in found[-1])
-    if lufs <= LUFS_FLOOR:
-        raise DetectiveError("в звуке нечего слушать: одна тишина")
-    return Loudness(lufs, peak)
 
 
 def _quoted(file: Path) -> str:

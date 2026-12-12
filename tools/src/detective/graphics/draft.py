@@ -53,23 +53,21 @@ def reel(scenes: list[ScenePlans], drawings: list[list[Drawing]], fps: int) -> R
 
 
 def assemble(made: Reel, sound: Path, out: Path, config: GraphicsConfig) -> None:
-    """Собрать черновик в файл out. sound — звук серии."""
+    """Собрать черновик в файл out. sound — сведение на те же кадры."""
     draft, fps = config.draft, config.frame.fps
     folder = out.parent
     width = round(config.frame.width * draft.height / config.frame.height / 2) * 2
     write(folder / FRAMES, _concat(made.stills, fps).encode())
     write(folder / LABELS, _labels(made.labels, fps, width, config).encode())
     tmp = folder / f".{out.stem}.tmp{out.suffix}"
-    begin, end = made.start / fps, (made.start + made.length) / fps
     # Путь к подписям — внутри строки фильтров, где двоеточия и кавычки значат своё; черновик — не в том же месте.
     labels = str(folder / LABELS).replace("\\", "/").replace(":", r"\:").replace("'", r"\'")
     ffmpeg(
         [
             "-f", "concat", "-safe", "0", "-i", str(folder / FRAMES), "-i", str(sound),
             "-filter_complex",
-            f"[0:v]scale={width}:{draft.height},fps={fps},ass='{labels}',format=yuv420p[v];"
-            f"[1:a]atrim=start={begin:.6f}:end={end:.6f},asetpts=PTS-STARTPTS[a]",
-            "-map", "[v]", "-map", "[a]", "-frames:v", str(made.length),
+            f"[0:v]scale={width}:{draft.height},fps={fps},ass='{labels}',format=yuv420p[v]",
+            "-map", "[v]", "-map", "1:a", "-frames:v", str(made.length),
             "-c:v", "libx264", "-preset", draft.preset, "-tune", "stillimage", "-crf", str(draft.crf),
             "-c:a", "aac", "-b:a", draft.audio_bitrate, "-movflags", "+faststart", "-y", str(tmp),
         ],

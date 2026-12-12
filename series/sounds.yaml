@@ -1,0 +1,33 @@
+# Файлы фонотеки в sounds/ (в git не идут): откуда взяты, на каких условиях, sha256. music — музыка уходит под речь.
+
+gramophone:
+  file: gramophone.mp3
+  music: true
+  source: фонотека YouTube (Студия YouTube → Фонотека), название и автор — ждут владельца
+  license: фонотека YouTube; нужна ли атрибуция — ждёт владельца
+  sha256: bf1cdbfc6ef66a3a94ade123f94237a4d11ec45fd39029c137a1f6d2244843ef
+
+theme:
+  file: theme.mp3
+  music: true
+  source: фонотека YouTube (Студия YouTube → Фонотека), название и автор — ждут владельца
+  license: фонотека YouTube; нужна ли атрибуция — ждёт владельца
+  sha256: 62f91392b9297a2a9fff2f484ee1b351a22678e677663ce44607040d38c76a90
+
+scream:
+  file: scream.wav
+  source: ссылка на страницу звука — ждёт владельца
+  license: ждёт владельца
+  sha256: 5e06455810699d4afd0a22c980e2b153e23af384b5b8f7285d79e61465eef54e
+
+stairs-run:
+  file: stairs-run.mp3
+  source: ссылка на страницу звука — ждёт владельца
+  license: ждёт владельца
+  sha256: edc88f8489789333f89f998a48247471a840ac9af29609d89e82a94002eb6b5e
+
+fog-street:
+  file: fog-street.wav
+  source: ссылка на страницу звука («зима в Шотландии») — ждёт владельца
+  license: ждёт владельца
+  sha256: 4b039039c420dc246ddb738ce6828959ff7f5e97401d4608239dc5557a13a2fb

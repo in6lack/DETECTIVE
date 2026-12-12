@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any, Self
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from detective.errors import DetectiveError
 
@@ -47,7 +47,6 @@ class PauseConfig(Strict):
     fragment_s: float = Field(ge=0)
     remark_s: float = Field(ge=0)
     scene_s: float = Field(ge=0)
-    remarks: dict[str, float]
 
 
 class RecognitionConfig(Strict):
@@ -202,9 +201,58 @@ class GraphicsConfig(Strict):
     pictures: PictureConfig
 
 
+type Level = Annotated[float, Field(le=0)]  # громкость к голосу, дБ
+
+
+class RecordConfig(Strict):
+    low_hz: float = Field(gt=0)
+    high_hz: float = Field(gt=0)
+    crackle_db: Level
+    crackles_per_s: float = Field(gt=0)
+
+
+class CodeLevels(Strict):
+    """Громкость звуков, которые делает код."""
+
+    flash: Level
+    pencil: Level
+    red: Level
+    clock: Level
+    telephone: Level
+    click: Level
+    lamp: Level
+
+
+class SoundConfig(Strict):
+    folder: str  # от корня проекта
+    library: str  # от корня проекта
+    under_speech_db: float = Field(gt=0)
+    min_under_db: float = Field(gt=0)
+    duck_ramp_s: float = Field(gt=0)
+    duck_gap_s: float = Field(gt=0)
+    fade_s: float = Field(gt=0)
+    cut_s: float = Field(gt=0)
+    ceiling_db: float = Field(le=0)
+    record: RecordConfig
+    code: CodeLevels
+    clock_period_s: float = Field(gt=0)
+    timeout_s: float = Field(gt=0)
+
+    @model_validator(mode="after")
+    def _sane(self) -> Self:
+        if self.under_speech_db < self.min_under_db:
+            raise ValueError("under_speech_db не может быть меньше min_under_db")
+        if self.duck_gap_s < 2 * self.duck_ramp_s:
+            raise ValueError("duck_gap_s не короче двух duck_ramp_s: иначе музыка не успела бы подняться и уйти")
+        if self.record.low_hz >= self.record.high_hz:
+            raise ValueError("у пластинки low_hz ниже high_hz")
+        return self
+
+
 class Config(Strict):
     voicing: VoicingConfig
     graphics: GraphicsConfig
+    sound: SoundConfig
 
 
 def read_yaml(path: Path) -> Any:

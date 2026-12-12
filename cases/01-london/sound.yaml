@@ -1,0 +1,30 @@
+# Звук дела: паузы по ремаркам и шумы сцен (US-5). Громкость level — к голосу, в дБ.
+# Вспышка, карандаш и часы из событий раскадровки звучат сами, здесь их нет.
+
+pauses:                        # сколько тишины озвучка оставляет на ремарке, с; пересборка voice знаков не тратит
+  "Fog. A dark house, one yellow window. A gramophone is playing.": 2.0           # граммофон слышен до первых слов
+  "A scream. Footsteps on the stairs, many of them.": 3.0
+  "Titles.": 6.0
+  "Outside, a street lamp goes out. Then a second. A third. A card: Stroud.": 2.5
+  "The gramophone. The dots on the plan drift apart.": 2.0
+  "A scream, the same one. The music stops.": 2.5
+  "Ten seconds. The clock.": 10
+  "A long pause.": 1.5
+
+scenes:
+  1:
+    - {play: fog-street, at: start, to: {remark: "Titles."}, begin: fade, level: -12}
+    - {play: gramophone, at: start, to: {remark: "A scream. Footsteps on the stairs, many of them."}, begin: fade, end: cut, level: -10, under: -20, record: true}
+    - {play: scream, at: {remark: "A scream. Footsteps on the stairs, many of them."}, to: "Stand back", from_s: 0.3, level: -2}
+    # Толпа на лестнице — один бегущий, наложенный трижды со сдвигом.
+    - {play: stairs-run, at: {remark: "A scream. Footsteps on the stairs, many of them.", plus_s: 0.8}, to: {quote: "The dead man's name", plus_s: -0.75}, level: -8}
+    - {play: stairs-run, at: {remark: "A scream. Footsteps on the stairs, many of them.", plus_s: 1.15}, to: {quote: "The dead man's name", plus_s: -0.75}, level: -11}
+    - {play: stairs-run, at: {remark: "A scream. Footsteps on the stairs, many of them.", plus_s: 1.6}, to: {quote: "The dead man's name", plus_s: -0.75}, level: -13}
+    - {play: theme, at: {remark: "Titles."}, level: -3}
+  2:
+    - {play: lamp, at: {remark: "Outside, a street lamp goes out. Then a second. A third. A card: Stroud."}}
+    - {play: lamp, at: {remark: "Outside, a street lamp goes out. Then a second. A third. A card: Stroud.", plus_s: 0.7}}
+    - {play: lamp, at: {remark: "Outside, a street lamp goes out. Then a second. A third. A card: Stroud.", plus_s: 1.4}}
+    - {play: fog-street, at: {remark: "Outside, a street lamp goes out. Then a second. A third. A card: Stroud."}, to: "Well, my dears", begin: fade, level: -12}
+    - {play: gramophone, at: {remark: "The gramophone. The dots on the plan drift apart."}, to: {remark: "A scream, the same one. The music stops."}, begin: fade, end: cut, from_s: 40, level: -10, under: -20, record: true}
+    - {play: scream, at: {remark: "A scream, the same one. The music stops."}, to: "Jimmy was lying", from_s: 0.3, level: -2}

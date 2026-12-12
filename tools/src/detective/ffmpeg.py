@@ -14,9 +14,9 @@ def ffmpeg(args: list[str], timeout_s: float, data: bytes | None = None) -> byte
     return _run(["-v", "error", *args], timeout_s, data).stdout
 
 
-def report(args: list[str], timeout_s: float) -> str:
-    """Что ffmpeg рассказал о работе: так отчитываются фильтры, например loudnorm."""
-    return _run(["-hide_banner", "-nostats", "-v", "info", *args], timeout_s, None).stderr.decode("utf-8", "replace")
+def report(args: list[str], timeout_s: float, data: bytes | None = None) -> str:
+    """Что ffmpeg рассказал о работе: так отчитываются фильтры, например ebur128; data — что подать ему на вход."""
+    return _run(["-hide_banner", "-nostats", "-v", "info", *args], timeout_s, data).stderr.decode("utf-8", "replace")
 
 
 def _run(args: list[str], timeout_s: float, data: bytes | None) -> subprocess.CompletedProcess[bytes]:

@@ -12,6 +12,7 @@ from typing import Any
 from detective.config import Config, load
 from detective.errors import DetectiveError
 from detective.files import digest, fingerprint, write
+from detective.sound.score import load_score
 from detective.voicing.audio import Audio
 from detective.voicing.cast import check_cast, load_cast
 from detective.voicing.check import Mismatch, verify
@@ -63,10 +64,12 @@ class Studio:
         self.scenes = parse(script.read_text(encoding="utf-8"), SCRIPT)
         self.cast = load_cast(root / "series", folder)
         check_cast(self.scenes, self.cast)
+        self.score = load_score(folder)
+        check_pauses(self.scenes, self.score.pauses)
         self.out = root / "out" / case
         self.takes = Takes(self.out / "takes", self.cast.model)
         self._audio = Audio(self.config.voicing.audio)
-        self._montage = Montage(self.config.voicing, self._audio, self.cast)
+        self._montage = Montage(self.config.voicing, self._audio, self.cast, self.score.pauses)
         self._make_service = service
         self._make_recognizer = recognizer
         self._service: VoiceService | None = None
@@ -205,6 +208,7 @@ class Studio:
                 voicing.audio.bitrate,
                 voicing.cut.model_dump(),
                 voicing.pauses.model_dump(),
+                self.score.pauses,
             ],
             "takes": [
                 [self.takes.folder(turns).name, self.takes.chosen_number(turns)]
@@ -280,6 +284,13 @@ class Studio:
         if self._service is None:
             self._service = self._make_service(self.config)
         return self._service
+
+
+def check_pauses(scenes: list[Scene], pauses: dict[str, float]) -> None:
+    """Пауза в sound.yaml — только у ремарки сценария: опечатка иначе молча оставила бы ремарку без паузы."""
+    remarks = {r for scene in scenes for r in (*scene.tail, *(r for line in scene.lines for r in line.remarks))}
+    if unknown := sorted(set(pauses) - remarks):
+        raise DetectiveError(f"в sound.yaml паузы у ремарок, которых нет в сценарии: {'; '.join(unknown)}")
 
 
 def places(fragments: list[Fragment]) -> str:
