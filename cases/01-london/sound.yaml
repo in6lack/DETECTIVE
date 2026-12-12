@@ -7,6 +7,7 @@ pauses:                        # сколько тишины озвучка ос
   "Titles.": 6.0
   "Outside, a street lamp goes out. Then a second. A third. A card: Stroud.": 2.5
   "The gramophone. The dots on the plan drift apart.": 2.0
+  "A telephone. Fog. Two figures feel their way along the railings.": 2.5         # звонок до снятой трубки
   "A scream, the same one. The music stops.": 2.5
   "Ten seconds. The clock.": 10
   "A long pause.": 1.5
@@ -28,3 +29,8 @@ scenes:
     - {play: fog-street, at: {remark: "Outside, a street lamp goes out. Then a second. A third. A card: Stroud."}, to: "Well, my dears", begin: fade, level: -12}
     - {play: gramophone, at: {remark: "The gramophone. The dots on the plan drift apart."}, to: {remark: "A scream, the same one. The music stops."}, begin: fade, end: cut, from_s: 40, level: -10, under: -20, record: true}
     - {play: scream, at: {remark: "A scream, the same one. The music stops."}, to: "Jimmy was lying", from_s: 0.3, level: -2}
+  3:
+    # Звонок в квартире Лазара; трубку снимают перед его первыми словами.
+    - {play: telephone, at: {remark: "A telephone. Fog. Two figures feel their way along the railings."}, to: {quote: "In weather like that", plus_s: -0.8}, end: cut}
+    - {play: click, at: {quote: "In weather like that", plus_s: -0.7}}
+    - {play: fog-street, at: "In weather like that", begin: fade, level: -12}

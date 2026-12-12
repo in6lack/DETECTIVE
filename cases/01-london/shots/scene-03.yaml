@@ -1,0 +1,49 @@
+# Сцена 3, «A Stranger». Звонок звучит в квартире Лазара, дальше — двое на ощупь вдоль решёток.
+
+- name: five
+  at: start
+  show: {view: picture, picture: five, zoom: [1.08, 1.0]}
+  must: [ровно пять человек, все стоят]
+  never: [правая ладонь Хейла, платок, сигара у Страуда]
+
+- name: hale
+  at: "They won't get through before morning"
+  show: {view: picture, picture: hale, zoom: [1.04, 1.1]}
+  must: [котелок, тёмное пальто]
+  never: [правая ладонь Хейла, платок, порез]
+
+- name: stroud
+  at: "You owe him money, Inspector"
+  show: {view: picture, picture: stroud-accuses, zoom: [1.0, 1.08]}
+  must: [перстни, ладони целы]
+  never: [сигара у Страуда, пальто с бобровым воротником, бутылка]
+
+- name: dove
+  at: "There is a man"
+  show: {view: picture, picture: dove-man, zoom: [1.0, 1.05]}
+  must: [миссис Дав одна]
+
+- name: telephone
+  at: {remark: "A telephone. Fog. Two figures feel their way along the railings."}
+  show: {view: picture, picture: telephone, zoom: [1.0, 1.06]}
+  must: [телефон-подсвечник 1930-х]
+  never: [люди]
+
+- name: railings
+  at: "In weather like that you cross London by hand"
+  show: {view: picture, picture: railings-fog, weather: fog, zoom: [1.0, 1.06], dim: 0.25}
+  must: [двое у решётки в тумане, у Киры камера, у Лазара фонарь]
+  never: [автомобили, лица]
+
+- name: lantern
+  at: "I carried a lantern"
+  show: {view: picture, picture: railings-fog, weather: fog, zoom: [1.35, 1.42], focus: [0.73, 0.27], dim: 0.25}
+
+- name: kira
+  at: "If you tell me this is an interesting case"
+  show: {view: picture, picture: kira-fog, weather: fog, zoom: [1.0, 1.05]}
+  must: [та же камера, что в плане 4.7]
+
+- name: lazar
+  at: "It's an interesting case"
+  show: {view: picture, picture: lazar-fog, weather: fog, zoom: [1.05, 1.1]}

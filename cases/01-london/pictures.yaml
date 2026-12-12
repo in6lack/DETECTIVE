@@ -199,21 +199,101 @@ kira-ceiling:
     Scene: {room}, seen from a low angle near the floor; no stairs and no ladder in the room. One single person only:
     {kira}, a press photographer, tilts her head back and holds {camera} pointed straight up at the ceiling; the flash
     is not lit. The low dark ceiling fills the top of the picture. Nothing else.
-  take: 9
-  faces: [{at: [0.674, 0.41], size: [0.032, 0.075]}]
+  take: 10  # ChatGPT по дублю 9: правки после просмотра серии (владелец, 12.12.2026)
+  faces: [{at: [0.68, 0.415], size: [0.04, 0.072]}]
 
 # ------------------------------------------------------------------------------------------------- сцена 2
-# Описания для генератора — на этапе 6, пока в черновике карточки.
 dove-parlour:
   about: "Гостиная миссис Дав до гостей: ковры, свечи, три девушки — Роза, Лилия, Виолетта."
+  draw: >-
+    Scene: {parlour}, early evening, warm candlelight. Exactly three young women in 1930s evening dresses, no more:
+    one on a sofa, two in armchairs, seen from across the room, soft and half lost in shadow. Thick patterned carpets,
+    many candles, heavy curtains and a tall dark mirror behind them; the room holds only furniture and candles. Nobody
+    else.
+  take: 7  # ChatGPT по дублю 4: убрана четвёртая девушка (владелец, 12.12.2026)
+  faces:
+    - {at: [0.402, 0.42], size: [0.015, 0.03]}
+    - {at: [0.677, 0.41], size: [0.015, 0.03]}
 jimmy-tickets:
   about: "Стол Джимми: два билета на утренний поезд, рядом закрытая книга долгов."
+  draw: >-
+    Scene: a close still life on a small bare wooden table under a hanging lamp in {room}. Two small old railway
+    tickets of plain pale card lie side by side, blank, no writing on them; next to them a big closed leather-bound
+    account book. Nothing else on the table: no money, no bottle, no glass. Nobody there.
+  take: 3
+  faces: none
 dove-flowers:
   about: "Хейл в прихожей отдаёт миссис Дав букет — зимние цветы без узнаваемого цветка."
+  draw: >-
+    Scene: {hall}, candlelight. On the left {hale}, in profile, holds out a small bouquet of winter flowers wrapped in
+    paper, the flowers only a few loose smudged pale blots; on the right {dove} reaches out to take it, seen from
+    the waist up. Nobody else.
+  take: 4  # миссис Дав около шестидесяти (владелец, 12.12.2026)
+  faces:
+    - {at: [0.304, 0.25], size: [0.035, 0.07]}
+    - {at: [0.667, 0.316], size: [0.035, 0.07]}
 lamps-out:
   about: "Улица в тумане: фонари гаснут один за другим."
+  draw: >-
+    Scene: a deserted London street at night, fog rolling in. A row of old gas street lamps runs away from us along
+    spiked iron railings. Only one lamp in the whole picture is lit, the nearest one, and it glows faintly; every other
+    lamp is black and dead, its glass dark, sinking into the fog. Wet cobblestones. Nobody there.
+  take: 7  # ChatGPT по дублю 4: горит один ближний фонарь (владелец, 12.12.2026)
 stroud-shoulder:
   about: "Страуд, весёлый, хлопает Хейла по плечу; Хейл стоит прямо."
+  draw: >-
+    Scene: {parlour}, candles. Two men side by side, waist up: on the left {hale} stands stiff and straight, not
+    smiling, both hands deep in his overcoat pockets; on the right {stroud}, laughing, has reached out and his big
+    ringed hand lies heavily on Hale's near shoulder. Nothing in Stroud's mouth, no bottle, no glass. Nobody else.
+  take: 5
+  faces:
+    - {at: [0.329, 0.235], size: [0.04, 0.075]}
+    - {at: [0.646, 0.22], size: [0.045, 0.085]}
+
+# ------------------------------------------------------------------------------------------------- сцена 3
+stroud-accuses:
+  about: "Страуд хохочет и тычет пальцем в гостей: «Вы все ему должны!»"
+  draw: >-
+    Scene: {parlour}, candles behind him. {stroud}, alone, waist up, leaning forward, laughing, pointing one ringed
+    finger straight at us. Nothing in his mouth, no glass, no bottle. Nobody else.
+  take: 2
+  faces: [{at: [0.504, 0.3], size: [0.065, 0.12]}]
+dove-man:
+  about: "Миссис Дав у штор: «Есть один человек. Иностранец»."
+  draw: >-
+    Scene: {parlour}. {dove} stands alone by the heavy curtains, waist up, one hand at her throat, speaking softly.
+    Candles. Nobody else.
+  take: 4  # миссис Дав около шестидесяти (владелец, 12.12.2026)
+  faces: [{at: [0.6375, 0.22], size: [0.04, 0.08]}]
+telephone:
+  about: "Ночь, тёмная комната Лазара: звонит старый телефон-подсвечник."
+  draw: >-
+    Scene: a dark small study at night. On a desk stands an old 1910s upright candlestick telephone: a tall thin black
+    stem on a round base, a mouthpiece at the top, and a separate cone-shaped earpiece hanging from a hook at the side
+    on a straight cloth cord. No dial, no handset, no coiled cord. Beside it a pile of papers. Pale light from the
+    street window falls on the telephone. No lamp is lit. Nobody there.
+  take: 8  # ChatGPT: аппарат 1930-х вместо дискового (владелец, 12.12.2026)
+railings-fog:
+  about: "Лазар и Кира в тумане идут на ощупь вдоль решётки: у Киры камера, у Лазара бесполезный фонарь."
+  # Камера здесь проще {camera}: отражатель вспышки генератор разбрасывал по кадру, фонарь вешал в воздух (12.12.2026).
+  draw: >-
+    Scene: a London street at night drowned in very thick fog, seen from the side at a little distance. Two figures
+    walk one behind the other along a row of spiked iron railings, each with the left hand sliding along the top rail:
+    in front {kira}, a boxy black camera hanging on a strap at her hip; behind her {lazar}, his right arm hanging
+    straight down, his fist gripping the wire handle of one small kerosene lantern that hangs just below his hand at
+    knee height, its weak glow swallowed by the fog. One lantern only. No lettering anywhere. Nothing else but the fog.
+  take: 10  # ChatGPT по дублю 7: камера Киры — складная пресс-камера (владелец, 12.12.2026)
+  faces:
+    - {at: [0.363, 0.27], size: [0.02, 0.045]}
+    - {at: [0.51, 0.196], size: [0.025, 0.05]}
+kira-fog:
+  about: "Кира в тумане, с камерой: «Скажешь, что дело интересное, — брошу тебя здесь»."
+  draw: >-
+    Scene: a foggy London street at night. {kira}, alone, waist up, in three-quarter view, holds {camera} to her chest
+    with both hands and looks at us sideways, unimpressed. There is no lettering, no name and no logo anywhere on the
+    camera. Behind her only pale fog and a spiked iron railing. Nobody else.
+  take: 7
+  faces: [{at: [0.625, 0.265], size: [0.04, 0.085]}]
 
 # ------------------------------------------------------------------------------------------------- сцена 5
 ted-shouts:
