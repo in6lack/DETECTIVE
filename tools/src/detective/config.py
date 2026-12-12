@@ -163,8 +163,14 @@ class LimiterConfig(Strict):
 class LoudnessConfig(Strict):
     target_lufs: float = Field(lt=0)
     tolerance_lu: float = Field(gt=0)
+    peak_max_db: float = Field(le=0)  # истинный пик готового файла
     compressor: CompressorConfig
     limiter: LimiterConfig
+
+
+class CodecConfig(Strict):
+    click: float = Field(gt=0, lt=1)  # доля полной шкалы: сжатое разошлось с поданным больше — сбой кодера
+    window_ms: float = Field(gt=0)
 
 
 class FilmConfig(Strict):
@@ -172,7 +178,6 @@ class FilmConfig(Strict):
     preset: str
     crf: int = Field(ge=0)
     audio_bitrate: str
-    audio_rate: int = Field(gt=0)
     loudness: LoudnessConfig
     timeout_s: float = Field(gt=0)
 
@@ -197,6 +202,7 @@ class GraphicsConfig(Strict):
     text: TextConfig
     draft: DraftConfig
     film: FilmConfig
+    codec: CodecConfig
     chrome: ChromeConfig
     pictures: PictureConfig
 

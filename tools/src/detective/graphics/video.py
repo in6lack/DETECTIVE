@@ -4,14 +4,17 @@
 отрезок ролика, и сжимается он тоже один раз, уже с громкостью для YouTube (КУ-4). Пик записи намного выше её
 громкости, поэтому громкость не поднять одним усилением: звук проходит компрессор, усиливается до цели и упирается в
 ограничитель пиков. Сколько усилить, говорит замер: первый — после компрессора, второй — уточняет то, что срезал
-ограничитель.
+ограничитель. Сжатый звук сверяется с поданным кодеру, а пик готового файла — с допустимым: чистовик со сбоем кодера
+не выходит (BACKLOG 13).
 """
 
 from __future__ import annotations
 
 from pathlib import Path
 
+from detective import codec
 from detective.config import GraphicsConfig, LoudnessConfig
+from detective.errors import DetectiveError
 from detective.ffmpeg import report
 from detective.files import write
 from detective.loudness import Loudness, measure
@@ -38,18 +41,25 @@ def assemble(clips: list[Path], sound: Path, length: int, out: Path, config: Gra
     compressor = _compressor(level)
     gain = level.target_lufs - measure(["-i", str(sound)], compressor, film.timeout_s).lufs
     gain += level.target_lufs - measure(["-i", str(sound)], _chain(compressor, gain, config), film.timeout_s).lufs
+    given = codec.pcm(["-i", str(sound)], _chain(compressor, gain, config), film.timeout_s)
     tmp = out.with_name(f".{out.stem}.tmp{out.suffix}")
-    report(
-        [
-            "-f", "concat", "-safe", "0", "-i", str(listing), "-i", str(sound),
-            "-filter_complex", f"[1:a]{_chain(compressor, gain, config)}[a]",
-            "-map", "0:v", "-map", "[a]", "-frames:v", str(length),
-            "-c:v", "copy", "-c:a", "aac", "-b:a", film.audio_bitrate, "-movflags", "+faststart", "-y", str(tmp),
-        ],
-        film.timeout_s,
-    )  # fmt: skip
-    made = measure(["-i", str(tmp)], "anull", film.timeout_s)
-    tmp.replace(out)
+    try:
+        report(
+            [
+                "-f", "concat", "-safe", "0", "-i", str(listing), *codec.INPUT,
+                "-map", "0:v", "-map", "1:a", "-frames:v", str(length),
+                "-c:v", "copy", *codec.encoding(film.audio_bitrate), "-movflags", "+faststart", "-y", str(tmp),
+            ],
+            film.timeout_s,
+            given,
+        )  # fmt: skip
+        codec.verify(given, tmp, config.codec, film.timeout_s)
+        made = measure(["-i", str(tmp)], "anull", film.timeout_s)
+        if made.peak_db > level.peak_max_db:
+            raise DetectiveError(f"пик {made.peak_db:.1f} дБ выше допустимого {level.peak_max_db:g}: чистовик не вышел")
+        tmp.replace(out)
+    finally:
+        tmp.unlink(missing_ok=True)
     return made
 
 
@@ -63,12 +73,12 @@ def _compressor(level: LoudnessConfig) -> str:
 
 def _chain(compressor: str, gain_db: float, config: GraphicsConfig) -> str:
     """Звук целиком: компрессор, усиление и ограничитель; пики ловятся на частоте выше, чем у файла."""
-    limiter, rate = config.film.loudness.limiter, config.film.audio_rate
+    limiter = config.film.loudness.limiter
     ceiling = 10 ** (limiter.ceiling_db / 20)
     return (
         f"{compressor},volume={gain_db:.2f}dB,aresample={limiter.rate},"
         f"alimiter=limit={ceiling:.4f}:attack={limiter.attack_ms:g}:release={limiter.release_ms:g}:level=false,"
-        f"aresample={rate}"
+        f"aresample={codec.RATE}"
     )
 
 

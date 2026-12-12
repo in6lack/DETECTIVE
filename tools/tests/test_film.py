@@ -5,7 +5,9 @@ from __future__ import annotations
 import json
 import re
 import subprocess
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pytest
@@ -192,6 +194,60 @@ def test_plan_not_accepted_is_refused(film: Film) -> None:
 def test_busy_videocard_is_refused(film: Film) -> None:
     with exclusive(film.root / GPU_LOCK, "занято"), pytest.raises(DetectiveError, match="видеокарта занята"):
         film.graphics.film(None)
+
+
+def settings(film: Film, change: Callable[[dict[str, Any]], None]) -> None:
+    found = yaml.safe_load((film.root / "tools/config.yaml").read_text(encoding="utf-8"))
+    change(found["graphics"])
+    write(film.root / "tools/config.yaml", yaml.safe_dump(found, allow_unicode=True))
+
+
+def test_sound_is_opus(film: Film) -> None:
+    """BACKLOG 13: встроенный в ffmpeg кодер AAC щёлкал на голосе."""
+    for out in (film.graphics.film(None), film.graphics.draft(None)):
+        assert codec_of(out) == "opus"
+
+
+def test_peak_above_the_allowed_is_refused_and_leaves_nothing(film: Film) -> None:
+    """BACKLOG 13: чистовик сцены 2 вышел с пиком +2,7 дБ, и film только напечатал его."""
+    settings(film, lambda g: g["film"]["loudness"].update(peak_max_db=-20))
+    with pytest.raises(DetectiveError, match=r"пик -\d+\.\d дБ выше допустимого -20"):
+        film.graphics.film(None)
+    assert not (film.root / "out/c/film/episode.mp4").exists()
+    assert list((film.root / "out/c/film").glob(".*.tmp.*")) == []
+
+
+@pytest.mark.parametrize("command", ["film", "draft"])
+def test_sound_the_encoder_spoiled_is_refused_and_leaves_nothing(film: Film, command: str) -> None:
+    """BACKLOG 13: щелчки кодера в сцене 2 прошли молча. Допуск меньше обычной ошибки — отказ на любом сжатии."""
+    out = film.root / "out/c/film" / {"film": "episode.mp4", "draft": "draft.mp4"}[command]
+    out.unlink(missing_ok=True)
+    settings(film, lambda g: g["codec"].update(click=1e-6))
+    with pytest.raises(DetectiveError, match="кодер исказил звук"):
+        getattr(film.graphics, command)(None)
+    assert not out.exists()
+    assert list((film.root / "out/c/film").glob(".*.tmp.*")) == []
+
+
+def codec_of(file: Path) -> str:
+    run = subprocess.run(
+        [
+            "ffprobe",
+            "-v",
+            "error",
+            "-select_streams",
+            "a",
+            "-show_entries",
+            "stream=codec_name",
+            "-of",
+            "csv=p=0",
+            str(file),
+        ],
+        capture_output=True,
+        check=True,
+        text=True,
+    )
+    return run.stdout.strip()
 
 
 def test_sound_of_another_build_is_refused(film: Film) -> None:

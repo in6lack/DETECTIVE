@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
+from detective import codec
 from detective.config import GraphicsConfig
 from detective.ffmpeg import ffmpeg
 from detective.files import write
@@ -53,27 +54,33 @@ def reel(scenes: list[ScenePlans], drawings: list[list[Drawing]], fps: int) -> R
 
 
 def assemble(made: Reel, sound: Path, out: Path, config: GraphicsConfig) -> None:
-    """Собрать черновик в файл out. sound — сведение на те же кадры."""
+    """Собрать черновик в файл out. sound — сведение на те же кадры; сжатый звук сверяется с ним (BACKLOG 13)."""
     draft, fps = config.draft, config.frame.fps
     folder = out.parent
     width = round(config.frame.width * draft.height / config.frame.height / 2) * 2
     write(folder / FRAMES, _concat(made.stills, fps).encode())
     write(folder / LABELS, _labels(made.labels, fps, width, config).encode())
+    given = codec.pcm(["-i", str(sound)], "anull", draft.timeout_s)
     tmp = folder / f".{out.stem}.tmp{out.suffix}"
     # Путь к подписям — внутри строки фильтров, где двоеточия и кавычки значат своё; черновик — не в том же месте.
     labels = str(folder / LABELS).replace("\\", "/").replace(":", r"\:").replace("'", r"\'")
-    ffmpeg(
-        [
-            "-f", "concat", "-safe", "0", "-i", str(folder / FRAMES), "-i", str(sound),
-            "-filter_complex",
-            f"[0:v]scale={width}:{draft.height},fps={fps},ass='{labels}',format=yuv420p[v]",
-            "-map", "[v]", "-map", "1:a", "-frames:v", str(made.length),
-            "-c:v", "libx264", "-preset", draft.preset, "-tune", "stillimage", "-crf", str(draft.crf),
-            "-c:a", "aac", "-b:a", draft.audio_bitrate, "-movflags", "+faststart", "-y", str(tmp),
-        ],
-        draft.timeout_s,
-    )  # fmt: skip
-    tmp.replace(out)
+    try:
+        ffmpeg(
+            [
+                "-f", "concat", "-safe", "0", "-i", str(folder / FRAMES), *codec.INPUT,
+                "-filter_complex",
+                f"[0:v]scale={width}:{draft.height},fps={fps},ass='{labels}',format=yuv420p[v]",
+                "-map", "[v]", "-map", "1:a", "-frames:v", str(made.length),
+                "-c:v", "libx264", "-preset", draft.preset, "-tune", "stillimage", "-crf", str(draft.crf),
+                *codec.encoding(draft.audio_bitrate), "-movflags", "+faststart", "-y", str(tmp),
+            ],
+            draft.timeout_s,
+            given,
+        )  # fmt: skip
+        codec.verify(given, tmp, config.codec, draft.timeout_s)
+        tmp.replace(out)
+    finally:
+        tmp.unlink(missing_ok=True)
 
 
 def _concat(stills: tuple[tuple[Path, int], ...], fps: int) -> str:

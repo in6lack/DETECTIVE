@@ -88,7 +88,7 @@ graphics:
     height: 720
     preset: veryfast
     crf: 26
-    audio_bitrate: 128k
+    audio_bitrate: 128k        # Opus
     label_font: DejaVu Sans
     label_px: 24               # номер плана на кадре
     timeout_s: 600
@@ -96,16 +96,21 @@ graphics:
     quality: 0.97              # сжатие кадра по дороге от Chrome к ffmpeg, как в пробе
     preset: medium
     crf: 17                    # как в пробе; каждый план сжимается один раз, склейка его не пережимает
-    audio_bitrate: 192k        # AAC; YouTube пережимает сам и для моно советует от 128k
-    audio_rate: 48000
+    audio_bitrate: 192k        # Opus; YouTube пережимает сам и для моно советует от 128k
     loudness:                  # для YouTube (КУ-4): компрессор, усиление до цели по замеру, ограничитель пиков
       target_lufs: -14
       tolerance_lu: 1
+      peak_max_db: -1          # истинный пик готового файла: ограничитель держит −2, кодер добавляет до 0,5 дБ
       # Пик записи на 24 дБ выше её громкости: громкие реплики громки по делу. Без компрессора ограничитель срезал бы
       # 2,7 дБ, с этим — 0,4 дБ (сцена 4, 12.12.2026).
       compressor: {threshold_db: -26, ratio: 3, attack_ms: 2, release_ms: 120, knee_db: 6}
       limiter: {ceiling_db: -2, attack_ms: 2, release_ms: 60, rate: 192000}  # rate — пики между отсчётами тоже
     timeout_s: 1800            # склейка и громкость серии
+  codec:                       # звук черновика и чистовика сжимает Opus; сжатое сверяется с поданным (BACKLOG 13)
+    # Расхождение в окне больше click полной шкалы — сбой кодера. Обычная ошибка Opus на семи сценах — до 0,135,
+    # щелчки встроенного кодера AAC — от 0,3 (12.12.2026).
+    click: 0.25
+    window_ms: 10
   chrome:                      # рисует Chrome на Windows: в WSL видеокарты нет
     program: /mnt/c/Program Files/Google/Chrome/Application/chrome.exe
     port: 9377
