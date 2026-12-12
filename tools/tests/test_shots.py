@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
@@ -24,6 +25,7 @@ from detective.graphics.storyboard import (
     Storyboard,
     load_storyboard,
 )
+from detective.sound.score import load_score
 from detective.voicing.script import parse
 from detective.voicing.timing import WORD
 from fakes import REPO
@@ -37,16 +39,17 @@ PICTURE = {"view": "picture", "picture": "hall"}
 TALK = [("ANN", "It was a dark night. Nobody came."), ("*", "A knock."), ("BEN", "Who is there?"), ("ANN", "Nobody.")]
 
 
-def told(*scenes: list[tuple[str, str]], word_s: float = WORD_S) -> Episode:
-    """Время серии: каждое слово звучит word_s; роль «*» — ремарка."""
+def told(*scenes: list[tuple[str, str]], word_s: float = WORD_S, pauses: Mapping[str, float] | None = None) -> Episode:
+    """Время серии: каждое слово звучит word_s; роль «*» — ремарка, она длится свою паузу из pauses или GAP_S."""
     out: list[dict[str, Any]] = []
     at = 0.0
     for number, lines in enumerate(scenes, start=1):
         start, events = at, []
         for who, text in lines:
             if who == "*":
-                events.append({"kind": "remark", "text": text, "start_s": at, "end_s": at + GAP_S})
-                at += GAP_S
+                pause = (pauses or {}).get(text, GAP_S)
+                events.append({"kind": "remark", "text": text, "start_s": at, "end_s": at + pause})
+                at += pause
                 continue
             words = []
             for match in WORD.finditer(text):
@@ -322,7 +325,8 @@ def test_scene_without_a_board_is_refused(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize("folder", sorted((REPO / "cases").glob("*/shots")), ids=lambda folder: folder.parent.name)
 def test_boards_of_the_real_cases_fit_their_scripts(folder: Path) -> None:
-    """Слова и ссылки раскадровок, лежащих в проекте, есть в их сценариях."""
+    """Слова и ссылки раскадровок, лежащих в проекте, есть в их сценариях. Паузы по ремаркам — из sound.yaml дела,
+    как в настоящей сборке звука: без них план на ремарке выходит короче, чем в серии."""
     case = folder.parent
     scenes = []
     for scene in parse((case / "SCRIPT-EN.md").read_text(encoding="utf-8"), "SCRIPT-EN.md"):
@@ -332,4 +336,4 @@ def test_boards_of_the_real_cases_fit_their_scripts(folder: Path) -> None:
         scenes.append(lines + [("*", remark) for remark in scene.tail])
     numbers = sorted(int(file.stem.removeprefix("scene-")) for file in folder.glob("scene-*.yaml"))
 
-    place(told(*scenes), load_storyboard(REPO, case, numbers), CONFIG)
+    place(told(*scenes, pauses=load_score(case).pauses), load_storyboard(REPO, case, numbers), CONFIG)

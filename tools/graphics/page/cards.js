@@ -72,13 +72,10 @@ export function blank(g, color, width, height) {
 export function portrait(g, image, card, box) {
   g.save();
   if (image) {
-    const [left, top, width, height] = card.crop ?? [0.25, 0, 0.5, 1];
-    const [sx, sy, sw, sh] = [left * image.width, top * image.height, width * image.width, height * image.height];
-    const scale = Math.max(box.width / sw, box.height / sh);
-    const [w, h] = [box.width / scale, box.height / scale];
+    const [sx, sy, sw, sh] = sight(card.crop ?? [0.25, 0, 0.5, 1], image.width, image.height, box.width, box.height);
     g.filter = 'grayscale(1) contrast(1.08)';
     g.globalCompositeOperation = 'multiply';
-    g.drawImage(image, sx + (sw - w) / 2, sy + (sh - h) / 2, w, h, box.x, box.y, box.width, box.height);
+    g.drawImage(image, sx, sy, sw, sh, box.x, box.y, box.width, box.height);
   } else {
     g.fillStyle = INK;
     g.font = `22px "Segoe UI", sans-serif`;
@@ -99,6 +96,25 @@ export function portrait(g, image, card, box) {
   g.strokeStyle = FACE.edge;
   g.lineWidth = 2;
   g.strokeRect(box.x, box.y, box.width, box.height);
+}
+
+/**
+ * Что из картинки видно в окне портрета: кусок crop целиком, а чего не хватает до пропорций окна — из картинки вокруг
+ * него, поровну с двух сторон; у края картинки окно сдвигается внутрь. Срезать кусок нельзя: в нём голова.
+ * @param {[number, number, number, number]} crop слева, сверху, ширина, высота в долях картинки
+ * @param {number} width ширина картинки
+ * @param {number} height высота картинки
+ * @param {number} boxWidth ширина окна
+ * @param {number} boxHeight высота окна
+ * @returns {[number, number, number, number]} x, y, ширина, высота в точках картинки
+ */
+export function sight([left, top, share, tall], width, height, boxWidth, boxHeight) {
+  const [cx, cy, cw, ch] = [left * width, top * height, share * width, tall * height];
+  const aspect = boxWidth / boxHeight;
+  const [w, h] = cw / ch < aspect ? [ch * aspect, ch] : [cw, cw / aspect];
+  if (w > width + 1e-6 || h > height + 1e-6)
+    throw new Error(`кусок [${left}, ${top}, ${share}, ${tall}] не уместить в окно ${boxWidth}×${boxHeight}: в картинке не хватает места вокруг него`);
+  return [clamp(cx + cw / 2 - w / 2, 0, width - w), clamp(cy + ch / 2 - h / 2, 0, height - h), w, h];
 }
 
 /**

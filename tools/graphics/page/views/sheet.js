@@ -42,11 +42,12 @@ export async function open(view, fps) {
   const boxes = places(view, lines, measure);
   const camera = view.close === null ? null : boxes.get(view.close) ?? null;
   if (view.close !== null && camera === null) throw new Error(`крупно ${view.close} — этого на листе нет`);
+  const solids = [...view.cards, ...view.nicknames].map((item) => /** @type {Box} */ (boxes.get(item.name)));
 
   return (g, frame) => {
     paper(g);
     g.save();
-    look(g, aim(camera, frame, view.length));
+    look(g, aim(camera, frame, view.length, solids));
     threads(g, view, frame);
     for (const card of view.cards) {
       const k = appeared(view.events, 'pin', card.name, frame);

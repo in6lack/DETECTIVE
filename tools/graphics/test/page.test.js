@@ -5,13 +5,13 @@ import { eye, macro, shapesSource } from '../page/evidence/evidence.js';
 import { SHAPES } from '../page/evidence/shapes.js';
 import catalogue from '../page/evidence/catalogue.json' with { type: 'json' };
 import { MOST_FACES, ovals } from '../page/drawing.js';
-import { aim } from '../page/camera.js';
+import { SLICE, aim } from '../page/camera.js';
 import { fit, passed, random } from '../page/kit.js';
 import { wrap } from '../page/views/card.js';
 import { LEDGER_PAGE, NOTEBOOK, ledgerRows, placeColumns, placeLedger } from '../page/views/document.js';
 import { current, layout, strokes } from '../page/views/inventory.js';
 import { darkness, framing, light } from '../page/views/picture.js';
-import { CARD } from '../page/cards.js';
+import { CARD, sight } from '../page/cards.js';
 import { AREA, GRID, along, gridAt, layout as house, screen, walls, whereabouts } from '../page/views/house.js';
 import { AXIS, ROWS, inWindow, present, rowsAt, stagger, timeX } from '../page/views/hours.js';
 import { LINES, TAGS, fall, ringAt, rows, tagAt } from '../page/views/sheet.js';
@@ -302,4 +302,52 @@ test('строка книги с суммой обводится вместе с
   const page = 1920 / 2 - LEDGER_PAGE.gutter - LEDGER_PAGE.left;
   assert.ok(owl.box.x + owl.box.width >= LEDGER_PAGE.left + page - 10, 'сумма внутри рамки');
   assert.ok(plain.box.width < page / 2, 'строка без суммы — по своему тексту');
+});
+
+test('окно портрета показывает записанный кусок целиком: недостающее берёт из картинки, а не срезает', () => {
+  const [width, height] = [1920, 1088];
+  const room = /** @type {[number, number]} */ ([CARD.width - 2 * CARD.pad, CARD.photo]);
+  // Кусок Хейла из sheet.yaml: высокий, а окно широкое. Раньше окно срезало ему голову.
+  const crop = /** @type {[number, number, number, number]} */ ([0.25, 0.02, 0.408, 0.9]);
+  const [x, y, w, h] = sight(crop, width, height, ...room);
+  const [cx, cy, cw, ch] = [crop[0] * width, crop[1] * height, crop[2] * width, crop[3] * height];
+  assert.ok(x <= cx + 1e-6 && x + w >= cx + cw - 1e-6, 'кусок целиком по ширине');
+  assert.ok(y <= cy + 1e-6 && y + h >= cy + ch - 1e-6, 'кусок целиком по высоте');
+  assert.ok(Math.abs(w / h - room[0] / room[1]) < 1e-9, 'пропорции окна');
+  assert.ok(x >= 0 && y >= 0 && x + w <= width && y + h <= height, 'внутри картинки');
+  // У края картинки окно сдвигается внутрь, а не выходит за неё.
+  const [ex] = sight([0, 0.1, 0.2, 0.8], width, height, ...room);
+  assert.equal(ex, 0);
+  // Кусок, который в окне этих пропорций не уместить, — отказ с причиной.
+  assert.throws(() => sight([0.45, 0, 0.1, 1], 400, 1088, ...room), /не уместить/);
+});
+
+test('крупно прозвища: край кадра не режет карточки листа ни в начале наезда, ни в конце', () => {
+  // Раскладка сцены 10: Джимми в середине, пятеро по кругу, четыре прозвища внизу. Раньше верх кадра оставлял от
+  // карточки Джимми полоску с подписью.
+  /** @type {(at: [number, number], width: number, height: number) => import('../page/camera.js').Box} */
+  const around = ([x, y], width, height) => ({ x: x - width / 2, y: y - height / 2, width, height });
+  const cards = [-1, 0, 1, 2, 3, 4].map((slot) => around(ringAt(slot, 5), CARD.width, CARD.height));
+  const tags = [0, 1, 2, 3].map((slot) => around([tagAt(slot, 4), TAGS.y], TAGS.width, TAGS.height));
+  const close = around([(TAGS.left + TAGS.right) / 2, TAGS.y], TAGS.right - TAGS.left, TAGS.height + 40);
+  for (const frame of [0, 59]) {
+    const { zoom, x, y } = aim(close, frame, 60, [...cards, ...tags]);
+    const sight = { x: -x / zoom, y: -y / zoom, width: 1920 / zoom, height: 1080 / zoom };
+    for (const box of [...cards, ...tags]) {
+      const w = Math.max(0, Math.min(box.x + box.width, sight.x + sight.width) - Math.max(box.x, sight.x));
+      const h = Math.max(0, Math.min(box.y + box.height, sight.y + sight.height) - Math.max(box.y, sight.y));
+      const seen = (w * h) / (box.width * box.height);
+      assert.ok(seen <= SLICE || seen >= 1 - SLICE, `карточка видна на ${Math.round(seen * 100)} %`);
+    }
+    for (const tag of tags) assert.ok(tag.x >= sight.x && tag.x + tag.width <= sight.x + sight.width, 'прозвища целиком');
+  }
+});
+
+test('крупно почти весь лист: наезд резал бы крайнюю карточку — план стоит без наезда', () => {
+  // План 9.3: строки описи слева во весь рост листа, карточка у правого края.
+  const lines = { x: 60, y: 68, width: 900, height: 986 };
+  const card = { x: 1624, y: 234, width: 276, height: 230 };
+  assert.deepEqual(aim(lines, 0, 60, [card]), aim(lines, 59, 60, [card]), 'кадр не меняется');
+  assert.ok(aim(lines, 59, 60).zoom > aim(lines, 0, 60).zoom, 'без карточек наезд остаётся');
+  assert.throws(() => aim({ x: 0, y: 0, width: 1920, height: 1080 }, 0, 60, [{ x: -100, y: 0, width: 200, height: 100 }]), /режет карточку/);
 });
