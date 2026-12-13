@@ -832,12 +832,12 @@ stroud-offer:
   take: 6  # ChatGPT по дублю 1 и hand-hale/1: платок на правой руке Хейла (владелец, 13.12.2026)
   faces: [{at: [0.347, 0.357], size: [0.035, 0.085]}, {at: [0.557, 0.285], size: [0.047, 0.10]}]
 hale-flowers:
-  about: "Хейл сидит и смотрит на цветы в вазе — те, что принёс."
+  about: "Хейл сидит и смотрит на цветы — георгины в вазе."
   draw: >-
     Scene: {parlour}, one candle. {hale} sits alone on a hard chair, seen from the side, waist up, perfectly still,
-    looking at a small vase on a small table in front of him: the winter bouquet he brought, the flowers only a few
-    loose smudged pale blots. His hands rest on his knees, the right one wound round with a plain clean white
-    handkerchief. Nobody else.
+    looking at a vase of big heavy dark dahlias on a small table in front of him. His hands rest on his knees, the right
+    one wound round with a plain clean white handkerchief. Nobody else.
+  # георгины — после «Well, dahlias» в 10.18, как в 11.10 (владелец, 13.12.2026)
   take: 6  # ChatGPT по дублю 1, hand-hale/1 и dove-flowers/8: платок, букет без георгинов (владелец, 13.12.2026)
   faces: [{at: [0.645, 0.27], size: [0.028, 0.07]}]
 telephone-hall:

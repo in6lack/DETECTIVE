@@ -18,12 +18,12 @@
   tram: a4a2b56c5f3de893
 2:
   arrivals: d677edfd8da8950b
-  body: 3d461f64d4b332e0
+  body: d424bef78fbbfd0c
   book: 637ee1be1170e58b
   buyer: 1a59d4a9b2ad0821
   deposit: 42ce15c55e00ecdf
   doorway: 6107240e98331de2
-  flowers: 27cae69ff44209c3
+  flowers: 70c184974bb15c74
   four-up: 637ea54936129f5a
   friends: e79317538c97c27b
   gramophone: 1eb8f4f51f5ef82c
@@ -52,7 +52,7 @@
 4:
   hale-report: fba21e969bd3e0dc
   hall: 3288ea020b808fcb
-  inventory: 414922ebbbdf2d15
+  inventory: 1f3537f4a3b4069d
   kira-ceiling: 3eeeda69636c52d2
   kira-photographs: 5e4004bdbb5805d7
   kira-thinks: 36ecc624ffaead2a
@@ -70,11 +70,11 @@
   hale-liked: 92fd88ffe5147313
   hale-list: 42c123070f9b501c
   half-hour: 92ae1e4602ee9223
-  line-eight: 3ed36edbd7ad3c90
-  line-eleven: 91a195a4ffef68b2
-  line-nine: 857e29fd64ff60fd
-  line-seven: 313e649899eaf1ce
-  line-ten: 4cf681b3d5838c5a
+  line-eight: eb223662158e5d51
+  line-eleven: 2a79c0d7f514b78a
+  line-nine: f1d073f062f125b9
+  line-seven: 5fd4eed76989abe8
+  line-ten: badbd0ee58374a63
   lydd-bribe: 7de6e63a61789512
   stroud-cigar: 9ffc5b9b1374d952
   ted-cries: e459c2a13ffa3672
@@ -83,7 +83,7 @@
 6:
   breathe: 4f7b989bb9f17ed1
   coat: 723ac42d02600232
-  eight: 9c7d1e4440d31fc3
+  eight: ce95f14bd7a8cec2
   girls: beec52d37251664c
   mine: ffb514a3744e0028
   paper: 7f150b4028ed1c98
@@ -95,10 +95,10 @@
 7:
   better-off: fa3742dbc9efff61
   count: 8349329d98fdd3bd
-  drink: 21d2f9ed58c44bd6
+  drink: c833086d7528b38d
   factory: 4678bad3af2006f4
   jimmy: b2e805657d5158d6
-  kira-asks: 0b712de5ad972064
+  kira-asks: adb88d6ee58330f7
   money: 48c4c7ff99489ad9
   office: 43be14f8e056226b
   pen: c2c352a6ba9c530b
@@ -122,13 +122,13 @@
   twenty-pounds: 7b2930669c860bb7
   what-thousand: e79d1ebf645e3052
 9:
-  back-to-columns: 24f38886210cec80
+  back-to-columns: 5ca208e408f06606
   drinks: 98aa80ab15b97159
   hiccups: d294b50f89a9d02b
-  kira-columns: ec5e137338459b53
+  kira-columns: 0d14fa6e50d3e22c
   line-three: 279847e21955a1b8
   no-cognac: baf3b56363b5fcc0
-  no-drink: 5689b9587ecadd01
+  no-drink: d7e10cfad86f106a
   stairs: 0e93ba7cedcfa67e
   thats-stroud: 4638cae59b7b87db
   whole-board: 4241de88797c3743
@@ -144,10 +144,10 @@
   dahlia: b93425c38e6fb27a
   dahlias: c4e6e335e58d45c6
   dictionary: 09f3293d2579c371
-  flowers: 594005c803d960b0
+  flowers: 093b8657cb090cdb
   glass: dc23ac2a4a4ee0fe
   glass-hand: 48ede4f334e13155
-  knew: 27a85b536aff8ea7
+  knew: 2c27dd8554c8a82f
   lydd-stands: ac9ef34f4532825e
   neck: c9e17af10d9002db
   no-scratch: 7c7b0e7fe6deee38
@@ -158,19 +158,19 @@
   shoulder: f18670837eea85b8
   spilled: bb660579bd1af4b8
   table: f6f56744248f64b1
-  thief: 5ce467dc4e304fbe
+  thief: 07fcc37c9b9d2bd9
   twice: 4365652c307d9aec
-  wife: 4a7fb6aff31d6d5f
+  wife: ab7c8429d15771ac
 11:
   applause: dece449822af9f27
   audience: 2ba2efc38c1d15bb
-  call: a19950c0eee71e44
+  call: 34a65eb396a031eb
   click: 19bfa6f407fef79e
   fell: 81cf57849a4ea589
   flowers: d350a313b42be67d
-  fool: cf229ef813865fa3
+  fool: f2bdcee553e0a296
   fresh-water: 6e15931f9de6dbfa
-  offer: 5a604209ec89584e
+  offer: e5565abde37e114f
   there-it-was: 2fd512d824173d87
 12:
   case: 065402920f920d81
