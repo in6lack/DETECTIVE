@@ -49,7 +49,7 @@ def book(*extra: dict[str, Any], states: dict[str, Any] | None = None, **more: A
         *extra,
     ]
     chosen = states or {"night": {"time": "night", "lit": ["lamp"]}, "day": {"time": "dawn", "show": ["kira"]}}
-    return Book.model_validate({"objects": objects, "states": chosen, **more})
+    return Book.model_validate({"look": "diorama", "objects": objects, "states": chosen, **more})
 
 
 def parts(tmp_path: Path, text: str = PARTS) -> Path:
@@ -115,6 +115,7 @@ def test_scene_that_cannot_be_drawn_is_refused(change: dict[str, Any], why: str)
     steps = {"id": "steps", "kind": "prints", "path": [[0, 1], [3, 1]], "step": 0.6, "side": 0.1}
     steps |= {"size": [0.28, 0.1], "who": "Pell", "time": "dawn"}
     data: dict[str, Any] = {
+        "look": "diorama",
         "objects": [house, steps, ghost, {"id": "lamp", "kind": "lamp", "at": [0, 2], "height": 4}],
         "states": {"s": {"time": "night"}},
     }
@@ -126,9 +127,9 @@ def test_scene_that_cannot_be_drawn_is_refused(change: dict[str, Any], why: str)
 
 def test_scene_is_read_from_the_folder_of_the_short(tmp_path: Path) -> None:
     assert load_scene(tmp_path) is None
-    write(tmp_path / SCENE, yaml.safe_dump({"objects": [HOUSE], "states": {"s": {"time": "dawn"}}}))
+    write(tmp_path / SCENE, yaml.safe_dump({"look": "comic", "objects": [HOUSE], "states": {"s": {"time": "dawn"}}}))
     loaded = load_scene(tmp_path)
-    assert loaded is not None and [thing.id for thing in loaded.objects] == ["house"]
+    assert loaded is not None and [thing.id for thing in loaded.objects] == ["house"] and loaded.look == "comic"
 
 
 def test_unknown_state_and_silhouette_are_refused(tmp_path: Path) -> None:
@@ -261,7 +262,8 @@ def test_camera_does_not_go_where_it_must_not(moving: Camera, bump: str | None) 
 @pytest.mark.parametrize(("x", "bump"), [(1.5, None), (0.7, "камера ближе 0.3 м к deep")])
 def test_camera_may_go_into_an_opening_but_not_through_the_wall(x: float, bump: str | None) -> None:
     deep = HOUSE | {"id": "deep", "recess": 1.0}
-    things = boxes(Book.model_validate({"objects": [deep], "states": {"s": {"time": "night"}}}), "s", FIGURE)
+    book = Book.model_validate({"look": "diorama", "objects": [deep], "states": {"s": {"time": "night"}}})
+    things = boxes(book, "s", FIGURE)
     found = collide(camera([x, 1.2, 4], [x, 1.2, -0.5], look=[x, 1.2, -3]), 30, 60, things, CLEAR)
     assert (found.what.split(":")[0] if found else None) == bump
 

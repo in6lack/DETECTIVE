@@ -27,6 +27,7 @@ PARTS = f"""<svg {NS}>
 </svg>"""
 HOUSE = {"id": "house", "kind": "house", "x": [0, 6], "height": 5, "depth": 4, "recess": 0.2, "tone": 0.4}
 SCENE: dict[str, Any] = {
+    "look": "diorama",
     "objects": [
         HOUSE | {"openings": [{"x": [1, 2], "y": [0, 2.4]}]},
         {"id": "lamp", "kind": "lamp", "at": [-0.5, 2.5], "height": 4},
@@ -55,7 +56,6 @@ class Puzzle:
         settings["shorts"] |= {"draft_height": 160, "text_min_px": 20}
         settings["graphics"]["draft"] |= {"preset": "ultrafast", "label_px": 6}
         settings["graphics"]["shots"]["min_s"] = 0.4  # подставные реплики коротки
-        settings["shorts"]["look"] = "diorama"
         self.settings(settings)
         kinds = [f"diorama/kinds/{kind}.js" for kind in ("house", "lamp", "figure")]
         for file in ("page.js", "views/scene.js", *kinds):
@@ -82,9 +82,7 @@ class Puzzle:
 
     def choose(self, look: str) -> None:
         """Вид картинки загадки: диорама или комикс."""
-        settings = yaml.safe_load((self.root / "tools/config.yaml").read_text(encoding="utf-8"))
-        settings["shorts"]["look"] = look
-        self.settings(settings)
+        self.scene(SCENE | {"look": look})
 
     def scene(self, scene: dict[str, Any]) -> None:
         write(self.project.folder / "scene.yaml", yaml.safe_dump(scene, allow_unicode=True))

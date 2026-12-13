@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Annotated, Any, Literal, Self
+from typing import Annotated, Any, Self
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
@@ -289,7 +289,7 @@ class DioramaConfig(Strict):
 
 
 class ComicConfig(Strict):
-    """Вид комикса: панель на весь кадр, тушь и растр, подписи и пузыри со словами плана (сравнение с диорамой)."""
+    """Вид комикса: панель на весь кадр, тушь и растр, подписи и пузыри со словами плана."""
 
     margin_px: int = Field(ge=0)  # поля бумаги вокруг панели
     border_px: int = Field(gt=0)  # рамка панели тушью
@@ -326,7 +326,6 @@ class ShortsConfig(Strict):
     text_min_px: float = Field(gt=0)  # надпись рубрики и вопрос не мельче, в точках кадра
     parts: str  # силуэты фигурок, от корня проекта
     red: RedConfig
-    look: Literal["diorama", "comic"]  # вид картинки загадки: диорама или комикс — сравнение владельца
     diorama: DioramaConfig
     comic: ComicConfig
     camera: CameraConfig

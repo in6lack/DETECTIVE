@@ -252,7 +252,7 @@ class Artist:
     def _look(self, show: Scene, plan: Plan, time: SceneTime) -> dict[str, Any]:
         """Вид картинки загадки: диорама — размытие и тон канала; комикс — тушь, растр и слова под планом."""
         assert self._shorts is not None and self._board.scene is not None
-        if self._shorts.look == "diorama":
+        if self._board.scene.look == "diorama":
             look = self._shorts.diorama
             return {
                 "kind": "diorama",

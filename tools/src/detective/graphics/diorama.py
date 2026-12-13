@@ -344,6 +344,7 @@ class State(Strict):
 
 
 class Book(Strict):
+    look: Literal["diorama", "comic"]  # как рисуется загадка: диорамой или комиксом — выбор владельца для каждой
     objects: Annotated[tuple[Object, ...], Field(min_length=1)]
     marks: dict[str, Trail | Area] = Field(default_factory=dict)
     states: Annotated[dict[str, State], Field(min_length=1)]
