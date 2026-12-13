@@ -15,6 +15,7 @@ from detective.graphics.plans import Plan, place
 from detective.graphics.storyboard import (
     Board,
     CardEntry,
+    Cue,
     DocumentEntry,
     NicknameEntry,
     Row,
@@ -103,6 +104,45 @@ def test_clock_runs_while_its_place_sounds() -> None:
     (plan,) = sheet_plans(shot("a", "start", {"at": {"remark": "A knock."}, "clock": True}, show=show))
     (event,) = plan.events
     assert event.end - event.start == frames(0.5)
+
+
+def test_clock_runs_on_to_the_end_of_a_later_place() -> None:
+    show = {**SHEET, "notes": ["smell"]}
+    cue = {"at": {"remark": "A knock."}, "to": "Who is there?", "clock": True}
+    (plan,) = sheet_plans(shot("a", "start", cue, show=show))
+    (event,) = plan.events
+    assert event.end - event.start == frames(2.0)  # ремарка, полсекунды тишины и три слова по полсекунды
+
+
+LAST = {"quote": "Nobody.", "nth": 2}
+
+
+@pytest.mark.parametrize(
+    ("cue", "why"),
+    [
+        ({"at": "Who is there?", "to": "It was"}, "кончается раньше, чем начинается"),
+        ({"at": {"remark": "A knock."}, "to": LAST}, "кончается за планом"),
+        ({"at": {"remark": "A knock."}, "to": "Ghost words"}, "нет слов «Ghost words»"),
+    ],
+)
+def test_event_to_a_place_is_checked(cue: dict[str, Any], why: str) -> None:
+    shots = [shot("a", "start", {**cue, "clock": True}, show=SHEET), shot("b", LAST, show=SHEET)]
+    assert why in refusal(*shots)
+
+
+def test_only_an_event_that_lasts_while_its_place_sounds_runs_to_a_place() -> None:
+    with pytest.raises(ValidationError, match="до места"):
+        Cue.model_validate({"at": "It was", "to": "Nobody came", "pin": "ann"})
+
+
+def test_clock_to_a_place_is_named_with_both_places(tmp_path: Path) -> None:
+    film = Film(tmp_path)
+    film.case("sheet.yaml", {"centre": "vic", "cards": {"vic": {"name": "Vic", "picture": "room"}}})
+    show = {"view": "sheet", "cards": ["vic"]}
+    cue = {"at": "scene begins", "to": "scene begins", "clock": True}
+    film.board(2, [{"name": "list", "at": "start", "show": show, "cues": [cue]}])
+    film.graphics.shots(2)
+    assert any(line.endswith("clock — «scene begins» – «scene begins»") for line in film.said)
 
 
 def test_clock_is_named_without_a_value(tmp_path: Path) -> None:

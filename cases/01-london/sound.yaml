@@ -9,7 +9,8 @@ pauses:                        # сколько тишины озвучка ос
   "The gramophone. The dots on the plan drift apart.": 2.0
   "A telephone. Fog. Two figures feel their way along the railings.": 2.5         # звонок до снятой трубки
   "A scream, the same one. The music stops.": 2.5
-  "Ten seconds. The clock.": 10
+  "Ten seconds. The clock.": 5.76                                                  # часы от 10; на 4 — «Tick-tock»
+  "The last seconds. The clock.": 0.54                                             # часы до нуля: всего 10 с
   "Silence. The clock.": 3.0                                                       # три тика часов до «Oh.»
   "A long pause.": 1.5
   "Slow applause.": 2.5                                                           # хлопки Страуда до первых слов

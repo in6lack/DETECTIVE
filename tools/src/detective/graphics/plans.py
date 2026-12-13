@@ -16,6 +16,7 @@ from detective.graphics.episode import Episode, Place, PlaceError, SceneTime, Sp
 from detective.graphics.storyboard import (
     GROUPS,
     LINE,
+    WHILE_SOUNDING,
     WINDOW,
     ActionKind,
     Cue,
@@ -188,6 +189,16 @@ class _Placing:
                 self._problem(i, f"событие {cue.at} идёт раньше предыдущего")
                 continue
             before = start
+            if cue.to is not None:
+                if (until := self._find(i, cue.to)) is None:
+                    continue
+                if until.end_s < span.start_s:
+                    self._problem(i, f"событие {cue.at} – {cue.to} кончается раньше, чем начинается")
+                    continue
+                if self._frame(until.end_s - start_s) > length:
+                    self._problem(i, f"событие {cue.at} – {cue.to} кончается за планом, на {stamp(until.end_s)}")
+                    continue
+                span = Span(span.start_s, until.end_s)
             end = min(max(self._frame(span.start_s - start_s + self._lasting(cue, span)), start + 1), length)
             if (who := self._walker(cue)) is not None:
                 if start < walking.get(who, 0):
@@ -205,9 +216,9 @@ class _Placing:
     def _lasting(self, cue: Cue, span: Span) -> float:
         """Сколько длится событие: строка пишется и точка идёт, пока звучит место, у остальных — своя длина."""
         effects = self._config.effects
+        if cue.action[0] in WHILE_SOUNDING:
+            return span.end_s - span.start_s
         match cue.action[0]:
-            case "write" | "note" | "clock" | "walk":
-                return span.end_s - span.start_s
             case "circle":
                 return effects.circle_s
             case "tick":
@@ -222,6 +233,8 @@ class _Placing:
                 return effects.snap_s
             case "turn":
                 return effects.turn_s
+            case _:
+                raise AssertionError(f"у события {cue.action[0]} нет длины")
 
     def _find(self, i: int, at: Place) -> Span | None:
         try:

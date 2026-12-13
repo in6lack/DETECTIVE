@@ -368,6 +368,10 @@ Kira was sitting one step below me, copying something into two columns.
 
 *Ten seconds. The clock.*
 
+**LAZAR.** Tick-tock. Your time's running out.
+
+*The last seconds. The clock.*
+
 ---
 
 ## 10. Two Columns

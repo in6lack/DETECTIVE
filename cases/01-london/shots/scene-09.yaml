@@ -61,6 +61,6 @@
     lines: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
     notes: [cognac]
   cues:
-    - {at: {remark: "Ten seconds. The clock."}, clock: true}
+    - {at: {remark: "Ten seconds. The clock."}, to: {remark: "The last seconds. The clock."}, clock: true}
   must: [Джимми в середине и пятеро вокруг, одиннадцать строк и cognac, четыре прозвища рубашкой вверх, все надписи читаются на телефоне]
   never: [нить к Страуду, чьё прозвище, две колонки, красное]

@@ -31,6 +31,8 @@ CATALOGUE = Path("tools/graphics/page/evidence/catalogue.json")  # улики, �
 type Share = Annotated[float, Field(ge=0, le=1)]  # доля кадра
 type Zoom = Annotated[float, Field(ge=1)]  # меньше единицы картинка не закрыла бы кадр
 type ActionKind = Literal["write", "circle", "tick", "flash", "pin", "note", "thread", "snap", "turn", "clock", "walk"]
+# События, что идут, пока звучит место: строка и заметка пишутся, часы идут, точка движется; с to — до конца другого.
+WHILE_SOUNDING: tuple[ActionKind, ...] = ("write", "note", "clock", "walk")
 type Hand = Literal["kira", "jimmy", "hale", "typed", "print"]  # чьей рукой: у каждой руки свой шрифт
 type Point = tuple[float, float]  # точка плана дома, в футах от левого верхнего угла этажа
 type Box = tuple[float, float, float, float]  # слева, сверху, ширина, высота
@@ -127,6 +129,7 @@ class Cue(Strict):
     дома идёт точка."""
 
     at: Place
+    to: Place | None = None  # до конца какого места длится событие, что идёт, пока звучит место (WHILE_SOUNDING)
     write: int | None = None
     circle: str | None = None
     tick: str | None = None
@@ -144,6 +147,8 @@ class Cue(Strict):
         if sum(value is not None for _, value in self._actions()) != 1:
             names = ", ".join(kind for kind, _ in self._actions())
             raise ValueError(f"событие — что-то одно из {names}")
+        if self.to is not None and self.action[0] not in WHILE_SOUNDING:
+            raise ValueError(f"до места (to) идут только {', '.join(WHILE_SOUNDING)}, а не {self.action[0]}")
         return self
 
     @property

@@ -286,7 +286,8 @@ class Graphics:
                 kind, value = event.cue.action
                 red = "  КРАСНОЕ" if event.red else ""
                 told = kind if value is True else f"{kind} {value}"
-                self._say(f"        {stamp(begin + event.start / fps):>7}  {told} — {event.cue.at}{red}")
+                until = "" if event.cue.to is None else f" – {event.cue.to}"
+                self._say(f"        {stamp(begin + event.start / fps):>7}  {told} — {event.cue.at}{until}{red}")
         self._remarks(scene, drawings)
 
     def _remarks(self, scene: ScenePlans, drawings: list[Drawing]) -> None:
