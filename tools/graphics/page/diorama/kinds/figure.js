@@ -1,5 +1,6 @@
 // Фигурка: силуэт из шапки канала (series/drawings/parts.svg), выдавленный на толщину; стоит ногами в at и бросает
-// тень. Цвета — силуэта: чёрное и серое, у Лазара — красный галстук.
+// тень. Цвета — силуэта: чёрное и серое, у Лазара — красный галстук; красные части помечены (userData.red) — комикс
+// оставляет их красными.
 import * as THREE from 'three';
 import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
 
@@ -13,6 +14,7 @@ export function build(thing) {
   const loaded = new SVGLoader().parse(String(thing.svg));
   const depth = /** @type {number} */ (thing.depth);
   const body = new THREE.Group();
+  const red = new Set(/** @type {string[]} */ (thing.red ?? [])); // красные краски силуэта, как записаны в нём
   loaded.paths.forEach((path, i) => {
     const style = /** @type {{ fill?: string } | undefined} */ (path.userData?.style);
     if (style?.fill === 'none') return; // штрих, а не заливка: в объём не идёт
@@ -22,6 +24,7 @@ export function build(thing) {
       mesh.position.z = i * LAYER;
       mesh.castShadow = true;
       mesh.receiveShadow = true;
+      mesh.userData.red = red.has(String(style?.fill ?? '').trim().toLowerCase());
       body.add(mesh);
     }
   });

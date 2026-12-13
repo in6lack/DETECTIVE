@@ -1,8 +1,10 @@
 // Вид комикса на холсте страницы (docs/TZ/shorts.md, «Вид загадки: диорама или комикс»): кадр сцены — в панель на весь
 // кадр с полями бумаги и рамкой, нарисованный тушью: контур там, где кончается предмет или ломается грань, и плоские
-// пятна тона — темнее black сплошная тушь, светлее white чистая бумага, между ними ровная серая заливка grey.
+// пятна тона — темнее black сплошная тушь, светлее white чистая бумага, между ними ровная серая заливка grey. По
+// сплошной туши контур идёт бумагой: чёрное на чёрном иначе не видно. Красное, которое сцене можно (галстук Лазара), —
+// красным канала поверх пятен, в своём контуре.
 // Слова под планом — на панели: закадровый голос — в подписях внизу, реплика фигурки — в пузыре с хвостом к её голове.
-import { H, TYPED, W, clamp, fit, makeCanvas, measurer } from '../kit.js';
+import { H, RED, TYPED, W, clamp, fit, makeCanvas, measurer } from '../kit.js';
 import { wrap } from '../views/card.js';
 
 /** @import { ComicLook, Passes, Spoken, Thing } from '../types.js' */
@@ -14,7 +16,9 @@ const BALLOON = { pad: 0.16, aspect: 1.25, low: 0.2, stroke: 5, lift: 0.07, tail
 const LUMA = [0.2126, 0.7152, 0.0722];
 const HALF = 127.5; // ноль нормали в байте
 const EDGE_SOFT = 1; // край линии и пятна сглажен квадратом такого радиуса, точек: без лесенки
-export const FLAKE = 0xffffffff; // хлопок снега в проходе предметов — сплошной белый (stage.js): он бумага поверх туши
+// Особые предметы в проходе предметов (stage.js) — RGBA одним числом, как в ImageData
+export const FLAKE = 0xffffffff; // хлопок снега — белый: он бумага поверх туши
+export const KEPT = 0xff0000ff; // красная часть силуэта — чистый красный: она остаётся красной
 
 /**
  * Размыть поле квадратом радиуса r: по строкам, затем по столбцам; за краем — крайняя точка.
@@ -90,14 +94,14 @@ export function spots(light, look, into) {
 }
 
 /**
- * Кадр сцены в тушь: доля туши каждой точки во весь кадр.
+ * Кадр сцены в тушь: доля туши и доля красного каждой точки во весь кадр. Контур по сплошной туши — бумагой.
  * @param {ComicLook} look
  * @param {number} width
  * @param {number} height
  */
 export function makeInker(look, width, height) {
   const size = width * height;
-  const [light, ink, line, spare] = [0, 0, 0, 0].map(() => new Float32Array(size));
+  const [light, ink, line, red, spare] = [0, 0, 0, 0, 0].map(() => new Float32Array(size));
   /**
    * @param {Uint8ClampedArray} lit кадр со светом, RGBA
    * @param {Uint32Array} ids
@@ -108,10 +112,19 @@ export function makeInker(look, width, height) {
     blur(light, width, height, look.soften_px, spare); // границы пятен — плавной кривой, а не по дрожи света
     spots(light, look, ink);
     contour(ids, faces, width, height, look, line);
-    for (let i = 0; i < size; i++) ink[i] = Math.max(ink[i], line[i]);
+    let reds = false;
+    for (let i = 0; i < size; i++) {
+      const kept = ids[i] === KEPT;
+      const under = kept ? 0 : ink[i]; // под красным — бумага: красное ложится на неё
+      const stroke = under === 1 ? 0 : 1; // по сплошной туши — бумагой
+      ink[i] = under + (stroke - under) * line[i];
+      red[i] = kept ? 1 - line[i] : 0;
+      reds ||= kept;
+    }
     blur(ink, width, height, EDGE_SOFT, spare);
-    for (let i = 0; i < size; i++) if (ids[i] === FLAKE) ink[i] = 0;
-    return ink;
+    if (reds) blur(red, width, height, EDGE_SOFT, spare); // красное в кадре редко: без него поле красного — нули
+    for (let i = 0; i < size; i++) if (ids[i] === FLAKE) ink[i] = red[i] = 0;
+    return { ink, red };
   };
 }
 
@@ -137,6 +150,9 @@ export function makeComic(look, things) {
   const out = fg.createImageData(W, H);
   const pixels = new Uint32Array(out.data.buffer);
   const tones = palette(ink, paper);
+  const toneBytes = new Uint8Array(tones.buffer);
+  const red = rgb(RED);
+  const bytes = out.data;
   /**
    * @param {CanvasRenderingContext2D} g
    * @param {Passes} passes проходы кадра сцены во весь кадр
@@ -147,7 +163,15 @@ export function makeComic(look, things) {
     const share = inker(passes.lit, passes.ids, passes.normals);
     for (let y = 0; y < H; y++) {
       const [to, from] = [y * W, (H - 1 - y) * W]; // проходы — снизу вверх
-      for (let x = 0; x < W; x++) pixels[to + x] = tones[(share[from + x] * 255 + 0.5) | 0];
+      for (let x = 0; x < W; x++) {
+        const k = (share.ink[from + x] * 255 + 0.5) | 0;
+        const r = share.red[from + x];
+        if (r === 0) pixels[to + x] = tones[k];
+        else {
+          for (let c = 0; c < 3; c++) bytes[4 * (to + x) + c] = toneBytes[4 * k + c] + (red[c] - toneBytes[4 * k + c]) * r;
+          bytes[4 * (to + x) + 3] = 255;
+        }
+      }
     }
     fg.putImageData(out, 0, 0);
     g.save();

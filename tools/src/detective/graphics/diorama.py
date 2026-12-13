@@ -526,7 +526,7 @@ def assemble(book: Book, state: str, silhouettes: Path, shorts: ShortsConfig) ->
         if thing.kind in LIGHTS:
             entry["lit"] = thing.id in chosen.lit
         if isinstance(thing, Figure):
-            entry["svg"] = _silhouette(symbols, thing.silhouette, silhouettes.name, shorts)
+            entry["svg"], entry["red"] = _silhouette(symbols, thing.silhouette, silhouettes.name, shorts)
             entry["depth"] = look.figure.depth
         objects.append(entry)
     scene = {"time": chosen.time, "snow": chosen.snow.model_dump(), "warm": look.warm, "objects": objects}
@@ -545,11 +545,13 @@ def _symbols(file: Path) -> dict[str, ET.Element]:
     return {element.get("id", ""): element for element in root.iter(f"{{{SVG}}}symbol")}
 
 
-def _silhouette(symbols: dict[str, ET.Element], name: str, file: str, shorts: ShortsConfig) -> str:
-    """Силуэт фигурки отдельным SVG; красное — только у разрешённых силуэтов (галстук Лазара)."""
+def _silhouette(symbols: dict[str, ET.Element], name: str, file: str, shorts: ShortsConfig) -> tuple[str, list[str]]:
+    """Силуэт фигурки отдельным SVG и его красные краски, как они записаны: красное — только у разрешённых силуэтов
+    (галстук Лазара); комикс оставляет его красным поверх туши."""
     if name not in symbols:
         raise DetectiveError(f"нет силуэта {name} в {file}, есть: {', '.join(sorted(symbols))}")
     symbol = symbols[name]
+    red: set[str] = set()
     for element in symbol.iter():
         tag = element.tag.rpartition("}")[2]
         if tag == "style":
@@ -563,8 +565,10 @@ def _silhouette(symbols: dict[str, ET.Element], name: str, file: str, shorts: Sh
             where = f"{file}#{name}: <{tag}> {attribute}"
             if "url(" in value:
                 raise DetectiveError(f"{where}={value}: краска силуэта — цвет числом, иначе её не проверить")
-            if name not in shorts.red.allowed and is_red(value, shorts.red.delta_e, where):
-                raise DetectiveError(f"{where}={value} — красное до слов выдаёт разгадку")
+            if is_red(value, shorts.red.delta_e, where):
+                if name not in shorts.red.allowed:
+                    raise DetectiveError(f"{where}={value} — красное до слов выдаёт разгадку")
+                red.add(value.strip().lower())
     wrapper = ET.Element(f"{{{SVG}}}svg")
     wrapper.extend(list(symbol))
-    return ET.tostring(wrapper, encoding="unicode")
+    return ET.tostring(wrapper, encoding="unicode"), sorted(red)

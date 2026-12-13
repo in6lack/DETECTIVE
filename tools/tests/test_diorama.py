@@ -83,6 +83,7 @@ def test_figure_gets_its_silhouette_and_depth(tmp_path: Path) -> None:
     kira = scene(made.data)["objects"][2]
     assert kira["svg"].startswith("<svg") and 'height="38"' in kira["svg"]
     assert kira["depth"] == SHORTS.diorama.figure.depth
+    assert kira["red"] == [], "у Киры красного нет"
     assert made.kinds == ("figure", "house", "lamp")
 
 
@@ -183,7 +184,8 @@ def test_style_sheet_inside_a_silhouette_is_refused(tmp_path: Path) -> None:
 def test_only_the_tie_of_lazar_may_be_red(tmp_path: Path) -> None:
     lazar = {"id": "lazar", "kind": "figure", "silhouette": "lazar", "at": [2, 2], "height": 1.8}
     made = assemble(book(lazar), "night", parts(tmp_path), SHORTS)
-    assert "#b3121d" in scene(made.data)["objects"][2]["svg"]
+    tie = scene(made.data)["objects"][2]
+    assert "#b3121d" in tie["svg"] and tie["red"] == ["#b3121d"], "комикс знает, что оставить красным"
     nobody = SHORTS.model_copy(update={"red": SHORTS.red.model_copy(update={"allowed": ()})})
     with pytest.raises(DetectiveError, match="lazar: <path> fill=#b3121d — красное"):
         assemble(book(lazar), "night", parts(tmp_path), nobody)

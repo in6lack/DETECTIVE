@@ -180,8 +180,8 @@ test('пятна комикса: тушь темнее black, бумага св�
   assert.deepEqual([...ink], [1, 0.45, 0.45, 0].map(Math.fround));
 });
 
-test('кадр комикса: края сглажены, хлопок снега — бумага поверх туши', async () => {
-  const { FLAKE, blur, makeInker } = await import('../page/diorama/comic.js');
+test('кадр комикса: края сглажены, по туше контур — бумагой, разрешённое красное — красным, хлопок — бумага', async () => {
+  const { FLAKE, KEPT, blur, makeInker } = await import('../page/diorama/comic.js');
   const size = 24;
   const look = /** @type {import('../page/types.js').ComicLook} */ (
     /** @type {unknown} */ ({ line_px: 3, crease: 45, soften_px: 2, black: 0.1, white: 0.45, grey: 0.45 })
@@ -191,18 +191,29 @@ test('кадр комикса: края сглажены, хлопок снег�
   const rgba = (byte) => Uint8ClampedArray.from({ length: size * size * 4 }, (_, i) => byte(i));
   const faces = rgba((i) => (i % 4 === 2 || i % 4 === 3 ? 255 : 128)); // нормаль на камеру
   const dark = rgba((i) => (i % 4 === 3 ? 255 : 10));
+  const light = rgba((i) => (i % 4 === 3 ? 255 : 250));
   const ids = new Uint32Array(size * size).fill(7);
+  const at = (/** @type {number} */ x, /** @type {number} */ y) => y * size + x;
 
-  assert.ok(inker(dark, ids, faces).every((k) => k === 1), 'тёмное ровное поле — сплошная тушь');
-  ids[5 * size + 6] = FLAKE;
-  assert.equal(inker(dark, ids, faces)[5 * size + 6], 0, 'хлопок — бумага');
+  assert.ok(inker(dark, ids, faces).ink.every((k) => k === 1), 'тёмное ровное поле — сплошная тушь');
+  ids[at(6, 5)] = FLAKE;
+  assert.equal(inker(dark, ids, faces).ink[at(6, 5)], 0, 'хлопок — бумага');
 
   ids.fill(7);
   for (let i = 0; i < ids.length; i++) if (i % size >= 12) ids[i] = 8;
-  const light = rgba((i) => (i % 4 === 3 ? 255 : 250));
-  const ink = inker(light, ids, faces);
-  assert.ok(ink.some((k) => k > 0 && k < 1), 'край линии сглажен');
-  assert.equal(ink[5 * size + 2], 0, 'вдали от линии светлое — бумага');
+  const day = inker(light, ids, faces).ink;
+  assert.ok(day.some((k) => k > 0 && k < 1), 'край линии сглажен');
+  assert.equal(day[at(2, 5)], 0, 'вдали от линии светлое — бумага');
+  assert.ok(day[at(11, 5)] > 0.5, 'на светлом контур — тушью');
+  const night = inker(dark, ids, faces).ink;
+  assert.ok(night[at(11, 5)] < 0.5 && night[at(2, 5)] === 1, 'по туше контур — бумагой: чёрное на чёрном видно');
+
+  ids.fill(7);
+  for (let y = 6; y < 18; y++) for (let x = 6; x < 18; x++) ids[at(x, y)] = KEPT;
+  const tie = inker(dark, ids, faces);
+  assert.equal(tie.red[at(12, 12)], 1, 'разрешённое красное — красным');
+  assert.equal(tie.ink[at(12, 12)], 0, 'под красным туши нет');
+  assert.equal(tie.red[at(2, 2)], 0, 'остальное — без красного');
 
   const even = new Float32Array(9).fill(0.3);
   blur(even, 3, 3, 1, new Float32Array(9));

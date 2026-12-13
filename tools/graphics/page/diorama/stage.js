@@ -3,6 +3,7 @@
 // сцена освобождается: геометрии, материалы, текстуры, свет с картами теней.
 import * as THREE from 'three';
 import { H, W, makeCanvas } from '../kit.js';
+import { KEPT, FLAKE } from './comic.js';
 import { chance } from './common.js';
 
 /** @import { Passes, Pose, SceneView, Stage, Thing } from '../types.js' */
@@ -129,8 +130,9 @@ function lens(pose, near) {
 }
 
 /**
- * Наряды сцены для проходов комикса: своё; у каждой сетки свой плоский цвет, хлопья — белые (FLAKE); нормали, хлопья
- * спрятаны. Плоские цвета не бывают ни чёрными, как фон, ни белыми, как хлопья.
+ * Наряды сцены для проходов комикса: своё; у каждой сетки свой плоский цвет, красная часть силуэта — чистый красный
+ * (KEPT), хлопья — белые (FLAKE); нормали, хлопья спрятаны. Плоские цвета не бывают ни чёрными, как фон, ни белыми,
+ * ни чисто красными: каналы — в пределах FLAT.
  * @param {THREE.Scene} scene
  */
 function flatten(scene) {
@@ -145,13 +147,13 @@ function flatten(scene) {
     if (object instanceof THREE.Mesh) {
       const n = Math.imul(meshes.length + 1, 2654435761) >>> 0;
       const channel = (/** @type {number} */ shift) => (FLAT[0] + (((n >>> shift) & 255) * (FLAT[1] - FLAT[0])) / 255) / 255;
-      const color = new THREE.Color().setRGB(channel(16), channel(8), channel(0), THREE.SRGBColorSpace);
+      const color = object.userData.red ? reserved(KEPT) : new THREE.Color().setRGB(channel(16), channel(8), channel(0), THREE.SRGBColorSpace);
       const flat = new THREE.MeshBasicMaterial({ color, toneMapped: false, side: THREE.DoubleSide });
       made.push(flat);
       meshes.push([object, object.material, flat]);
     }
     if (object instanceof THREE.Points && object.material instanceof THREE.PointsMaterial) {
-      const flat = new THREE.PointsMaterial({ color: 0xffffff, size: object.material.size, toneMapped: false });
+      const flat = new THREE.PointsMaterial({ color: reserved(FLAKE), size: object.material.size, toneMapped: false });
       made.push(flat);
       flakes.push([object, object.material, flat]);
     }
@@ -169,6 +171,15 @@ function flatten(scene) {
       for (const material of made) material.dispose();
     },
   };
+}
+
+/**
+ * Цвет, который проход предметов отдаёт байтами value (RGBA одним числом, как в ImageData).
+ * @param {number} value
+ */
+function reserved(value) {
+  const [r, g, b] = new Uint8Array(new Uint32Array([value]).buffer);
+  return new THREE.Color().setRGB(r / 255, g / 255, b / 255, THREE.SRGBColorSpace);
 }
 
 /**
