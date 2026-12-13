@@ -15,7 +15,7 @@ import yaml
 from detective.config import Config, load, work_graphics
 from detective.errors import DetectiveError
 from detective.graphics.studio import Graphics
-from fakes import ANN, NUDGE, QUESTION, REPO, Project, short, write
+from fakes import ANN, NUDGE, QUESTION, REPO, TIMER, Project, short, write
 from film import ABOUT, FakeGenerator, FakeRenderer, Film
 
 CONFIG = load(REPO / "tools/config.yaml", Config)
@@ -39,6 +39,7 @@ SCENE: dict[str, Any] = {
 FROM = {"at": [3, 3, 9], "look": [3, 1, 0], "fov": 50}
 TO = {"at": [3, 2.5, 7], "look": [3, 1, 0], "fov": 45}
 MOVE_S = 1.0  # ход камеры первого плана
+STOPWATCH = {"at": {"remark": TIMER}, "timer": True}  # секундомер таймера загадки
 PAGE = "tools/graphics/page"
 THREE = "tools/graphics/node_modules/three/package.json"
 
@@ -68,7 +69,8 @@ class Puzzle:
         self.scene(SCENE)
         self.pictures(photo={"about": ABOUT, "state": "night"})
         camera = {"from": FROM, "to": TO, "until": MOVE_S}
-        self.board(1, {"show": {"view": "scene", "picture": "photo", "camera": camera, "caption": "Kira's Snapshot"}})
+        shown = {"view": "scene", "picture": "photo", "camera": camera, "caption": "Kira's Snapshot"}
+        self.board(1, {"show": shown, "cues": [STOPWATCH]})
         self.board(2, {"show": {"view": "scene", "picture": "photo", "camera": {"from": FROM}}})
         self.project.studio.voice(None)
 
@@ -196,8 +198,63 @@ def test_draft_shows_the_move_of_the_camera_and_the_last_frame_of_the_plan(puzzl
 
     frames = [still["frame"] for still in moving["stills"]]
     length = moving["view"]["length"]
-    assert frames == [0, *range(step, settle, step), settle, length - 1]
+    (timer,) = [event for event in moving["view"]["events"] if event["kind"] == "timer"]
+    digits = range(timer["start"], timer["end"], FPS)  # каждая цифра секундомера, а не конец отсчёта
+    assert frames == [*sorted({0, *range(step, settle, step), settle, *digits}), length - 1]
     assert [still["frame"] for still in standing["stills"]] == [0, standing["view"]["length"] - 1]
+
+
+def test_stopwatch_counts_the_timer_exactly_from_its_first_remark(puzzle: Puzzle) -> None:
+    """Таймер загадки: событие timer с первой ремарки таймера ровно shorts.timer_s, секундомер — из настроек,
+    часы тикают весь отсчёт."""
+    puzzle.graphics.draft(None)
+    view = puzzle.job(1)["shots"][0]["view"]
+    (timer,) = [event for event in view["events"] if event["kind"] == "timer"]
+    assert timer["end"] - timer["start"] == round(CONFIG.shorts.timer_s * FPS)
+    assert view["stopwatch"] == CONFIG.shorts.stopwatch.model_dump(mode="json")
+    assert "stopwatch" not in puzzle.job(2)["shots"][0]["view"]
+    graphics = puzzle.graphics
+    scenes, _ = graphics._plans(None)
+    rate = CONFIG.voicing.audio.rate
+    (clock,) = [layer for layer in graphics._layers(scenes) if layer.play == "clock"]
+    assert (clock.start, clock.stop) == (timer["start"] * rate // FPS, timer["end"] * rate // FPS)
+
+
+@pytest.mark.parametrize(
+    ("cues", "why"),
+    [
+        ([], "таймер загадки показывают ровно одним событием timer, а их 0"),
+        ([STOPWATCH, STOPWATCH], "таймер загадки показывают ровно одним событием timer, а их 2"),
+        ([STOPWATCH | {"at": {"remark": TIMER, "plus_s": 0.5}}], "секундомер ставят ровно на начало первой ремарки"),
+        ([STOPWATCH | {"at": ANN}], "секундомер ставят ровно на начало первой ремарки"),
+    ],
+    ids=["none", "two", "late", "elsewhere"],
+)
+def test_stopwatch_stands_once_on_the_start_of_the_timer(puzzle: Puzzle, cues: list[Any], why: str) -> None:
+    shown = {"view": "scene", "picture": "photo", "camera": {"from": FROM}}
+    puzzle.board(1, {"show": shown, "cues": cues})
+    with pytest.raises(DetectiveError, match=re.escape(why)):
+        puzzle.graphics.shots(None)
+
+
+def test_stopwatch_that_outlasts_its_plan_is_refused(puzzle: Puzzle) -> None:
+    """Отсчёт не обрезается планом: следующий план на подгонялке — отказ, а не секундомер, оборванный на полпути."""
+    shown = {"view": "scene", "picture": "photo", "camera": {"from": FROM}}
+    shots = [
+        {"name": "p", "at": "start", "show": shown, "cues": [STOPWATCH]},
+        {"name": "q", "at": NUDGE, "show": shown},
+    ]
+    write(puzzle.project.folder / "shots/scene-01.yaml", yaml.safe_dump(shots, allow_unicode=True))
+    with pytest.raises(DetectiveError, match="таймер кончается за планом"):
+        puzzle.graphics.shots(None)
+
+
+def test_timer_that_misses_a_frame_is_refused() -> None:
+    """Таймер, не сходящийся до кадра, разошёлся бы со звуком на долю кадра."""
+    settings = yaml.safe_load((REPO / "tools/config.yaml").read_text(encoding="utf-8"))
+    settings["shorts"] |= {"timer_s": 10.01}
+    with pytest.raises(Exception, match=r"таймер 10\.01 с не сходится до кадра при 30 к/с"):
+        Config.model_validate(settings)
 
 
 @pytest.mark.parametrize(

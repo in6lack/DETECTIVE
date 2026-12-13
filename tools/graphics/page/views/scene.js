@@ -1,10 +1,11 @@
 // Картинка загадки — её сцена в объёме (docs/TZ/shorts.md): камера идёт по сцене; вид — диорама или комикс; поверх —
-// надпись рубрики.
+// секундомер таймера и надпись рубрики.
 import { layoutCaption, writeCaption } from '../caption.js';
 import { makeComic } from '../diorama/comic.js';
 import { makeLook } from '../diorama/look.js';
 import { cameraAt } from '../diorama/move.js';
 import { show } from '../diorama/stage.js';
+import { countdown, drawStopwatch } from '../diorama/stopwatch.js';
 import { H, W } from '../kit.js';
 
 /** @import { Draw, SceneView, Stage } from '../types.js' */
@@ -35,8 +36,13 @@ export async function open(view, fps) {
     const diorama = makeLook(look);
     paint = (g, frame) => diorama(g, stage.render(cameraAt(view.camera, frame), frame / fps), frame);
   }
+  const timer = view.events.find((e) => e.kind === 'timer');
+  const stopwatch = view.stopwatch;
+  if (timer && !stopwatch) throw new Error('у плана таймер, а секундомера в задании нет');
   return (g, frame) => {
     paint(g, frame);
+    const state = timer ? countdown(frame, timer, fps) : null;
+    if (state && stopwatch) drawStopwatch(g, stopwatch, [W, H], state);
     if (caption) writeCaption(g, caption);
   };
 }

@@ -32,7 +32,9 @@ CATALOGUE = Path("tools/graphics/page/evidence/catalogue.json")  # улики, �
 
 type Share = Annotated[float, Field(ge=0, le=1)]  # доля кадра
 type Zoom = Annotated[float, Field(ge=1)]  # меньше единицы картинка не закрыла бы кадр
-type ActionKind = Literal["write", "circle", "tick", "flash", "pin", "note", "thread", "snap", "turn", "clock", "walk"]
+type ActionKind = Literal[
+    "write", "circle", "tick", "flash", "pin", "note", "thread", "snap", "turn", "clock", "walk", "timer"
+]
 # События, что идут, пока звучит место: строка и заметка пишутся, часы идут, точка движется; с to — до конца другого.
 WHILE_SOUNDING: tuple[ActionKind, ...] = ("write", "note", "clock", "walk")
 type Hand = Literal["kira", "jimmy", "hale", "typed", "print"]  # чьей рукой: у каждой руки свой шрифт
@@ -155,6 +157,7 @@ class Cue(Strict):
     snap: str | None = None
     turn: str | None = None
     clock: Literal[True] | None = None  # часы идут, пока звучит место
+    timer: Literal[True] | None = None  # таймер загадки: секундомер с первой ремарки таймера ровно shorts.timer_s
 
     @model_validator(mode="after")
     def _one(self) -> Self:
@@ -178,7 +181,7 @@ class Cue(Strict):
     def _actions(self) -> Iterator[tuple[ActionKind, Value | None]]:
         yield from (("write", self.write), ("circle", self.circle), ("tick", self.tick), ("flash", self.flash))
         yield from (("pin", self.pin), ("note", self.note), ("thread", self.thread), ("snap", self.snap))
-        yield from (("turn", self.turn), ("clock", self.clock), ("walk", self.walk))
+        yield from (("turn", self.turn), ("clock", self.clock), ("walk", self.walk), ("timer", self.timer))
 
 
 class Shot(Strict):

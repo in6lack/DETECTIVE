@@ -313,6 +313,20 @@ class ComicConfig(Strict):
         return self
 
 
+FRAME_TOLERANCE = 1e-6  # доля кадра: сбой округления, а не настройка
+type Share = Annotated[float, Field(ge=0, le=1)]  # доля кадра
+
+
+class StopwatchConfig(Strict):
+    """Секундомер таймера загадки (`docs/TZ/shorts.md`, «Таймер»): где стоит и как нарисован."""
+
+    at: tuple[Share, Share]  # середина циферблата, доли кадра по ширине и высоте
+    radius_px: float = Field(gt=0)
+    ink: str
+    paper: str
+    grey: str  # сектор оставшегося времени
+
+
 class CameraConfig(Strict):
     clear_m: float = Field(gt=0)  # ближе к предмету камера не подходит: он резался бы кадром
 
@@ -331,6 +345,7 @@ class ShortsConfig(Strict):
     red: RedConfig
     diorama: DioramaConfig
     comic: ComicConfig
+    stopwatch: StopwatchConfig
     camera: CameraConfig
 
     @model_validator(mode="after")
@@ -339,6 +354,9 @@ class ShortsConfig(Strict):
             raise ValueError(f"кадр загадки — вертикальный (ФТ-2), а не {self.frame.width}×{self.frame.height}")
         if not self.nudge_s < self.timer_s:
             raise ValueError(f"подгонялка за {self.nudge_s:g} с до конца — не внутри таймера {self.timer_s:g} с")
+        frames = self.timer_s * self.frame.fps  # секундомер и звук часов идут кадрами: отсчёт обязан сойтись до кадра
+        if abs(frames - round(frames)) > FRAME_TOLERANCE:
+            raise ValueError(f"таймер {self.timer_s:g} с не сходится до кадра при {self.frame.fps} к/с")
         return self
 
 

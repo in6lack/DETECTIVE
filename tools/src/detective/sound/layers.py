@@ -23,6 +23,7 @@ EVENT_SOUNDS: dict[str, tuple[str, bool]] = {
     "circle": ("pencil", True),
     "thread": ("pencil", True),
     "clock": ("clock", False),
+    "timer": ("clock", False),  # секундомер загадки тикает весь отсчёт
 }
 
 

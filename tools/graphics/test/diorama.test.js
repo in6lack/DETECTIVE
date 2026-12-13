@@ -219,3 +219,18 @@ test('кадр комикса: края сглажены, по туше конт
   blur(even, 3, 3, 1, new Float32Array(9));
   assert.ok(even.every((v) => Math.abs(v - 0.3) < 1e-6), 'ровное поле размытие не меняет');
 });
+
+test('секундомер: отсчёт ровно в длину события — полное число в первом кадре, единица в последней секунде, вне — ничего', async () => {
+  const { countdown } = await import('../page/diorama/stopwatch.js');
+  const timer = { start: 15, end: 315 };
+  assert.equal(countdown(14, timer, 30), null);
+  assert.equal(countdown(315, timer, 30), null);
+  assert.deepEqual(countdown(15, timer, 30), { left: 1, digit: 10 });
+  assert.equal(countdown(44, timer, 30)?.digit, 10);
+  assert.equal(countdown(45, timer, 30)?.digit, 9);
+  assert.equal(countdown(285, timer, 30)?.digit, 1);
+  assert.deepEqual(countdown(314, timer, 30), { left: 1 / 300, digit: 1 });
+  const digits = new Set();
+  for (let f = 15; f < 315; f++) digits.add(countdown(f, timer, 30)?.digit);
+  assert.deepEqual([...digits], [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]);
+});

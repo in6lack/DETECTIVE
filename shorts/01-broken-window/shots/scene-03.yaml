@@ -1,4 +1,4 @@
-# Сцена 3, «The Question». Снимок целиком, камера стоит; таймер с вопросом — этап 2в docs/TZ/shorts.md.
+# Сцена 3, «The Question». Снимок целиком, камера стоит; после вопроса — секундомер таймера, ровно timer_s.
 
 - name: question
   at: start
@@ -7,5 +7,7 @@
     picture: kira-photo
     camera:
       from: {at: [3.5, 5.0, 10.2], look: [4.6, 0, 1.1], fov: 58}
-  must: [снимок целиком]
+  must: [снимок целиком, секундомер от 10 до 1]
   never: [красное]
+  cues:
+    - {at: {remark: "The whole photograph. A timer: ten seconds."}, timer: true}

@@ -215,7 +215,8 @@ class Graphics:
         short = self._studio.work.short
         board = load_storyboard(self._studio.root, self._studio.folder, wanted, short)
         shorts = self._studio.config.shorts if short else None
-        scenes = place(episode, board, self._config, shorts)
+        timer = self._studio.score.timer
+        scenes = place(episode, board, self._config, shorts, None if timer is None else timer.start)
         self._book = board.scene
         return scenes, Artist(
             self._studio.root,

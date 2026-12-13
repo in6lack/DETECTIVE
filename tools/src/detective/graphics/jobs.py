@@ -247,6 +247,8 @@ class Artist:
         }
         if show.caption is not None:
             view |= {"caption": show.caption, "smallest": self._config.text.min_px}
+        if any(event.cue.timer is not None for event in plan.events):
+            view["stopwatch"] = self._shorts.stopwatch.model_dump(mode="json")
         return view
 
     def _look(self, show: Scene, plan: Plan, time: SceneTime) -> dict[str, Any]:
@@ -302,8 +304,8 @@ class Artist:
         return version
 
     def _changes(self, plan: Plan, view: dict[str, Any]) -> Iterator[tuple[int, int]]:
-        """Кадры черновика. У загадки ещё ход камеры — кадром через draft_move_s, при 0 — каждым кадром, — и последний
-        кадр плана на его последние draft_last_s: по нему план сверяют (ФТ-10)."""
+        """Кадры черновика. У загадки ещё ход камеры — кадром через draft_move_s, при 0 — каждым кадром, — каждая
+        цифра секундомера и последний кадр плана на его последние draft_last_s: по нему план сверяют (ФТ-10)."""
         seen = dict(changes(plan))
         shorts, fps = self._shorts, self._config.frame.fps
         if shorts is None:
@@ -313,6 +315,9 @@ class Artist:
             step = max(1, round(shorts.draft_move_s * fps))
             for frame in [*range(step, plan.settle, step), plan.settle]:
                 seen.setdefault(frame, frame)
+        for event in plan.events:  # каждая цифра секундомера, а не законченный отсчёт, как у прочих событий
+            if event.cue.timer is not None:
+                seen |= {frame: frame for frame in range(event.start, event.end, fps)}
         if view["kind"] == "scene" and view["look"]["kind"] == "comic":
             for line in view["look"]["lines"]:  # подпись или пузырь появляются с первым словом
                 seen.setdefault(line["start"], line["start"])

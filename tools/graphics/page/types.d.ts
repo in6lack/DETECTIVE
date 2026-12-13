@@ -1,7 +1,7 @@
 // Задание: что и на каких кадрах рисовать. Его пишет tools/src/detective/graphics/jobs.py.
 
 export interface Event {
-  kind: 'write' | 'circle' | 'tick' | 'flash' | 'pin' | 'note' | 'thread' | 'snap' | 'turn' | 'clock' | 'walk';
+  kind: 'write' | 'circle' | 'tick' | 'flash' | 'pin' | 'note' | 'thread' | 'snap' | 'turn' | 'clock' | 'walk' | 'timer';
   value: number | string | [number, number] | boolean;
   start: number; // кадры от начала плана
   end: number;
@@ -54,6 +54,16 @@ export interface SceneView extends View {
   look: DioramaLook | ComicLook;
   caption?: string; // надпись рубрики поверх плана
   smallest?: number; // и кегль, мельче которого она не бывает
+  stopwatch?: Stopwatch; // у плана с таймером загадки
+}
+
+// Секундомер таймера загадки: середина циферблата в долях кадра, радиус и краски.
+export interface Stopwatch {
+  at: [number, number];
+  radius_px: number;
+  ink: string;
+  paper: string;
+  grey: string;
 }
 
 // Диорама: «миниатюра» — размытые верх и низ кадра, — тон канала, виньетка и зерно.

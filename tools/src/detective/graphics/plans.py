@@ -36,7 +36,7 @@ from detective.graphics.storyboard import (
 
 ALLOWED: dict[str, tuple[ActionKind, ...]] = {
     "picture": ("flash",),
-    "scene": (),
+    "scene": ("timer",),
     "inventory": ("write", "circle", "tick"),
     "sheet": ("pin", "write", "note", "thread", "snap", "turn", "circle", "clock"),
     "document": ("circle", "tick", "note"),
@@ -119,17 +119,26 @@ def longest_still(scene: ScenePlans) -> tuple[int, int]:
 
 
 def place(
-    episode: Episode, board: Storyboard, config: GraphicsConfig, shorts: ShortsConfig | None = None
+    episode: Episode,
+    board: Storyboard,
+    config: GraphicsConfig,
+    shorts: ShortsConfig | None = None,
+    timer: str | None = None,
 ) -> list[ScenePlans]:
     """Планы сцен раскадровки. Всё, что в ней не так, — одним отказом. shorts — настройки загадки: по ним
-    проверяется камера диорамы."""
+    проверяется камера диорамы; timer — первая ремарка её таймера: на ней ставят секундомер, ровно одним событием."""
     scenes = {scene.number: scene for scene in episode.scenes}
     problems: list[str] = []
     out: list[ScenePlans] = []
     for number, shots in sorted(board.boards.items()):
-        placing = _Placing(scenes[number], shots, episode.end_of(scenes[number]), board, config, shorts)
-        out.append(placing.plans())
+        placing = _Placing(scenes[number], shots, episode.end_of(scenes[number]), board, config, shorts, timer)
+        placed = placing.plans()
+        out.append(placed)
         problems += placing.problems
+        shown = sum(event.cue.timer is not None for plan in placed.plans for event in plan.events)
+        here = timer is not None and any(e.kind == "remark" and e.text == timer for e in scenes[number].events)
+        if here and shown != 1:
+            problems.append(f"сцена {number}: таймер загадки показывают ровно одним событием timer, а их {shown}")
     if problems:
         raise DetectiveError("раскадровка не сходится:\n  " + "\n  ".join(problems))
     return out
@@ -146,8 +155,10 @@ class _Placing:
         board: Storyboard,
         config: GraphicsConfig,
         shorts: ShortsConfig | None,
+        timer: str | None,
     ) -> None:
         self.problems: list[str] = []
+        self._timer = timer
         self._scene = scene
         self._shots = shots
         self._end_s = end_s
@@ -207,6 +218,9 @@ class _Placing:
             if cue.at.start:
                 self._problem(i, "событие привязывают к словам или ремарке, а не к началу сцены")
                 continue
+            if cue.timer is not None and not self._on_timer(cue.at):
+                self._problem(i, f"секундомер ставят ровно на начало первой ремарки таймера: {self._timer}")
+                continue
             span = self._find(i, cue.at)
             if span is None:
                 continue
@@ -228,6 +242,16 @@ class _Placing:
                     self._problem(i, f"событие {cue.at} – {cue.to} кончается за планом, на {stamp(until.end_s)}")
                     continue
                 span = Span(span.start_s, until.end_s)
+            if cue.timer is not None:
+                assert self._shorts is not None  # вид scene бывает только у загадки
+                end = start + round(
+                    self._shorts.timer_s * self._config.frame.fps
+                )  # сходится до кадра: см. ShortsConfig
+                if end > length:
+                    self._problem(i, f"таймер кончается за планом: на кадре {end}, а в плане {length}")
+                    continue
+                yield Event(cue, start, end)
+                continue
             end = min(max(self._frame(span.start_s - start_s + self._lasting(cue, span)), start + 1), length)
             if (who := self._walker(cue)) is not None:
                 if start < walking.get(who, 0):
@@ -272,6 +296,9 @@ class _Placing:
             self._problem(i, f"{bump.what} — кадр {bump.frame}, {bump.frame / fps:.2f} с от начала плана")
             return False
         return True
+
+    def _on_timer(self, at: Place) -> bool:
+        return self._timer is not None and at.remark == self._timer and at.edge == "start" and at.plus_s == 0
 
     def _walker(self, cue: Cue) -> str | None:
         """Чья точка идёт по событию; путь, которого нет, уже назван в проверке ссылок."""
