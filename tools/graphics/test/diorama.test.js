@@ -126,20 +126,85 @@ test('освобождение сцены отдаёт всё: геометри�
   assert.deepEqual([...taken].filter((thing) => !freed.has(thing)), []);
 });
 
-test('растр комикса: доля туши в клетке — тон, тушь и бумага по порогам, края без лесенки', async () => {
-  const { inked, screen, tone } = await import('../page/diorama/comic.js');
-  const look = { black: 0.1, white: 0.8 };
-  assert.deepEqual([tone(0.05, look), tone(0.9, look), tone(0.45, look)], [1, 0, 0.5]);
-  const cell = 9;
-  const size = cell * 20;
-  const grid = screen(size, size, cell, 45);
-  for (const wanted of [0.1, 0.3, 0.5, 0.7, 0.9]) {
-    let sum = 0;
-    for (let i = 0; i < grid.node.length; i++) sum += inked(wanted, grid.node[i], grid.gap[i], cell);
-    assert.ok(Math.abs(sum / grid.node.length - wanted) < 0.05, `тон ${wanted}: туши ${(sum / grid.node.length).toFixed(3)}`);
-  }
-  assert.equal(inked(0, 0, cell, cell), 0, 'бумага — без точек');
-  assert.equal(inked(1, cell, 0, cell), 1, 'тушь — сплошь');
-  const edge = [...grid.node].map((node, i) => inked(0.3, node, grid.gap[i], cell)).filter((k) => k > 0 && k < 1);
-  assert.ok(edge.length > 0, 'край точки сглажен');
+/**
+ * Поле точек: предмет и нормаль каждой точки по её месту.
+ * @param {number} size
+ * @param {(x: number, y: number) => [number, [number, number, number]]} at
+ */
+function field(size, at) {
+  const ids = new Uint32Array(size * size);
+  const normals = new Uint8ClampedArray(size * size * 4);
+  for (let y = 0; y < size; y++)
+    for (let x = 0; x < size; x++) {
+      const [id, normal] = at(x, y);
+      ids[y * size + x] = id;
+      normals.set([...normal.map((n) => Math.round((n + 1) * 127.5)), 255], 4 * (y * size + x));
+    }
+  return { ids, normals };
+}
+
+/** Столбцы, где в строке y есть тушь. @param {Float32Array} ink @param {number} size @param {number} y */
+const inkedColumns = (ink, size, y) => [...ink.slice(y * size, (y + 1) * size)].flatMap((k, x) => (k > 0 ? [x] : []));
+
+test('контур комикса: линия толщиной line_px там, где кончается предмет или ломается грань, и больше нигде', async () => {
+  const { FLAKE, contour } = await import('../page/diorama/comic.js');
+  const size = 24;
+  const look = { line_px: 3, crease: 45 };
+  const flat = /** @type {[number, number, number]} */ ([0, 0, 1]);
+  const line = new Float32Array(size * size);
+
+  contour(field(size, (x) => [x < 12 ? 1 : 2, flat]).ids, field(size, () => [1, flat]).normals, size, size, look, line);
+  assert.deepEqual(inkedColumns(line, size, 5), [10, 11, 12], 'другой предмет — линия');
+
+  const turn = /** @param {number} degrees */ (degrees) => {
+    const r = (degrees * Math.PI) / 180;
+    return field(size, (x) => [1, x < 12 ? flat : [Math.sin(r), 0, Math.cos(r)]]);
+  };
+  const sharp = turn(90);
+  contour(sharp.ids, sharp.normals, size, size, look, line);
+  assert.deepEqual(inkedColumns(line, size, 5), [10, 11, 12], 'грань повёрнута круче crease — линия');
+  const soft = turn(30);
+  contour(soft.ids, soft.normals, size, size, look, line);
+  assert.equal(line.reduce((a, b) => a + b, 0), 0, 'пологая грань — без линии');
+
+  const snow = field(size, (x, y) => [y === 5 && x === 6 ? FLAKE : 1, flat]);
+  contour(snow.ids, snow.normals, size, size, look, line);
+  assert.equal(line.reduce((a, b) => a + b, 0), 0, 'хлопок снега контура не даёт');
+});
+
+test('пятна комикса: тушь темнее black, бумага светлее white, ровная заливка grey между ними', async () => {
+  const { spots } = await import('../page/diorama/comic.js');
+  const look = { black: 0.1, white: 0.45, grey: 0.45 };
+  const ink = new Float32Array(4);
+  spots(new Float32Array([0.05, 0.2, 0.4, 0.6]), look, ink);
+  assert.deepEqual([...ink], [1, 0.45, 0.45, 0].map(Math.fround));
+});
+
+test('кадр комикса: края сглажены, хлопок снега — бумага поверх туши', async () => {
+  const { FLAKE, blur, makeInker } = await import('../page/diorama/comic.js');
+  const size = 24;
+  const look = /** @type {import('../page/types.js').ComicLook} */ (
+    /** @type {unknown} */ ({ line_px: 3, crease: 45, soften_px: 2, black: 0.1, white: 0.45, grey: 0.45 })
+  );
+  const inker = makeInker(look, size, size);
+  /** @param {(i: number) => number} byte */
+  const rgba = (byte) => Uint8ClampedArray.from({ length: size * size * 4 }, (_, i) => byte(i));
+  const faces = rgba((i) => (i % 4 === 2 || i % 4 === 3 ? 255 : 128)); // нормаль на камеру
+  const dark = rgba((i) => (i % 4 === 3 ? 255 : 10));
+  const ids = new Uint32Array(size * size).fill(7);
+
+  assert.ok(inker(dark, ids, faces).every((k) => k === 1), 'тёмное ровное поле — сплошная тушь');
+  ids[5 * size + 6] = FLAKE;
+  assert.equal(inker(dark, ids, faces)[5 * size + 6], 0, 'хлопок — бумага');
+
+  ids.fill(7);
+  for (let i = 0; i < ids.length; i++) if (i % size >= 12) ids[i] = 8;
+  const light = rgba((i) => (i % 4 === 3 ? 255 : 250));
+  const ink = inker(light, ids, faces);
+  assert.ok(ink.some((k) => k > 0 && k < 1), 'край линии сглажен');
+  assert.equal(ink[5 * size + 2], 0, 'вдали от линии светлое — бумага');
+
+  const even = new Float32Array(9).fill(0.3);
+  blur(even, 3, 3, 1, new Float32Array(9));
+  assert.ok(even.every((v) => Math.abs(v - 0.3) < 1e-6), 'ровное поле размытие не меняет');
 });

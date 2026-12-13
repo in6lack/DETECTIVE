@@ -213,11 +213,11 @@ def test_draft_shows_the_move_of_the_camera_and_the_last_frame_of_the_plan(puzzl
         (lambda p: p.change_settings("diorama", grain=0.05), True),
         (lambda p: p.change_settings("camera", clear_m=0.4), True),
         (lambda p: p.choose("comic"), True),
-        (lambda p: p.change_settings("comic", cell_px=12), False),  # у диорамы растра нет
+        (lambda p: p.change_settings("comic", grey=0.6), False),  # у диорамы заливки комикса нет
     ],
     ids=[
         *("scene", "silhouette", "other-silhouette", "kind", "other-kind"),
-        *("view", "three", "look", "near", "comic", "cell"),
+        *("view", "three", "look", "near", "comic", "grey"),
     ],
 )
 def test_marks_drop_when_what_draws_the_plan_changes(puzzle: Puzzle, change: Any, dropped: bool) -> None:

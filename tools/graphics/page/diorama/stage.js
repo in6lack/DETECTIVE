@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { H, W, makeCanvas } from '../kit.js';
 import { chance } from './common.js';
 
-/** @import { Pose, SceneView, Stage, Thing } from '../types.js' */
+/** @import { Passes, Pose, SceneView, Stage, Thing } from '../types.js' */
 /** @import { Kit } from './common.js' */
 
 // Свет суток: небо и туман, рассеянный свет, луна или солнце, выдержка. Числа — по пробе var/shorts-look.
@@ -27,6 +27,7 @@ const TIMES = {
 };
 const SUN_SHADOW = { map: 4096, radius: 6, bias: -0.0005, far: 80 };
 const FAR = 200; // дальняя плоскость камеры, м
+const FLAT = [32, 223]; // плоские цвета проходов комикса — каналы в этих пределах, sRGB
 const SNOWFALL = { flakes: 4000, size: 0.045, fall: 0.9, height: 12, tone: 0xf2f2ee }; // fall — м/с
 
 /** @type {THREE.WebGLRenderer | undefined} */
@@ -35,6 +36,8 @@ let renderer;
 let world;
 /** @type {((seconds: number) => void) | undefined} */
 let weather;
+/** @type {ReturnType<typeof flatten> | undefined} */
+let flat; // наряды комикса: заводятся с первым его кадром
 
 /**
  * Построить сцену плана; прежняя освобождается.
@@ -73,6 +76,33 @@ export async function show(stage, view) {
       return renderer.domElement;
     },
     /**
+     * Проходы кадра для комикса — свет, предметы плоскими цветами, нормали — в буферы passes, строками снизу вверх,
+     * как их отдаёт видеокарта.
+     * @param {Pose} pose
+     * @param {number} seconds
+     * @param {Passes} passes
+     */
+    passes(pose, seconds, passes) {
+      if (!renderer || !world) throw new Error('сцена уже освобождена');
+      weather?.(seconds);
+      const camera = lens(pose, view.near);
+      renderer.render(world, camera);
+      read(passes.lit);
+      const [background, fog] = [world.background, world.fog];
+      world.background = new THREE.Color(0);
+      world.fog = null;
+      flat ??= flatten(world);
+      flat.wear('ids');
+      renderer.render(world, camera);
+      read(new Uint8Array(passes.ids.buffer));
+      flat.wear('normals');
+      renderer.render(world, camera);
+      read(passes.normals);
+      flat.wear('own');
+      world.background = background;
+      world.fog = fog;
+    },
+    /**
      * Где точка сцены в кадре камерой pose, в точках кадра.
      * @param {Pose} pose
      * @param {[number, number, number]} point
@@ -98,8 +128,63 @@ function lens(pose, near) {
   return camera;
 }
 
+/**
+ * Наряды сцены для проходов комикса: своё; у каждой сетки свой плоский цвет, хлопья — белые (FLAKE); нормали, хлопья
+ * спрятаны. Плоские цвета не бывают ни чёрными, как фон, ни белыми, как хлопья.
+ * @param {THREE.Scene} scene
+ */
+function flatten(scene) {
+  /** @type {[THREE.Mesh, THREE.Material | THREE.Material[], THREE.Material][]} */
+  const meshes = [];
+  /** @type {[THREE.Points, THREE.Material | THREE.Material[], THREE.Material][]} */
+  const flakes = [];
+  const normals = new THREE.MeshNormalMaterial({ side: THREE.DoubleSide });
+  /** @type {THREE.Material[]} */
+  const made = [normals];
+  scene.traverse((object) => {
+    if (object instanceof THREE.Mesh) {
+      const n = Math.imul(meshes.length + 1, 2654435761) >>> 0;
+      const channel = (/** @type {number} */ shift) => (FLAT[0] + (((n >>> shift) & 255) * (FLAT[1] - FLAT[0])) / 255) / 255;
+      const color = new THREE.Color().setRGB(channel(16), channel(8), channel(0), THREE.SRGBColorSpace);
+      const flat = new THREE.MeshBasicMaterial({ color, toneMapped: false, side: THREE.DoubleSide });
+      made.push(flat);
+      meshes.push([object, object.material, flat]);
+    }
+    if (object instanceof THREE.Points && object.material instanceof THREE.PointsMaterial) {
+      const flat = new THREE.PointsMaterial({ color: 0xffffff, size: object.material.size, toneMapped: false });
+      made.push(flat);
+      flakes.push([object, object.material, flat]);
+    }
+  });
+  return {
+    /** @param {'own' | 'ids' | 'normals'} kind */
+    wear(kind) {
+      for (const [mesh, own, flat] of meshes) mesh.material = kind === 'own' ? own : kind === 'ids' ? flat : normals;
+      for (const [points, own, flat] of flakes) {
+        points.material = kind === 'ids' ? flat : own;
+        points.visible = kind !== 'normals';
+      }
+    },
+    dispose() {
+      for (const material of made) material.dispose();
+    },
+  };
+}
+
+/**
+ * Прочитать кадр видеокарты в буфер RGBA.
+ * @param {Uint8Array | Uint8ClampedArray} into
+ */
+function read(into) {
+  if (!renderer) throw new Error('видеокарта не открыта');
+  const gl = renderer.getContext();
+  gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, into);
+}
+
 /** Освободить сцену: всё, что она заняла на видеокарте. */
 export function release() {
+  flat?.dispose();
+  flat = undefined;
   if (!world) return;
   for (const thing of owned(world)) thing.dispose();
   world = undefined;

@@ -5,6 +5,7 @@ import { makeComic } from '../diorama/comic.js';
 import { makeLook } from '../diorama/look.js';
 import { cameraAt } from '../diorama/move.js';
 import { show } from '../diorama/stage.js';
+import { H, W } from '../kit.js';
 
 /** @import { Draw, SceneView, Stage } from '../types.js' */
 
@@ -24,9 +25,11 @@ export async function open(view, fps) {
   let paint;
   if (look.kind === 'comic') {
     const comic = makeComic(look, scene.objects);
+    const passes = { lit: new Uint8ClampedArray(W * H * 4), ids: new Uint32Array(W * H), normals: new Uint8ClampedArray(W * H * 4) };
     paint = (g, frame) => {
       const pose = cameraAt(view.camera, frame);
-      comic(g, stage.render(pose, frame / fps), frame, (point) => stage.project(pose, point));
+      stage.passes(pose, frame / fps, passes);
+      comic(g, passes, frame, (point) => stage.project(pose, point));
     };
   } else {
     const diorama = makeLook(look);

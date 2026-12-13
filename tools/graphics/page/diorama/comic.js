@@ -1,62 +1,118 @@
-// Вид комикса на холсте страницы (docs/TZ/shorts.md, «Вид комикса»): кадр сцены — в панель на весь кадр с полями
-// бумаги и рамкой, тон — в тушь и растр. Темнее порога black — сплошная тушь, светлее white — чистая бумага, между ними
-// — точки под углом: до половины тона растут чёрные точки в узлах сетки, дальше — сжимаются белые просветы между ними.
+// Вид комикса на холсте страницы (docs/TZ/shorts.md, «Вид загадки: диорама или комикс»): кадр сцены — в панель на весь
+// кадр с полями бумаги и рамкой, нарисованный тушью: контур там, где кончается предмет или ломается грань, и плоские
+// пятна тона — темнее black сплошная тушь, светлее white чистая бумага, между ними ровная серая заливка grey.
 // Слова под планом — на панели: закадровый голос — в подписях внизу, реплика фигурки — в пузыре с хвостом к её голове.
 import { H, TYPED, W, clamp, fit, makeCanvas, measurer } from '../kit.js';
 import { wrap } from '../views/card.js';
 
-/** @import { ComicLook, Spoken, Thing } from '../types.js' */
+/** @import { ComicLook, Passes, Spoken, Thing } from '../types.js' */
 
 // Подпись: поля, промежуток между подписями и интерлиньяж — доли кегля; рамка и отступ от края панели — точки
 const BOX = { pad: 0.5, gap: 0.45, lead: 1.2, stroke: 4, inset: 26 };
 // Пузырь: поля — доля ширины, высота овала — к высоте строк и не ниже low ширины; подъём над головой — доля высоты кадра
 const BALLOON = { pad: 0.16, aspect: 1.25, low: 0.2, stroke: 5, lift: 0.07, tail: 0.18, gap: 14 };
 const LUMA = [0.2126, 0.7152, 0.0722];
+const HALF = 127.5; // ноль нормали в байте
+const EDGE_SOFT = 1; // край линии и пятна сглажен квадратом такого радиуса, точек: без лесенки
+export const FLAKE = 0xffffffff; // хлопок снега в проходе предметов — сплошной белый (stage.js): он бумага поверх туши
 
 /**
- * Где на панели узел растра и просвет: расстояния от каждой точки панели до ближайшего узла и до ближайшего угла клетки.
+ * Размыть поле квадратом радиуса r: по строкам, затем по столбцам; за краем — крайняя точка.
+ * @param {Float32Array} field
  * @param {number} width
  * @param {number} height
- * @param {number} cell
- * @param {number} angle градусы
+ * @param {number} r
+ * @param {Float32Array} spare буфер того же размера
  */
-export function screen(width, height, cell, angle) {
-  const [cos, sin] = [Math.cos((angle * Math.PI) / 180), Math.sin((angle * Math.PI) / 180)];
-  const node = new Float32Array(width * height);
-  const gap = new Float32Array(width * height);
-  for (let y = 0; y < height; y++)
+export function blur(field, width, height, r, spare) {
+  if (r <= 0) return;
+  const n = 2 * r + 1;
+  for (let y = 0; y < height; y++) {
+    const row = y * width;
+    let sum = 0;
+    for (let x = -r; x <= r; x++) sum += field[row + clamp(x, 0, width - 1)];
     for (let x = 0; x < width; x++) {
-      const u = (x * cos + y * sin) / cell;
-      const v = (y * cos - x * sin) / cell;
-      const i = y * width + x;
-      node[i] = Math.hypot(u - Math.round(u), v - Math.round(v)) * cell;
-      gap[i] = Math.hypot(u - Math.floor(u) - 0.5, v - Math.floor(v) - 0.5) * cell;
+      spare[row + x] = sum / n;
+      sum += field[row + Math.min(width - 1, x + r + 1)] - field[row + Math.max(0, x - r)];
     }
-  return { node, gap };
+  }
+  for (let x = 0; x < width; x++) {
+    let sum = 0;
+    for (let y = -r; y <= r; y++) sum += spare[clamp(y, 0, height - 1) * width + x];
+    for (let y = 0; y < height; y++) {
+      field[y * width + x] = sum / n;
+      sum += spare[Math.min(height - 1, y + r + 1) * width + x] - spare[Math.max(0, y - r) * width + x];
+    }
+  }
 }
 
 /**
- * Сколько туши в точке: 0 — бумага, 1 — тушь. tone — доля тона от white к black, node и gap — расстояния до узла и
- * просвета; край точки сглажен на одну точку кадра.
- * @param {number} tone
- * @param {number} node
- * @param {number} gap
- * @param {number} cell
+ * Контур: тушь в точке, если по обе стороны от неё — за line_px/2 точек влево и вправо или вверх и вниз — другой
+ * предмет или грань, повёрнутая больше чем на crease градусов. Линия ложится по середине перемены толщиной line_px;
+ * хлопья снега контура не дают. 1 — тушь.
+ * @param {Uint32Array} ids предмет каждой точки — плоским цветом
+ * @param {Uint8ClampedArray} faces нормаль каждой точки, RGBA: (n + 1) / 2 единичной нормали
+ * @param {number} width
+ * @param {number} height
+ * @param {Pick<ComicLook, 'line_px' | 'crease'>} look
+ * @param {Float32Array} into
  */
-export function inked(tone, node, gap, cell) {
-  if (tone <= 0) return 0;
-  if (tone >= 1) return 1;
-  if (tone <= 0.5) return clamp(cell * Math.sqrt(tone / Math.PI) - node + 0.5);
-  return 1 - clamp(cell * Math.sqrt((1 - tone) / Math.PI) - gap + 0.5);
+export function contour(ids, faces, width, height, look, into) {
+  into.fill(0);
+  const [back, ahead] = [Math.floor(look.line_px / 2), Math.ceil(look.line_px / 2)];
+  const cos = Math.cos((look.crease * Math.PI) / 180) * HALF * HALF; // нормали в байтах — длины HALF
+  const same = new Uint32Array(faces.buffer, faces.byteOffset, width * height); // нормаль точки одним числом
+  /** @param {number} a @param {number} b */
+  const broken = (a, b) => {
+    if (ids[a] !== ids[b] && ids[a] !== FLAKE && ids[b] !== FLAKE) return true;
+    if (same[a] === same[b]) return false;
+    const [p, q] = [4 * a, 4 * b];
+    return (faces[p] - HALF) * (faces[q] - HALF) + (faces[p + 1] - HALF) * (faces[q + 1] - HALF) + (faces[p + 2] - HALF) * (faces[q + 2] - HALF) < cos;
+  };
+  for (let y = back; y < height - ahead; y++)
+    for (let x = back; x < width - ahead; x++) {
+      const i = y * width + x;
+      if (broken(i - back, i + ahead) || broken(i - back * width, i + ahead * width)) into[i] = 1;
+    }
 }
 
 /**
- * Доля тона по яркости: темнее black — 1, светлее white — 0.
- * @param {number} light
- * @param {Pick<ComicLook, 'black' | 'white'>} look
+ * Пятна тона по яркости light (0–1, уже смягчённой): доля туши — 1 темнее black, 0 светлее white, grey между ними.
+ * @param {Float32Array} light
+ * @param {Pick<ComicLook, 'black' | 'white' | 'grey'>} look
+ * @param {Float32Array} into
  */
-export function tone(light, look) {
-  return clamp((look.white - light) / (look.white - look.black));
+export function spots(light, look, into) {
+  for (let i = 0; i < light.length; i++) {
+    const l = light[i];
+    into[i] = l < look.black ? 1 : l > look.white ? 0 : look.grey;
+  }
+}
+
+/**
+ * Кадр сцены в тушь: доля туши каждой точки во весь кадр.
+ * @param {ComicLook} look
+ * @param {number} width
+ * @param {number} height
+ */
+export function makeInker(look, width, height) {
+  const size = width * height;
+  const [light, ink, line, spare] = [0, 0, 0, 0].map(() => new Float32Array(size));
+  /**
+   * @param {Uint8ClampedArray} lit кадр со светом, RGBA
+   * @param {Uint32Array} ids
+   * @param {Uint8ClampedArray} faces нормали, RGBA
+   */
+  return (lit, ids, faces) => {
+    for (let i = 0, p = 0; i < size; i++, p += 4) light[i] = (LUMA[0] * lit[p] + LUMA[1] * lit[p + 1] + LUMA[2] * lit[p + 2]) / 255;
+    blur(light, width, height, look.soften_px, spare); // границы пятен — плавной кривой, а не по дрожи света
+    spots(light, look, ink);
+    contour(ids, faces, width, height, look, line);
+    for (let i = 0; i < size; i++) ink[i] = Math.max(ink[i], line[i]);
+    blur(ink, width, height, EDGE_SOFT, spare);
+    for (let i = 0; i < size; i++) if (ids[i] === FLAKE) ink[i] = 0;
+    return ink;
+  };
 }
 
 /**
@@ -68,9 +124,6 @@ export function makeComic(look, things) {
   const m = look.margin_px;
   const [pw, ph] = [W - 2 * m, H - 2 * m];
   const crop = cropTo(pw / ph); // какая часть кадра сцены идёт в панель
-  const panel = makeCanvas(pw, ph);
-  const pg = /** @type {CanvasRenderingContext2D} */ (panel.getContext('2d', { willReadFrequently: true }));
-  const grid = screen(pw, ph, look.cell_px, look.angle);
   const [ink, paper] = [rgb(look.ink), rgb(look.paper)];
   const measure = measurer(TYPED);
   const captions = stackCaptions(look, measure, pw);
@@ -78,29 +131,29 @@ export function makeComic(look, things) {
   /** @param {[number, number]} point кадра сцены */
   const toPanel = ([x, y]) => /** @type {[number, number]} */ ([m + ((x - crop.x) * pw) / crop.w, m + ((y - crop.y) * ph) / crop.h]);
 
+  const full = makeCanvas(W, H);
+  const fg = /** @type {CanvasRenderingContext2D} */ (full.getContext('2d'));
+  const inker = makeInker(look, W, H);
+  const out = fg.createImageData(W, H);
+  const pixels = new Uint32Array(out.data.buffer);
+  const tones = palette(ink, paper);
   /**
    * @param {CanvasRenderingContext2D} g
-   * @param {CanvasImageSource} source кадр сцены во весь кадр
+   * @param {Passes} passes проходы кадра сцены во весь кадр
    * @param {number} frame от начала плана
    * @param {(point: [number, number, number]) => [number, number]} project точка сцены — в точку кадра сцены
    */
-  return (g, source, frame, project) => {
-    pg.drawImage(source, crop.x, crop.y, crop.w, crop.h, 0, 0, pw, ph);
-    const image = pg.getImageData(0, 0, pw, ph);
-    const data = image.data;
-    for (let i = 0, p = 0; i < grid.node.length; i++, p += 4) {
-      const light = (LUMA[0] * data[p] + LUMA[1] * data[p + 1] + LUMA[2] * data[p + 2]) / 255;
-      const k = inked(tone(light, look), grid.node[i], grid.gap[i], look.cell_px);
-      data[p] = paper[0] + (ink[0] - paper[0]) * k;
-      data[p + 1] = paper[1] + (ink[1] - paper[1]) * k;
-      data[p + 2] = paper[2] + (ink[2] - paper[2]) * k;
-      data[p + 3] = 255;
+  return (g, passes, frame, project) => {
+    const share = inker(passes.lit, passes.ids, passes.normals);
+    for (let y = 0; y < H; y++) {
+      const [to, from] = [y * W, (H - 1 - y) * W]; // проходы — снизу вверх
+      for (let x = 0; x < W; x++) pixels[to + x] = tones[(share[from + x] * 255 + 0.5) | 0];
     }
-    pg.putImageData(image, 0, 0);
+    fg.putImageData(out, 0, 0);
     g.save();
     g.fillStyle = look.paper;
     g.fillRect(0, 0, W, H);
-    g.drawImage(panel, m, m);
+    g.drawImage(full, crop.x, crop.y, crop.w, crop.h, m, m, pw, ph);
     g.lineWidth = look.border_px;
     g.strokeStyle = look.ink;
     g.strokeRect(m + look.border_px / 2, m + look.border_px / 2, pw - look.border_px, ph - look.border_px);
@@ -125,6 +178,22 @@ function cropTo(aspect) {
   const w = Math.min(W, H * aspect);
   const h = w / aspect;
   return { x: (W - w) / 2, y: (H - h) / 2, w, h };
+}
+
+/**
+ * Цвет точки по доле туши k/255 — RGBA одним числом, как в ImageData.
+ * @param {number[]} ink
+ * @param {number[]} paper
+ */
+function palette(ink, paper) {
+  const tones = new Uint32Array(256);
+  const bytes = new Uint8ClampedArray(tones.buffer);
+  for (let k = 0; k < 256; k++)
+    for (let c = 0; c < 3; c++) {
+      bytes[4 * k + c] = paper[c] + ((ink[c] - paper[c]) * k) / 255;
+      bytes[4 * k + 3] = 255;
+    }
+  return tones;
 }
 
 /** @param {string} hex */

@@ -289,14 +289,16 @@ class DioramaConfig(Strict):
 
 
 class ComicConfig(Strict):
-    """Вид комикса: панель на весь кадр, тушь и растр, подписи и пузыри со словами плана."""
+    """Вид комикса: панель на весь кадр, контур тушью и плоские пятна тона, подписи и пузыри со словами плана."""
 
     margin_px: int = Field(ge=0)  # поля бумаги вокруг панели
     border_px: int = Field(gt=0)  # рамка панели тушью
-    cell_px: float = Field(gt=1)  # шаг растра
-    angle: float  # наклон растра, градусы
+    line_px: int = Field(gt=0)  # толщина контура
+    crease: float = Field(gt=0, lt=180)  # грань, повёрнутая круче, обводится контуром, градусы
+    soften_px: int = Field(ge=0)  # свет смягчается до порогов: края пятен — кривой, а не по дрожи света
     black: float = Field(ge=0, le=1)  # темнее этого — сплошная тушь
     white: float = Field(ge=0, le=1)  # светлее этого — чистая бумага
+    grey: float = Field(gt=0, lt=1)  # между ними — ровная заливка, доля туши
     ink: str
     paper: str
     text_px: float = Field(gt=0)  # кегль подписей и пузырей

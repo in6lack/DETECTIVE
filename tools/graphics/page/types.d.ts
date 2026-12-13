@@ -76,14 +76,23 @@ export interface Spoken {
 }
 
 // Комикс: панель на весь кадр, тушь и растр, подписи и пузыри (tools/config.yaml, shorts.comic).
+// Проходы кадра сцены для комикса, во весь кадр: свет (RGBA), предмет каждой точки плоским цветом, нормали (RGBA).
+export interface Passes {
+  lit: Uint8ClampedArray;
+  ids: Uint32Array;
+  normals: Uint8ClampedArray;
+}
+
 export interface ComicLook {
   kind: 'comic';
   margin_px: number;
   border_px: number;
-  cell_px: number;
-  angle: number;
-  black: number;
-  white: number;
+  line_px: number; // толщина контура, точек кадра
+  crease: number; // грань ломается контуром, если повёрнута больше, градусы
+  soften_px: number; // свет смягчается квадратом такого радиуса до порогов: края пятен — кривой
+  black: number; // темнее — сплошная тушь (яркость 0–1)
+  white: number; // светлее — чистая бумага
+  grey: number; // между ними — ровная заливка: доля туши
   ink: string;
   paper: string;
   text_px: number;
