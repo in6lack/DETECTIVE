@@ -884,7 +884,7 @@ constable-handcuffs:
     custodian helmet, fumbling, embarrassed, with a pair of handcuffs; on the right {hale}, calm, holds out his wrists
     to him, his right hand still wound in a plain white handkerchief. Nobody else.
   take: 6  # ChatGPT по дублю 1 и hale-handkerchief/4: без огрехов генератора (владелец, 13.12.2026)
-  faces: [{at: [0.27, 0.33], size: [0.035, 0.07]}, {at: [0.645, 0.27], size: [0.035, 0.09]}]
+  faces: [{at: [0.297, 0.37], size: [0.035, 0.065]}, {at: [0.668, 0.235], size: [0.042, 0.075]}]
 widow-sea:
   about: "Вдова Джимми у моря: маленькая женщина в чёрном на гальке."
   draw: >-
