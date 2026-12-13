@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
+import re
 import shutil
 from collections.abc import Callable
 from pathlib import Path
@@ -16,7 +18,7 @@ from detective.graphics.draft import assemble, reel
 from detective.graphics.episode import read_episode, stamp
 from detective.graphics.gallery import Gallery
 from detective.graphics.generator import Generator
-from detective.graphics.jobs import CLIP, Artist, Drawing
+from detective.graphics.jobs import CLIP, KEY_CHARS, Artist, Drawing
 from detective.graphics.plans import Plan, ScenePlans, heard, longest_still, place
 from detective.graphics.renderer import Renderer
 from detective.graphics.storyboard import Document, Inventory, Picture, Sheet, Storyboard, load_storyboard
@@ -51,6 +53,7 @@ class Graphics:
         self._acceptance = Acceptance(studio.folder)
         self._library = load_library(studio.root / studio.config.sound.library)
         self._mixer = Mixer(studio.root, studio.config, self._library)
+        self._built: dict[str, Path] = {}  # картинки загадки, собранные этой командой, по имени
 
     # ------------------------------------------------------------------------------------------------- команды
 
@@ -171,21 +174,27 @@ class Graphics:
         wanted = known if number is None else [number]
         board = load_storyboard(self._studio.root, self._studio.folder, wanted, self._studio.work.short)
         scenes = place(episode, board, self._config)
-        return scenes, Artist(self._studio.root, self._studio.out, board, self._config, self._svgs(board))
+        return scenes, Artist(self._studio.root, self._studio.out, board, self._config, self._build)
 
-    def _svgs(self, board: Storyboard) -> dict[str, Path]:
-        """Картинки загадки, собранные из SVG в out/: деталь подставлена, красное проверено (ФТ-3, ФТ-5)."""
-        shorts, built = self._studio.config.shorts, {}
-        for name, entry in board.pictures.items():
-            if entry.svg is None:
-                continue
-            file = self._studio.out / PICTURES / f"{name}.svg"
-            data = build(self._studio.folder / PICTURES / entry.svg, self._studio.root / shorts.parts, shorts.red)
-            if not file.is_file() or file.read_bytes() != data:
-                file.parent.mkdir(parents=True, exist_ok=True)
-                write(file, data)
-            built[name] = file
-        return built
+    def _build(self, name: str, source: str) -> Path:
+        """Картинка загадки, собранная из SVG в out/: деталь подставлена, красное проверено (ФТ-3, ФТ-5). В имени —
+        отпечаток содержимого: shots идёт без замка и пишет свою версию рядом, а не поверх той, что рисует draft."""
+        shorts = self._studio.config.shorts
+        data = build(self._studio.folder / PICTURES / source, self._studio.root / shorts.parts, shorts.red)
+        file = self._studio.out / PICTURES / f"{name}-{hashlib.sha256(data).hexdigest()[:KEY_CHARS]}.svg"
+        if not file.is_file():
+            file.parent.mkdir(parents=True, exist_ok=True)
+            write(file, data)
+        self._built[name] = file
+        return file
+
+    def _tidy_built(self) -> None:
+        """Убрать прежние версии собранных картинок: их отпечатки уже не нужны ни одному плану."""
+        for name, file in self._built.items():
+            version = re.compile(rf"{re.escape(name)}-[0-9a-f]{{{KEY_CHARS}}}\.svg")
+            for old in file.parent.glob(f"{name}-*.svg"):
+                if old != file and version.fullmatch(old.name):
+                    old.unlink()
 
     def _check_ready(self, scenes: list[ScenePlans], drawings: list[list[Drawing]], sounds: list[Layer]) -> None:
         """В чистовик идут только нарисованные и сверенные планы (ФТ-11) и только со всеми звуками."""
@@ -219,6 +228,7 @@ class Graphics:
                 self._make_renderer(self._config).draw(jobs)
         for scene, made in zip(scenes, drawings, strict=True):
             _keep(artist.folder(scene.time.number), _wanted(made, film), f"{CLIP}*.mp4" if film else STILL)
+        self._tidy_built()
 
     def _layers(self, scenes: list[ScenePlans]) -> list[Layer]:
         """Звуки сцен на своих местах; отказ, если sound.yaml не сходится со сценарием."""

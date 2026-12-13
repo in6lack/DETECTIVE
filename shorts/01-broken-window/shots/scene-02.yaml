@@ -20,6 +20,6 @@
 
 - name: photo
   at: {remark: "Kira's photograph at dawn, taken from the road. The constable's footprints run along the kerb and turn to the door. Between them and the window, a wide strip of snow, smooth to the wall. Glass lies on top of it. No awning."}
-  show: {view: picture, picture: kira-photo, zoom: [1.0, 1.04], focus: [0.55, 0.4]}
+  show: {view: picture, picture: kira-photo, zoom: [1.0, 1.04], focus: [0.45, 0.45]}
   must: [следы вдоль бордюра и к двери, гладкий снег под витриной, осколки на снегу, навеса нет]
   never: [красное, люди]

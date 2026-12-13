@@ -272,6 +272,12 @@ class ShortsConfig(Strict):
     parts: str  # общие детали картинок, от корня проекта
     red: RedConfig
 
+    @model_validator(mode="after")
+    def _vertical(self) -> ShortsConfig:
+        if self.frame.height <= self.frame.width:
+            raise ValueError(f"кадр загадки — вертикальный (ФТ-2), а не {self.frame.width}×{self.frame.height}")
+        return self
+
 
 class Config(Strict):
     voicing: VoicingConfig

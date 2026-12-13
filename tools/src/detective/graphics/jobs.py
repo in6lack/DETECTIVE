@@ -7,7 +7,7 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -78,14 +78,19 @@ class Artist:
     """Переводит планы в задания."""
 
     def __init__(
-        self, root: Path, out: Path, board: Storyboard, config: GraphicsConfig, drawn: dict[str, Path] | None = None
+        self,
+        root: Path,
+        out: Path,
+        board: Storyboard,
+        config: GraphicsConfig,
+        drawn: Callable[[str, str], Path] | None = None,
     ) -> None:
-        """drawn — картинки загадки, собранные из SVG, по имени."""
+        """drawn — сборщик картинки загадки из SVG: имя и исходник → собранный файл; зовётся только для нужных."""
         self._root = root
         self._out = out
         self._board = board
         self._config = config
-        self._drawn = drawn or {}
+        self._drawn = drawn
         self._digests: dict[Path, str] = {}
         # Папку кадров определяет то, что на экране; ролик в ней — ещё и то, как он сжат.
         self._encoding = fingerprint([encoding(config), config.film.quality])[:KEY_CHARS]
@@ -346,9 +351,9 @@ class Artist:
 
     def _picture(self, name: str, pictures: list[Path], missing: list[str]) -> str | None:
         """Выбранный дубль иллюстрации или картинка загадки, собранная из SVG."""
-        if name in self._drawn:
-            pictures.append(self._drawn[name])
-            return self._path(self._drawn[name])
+        if (source := self._board.pictures[name].svg) is not None and self._drawn is not None:
+            pictures.append(drawn := self._drawn(name, source))
+            return self._path(drawn)
         take = self._board.pictures[name].take
         file = None if take is None else Gallery(self._out, name, self._config).file(take)
         if file is None or not file.is_file():

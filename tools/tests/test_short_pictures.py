@@ -28,8 +28,13 @@ PARTS = f"""<svg {NS}>
     <rect width="10" height="40" fill="#222"/><path d="M0 0h2v9z" fill="#b3121d"/>
   </symbol>
   <symbol id="lamp"><rect width="2" height="30" fill="url(#glow)"/></symbol>
-  <symbol id="kira"><rect width="10" height="38" fill="#333"/></symbol>
+  <symbol id="kira"><g id="hat"><rect width="10" height="38" fill="#333"/></g></symbol>
 </svg>"""
+TIE = PARTS.replace(
+    '<path d="M0 0h2v9z" fill="#b3121d"/>',
+    '<linearGradient id="tie"><stop stop-color="#b3121d"/></linearGradient>'
+    '<path id="knot" d="M0 0h2v9z" fill="url(#tie)"/>',
+)  # краска галстука — градиент внутри символа
 
 
 def picture(body: str, size: str = 'width="90" height="160"') -> str:
@@ -68,6 +73,7 @@ def test_part_comes_with_everything_it_refers_to_and_nothing_else(tmp_path: Path
         ('<use href="parts.svg#cat"/>', None, "нет детали cat"),
         ('<use href="other.svg#lamp"/>', None, "не на деталь parts.svg"),
         ('<g id="lamp"/><use href="parts.svg#lamp"/>', None, "id lamp уже заняты"),
+        ('<g id="hat"/><use href="parts.svg#kira"/>', None, "id hat уже заняты"),  # id внутри детали — тоже
         ("", 'width="100%" height="160"', "нет width числом"),
         ("", 'width="90"', "нет height числом"),
     ],
@@ -90,6 +96,14 @@ def test_picture_that_cannot_be_built_is_refused(tmp_path: Path, body: str, size
         ('<rect width="9" height="9" style="fill:#000"/>', "атрибут style"),
         ("<style>rect { fill: red }</style>", "<style>"),
         ('<image width="9" height="9"/>', "<image>"),
+        ('<filter id="f"><feFlood flood-color="#333"/></filter>', "<filter"),
+        ('<rect width="9" height="9" fill="#333"><animate attributeName="fill" to="#f00"/></rect>', "<animate>"),
+        ('<rect width="9" height="9" fill="rgb(., 0, 0)"/>', "пишите числом"),
+        # своя «lazar» — не из деталей: разрешение только у символов, пришедших из parts.svg
+        (
+            '<symbol id="lazar"><rect width="90" height="160" fill="#ff0000"/></symbol><use href="#lazar"/>',
+            "fill=#ff0000",
+        ),
     ],
 )
 def test_red_before_the_words_is_refused_with_its_place(tmp_path: Path, body: str, why: str) -> None:
@@ -100,8 +114,21 @@ def test_red_before_the_words_is_refused_with_its_place(tmp_path: Path, body: st
 def test_red_is_allowed_only_inside_the_allowed_part(tmp_path: Path) -> None:
     """Галстук Лазара красный; та же краска на Кире — отказ, даже когда она пришла из файла деталей."""
     built(tmp_path, '<use href="parts.svg#lazar"/>')
+    built(tmp_path, '<use href="parts.svg#lazar"/>', TIE)
     parts = PARTS.replace('fill="#333"', 'fill="#b3121d"')
     assert "<rect>: fill=#b3121d" in refusal(tmp_path, '<use href="parts.svg#kira"/>', parts)
+
+
+@pytest.mark.parametrize(
+    ("body", "taken"),
+    [
+        ('<use href="parts.svg#lazar"/><rect width="90" height="160" fill="url(#tie)"/>', "tie"),
+        ('<use href="parts.svg#lazar"/><use href="#knot" transform="scale(40)"/>', "knot"),
+    ],
+)
+def test_paint_of_the_allowed_part_cannot_be_taken_outside(tmp_path: Path, body: str, taken: str) -> None:
+    """Краска и куски галстука снаружи символа — красное во весь кадр; символ целиком брать можно."""
+    assert f"берёт {taken} изнутри lazar" in refusal(tmp_path, body, TIE)
 
 
 @pytest.mark.parametrize(
@@ -112,6 +139,7 @@ def test_red_is_allowed_only_inside_the_allowed_part(tmp_path: Path) -> None:
         ("#800000", True),
         ("#f00", True),
         ("rgba(179, 18, 29, 0.5)", True),
+        ("rgb(999, 0, 0)", True),  # канал больше 255 рисуется как 255
         ("#e0a0a0", False),  # розовый — уже не красный
         ("#808080", False),
         ("#efe9da", False),
@@ -196,6 +224,10 @@ class Puzzle:
         self.graphics.shots(None)
         return [line.split()[0] for line in self.said if "[не сверен]" in line]
 
+    def built(self) -> list[Path]:
+        """Собранные картинки загадки в out/."""
+        return sorted((self.project.out / "pictures").glob("*.svg"))
+
     def redrawn(self) -> list[str]:
         self.renderer.drawn.clear()
         self.graphics.draft(None)
@@ -231,11 +263,11 @@ def test_draft_of_a_short_is_vertical_and_its_picture_is_the_built_svg(puzzle: P
     first, second = puzzle.job(1), puzzle.job(2)
     assert (first["frame"]["width"], first["frame"]["height"]) == (180, 320)
     view = first["shots"][0]["view"]
-    assert view["image"] == "out/shorts/c/pictures/photo.svg"
+    (made,) = puzzle.built()
+    assert view["image"] == f"out/shorts/c/pictures/{made.name}"
     assert (view["caption"], view["smallest"]) == ("Kira's Snapshot", 20)
     assert "caption" not in second["shots"][0]["view"]
-    made = ET.fromstring((puzzle.project.out / "pictures/photo.svg").read_bytes())
-    assert made.find(f"{{{SVG}}}defs") is not None
+    assert ET.fromstring(made.read_bytes()).find(f"{{{SVG}}}defs") is not None
 
 
 def test_change_of_a_part_redraws_the_pictures_that_use_it(puzzle: Puzzle) -> None:
@@ -249,6 +281,37 @@ def test_change_of_a_part_redraws_the_pictures_that_use_it(puzzle: Puzzle) -> No
     write(puzzle.root / CONFIG.shorts.parts, PARTS.replace("#ffe9b0", "#fff2c8"))
     assert puzzle.redrawn() == ["1.1", "2.1"]
     assert puzzle.unaccepted() == ["1.1", "2.1"]
+    assert len(puzzle.built()) == 1, "прежняя версия картинки убрана"
+
+
+def test_shots_writes_its_version_beside_the_one_being_drawn(puzzle: Puzzle) -> None:
+    """shots идёт без замка: правка картинки во время draft не подменяет файл, отпечаток которого draft уже взял."""
+    puzzle.graphics.draft(None)
+    (drawing,) = puzzle.built()
+    before = drawing.read_bytes()
+
+    puzzle.draw('<rect width="9" height="9" fill="#555"/>')
+    puzzle.graphics.shots(None)
+
+    assert drawing.read_bytes() == before
+    assert len(puzzle.built()) == 2, "shots чужого не убирает: убирает draft под замком"
+    puzzle.graphics.draft(None)
+    assert puzzle.built() != [drawing] and len(puzzle.built()) == 1
+
+
+def test_picture_no_plan_needs_is_not_built(puzzle: Puzzle) -> None:
+    """Черновик сцены собирает только свои картинки: недорисованная картинка другой сцены ему не мешает."""
+    puzzle.pictures(photo={"about": ABOUT, "svg": "photo.svg"}, spare={"about": ABOUT, "svg": "spare.svg"})
+    puzzle.graphics.draft(1)
+    assert [file.name.split("-")[0] for file in puzzle.built()] == ["photo"]
+
+
+def test_horizontal_frame_of_a_short_is_refused(tmp_path: Path) -> None:
+    settings = yaml.safe_load((REPO / "tools/config.yaml").read_text(encoding="utf-8"))
+    settings["shorts"]["frame"] |= {"width": 1920, "height": 1080}
+    write(tmp_path / "config.yaml", yaml.safe_dump(settings, allow_unicode=True))
+    with pytest.raises(DetectiveError, match="кадр загадки — вертикальный"):
+        load(tmp_path / "config.yaml", Config)
 
 
 def test_red_in_a_picture_of_a_short_stops_the_draft(puzzle: Puzzle) -> None:

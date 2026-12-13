@@ -57,7 +57,7 @@
 <rect x="744.2" y="886.0" width="201.6" height="504.0" fill="url(#inside)"/>
 <path d="M744.2,1390V886.0L794.6,909.52V1366.48Z" fill="#0a0a0c"/>
 <rect x="724.04" y="1390" width="241.92" height="20.16" fill="#1c1b1e"/>
-<g transform="translate(851 1388) scale(1.2)" fill="#070709"><ellipse cx="4" cy="-352" rx="18" ry="25"/><path d="M-14,-376C-10,-392 18,-394 24,-376Z"/><path d="M-32,-318C-54,-310-60,-288-62,-258L-66,-60L-58,-14L58,-14L66,-60L62,-258C60,-288 54,-310 32,-318Z"/><path d="M-40,-14L-46,0L-14,0L-12,-14ZM12,-14L14,0L46,0L40,-14Z"/><path d="M-30,-312L0,-200L30,-312" stroke="#8d897f" stroke-width="3" fill="none"/><path d="M-56,-196H58M-6,-196L-22,-150M6,-196L22,-152" stroke="#8d897f" stroke-width="3" fill="none"/></g>
+<g transform="translate(851 1388) scale(1.2)" fill="#070709"><ellipse cx="2" cy="-352" rx="19" ry="25"/><rect x="-10" y="-336" width="22" height="24"/><path d="M-32,-318C-54,-310-60,-288-62,-258L-66,-60L-58,-14L58,-14L66,-60L62,-258C60,-288 54,-310 32,-318Z"/><path d="M-40,-14L-46,0L-14,0L-12,-14ZM12,-14L14,0L46,0L40,-14Z"/><path d="M-24,-316L0,-206L24,-316" stroke="#5f5c56" stroke-width="3" fill="none"/><path d="M-58,-200H60" stroke="#5f5c56" stroke-width="4" fill="none"/></g>
 <rect x="0" y="1390" width="1080" height="380" fill="url(#snow)"/>
 <rect x="0" y="1390" width="1080" height="14" fill="#2a2927" opacity=".5"/>
 <rect x="0" y="1770" width="1080" height="16" fill="#cfcac0"/><rect x="0" y="1786" width="1080" height="14" fill="#2b2a28"/>
@@ -77,14 +77,9 @@
 <ellipse cx="654" cy="1718" rx="24" ry="10"/>
 <ellipse cx="730" cy="1703" rx="24" ry="10"/>
 <ellipse cx="806" cy="1719" rx="24" ry="10"/>
-<ellipse cx="835" cy="1670" rx="10" ry="17"/>
-<ellipse cx="855" cy="1610" rx="10" ry="17"/>
-<ellipse cx="835" cy="1550" rx="10" ry="17"/>
-<ellipse cx="855" cy="1490" rx="10" ry="17"/>
-<ellipse cx="835" cy="1430" rx="10" ry="17"/>
-<ellipse cx="885" cy="1701" rx="24" ry="10"/>
-<ellipse cx="961" cy="1719" rx="24" ry="10"/>
-<ellipse cx="1037" cy="1701" rx="24" ry="10"/>
+<ellipse cx="882" cy="1702" rx="24" ry="10"/>
+<ellipse cx="958" cy="1719" rx="24" ry="10"/>
+<ellipse cx="1034" cy="1702" rx="24" ry="10"/>
 </g>
 <polygon points="380.1,1469.8 379.6,1467.3 382.7,1462.8" fill="#f4f1ea" stroke="#2a2a2e" stroke-width="2"/>
 <polygon points="278.8,1467.5 258.4,1470.6 268.8,1455.5" fill="#f4f1ea" stroke="#2a2a2e" stroke-width="2"/>

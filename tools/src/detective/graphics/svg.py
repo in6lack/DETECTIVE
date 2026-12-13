@@ -4,7 +4,8 @@
 символы деталей со всем, на что они ссылаются, и пишет готовый файл в `out/`: страница берёт файлы только оттуда, а
 отпечаток плана и сверки — от собранного файла, поэтому правка детали перерисовывает её картинки и снимает их отметки.
 
-Красное до слов выдаёт разгадку: красный цвет можно только внутри разрешённых символов (галстук Лазара).
+Красное до слов выдаёт разгадку: красный цвет можно только внутри разрешённых символов, пришедших из деталей (галстук
+Лазара), и только в них самих: краску галстука нельзя взять снаружи ни `url(#…)`, ни `<use>`.
 """
 
 from __future__ import annotations
@@ -21,11 +22,14 @@ from detective.errors import DetectiveError
 SVG, XLINK = "http://www.w3.org/2000/svg", "http://www.w3.org/1999/xlink"
 HREFS = ("href", f"{{{XLINK}}}href")
 COLORED = ("fill", "stroke", "stop-color", "flood-color", "lighting-color", "color")  # атрибуты с цветом
-FORBIDDEN = ("style", "image", "foreignObject", "script")  # элементы, где цвет не проверить или он не наш
+# Элементы, где цвет не проверить или он не наш: стили, чужие картинки, фильтры и анимация меняют цвет без атрибутов.
+FORBIDDEN = ("style", "image", "foreignObject", "script", "filter", "animate", "animateColor", "set")
 RED = (0xB3, 0x12, 0x1D)  # красный канала
 WORDS = ("none", "transparent", "currentcolor", "inherit")  # цвета словом, в которых красного нет
 HEX = re.compile(r"#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})")
-RGB = re.compile(r"rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*[\d.]+\s*)?\)")
+NUMBER = r"\s*(\d+(?:\.\d+)?)\s*"
+RGB = re.compile(rf"rgba?\({NUMBER},{NUMBER},{NUMBER}(?:,{NUMBER})?\)")
+CHANNEL = 255  # больше канала не бывает: rgb(999, 0, 0) рисуется как rgb(255, 0, 0)
 URL = re.compile(r"url\(\s*#([^)\s]+)\s*\)")
 LINK = re.compile(r"^#(.+)$")
 
@@ -41,16 +45,10 @@ def build(source: Path, parts: Path, red: RedConfig) -> bytes:
         if not re.fullmatch(r"\d+(\.\d+)?", root.get(size, "")):
             raise DetectiveError(f"{source.name}: у картинки нет {size} числом: без него страница не знает её размер")
     wanted = _wanted(root, parts.name, source.name)
-    if wanted:
-        _bring(root, wanted, parts, source.name)
-    _check_red(root, red, source.name)
+    brought = _bring(root, wanted, parts, source.name) if wanted else []
+    _check_red(root, red, source.name, brought)
     data: bytes = ET.tostring(root, encoding="utf-8", xml_declaration=True)
     return data
-
-
-def ids(source: Path) -> set[str]:
-    """Части картинки, на которые можно указать обводкой: элементы с id."""
-    return {element.get("id", "") for element in _parse(source).getroot().iter() if element.get("id")}
 
 
 def _parse(file: Path) -> ET.ElementTree[ET.Element]:
@@ -79,8 +77,9 @@ def _wanted(root: ET.Element, parts: str, name: str) -> list[str]:
     return wanted
 
 
-def _bring(root: ET.Element, wanted: list[str], parts: Path, name: str) -> None:
-    """Положить в defs картинки символы деталей и всё, на что они ссылаются, в порядке файла деталей."""
+def _bring(root: ET.Element, wanted: list[str], parts: Path, name: str) -> list[ET.Element]:
+    """Положить в defs картинки символы деталей и всё, на что они ссылаются, в порядке файла деталей; вернуть
+    положенное."""
     found = {element.get("id"): element for element in _parse(parts).getroot().iter() if element.get("id")}
     needed: set[str] = set()
     ahead = list(wanted)
@@ -92,18 +91,19 @@ def _bring(root: ET.Element, wanted: list[str], parts: Path, name: str) -> None:
             raise DetectiveError(f"{name}: нет детали {part} в {parts.name}")
         needed.add(part)
         ahead += [link for element in found[part].iter() for link in _links(element)]
+    chosen = [found[part] for part in found if part in needed]
+    nested = {child for element in chosen for child in element.iter() if child is not element}
+    brought = [element for element in chosen if element not in nested]  # вложенная деталь приедет со своим символом
     own = {element.get("id", "") for element in root.iter()} - {""}
-    if clash := sorted(own & needed):
+    theirs = {child.get("id", "") for element in brought for child in element.iter()} - {""}
+    if clash := sorted(own & theirs):
         raise DetectiveError(f"{name}: id {', '.join(clash)} уже заняты деталями {parts.name}")
     defs = root.find(f"{{{SVG}}}defs")
     if defs is None:
         defs = ET.Element(f"{{{SVG}}}defs")
         root.insert(0, defs)
-    chosen = [found[part] for part in found if part in needed]
-    nested = {child for element in chosen for child in element.iter() if child is not element}
-    for element in chosen:
-        if element not in nested:  # вложенная деталь приедет со своим символом
-            defs.append(element)
+    defs.extend(brought)
+    return brought
 
 
 def _links(element: ET.Element) -> Iterator[str]:
@@ -115,11 +115,12 @@ def _links(element: ET.Element) -> Iterator[str]:
         yield from URL.findall(value)
 
 
-def _check_red(root: ET.Element, red: RedConfig, name: str) -> None:
-    allowed: set[ET.Element] = set()
-    for element in root.iter():
-        if element.tag == f"{{{SVG}}}symbol" and element.get("id") in red.allowed:
-            allowed.update(element.iter())
+def _check_red(root: ET.Element, red: RedConfig, name: str, brought: list[ET.Element]) -> None:
+    """Красное — только в разрешённых символах, пришедших из деталей; снаружи в них не заглядывают."""
+    symbols = [child for element in brought for child in element.iter() if child.tag == f"{{{SVG}}}symbol"]
+    roots = [symbol for symbol in symbols if symbol.get("id") in red.allowed]
+    allowed = {child for element in roots for child in element.iter()}
+    inside = {child.get("id", ""): child for child in allowed if child not in roots and child.get("id")}
     for element in root.iter():
         tag = element.tag.rpartition("}")[2]
         where = f"{name}: <{tag}{' id=' + repr(element.get('id')) if element.get('id') else ''}>"
@@ -129,6 +130,9 @@ def _check_red(root: ET.Element, red: RedConfig, name: str) -> None:
             raise DetectiveError(f"{where}: атрибут style — цвета пишутся атрибутами fill, stroke, stop-color")
         if element in allowed:
             continue
+        if taken := sorted({link for link in _links(element) if link in inside}):
+            within = ", ".join(red.allowed)
+            raise DetectiveError(f"{where}: берёт {', '.join(taken)} изнутри {within} — красное можно только там")
         for attribute in COLORED:
             value = element.get(attribute)
             if value is not None and is_red(value, red.delta_e, f"{where} {attribute}"):
@@ -146,7 +150,8 @@ def is_red(value: str, delta_e: float, where: str) -> bool:
             digits = "".join(char * 2 for char in digits)
         rgb = (int(digits[0:2], 16), int(digits[2:4], 16), int(digits[4:6], 16))
     elif (found := RGB.fullmatch(text)) is not None:
-        rgb = (round(float(found[1])), round(float(found[2])), round(float(found[3])))
+        r, g, b = (min(CHANNEL, round(float(found[channel]))) for channel in (1, 2, 3))
+        rgb = (r, g, b)
     else:
         raise DetectiveError(f"{where}: цвет «{value}» — пишите числом, #rrggbb или rgb(): словом его не проверить")
     return distance(rgb, RED) < delta_e
