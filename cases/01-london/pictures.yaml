@@ -469,8 +469,8 @@ stroud-hale:
     hands in his trouser pockets. Nobody else.
   take: 2
   faces:
-    - {at: [0.352, 0.22], size: [0.03, 0.06]}
-    - {at: [0.645, 0.21], size: [0.035, 0.08]}
+    - {at: [0.364, 0.238], size: [0.034, 0.065]}
+    - {at: [0.645, 0.222], size: [0.038, 0.085]}
 dove-take-it:
   about: "Миссис Дав умоляет: «Инспектор, голубчик, унесите её»."
   draw: >-
@@ -544,14 +544,14 @@ lazar-drinks:
     his hat on, a glass of cheap drink in front of him, staring at nothing; his face mostly charcoal shadow under the
     hat brim. Nobody else.
   take: 4  # ChatGPT по дублю 3: стакан для виски (владелец, 12.12.2026)
-  faces: [{at: [0.635, 0.25], size: [0.035, 0.08]}]
+  faces: [{at: [0.636, 0.295], size: [0.036, 0.085]}]
 kira-asks:
   about: "Кира в гостиной спрашивает: «Почему его деньги всё ещё на столе?»"
   draw: >-
     Scene: {parlour}, candles. {kira} alone, seen from the chest up, a small notebook held against her chest, looking
     straight at us, calm and serious, asking a question. Nobody else.
   take: 1
-  faces: [{at: [0.6, 0.255], size: [0.04, 0.09]}]
+  faces: [{at: [0.6, 0.33], size: [0.042, 0.09]}]
 lazar-tells:
   about: "Лазар Страуду: «Кто-то сунул эту книгу вам в карман»."
   draw: >-
@@ -674,7 +674,7 @@ kira-columns:
     Scene: {stairs}, deep night, dim gaslight. A close view: {kira} sits on a step, bent over a small open notebook on
     her knees, writing with a pencil; the page is tilted away from us, nothing on it can be read. Nobody else.
   take: 4  # ChatGPT: наша лестница (владелец, 12.12.2026)
-  faces: [{at: [0.495, 0.32], size: [0.035, 0.06]}]
+  faces: [{at: [0.501, 0.365], size: [0.035, 0.06]}]
 lazar-stairs:
   about: "Лазар на ступеньке отмахивается: «Это Страуд»."
   draw: >-
@@ -705,7 +705,7 @@ lazar-still:
     step, his knees bent up high, his forearms on his knees, perfectly still, staring at nothing; a thought has just
     struck him. His face mostly charcoal shadow under the hat brim. He is not standing. Nobody else.
   take: 5  # ChatGPT по дублю 4: без усов (владелец, 12.12.2026)
-  faces: [{at: [0.517, 0.21], size: [0.03, 0.065]}]
+  faces: [{at: [0.517, 0.262], size: [0.03, 0.065]}]
 
 # ------------------------------------------------------------------------------------------------ сцена 10
 parlour-all:
@@ -791,7 +791,7 @@ hale-knew:
     grey hair, sitting; he has just raised his eyes and looks straight at us, tired and empty. Deep shadow all
     around. Nobody else.
   take: 1
-  faces: [{at: [0.568, 0.303], size: [0.04, 0.085]}]
+  faces: [{at: [0.568, 0.35], size: [0.042, 0.09]}]
 coat-book:
   about: "Пальто с бобровым воротником на вешалке, из кармана торчит книга долгов."
   draw: >-
@@ -809,7 +809,7 @@ hale-silent:
   take: 4  # ChatGPT по дублю 2 (владелец, 12.12.2026)
   faces:
     - {at: [0.264, 0.355], size: [0.03, 0.06]}
-    - {at: [0.709, 0.175], size: [0.03, 0.06]}
+    - {at: [0.693, 0.215], size: [0.036, 0.067]}
 
 # ------------------------------------------------------------------------------------------------ сцена 11
 stroud-applause:
@@ -827,7 +827,7 @@ stroud-offer:
     hands out of sight; on the right {stroud} leans over him, friendly and confiding, smiling, speaking close to his
     ear. Nothing in Stroud's hands or mouth. Nobody else.
   take: 1
-  faces: [{at: [0.34, 0.31], size: [0.035, 0.08]}, {at: [0.57, 0.26], size: [0.045, 0.10]}]
+  faces: [{at: [0.347, 0.357], size: [0.035, 0.085]}, {at: [0.557, 0.285], size: [0.047, 0.10]}]
 hale-flowers:
   about: "Хейл сидит и смотрит на цветы — георгины в вазе."
   draw: >-
@@ -859,7 +859,7 @@ stroud-waits:
     smiling, leaning back heavily, looking aside at something we cannot see with grudging respect. His right hand is tucked
     into his jacket out of sight, his bare left hand rests on the arm of the chair. Nothing in his mouth. Nobody else.
   take: 6  # ChatGPT по дублю 1: правая рука с перстнями спрятана (владелец, 13.12.2026)
-  faces: [{at: [0.425, 0.21], size: [0.03, 0.09]}]
+  faces: [{at: [0.446, 0.22], size: [0.036, 0.09]}]
 dahlias-vase:
   about: "Георгины в вазе на столе, одна свеча: «Им нужна свежая вода. Каждый день»."
   draw: >-
