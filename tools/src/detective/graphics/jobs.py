@@ -6,14 +6,17 @@
 
 from __future__ import annotations
 
+import json
 import re
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from detective.config import GraphicsConfig
+from detective.config import GraphicsConfig, ShortsConfig
+from detective.errors import DetectiveError
 from detective.files import digest, fingerprint
+from detective.graphics.diorama import Assembled
 from detective.graphics.gallery import Gallery
 from detective.graphics.plans import Plan, ScenePlans
 from detective.graphics.storyboard import (
@@ -24,6 +27,7 @@ from detective.graphics.storyboard import (
     HouseBook,
     Inventory,
     Picture,
+    Scene,
     Sheet,
     SheetBook,
     Storyboard,
@@ -34,6 +38,8 @@ from detective.graphics.video import encoding
 
 PAGE = Path("tools/graphics/page")
 EVIDENCE = PAGE / "evidence"  # рисунки улик
+KINDS = PAGE / "diorama/kinds"  # библиотека предметов диорамы: модуль на вид предмета
+THREE = Path("tools/graphics/node_modules/three/package.json")  # three.js, которым страница рисует диораму
 KEY_CHARS = 16  # столько знаков отпечатка в имени папки
 FRAME_DIGITS = 5
 CLIP = "clip-"  # ролик плана в папке его кадров: clip-<отпечаток сжатия>.mp4
@@ -83,18 +89,21 @@ class Artist:
         out: Path,
         board: Storyboard,
         config: GraphicsConfig,
-        drawn: Callable[[str, str], Path] | None = None,
+        scenes: Callable[[str, str], tuple[Path, Assembled]] | None = None,
         *,
         tick_s: float,
+        shorts: ShortsConfig | None = None,
     ) -> None:
-        """drawn — сборщик картинки загадки из SVG: имя и исходник → собранный файл; зовётся только для нужных.
-        tick_s — шаг часов: стрелка прыгает на тике, который слышно (sound.clock_period_s)."""
+        """scenes — сборщик картинки загадки: имя и состояние сцены → собранный файл и его содержимое; зовётся только
+        для нужных. tick_s — шаг часов: стрелка прыгает на тике, который слышно (sound.clock_period_s). shorts —
+        настройки загадки; у дела их нет."""
         self._root = root
         self._tick = round(tick_s * config.frame.fps)
         self._out = out
         self._board = board
         self._config = config
-        self._drawn = drawn
+        self._scenes = scenes
+        self._shorts = shorts
         self._digests: dict[Path, str] = {}
         # Папку кадров определяет то, что на экране; ролик в ней — ещё и то, как он сжат.
         self._encoding = fingerprint([encoding(config), config.film.quality])[:KEY_CHARS]
@@ -124,18 +133,21 @@ class Artist:
         return {"frame": frame, "encode": encoding(self._config), "shots": shots}
 
     def _drawing(self, plan: Plan) -> Drawing:
-        pictures: list[Path] = []
+        digests: list[str] = []
         missing: list[str] = []
-        view = self._view(plan, pictures, missing)
-        digests = [self._digest(file) for file in pictures]
-        sight = fingerprint(
-            {
-                "view": view,
-                "events": [event.cue.settled for event in plan.events],  # и на каких словах
-                "pictures": digests,
-                "evidence": self._evidence() if view["kind"] == "inventory" else [],
-            }
-        )
+        view = self._view(plan, digests, missing)
+        page = self._root / PAGE
+        modules = parts(page / "page.js") | parts(page / "views" / f"{view['kind']}.js")
+        seen = {
+            "view": view,
+            "events": [event.cue.settled for event in plan.events],  # и на каких словах
+            "pictures": digests,
+            "evidence": self._evidence() if view["kind"] == "inventory" else [],
+        }
+        if isinstance(show := plan.shot.show, Scene):
+            modules |= {file for kind in self._built(show).kinds for file in parts(self._root / KINDS / f"{kind}.js")}
+            seen |= self._scene_sight(plan, modules)
+        sight = fingerprint(seen)
         effects = self._config.effects
         view |= {
             "length": plan.length,
@@ -147,34 +159,33 @@ class Artist:
                 for kind, value in [event.cue.action]
             ],
         }
-        page = self._root / PAGE
-        modules = sorted(parts(page / "page.js") | parts(page / "views" / f"{view['kind']}.js"))
-        key = fingerprint(
-            {
-                "view": view,
-                "frame": self._config.frame.model_dump(),
-                "pictures": digests,
-                "modules": [[self._path(file), self._digest(file)] for file in modules],
-            }
-        )
+        drawn = {
+            "view": view,
+            "frame": self._config.frame.model_dump(),
+            "pictures": digests,
+            "modules": [[self._path(file), self._digest(file)] for file in sorted(modules)],
+        }
+        if isinstance(show, Scene):
+            drawn["three"] = self._three()
+        key = fingerprint(drawn)
         folder = self.folder(plan.scene) / key[:KEY_CHARS]
 
         def file(frame: int) -> Path:
             return folder / f"{frame:0{FRAME_DIGITS}d}.jpg"
 
-        stills = tuple(Still(since, frame, file(frame)) for since, frame in changes(plan))
+        stills = tuple(Still(since, frame, file(frame)) for since, frame in self._changes(plan))
         clip = folder / f"{CLIP}{self._encoding}.mp4"
         return Drawing(plan, view, tuple(missing), stills, file(plan.length - 1), clip, sight)
 
-    def _view(self, plan: Plan, pictures: list[Path], missing: list[str]) -> dict[str, Any]:
-        """Что нарисовать; pictures и missing пополняются картинками: теми, что есть, и теми, которых нет."""
+    def _view(self, plan: Plan, pictures: list[str], missing: list[str]) -> dict[str, Any]:
+        """Что нарисовать; pictures пополняется отпечатками картинок, что есть, missing — именами тех, которых нет."""
         show = plan.shot.show
         match show:
             case Picture():
                 file = self._picture(show.picture, pictures, missing)
                 if file is None:
                     return self._card(plan, self._board.pictures[show.picture].about)
-                view = {
+                return {
                     "kind": "picture",
                     "image": file,
                     "faces": self._faces(show.picture),
@@ -183,9 +194,8 @@ class Artist:
                     "weather": show.weather,
                     "dim": show.dim,
                 }
-                if show.caption is not None:  # без надписи задание то же, что до загадок: отметки сверки целы
-                    view |= {"caption": show.caption, "smallest": self._config.text.min_px}
-                return view
+            case Scene():
+                return self._scene(show, plan, pictures)
             case Inventory():
                 written = [*show.written, *(e.cue.write for e in plan.events if e.cue.write is not None)]
                 return {
@@ -217,8 +227,80 @@ class Artist:
                 assert self._board.hours is not None
                 return self._hours(self._board.hours)
 
+    def _scene(self, show: Scene, plan: Plan, pictures: list[str]) -> dict[str, Any]:
+        """Картинка загадки: собранная сцена, камера плана, размытие и тон диорамы, надпись рубрики."""
+        assert self._shorts is not None and self._scenes is not None  # вид scene бывает только у загадки
+        file, made = self._scenes(show.picture, self._state(show))
+        pictures.append(made.digest)
+        look, camera = self._shorts.diorama, show.camera
+        view = {
+            "kind": "scene",
+            "scene": self._path(file),
+            "camera": {
+                "from": camera.start.model_dump(mode="json"),
+                "to": None if camera.to is None else camera.to.model_dump(mode="json"),
+                "settle": plan.settle,
+            },
+            "near": self._shorts.camera.clear_m / 2,  # ближе допуска камера не подходит: ничего не срежется
+            "blur": look.blur_px if show.blur is None else show.blur,
+            "focus": look.focus if show.focus is None else show.focus,
+            "band": list(look.band),
+            "mono": look.mono,
+            "vignette": look.vignette,
+            "grain": look.grain,
+        }
+        if show.caption is not None:
+            view |= {"caption": show.caption, "smallest": self._config.text.min_px}
+        return view
+
+    def _built(self, show: Scene) -> Assembled:
+        assert self._scenes is not None
+        return self._scenes(show.picture, self._state(show))[1]
+
+    def _state(self, show: Scene) -> str:
+        state = self._board.pictures[show.picture].state
+        assert state is not None  # иначе раскадровка не прошла бы проверку
+        return state
+
+    def _scene_sight(self, plan: Plan, modules: set[Path]) -> dict[str, Any]:
+        """Что ещё меняет кадры плана диорамы (ФТ-16): модули вида и предметов, three.js, вид диорамы, длина плана и
+        кадры событий. У планов серии этого в отпечатке нет — их отметки целы (ФТ-9)."""
+        assert self._shorts is not None
+        return {
+            "modules": [[self._path(file), self._digest(file)] for file in sorted(modules)],
+            "three": self._three(),
+            "diorama": self._shorts.diorama.model_dump(mode="json"),
+            "length": plan.length,
+            "frames": [[event.start, event.end] for event in plan.events],
+        }
+
+    def _three(self) -> str:
+        """Версия three.js: другая версия рисует иначе."""
+        file = self._root / THREE
+        if not file.is_file():
+            raise DetectiveError(f"нет three.js ({file}): npm ci в tools/graphics")
+        version: str = json.loads(file.read_text(encoding="utf-8"))["version"]
+        return version
+
+    def _changes(self, plan: Plan) -> Iterator[tuple[int, int]]:
+        """Кадры черновика. У загадки ещё ход камеры — кадром через draft_move_s — и последний кадр плана на его
+        последние draft_last_s: по нему план сверяют (ФТ-10)."""
+        seen = dict(changes(plan))
+        shorts, fps = self._shorts, self._config.frame.fps
+        if shorts is None:
+            yield from seen.items()
+            return
+        if isinstance(plan.shot.show, Scene) and plan.shot.show.camera.to is not None:
+            step = max(1, round(shorts.draft_move_s * fps))
+            for frame in [*range(step, plan.settle, step), plan.settle]:
+                seen.setdefault(frame, frame)
+        tail = max(plan.length - round(shorts.draft_last_s * fps), max(seen) + 1)
+        if tail < plan.length:
+            seen[tail] = plan.length - 1
+        yield from sorted(seen.items())
+
     def _sheet(
-        self, show: Sheet, plan: Plan, book: SheetBook, pictures: list[Path], missing: list[str]
+        self, show: Sheet, plan: Plan, book: SheetBook, pictures: list[str], missing: list[str]
     ) -> dict[str, Any]:
         """Лист Киры: всё, что на нём бывает за план. Место каждой вещи задаёт её номер среди всех вещей дела, поэтому
         от плана к плану вещь лежит там же."""
@@ -254,9 +336,7 @@ class Artist:
             "smallest": self._config.text.min_px,
         }
 
-    def _person(
-        self, book: SheetBook, name: str, slot: int, pictures: list[Path], missing: list[str]
-    ) -> dict[str, Any]:
+    def _person(self, book: SheetBook, name: str, slot: int, pictures: list[str], missing: list[str]) -> dict[str, Any]:
         """Карточка человека из sheet.yaml на месте slot."""
         entry = book.cards[name]
         file = self._picture(entry.picture, pictures, missing)
@@ -271,7 +351,7 @@ class Artist:
         }
 
     def _house(
-        self, show: House, plan: Plan, house: HouseBook, pictures: list[Path], missing: list[str]
+        self, show: House, plan: Plan, house: HouseBook, pictures: list[str], missing: list[str]
     ) -> dict[str, Any]:
         """План дома: весь чертёж, точки плана с местами, по которым они ходят, и карточки сбоку. Место карточки — её
         номер в sheet.yaml, поэтому от плана к плану она лежит там же."""
@@ -330,7 +410,7 @@ class Artist:
             "smallest": self._config.text.min_px,
         }
 
-    def _line(self, number: int, pictures: list[Path], missing: list[str]) -> dict[str, Any]:
+    def _line(self, number: int, pictures: list[str], missing: list[str]) -> dict[str, Any]:
         line = self._board.inventory[number]
         file = None if line.picture is None else self._picture(line.picture, pictures, missing)
         return {
@@ -354,17 +434,14 @@ class Artist:
             "never": list(shot.never),
         }
 
-    def _picture(self, name: str, pictures: list[Path], missing: list[str]) -> str | None:
-        """Выбранный дубль иллюстрации или картинка загадки, собранная из SVG."""
-        if (source := self._board.pictures[name].svg) is not None and self._drawn is not None:
-            pictures.append(drawn := self._drawn(name, source))
-            return self._path(drawn)
+    def _picture(self, name: str, pictures: list[str], missing: list[str]) -> str | None:
+        """Выбранный дубль иллюстрации."""
         take = self._board.pictures[name].take
         file = None if take is None else Gallery(self._out, name, self._config).file(take)
         if file is None or not file.is_file():
             missing.append(name)
             return None
-        pictures.append(file)
+        pictures.append(self._digest(file))
         return self._path(file)
 
     def _faces(self, name: str) -> list[dict[str, Any]]:

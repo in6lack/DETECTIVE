@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { H, W, setFrame } from '../page/kit.js';
-import { layoutCaption } from '../page/views/picture.js';
+import { layoutCaption } from '../page/caption.js';
 
 const measure = (/** @type {string} */ text, /** @type {number} */ size) => text.length * size * 0.5;
 

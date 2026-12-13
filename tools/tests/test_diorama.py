@@ -1,0 +1,302 @@
+"""Сцена загадки в объёме (`docs/TZ/shorts.md`, этап 2б): модель scene.yaml, сборка состояния для страницы, проверка
+красного, габариты частей и камера, которая не заходит туда, где ей нельзя."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+import pytest
+import yaml
+from pydantic import ValidationError
+
+from detective.config import Config, ShortsConfig, load
+from detective.errors import DetectiveError
+from detective.graphics.colors import distance, is_red
+from detective.graphics.diorama import SCENE, Book, House, Opening, _house, _Scene, assemble, boxes, load_scene
+from detective.graphics.move import Camera, collide, ease, pose
+from fakes import REPO, write
+
+CONFIG = load(REPO / "tools/config.yaml", Config)
+SHORTS = CONFIG.shorts.model_copy(update={"red": CONFIG.shorts.red.model_copy(update={"allowed": ("lazar",)})})
+FIGURE = (SHORTS.diorama.figure.width, SHORTS.diorama.figure.depth)
+CLEAR = SHORTS.camera.clear_m
+SAMPLE = REPO / "tools/graphics/test"  # сцена-образец и то, что из неё собирается для страницы
+SAMPLE_WARM = "#ffd9a0"  # огни образца: stage.json собран с ними, а не с тем, что сейчас в настройках
+NS = 'xmlns="http://www.w3.org/2000/svg"'
+PARTS = f"""<svg {NS}>
+  <symbol id="lazar"><rect width="10" height="40" fill="#222"/><path d="M0 0h2v9z" fill="#b3121d"/></symbol>
+  <symbol id="kira"><g><rect width="10" height="38" style="fill: #333; stroke:none"/></g></symbol>
+</svg>"""
+HOUSE = {
+    "id": "house",
+    "kind": "house",
+    "x": [0, 6],
+    "height": 5,
+    "depth": 4,
+    "recess": 0.2,
+    "tone": 0.4,
+    "openings": [{"x": [1, 2], "y": [0, 2.4]}],
+}
+
+
+def book(*extra: dict[str, Any], states: dict[str, Any] | None = None, **more: Any) -> Book:
+    objects = [
+        HOUSE,
+        {"id": "lamp", "kind": "lamp", "at": [-0.5, 2.5], "height": 4},
+        {"id": "kira", "kind": "figure", "silhouette": "kira", "at": [3, 2], "height": 1.7, "hidden": True},
+        *extra,
+    ]
+    chosen = states or {"night": {"time": "night", "lit": ["lamp"]}, "day": {"time": "dawn", "show": ["kira"]}}
+    return Book.model_validate({"objects": objects, "states": chosen, **more})
+
+
+def parts(tmp_path: Path, text: str = PARTS) -> Path:
+    write(tmp_path / "parts.svg", text)
+    return tmp_path / "parts.svg"
+
+
+def scene(made: bytes) -> dict[str, Any]:
+    told: dict[str, Any] = json.loads(made)
+    return told
+
+
+# ------------------------------------------------------------------------------------------------------------ модель
+
+
+def test_state_shows_its_objects_and_lights(tmp_path: Path) -> None:
+    """Скрытое видно только в состоянии, которое его показывает; огонь горит только там, где его зажгли."""
+    night = scene(assemble(book(), "night", parts(tmp_path), SHORTS).data)
+    day = scene(assemble(book(), "day", parts(tmp_path), SHORTS).data)
+
+    assert [thing["id"] for thing in night["objects"]] == ["house", "lamp"]
+    assert [thing["id"] for thing in day["objects"]] == ["house", "lamp", "kira"]
+    assert (night["objects"][1]["lit"], day["objects"][1]["lit"]) == (True, False)
+    assert "lit" not in night["objects"][0], "дом не огонь"
+    assert (night["time"], day["time"]) == ("night", "dawn")
+    assert night["warm"] == SHORTS.diorama.warm
+
+
+def test_figure_gets_its_silhouette_and_depth(tmp_path: Path) -> None:
+    made = assemble(book(), "day", parts(tmp_path), SHORTS)
+    kira = scene(made.data)["objects"][2]
+    assert kira["svg"].startswith("<svg") and 'height="38"' in kira["svg"]
+    assert kira["depth"] == SHORTS.diorama.figure.depth
+    assert made.kinds == ("figure", "house", "lamp")
+
+
+def test_same_state_assembles_to_the_same_bytes(tmp_path: Path) -> None:
+    first = assemble(book(), "day", parts(tmp_path), SHORTS)
+    assert assemble(book(), "day", parts(tmp_path), SHORTS) == first
+    assert assemble(book(), "night", parts(tmp_path), SHORTS).digest != first.digest
+
+
+@pytest.mark.parametrize(
+    ("change", "why"),
+    [
+        ({"objects": [HOUSE, HOUSE]}, "id повторяется: house"),
+        ({"objects": [{"id": "x", "kind": "tree"}]}, "tree"),
+        ({"states": {"s": {"time": "night", "show": ["lamp"]}}}, "lamp — не скрытые предметы"),
+        ({"states": {"s": {"time": "night", "hide": ["ghost"]}}}, "ghost — не видимые предметы"),
+        ({"states": {"s": {"time": "night", "lit": ["house"]}}}, "house — не огни"),
+        ({"states": {"s": {"time": "night", "lit": ["moon"]}}}, "нет предметов moon"),
+        ({"states": {"s": {"time": "noon"}}}, "time"),
+        ({"marks": {"m": {"prints": "kira", "along": [0, 1]}}}, "нет цепочки следов kira"),
+        ({"marks": {"m": {"prints": "steps", "along": [1, 9]}}}, r"не на пути длиной 3\.00 м"),
+        ({"marks": {"m": {"box": [[1, 0, 0], [0, 1, 1]]}}}, "x задом наперёд"),
+        ({"openings": [{"x": [5, 7], "y": [0, 2]}]}, "проём"),
+    ],
+)
+def test_scene_that_cannot_be_drawn_is_refused(change: dict[str, Any], why: str) -> None:
+    change = dict(change)
+    house = HOUSE | {"openings": change.pop("openings", HOUSE["openings"])}
+    ghost = {"id": "ghost", "kind": "box", "box": [[0, 0, 1], [1, 1, 2]], "tone": 0.5, "hidden": True}
+    steps = {"id": "steps", "kind": "prints", "path": [[0, 1], [3, 1]], "step": 0.6, "side": 0.1}
+    steps |= {"size": [0.28, 0.1], "who": "Pell", "time": "dawn"}
+    data: dict[str, Any] = {
+        "objects": [house, steps, ghost, {"id": "lamp", "kind": "lamp", "at": [0, 2], "height": 4}],
+        "states": {"s": {"time": "night"}},
+    }
+    data |= {"objects": [*change["objects"], steps]} if "objects" in change else {}
+    data |= {key: value for key, value in change.items() if key != "objects"}
+    with pytest.raises(ValidationError, match=why):
+        Book.model_validate(data)
+
+
+def test_scene_is_read_from_the_folder_of_the_short(tmp_path: Path) -> None:
+    assert load_scene(tmp_path) is None
+    write(tmp_path / SCENE, yaml.safe_dump({"objects": [HOUSE], "states": {"s": {"time": "dawn"}}}))
+    loaded = load_scene(tmp_path)
+    assert loaded is not None and [thing.id for thing in loaded.objects] == ["house"]
+
+
+def test_unknown_state_and_silhouette_are_refused(tmp_path: Path) -> None:
+    with pytest.raises(DetectiveError, match=r"нет состояния noon в scene\.yaml, есть: night, day"):
+        assemble(book(), "noon", parts(tmp_path), SHORTS)
+    stranger = {"id": "pell", "kind": "figure", "silhouette": "pell", "at": [1, 1], "height": 1.7}
+    with pytest.raises(DetectiveError, match=r"нет силуэта pell в parts\.svg, есть: kira, lazar"):
+        assemble(book(stranger), "night", parts(tmp_path), SHORTS)
+    with pytest.raises(DetectiveError, match="нет файла"):
+        assemble(book(), "night", tmp_path / "none.svg", SHORTS)
+
+
+def test_sample_assembles_to_what_the_page_builds() -> None:
+    """Договор Python и страницы: из сцены-образца собирается ровно stage.json, из него строит test/diorama.test.js."""
+    sample = load(SAMPLE / "scene.yaml", _Scene).root
+    shorts = SHORTS.model_copy(update={"diorama": SHORTS.diorama.model_copy(update={"warm": SAMPLE_WARM})})
+    made = assemble(sample, "night", REPO / CONFIG.shorts.parts, shorts)
+    assert scene(made.data) == json.loads((SAMPLE / "stage.json").read_text(encoding="utf-8"))
+
+
+# ------------------------------------------------------------------------------------------------------------ красное
+
+
+def test_red_light_is_refused(tmp_path: Path) -> None:
+    red = SHORTS.model_copy(update={"diorama": SHORTS.diorama.model_copy(update={"warm": "#c01020"})})
+    with pytest.raises(DetectiveError, match="цвет огней #c01020 — красное до слов"):
+        assemble(book(), "night", parts(tmp_path), red)
+
+
+@pytest.mark.parametrize(
+    ("paint", "why"),
+    [
+        ('fill="#c01020"', r"parts\.svg#kira: <rect> fill=#c01020 — красное"),
+        ('style="stroke: rgb(190, 20, 30)"', r"parts\.svg#kira: <rect> stroke= rgb\(190, 20, 30\) — красное"),
+        ('fill="url(#tie)"', "краска силуэта — цвет числом"),
+        ('fill="crimson"', "пишите числом"),
+    ],
+)
+def test_red_in_a_figure_of_its_own_is_refused(tmp_path: Path, paint: str, why: str) -> None:
+    painted = PARTS.replace('style="fill: #333; stroke:none"', paint)
+    with pytest.raises(DetectiveError, match=why):
+        assemble(book(), "day", parts(tmp_path, painted), SHORTS)
+
+
+def test_style_sheet_inside_a_silhouette_is_refused(tmp_path: Path) -> None:
+    styled = PARTS.replace("<g>", "<style>rect { fill: #c01020 }</style><g>")
+    with pytest.raises(DetectiveError, match="<style> — краску силуэта пишут в его элементах"):
+        assemble(book(), "day", parts(tmp_path, styled), SHORTS)
+
+
+def test_only_the_tie_of_lazar_may_be_red(tmp_path: Path) -> None:
+    lazar = {"id": "lazar", "kind": "figure", "silhouette": "lazar", "at": [2, 2], "height": 1.8}
+    made = assemble(book(lazar), "night", parts(tmp_path), SHORTS)
+    assert "#b3121d" in scene(made.data)["objects"][2]["svg"]
+    nobody = SHORTS.model_copy(update={"red": SHORTS.red.model_copy(update={"allowed": ()})})
+    with pytest.raises(DetectiveError, match="lazar: <path> fill=#b3121d — красное"):
+        assemble(book(lazar), "night", parts(tmp_path), nobody)
+
+
+@pytest.mark.parametrize(
+    ("color", "red"),
+    [
+        ("#b3121d", True),
+        ("#ff0000", True),
+        ("#800000", True),
+        ("#f00", True),
+        ("rgba(179, 18, 29, 0.5)", True),
+        ("rgb(999, 0, 0)", True),  # канал больше 255 рисуется как 255
+        ("#e0a0a0", False),  # розовый — уже не красный
+        ("#808080", False),
+        ("#ffd9a0", False),  # огни диорамы
+        ("none", False),
+    ],
+)
+def test_red_is_told_by_how_the_eye_sees_the_colour(color: str, red: bool) -> None:
+    assert is_red(color, SHORTS.red.delta_e, "x") is red
+
+
+def test_greys_of_the_channel_banner_are_far_from_its_red() -> None:
+    for grey in range(0, 256, 15):
+        assert distance((grey, grey, grey), (0xB3, 0x12, 0x1D)) > SHORTS.red.delta_e
+
+
+def test_real_scenes_assemble_from_the_real_parts() -> None:
+    for folder in sorted((REPO / "shorts").glob("*/")):
+        found = load_scene(folder)
+        if found is None:
+            continue
+        for state in found.states:
+            assemble(found, state, REPO / CONFIG.shorts.parts, CONFIG.shorts)
+
+
+# ------------------------------------------------------------------------------------------------------------ камера
+
+
+def test_house_wall_is_cut_by_its_openings() -> None:
+    house = House.model_validate(HOUSE | {"openings": [{"x": [1, 2], "y": [0, 2.4]}, {"x": [3, 5], "y": [1, 3]}]})
+    walls = _house(house)
+    assert walls["body"] == (0, 0, -4, 6, 5, -0.2)
+    assert walls["wall-0-0"] == (0, 0, -0.2, 1, 5, 0), "столбец до двери — сплошной"
+    assert walls["wall-1-1"] == (1, 2.4, -0.2, 2, 5, 0), "над дверью"
+    assert "wall-1-0" not in walls, "под дверью стены нет"
+    assert (walls["wall-3-0"], walls["wall-3-1"]) == ((3, 0, -0.2, 5, 1, 0), (3, 3, -0.2, 5, 5, 0))
+    assert Opening(x=(1, 2), y=(0, 2.4)) in house.openings
+
+
+def camera(start: list[float], to: list[float] | None = None, look: list[float] | None = None) -> Camera:
+    aim = look or [3, 1, 0]
+    data: dict[str, Any] = {"from": {"at": start, "look": aim, "fov": 50}}
+    if to is not None:
+        data["to"] = {"at": to, "look": aim, "fov": 50}
+    return Camera.model_validate(data)
+
+
+@pytest.mark.parametrize(
+    ("moving", "bump"),
+    [
+        (camera([3, 2, 8]), None),
+        (camera([3, 2, 8], [3, -0.5, 8]), "камера под землёй"),
+        (camera([3, 2, 8], [3, 2, 0.1]), "камера ближе 0.3 м к house"),
+        (camera([3, 2, -1]), "камера внутри house"),
+        (camera([3, 1, 0.5], look=[3, 1, 0.6]), "камера ближе 0.3 м к точке, куда смотрит"),
+    ],
+)
+def test_camera_does_not_go_where_it_must_not(moving: Camera, bump: str | None) -> None:
+    found = collide(moving, 30, 60, boxes(book(), "night", FIGURE), CLEAR)
+    assert (found.what.split(":")[0] if found else None) == bump
+
+
+@pytest.mark.parametrize(("x", "bump"), [(1.5, None), (0.7, "камера ближе 0.3 м к deep")])
+def test_camera_may_go_into_an_opening_but_not_through_the_wall(x: float, bump: str | None) -> None:
+    deep = HOUSE | {"id": "deep", "recess": 1.0}
+    things = boxes(Book.model_validate({"objects": [deep], "states": {"s": {"time": "night"}}}), "s", FIGURE)
+    found = collide(camera([x, 1.2, 4], [x, 1.2, -0.5], look=[x, 1.2, -3]), 30, 60, things, CLEAR)
+    assert (found.what.split(":")[0] if found else None) == bump
+
+
+def test_camera_is_checked_until_it_stops_and_says_on_which_frame() -> None:
+    into = camera([3, 2, 8], [3, 2, 0.2])
+    found = collide(into, 30, 60, boxes(book(), "night", FIGURE), CLEAR)
+    assert found is not None and 0 < found.frame <= 30
+    assert collide(into, 30, 60, [], CLEAR) is None
+
+
+def test_camera_follows_the_table_shared_with_the_page() -> None:
+    table = json.loads((SAMPLE / "move.json").read_text(encoding="utf-8"))["cases"]
+    assert len(table) > 5
+    for case in table:
+        told = dict(case["camera"])
+        settle = told.pop("settle")
+        got = pose(Camera.model_validate(told), settle, case["frame"])
+        want = case["pose"]
+        assert list(got.at) == pytest.approx(want["at"]) and list(got.look) == pytest.approx(want["look"])
+        assert got.fov == pytest.approx(want["fov"])
+    assert (ease(-1), ease(0.5), ease(2)) == (0, 0.5, 1)
+
+
+def test_figure_parts_follow_its_turn() -> None:
+    turned = book({"id": "pell", "kind": "figure", "silhouette": "kira", "at": [3, 2], "height": 2, "turn": 90})
+    ((_, body),) = [(name, box) for name, box in boxes(turned, "night", FIGURE) if name == "pell"]
+    half = 2 * FIGURE[0] / 2
+    assert body == pytest.approx((3 - half, 0, 2 - half, 3 + half, 2, 2 + half))
+
+
+def test_settings_of_the_diorama_are_validated(tmp_path: Path) -> None:
+    settings = yaml.safe_load((REPO / "tools/config.yaml").read_text(encoding="utf-8"))
+    settings["shorts"]["diorama"]["band"] = [0.5, 0.2]
+    write(tmp_path / "config.yaml", yaml.safe_dump(settings, allow_unicode=True))
+    with pytest.raises(DetectiveError, match="полоса резкости"):
+        load(tmp_path / "config.yaml", Config)
+    assert isinstance(SHORTS, ShortsConfig)

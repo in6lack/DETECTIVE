@@ -2,24 +2,44 @@
 
 - name: shop
   at: start
-  show: {view: picture, picture: shop-midnight, zoom: [1.0, 1.05], focus: [0.45, 0.6]}
+  show:
+    view: scene
+    picture: shop-midnight
+    camera:
+      from: {at: [-6, 9, 15], look: [4, 1.5, 0], fov: 42}
+      to: {at: [-4, 7.5, 13], look: [4, 1.5, 0], fov: 42}
   must: [витрина цела, снег без следов]
   never: [красное, люди, надписи]
 
 - name: constable
   at: "At one, the constable passed"
-  show: {view: picture, picture: constable-one, zoom: [1.02, 1.08], focus: [0.6, 0.7]}
+  show:
+    view: scene
+    picture: constable-one
+    camera:
+      from: {at: [0.5, 3.6, 9], look: [2.6, 1.0, 2.4], fov: 45}
+      to: {at: [2.0, 3.3, 8.4], look: [2.8, 1.0, 2.2], fov: 45}
   must: [констебль у бордюра, витрина цела, следы только за ним]
   never: [красное, дыра в витрине]
 
 - name: pell
   at: {remark: "Pell in the doorway, in a dressing gown."}
-  show: {view: picture, picture: pell-door, zoom: [1.05, 1.12], focus: [0.75, 0.62]}
+  show:
+    view: scene
+    picture: pell-door
+    camera:
+      from: {at: [3, 2.2, 7.5], look: [7, 1.2, 0], fov: 50}
+      to: {at: [4.5, 2.0, 6.5], look: [7, 1.2, 0], fov: 50}
   must: [Пелл в халате в дверях, дыра в витрине]
   never: [красное]
 
 - name: photo
   at: {remark: "Kira's photograph at dawn, taken from the road. The constable's footprints run along the kerb and turn to the door. Between them and the window, a wide strip of snow, smooth to the wall. Glass lies on top of it. No awning."}
-  show: {view: picture, picture: kira-photo, zoom: [1.0, 1.04], focus: [0.45, 0.45]}
+  show:
+    view: scene
+    picture: kira-photo
+    camera:
+      from: {at: [3.0, 5.2, 10.8], look: [4.6, 0, 1.1], fov: 58}
+      to: {at: [3.5, 5.0, 10.2], look: [4.6, 0, 1.1], fov: 58}
   must: [следы вдоль бордюра и к двери, гладкий снег под витриной, осколки на снегу, навеса нет]
   never: [красное, люди]

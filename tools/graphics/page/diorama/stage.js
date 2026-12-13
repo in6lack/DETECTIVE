@@ -1,0 +1,195 @@
+// Сцена диорамы на видеокарте: свой canvas WebGL, один на страницу. Строит собранную сцену из библиотеки предметов,
+// ставит свет суток и рисует кадр камерой плана; «миниатюру» и тон канала накладывает потом look.js. Между планами
+// сцена освобождается: геометрии, материалы, текстуры, свет с картами теней.
+import * as THREE from 'three';
+import { H, W, makeCanvas } from '../kit.js';
+import { chance } from './common.js';
+
+/** @import { Pose, SceneView, Stage, Thing } from '../types.js' */
+/** @import { Kit } from './common.js' */
+
+// Свет суток: небо и туман, рассеянный свет, луна или солнце, выдержка. Числа — по пробе var/shorts-look.
+const TIMES = {
+  night: {
+    sky: 0x06070a,
+    fog: [9, 34],
+    ambient: [0x8a96aa, 0x1a1a1a, 0.12],
+    source: { color: 0x9fb0c8, power: 0.25, from: [-8, 14, 10], shadow: false },
+    exposure: 1.15,
+  },
+  dawn: {
+    sky: 0xc4c6c8,
+    fog: [12, 70],
+    ambient: [0xe8ecf0, 0x8a8a88, 1.5],
+    source: { color: 0xfff4e6, power: 1.1, from: [-10, 9, 12], shadow: true },
+    exposure: 0.95,
+  },
+};
+const SUN_SHADOW = { map: 4096, radius: 6, bias: -0.0005, far: 80 };
+const FAR = 200; // дальняя плоскость камеры, м
+const SNOWFALL = { flakes: 4000, size: 0.045, fall: 0.9, height: 12, tone: 0xf2f2ee }; // fall — м/с
+
+/** @type {THREE.WebGLRenderer | undefined} */
+let renderer;
+/** @type {THREE.Scene | undefined} */
+let world;
+/** @type {((seconds: number) => void) | undefined} */
+let weather;
+
+/**
+ * Построить сцену плана; прежняя освобождается.
+ * @param {Stage} stage
+ * @param {SceneView} view
+ */
+export async function show(stage, view) {
+  release();
+  renderer ??= makeRenderer();
+  const time = TIMES[stage.time];
+  const kit = {
+    warm: new THREE.Color(stage.warm),
+    lying: stage.snow.lying,
+    night: stage.time === 'night',
+    canvas: (/** @type {number} */ w, /** @type {number} */ h) => makeCanvas(w, h),
+  };
+  world = new THREE.Scene();
+  world.background = new THREE.Color(time.sky);
+  world.fog = new THREE.Fog(time.sky, time.fog[0], time.fog[1]);
+  const [up, down, power] = time.ambient;
+  world.add(new THREE.HemisphereLight(up, down, power));
+  for (const thing of stage.objects) world.add(await build(thing, kit));
+  world.add(source(time.source, bounds(stage.objects)));
+  weather = stage.snow.falling ? snowfall(world, bounds(stage.objects)) : undefined;
+  renderer.toneMappingExposure = time.exposure;
+  return {
+    /**
+     * Кадр: сцена камерой pose на секунде seconds плана.
+     * @param {Pose} pose
+     * @param {number} seconds
+     */
+    render(pose, seconds) {
+      if (!renderer || !world) throw new Error('сцена уже освобождена');
+      const camera = new THREE.PerspectiveCamera(pose.fov, W / H, view.near, FAR);
+      camera.position.set(...pose.at);
+      camera.lookAt(...pose.look);
+      weather?.(seconds);
+      renderer.render(world, camera);
+      return renderer.domElement;
+    },
+  };
+}
+
+/** Освободить сцену: всё, что она заняла на видеокарте. */
+export function release() {
+  if (!world) return;
+  for (const thing of owned(world)) thing.dispose();
+  world = undefined;
+  weather = undefined;
+}
+
+/**
+ * Что под root занимает видеокарту: геометрии, материалы, их текстуры и свет с картой теней.
+ * @param {THREE.Object3D} root
+ */
+export function owned(root) {
+  /** @type {Set<{ dispose: () => void }>} */
+  const found = new Set();
+  root.traverse((object) => {
+    if (object instanceof THREE.Mesh || object instanceof THREE.Points || object instanceof THREE.InstancedMesh) {
+      found.add(object.geometry);
+      for (const material of [object.material].flat()) {
+        found.add(material);
+        for (const value of Object.values(material)) if (value instanceof THREE.Texture) found.add(value);
+      }
+    }
+    if (object instanceof THREE.Light) found.add(object); // и карту теней
+  });
+  return found;
+}
+
+/** Сколько всего сейчас занято на видеокарте: так проверяют, что освобождение ничего не забыло. */
+export function memory() {
+  return renderer ? { ...renderer.info.memory } : null;
+}
+
+/**
+ * @param {Thing} thing
+ * @param {Kit} kit
+ * @returns {Promise<THREE.Object3D>}
+ */
+async function build(thing, kit) {
+  /** @type {{ build: (thing: Thing, kit: Kit) => THREE.Object3D }} */
+  const library = await import(`./kinds/${thing.kind}.js`);
+  return library.build(thing, kit);
+}
+
+function makeRenderer() {
+  const made = new THREE.WebGLRenderer({ canvas: makeCanvas(W, H), antialias: true, preserveDrawingBuffer: true });
+  made.setSize(W, H, false);
+  made.toneMapping = THREE.ACESFilmicToneMapping;
+  made.shadowMap.enabled = true;
+  made.shadowMap.type = THREE.PCFSoftShadowMap;
+  return made;
+}
+
+/**
+ * Где сцена: углы всех частей всех предметов.
+ * @param {Thing[]} things
+ */
+export function bounds(things) {
+  const box = new THREE.Box3();
+  for (const thing of things)
+    for (const [x0, y0, z0, x1, y1, z1] of Object.values(thing.parts)) {
+      box.expandByPoint(new THREE.Vector3(x0, y0, z0));
+      box.expandByPoint(new THREE.Vector3(x1, y1, z1));
+    }
+  return box;
+}
+
+/**
+ * Луна или солнце над серединой сцены; солнце бросает тени на всю сцену.
+ * @param {(typeof TIMES)['night']['source']} spec
+ * @param {THREE.Box3} box
+ */
+function source(spec, box) {
+  const middle = box.getCenter(new THREE.Vector3());
+  const light = new THREE.DirectionalLight(spec.color, spec.power);
+  light.position.copy(middle).add(new THREE.Vector3(...spec.from));
+  light.add(light.target); // цель — середина сцены: от света до неё обратно его сдвиг
+  light.target.position.set(-spec.from[0], -spec.from[1], -spec.from[2]);
+  if (spec.shadow) {
+    const size = box.getSize(new THREE.Vector3());
+    const reach = Math.max(size.x, size.z) / 2;
+    light.castShadow = true;
+    light.shadow.mapSize.set(SUN_SHADOW.map, SUN_SHADOW.map);
+    light.shadow.radius = SUN_SHADOW.radius;
+    light.shadow.bias = SUN_SHADOW.bias;
+    Object.assign(light.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: SUN_SHADOW.far });
+  }
+  return light;
+}
+
+/**
+ * Идёт снег: хлопья над сценой падают с одной скоростью; где хлопок на секунде seconds, знает только его зерно.
+ * @param {THREE.Scene} scene
+ * @param {THREE.Box3} box
+ */
+function snowfall(scene, box) {
+  const next = chance('snowfall');
+  const start = new Float32Array(SNOWFALL.flakes * 3);
+  for (let i = 0; i < SNOWFALL.flakes; i++) {
+    start[i * 3] = box.min.x + next() * (box.max.x - box.min.x);
+    start[i * 3 + 1] = next() * SNOWFALL.height;
+    start[i * 3 + 2] = box.min.z + next() * (box.max.z - box.min.z);
+  }
+  const geometry = new THREE.BufferGeometry();
+  const place = new THREE.Float32BufferAttribute(start.slice(), 3);
+  geometry.setAttribute('position', place);
+  scene.add(new THREE.Points(geometry, new THREE.PointsMaterial({ color: SNOWFALL.tone, size: SNOWFALL.size })));
+  return (/** @type {number} */ seconds) => {
+    for (let i = 0; i < SNOWFALL.flakes; i++) {
+      const y = start[i * 3 + 1] - seconds * SNOWFALL.fall;
+      place.setY(i, ((y % SNOWFALL.height) + SNOWFALL.height) % SNOWFALL.height);
+    }
+    place.needsUpdate = true;
+  };
+}

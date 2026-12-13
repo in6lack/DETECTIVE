@@ -262,15 +262,49 @@ class RedConfig(Strict):
     allowed: tuple[str, ...]  # символы деталей, в которых красное можно: галстук Лазара
 
 
+class FigureConfig(Strict):
+    """Фигурка из силуэта: ширина к росту — для габарита, по которому проверяется камера; толщина, м."""
+
+    width: float = Field(gt=0)
+    depth: float = Field(gt=0)
+
+
+class DioramaConfig(Strict):
+    """Вид диорамы: огни, размытие верха и низа кадра, тон канала."""
+
+    warm: str  # цвет огней: фонарь, окна, дверь
+    blur_px: float = Field(ge=0)  # размытие верха и низа по умолчанию, точек кадра
+    focus: float = Field(ge=0, le=1)  # где по высоте кадра резко, по умолчанию; 0 — верх
+    band: tuple[float, float]  # от focus: где размытие начинается и где оно полное, доли высоты кадра
+    mono: float = Field(ge=0, le=1)  # насколько обесцвечено
+    vignette: float = Field(ge=0, le=1)
+    grain: float = Field(ge=0, le=1)
+    figure: FigureConfig
+
+    @model_validator(mode="after")
+    def _band(self) -> DioramaConfig:
+        if not 0 <= self.band[0] < self.band[1]:
+            raise ValueError(f"полоса резкости {self.band}: начало размытия не раньше полного")
+        return self
+
+
+class CameraConfig(Strict):
+    clear_m: float = Field(gt=0)  # ближе к предмету камера не подходит: он резался бы кадром
+
+
 class ShortsConfig(Strict):
     """Короткие загадки (`docs/TZ/shorts.md`)."""
 
     timer_s: float = Field(gt=0)  # таймер после вопроса: столько длится пауза его ремарки
     frame: FrameConfig  # вертикальный кадр
     draft_height: int = Field(gt=0, multiple_of=2)  # высота черновика
+    draft_move_s: float = Field(gt=0)  # черновик показывает ход камеры кадром через столько секунд
+    draft_last_s: float = Field(gt=0)  # и последний кадр плана — на столько секунд в его конце
     text_min_px: float = Field(gt=0)  # надпись рубрики и вопрос не мельче, в точках кадра
-    parts: str  # общие детали картинок, от корня проекта
+    parts: str  # силуэты фигурок, от корня проекта
     red: RedConfig
+    diorama: DioramaConfig
+    camera: CameraConfig
 
     @model_validator(mode="after")
     def _vertical(self) -> ShortsConfig:

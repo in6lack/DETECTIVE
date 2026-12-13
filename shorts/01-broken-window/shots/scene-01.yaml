@@ -1,7 +1,13 @@
-# Сцена 1, «The Hook». Сразу место, без заставки; надпись рубрики поверх плана.
+# Сцена 1, «The Hook». Сразу место, без заставки; надпись рубрики поверх плана. Камера спускается к витрине.
 
 - name: window
   at: start
-  show: {view: picture, picture: shop-night, caption: "Kira's Snapshot", zoom: [1.0, 1.06], focus: [0.3, 0.62]}
+  show:
+    view: scene
+    picture: shop-night
+    caption: "Kira's Snapshot"
+    camera:
+      from: {at: [-3.5, 6.5, 12], look: [3.2, 1.2, 0.5], fov: 45}
+      to: {at: [-1.5, 4.5, 9], look: [3.2, 1.4, 0.4], fov: 45}
   must: [дыра в витрине, снег на тротуаре, надпись рубрики]
   never: [красное, люди]

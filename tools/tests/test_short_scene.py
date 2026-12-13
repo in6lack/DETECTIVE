@@ -1,0 +1,321 @@
+"""Картинка короткой загадки (`docs/TZ/shorts.md`, этапы 2а и 2б): вертикальный кадр, диорама — состояние сцены,
+собранное для страницы, — камера плана, надпись рубрики, черновик загадки и отпечатки сверки её планов (ФТ-16)."""
+
+from __future__ import annotations
+
+import json
+import re
+import subprocess
+from pathlib import Path
+from typing import Any
+
+import pytest
+import yaml
+
+from detective.config import Config, load, work_graphics
+from detective.errors import DetectiveError
+from detective.graphics.studio import Graphics
+from fakes import REPO, Project, short, write
+from film import ABOUT, FakeGenerator, FakeRenderer, Film
+
+CONFIG = load(REPO / "tools/config.yaml", Config)
+FPS = CONFIG.shorts.frame.fps
+NS = 'xmlns="http://www.w3.org/2000/svg"'
+PARTS = f"""<svg {NS}>
+  <symbol id="lazar"><rect width="10" height="40" fill="#222"/><path d="M0 0h2v9z" fill="#b3121d"/></symbol>
+  <symbol id="kira"><rect width="10" height="38" fill="#333"/></symbol>
+</svg>"""
+HOUSE = {"id": "house", "kind": "house", "x": [0, 6], "height": 5, "depth": 4, "recess": 0.2, "tone": 0.4}
+SCENE: dict[str, Any] = {
+    "objects": [
+        HOUSE | {"openings": [{"x": [1, 2], "y": [0, 2.4]}]},
+        {"id": "lamp", "kind": "lamp", "at": [-0.5, 2.5], "height": 4},
+        {"id": "kira", "kind": "figure", "silhouette": "kira", "at": [3, 2], "height": 1.7, "hidden": True},
+    ],
+    "states": {"night": {"time": "night", "lit": ["lamp"], "show": ["kira"]}, "dawn": {"time": "dawn"}},
+}
+FROM = {"at": [3, 3, 9], "look": [3, 1, 0], "fov": 50}
+TO = {"at": [3, 2.5, 7], "look": [3, 1, 0], "fov": 45}
+MOVE_S = 1.0  # ход камеры первого плана
+PAGE = "tools/graphics/page"
+THREE = "tools/graphics/node_modules/three/package.json"
+
+
+class Puzzle:
+    """Загадка «c»: сцена из дома, фонаря и Киры, картинка photo — её ночь; озвучена и готова к черновику."""
+
+    def __init__(self, root: Path) -> None:
+        self.project: Project = short(root)
+        self.root = root
+        self.renderer = FakeRenderer(root)
+        self.said: list[str] = []
+        settings = yaml.safe_load((root / "tools/config.yaml").read_text(encoding="utf-8"))
+        settings["shorts"]["frame"] |= {"width": 180, "height": 320}  # мельче — быстрее
+        settings["shorts"] |= {"draft_height": 160, "text_min_px": 20}
+        settings["graphics"]["draft"] |= {"preset": "ultrafast", "label_px": 6}
+        settings["graphics"]["shots"]["min_s"] = 0.4  # подставные реплики коротки
+        self.settings(settings)
+        kinds = [f"diorama/kinds/{kind}.js" for kind in ("house", "lamp", "figure")]
+        for file in ("page.js", "views/scene.js", *kinds):
+            write(root / PAGE / file, f"// {file}")
+        write(root / PAGE / "diorama/kinds/glass.js", "// стекло: в сцене загадки его нет")
+        write(root / PAGE / "evidence/catalogue.json", "{}")
+        write(root / THREE, '{"version": "0.187.0"}')
+        write(root / "series/look.yaml", "{style: Ink., people: {lazar: a detective}}")
+        write(root / CONFIG.shorts.parts, PARTS)
+        self.scene(SCENE)
+        self.pictures(photo={"about": ABOUT, "state": "night"})
+        camera = {"from": FROM, "to": TO, "until": MOVE_S}
+        self.board(1, {"show": {"view": "scene", "picture": "photo", "camera": camera, "caption": "Kira's Snapshot"}})
+        self.board(2, {"show": {"view": "scene", "picture": "photo", "camera": {"from": FROM}}})
+        self.project.studio.voice(None)
+
+    def settings(self, settings: dict[str, Any]) -> None:
+        write(self.root / "tools/config.yaml", yaml.safe_dump(settings, allow_unicode=True))
+
+    def change_settings(self, section: str, **values: Any) -> None:
+        settings = yaml.safe_load((self.root / "tools/config.yaml").read_text(encoding="utf-8"))
+        settings["shorts"][section] |= values
+        self.settings(settings)
+
+    def scene(self, scene: dict[str, Any]) -> None:
+        write(self.project.folder / "scene.yaml", yaml.safe_dump(scene, allow_unicode=True))
+
+    def pictures(self, **entries: dict[str, Any]) -> None:
+        write(self.project.folder / "pictures.yaml", yaml.safe_dump(entries, allow_unicode=True))
+
+    def board(self, scene: int, shot: dict[str, Any]) -> None:
+        shots = [{"name": "p", "at": "start", **shot}]
+        write(self.project.folder / f"shots/scene-{scene:02d}.yaml", yaml.safe_dump(shots, allow_unicode=True))
+
+    @property
+    def graphics(self) -> Graphics:
+        return Graphics(self.project.studio, lambda _: self.renderer, lambda _: FakeGenerator(), self.said.append)
+
+    def job(self, scene: int) -> dict[str, Any]:
+        told: dict[str, Any] = json.loads((self.project.out / f"film/scene-{scene:02d}.json").read_text("utf-8"))
+        return told
+
+    def unaccepted(self) -> list[str]:
+        """Планы без отметки сверки — так, как их показывает shots."""
+        self.said.clear()
+        self.graphics.shots(None)
+        return [line.split()[0] for line in self.said if "[не сверен]" in line]
+
+    def built(self) -> list[Path]:
+        """Собранные картинки загадки в out/."""
+        return sorted((self.project.out / "scenes").glob("*.json"))
+
+    def redrawn(self) -> list[str]:
+        self.renderer.drawn.clear()
+        self.graphics.draft(None)
+        return self.renderer.drawn
+
+
+@pytest.fixture
+def puzzle(tmp_path: Path) -> Puzzle:
+    return Puzzle(tmp_path)
+
+
+PROBE = ["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "stream=width,height", "-of", "csv=p=0"]
+
+
+def size(video: Path) -> tuple[int, int]:
+    shown = subprocess.run(
+        [*PROBE, str(video)],
+        capture_output=True,
+        text=True,
+        check=True,
+        stdin=subprocess.DEVNULL,
+    ).stdout.strip()
+    width, height = shown.split(",")
+    return int(width), int(height)
+
+
+# -------------------------------------------------------------------------------------------- кадр загадки
+
+
+def test_short_has_its_own_frame_and_draft_and_the_case_keeps_the_series_one() -> None:
+    case, puzzle = work_graphics(CONFIG, False), work_graphics(CONFIG, True)
+    assert case is CONFIG.graphics
+    shorts = CONFIG.shorts
+    assert (puzzle.frame, puzzle.draft.height) == (shorts.frame, shorts.draft_height)
+    assert puzzle.text.min_px == shorts.text_min_px
+    assert puzzle.draft.model_copy(update={"height": case.draft.height}) == case.draft
+    assert puzzle.model_copy(update={"frame": case.frame, "draft": case.draft, "text": case.text}) == case
+
+
+def test_horizontal_frame_of_a_short_is_refused(tmp_path: Path) -> None:
+    settings = yaml.safe_load((REPO / "tools/config.yaml").read_text(encoding="utf-8"))
+    settings["shorts"]["frame"] |= {"width": 1920, "height": 1080}
+    write(tmp_path / "config.yaml", yaml.safe_dump(settings, allow_unicode=True))
+    with pytest.raises(DetectiveError, match="кадр загадки — вертикальный"):
+        load(tmp_path / "config.yaml", Config)
+
+
+# ------------------------------------------------------------------------------------------- черновик диорамы
+
+
+def test_draft_of_a_short_is_vertical_and_its_picture_is_the_assembled_scene(puzzle: Puzzle) -> None:
+    """ФТ-1, ФТ-3: кадр — из задания; картинка — состояние сцены, собранное в out/; камера и надпись — плана."""
+    out = puzzle.graphics.draft(None)
+
+    assert out == puzzle.project.out / "film/draft.mp4"
+    assert size(out) == (90, 160)
+    first, second = puzzle.job(1), puzzle.job(2)
+    assert (first["frame"]["width"], first["frame"]["height"]) == (180, 320)
+    view = first["shots"][0]["view"]
+    (made,) = puzzle.built()
+    assert re.fullmatch(r"photo-[0-9a-f]{16}\.json", made.name)
+    assert view["kind"] == "scene" and view["scene"] == f"out/shorts/c/scenes/{made.name}"
+    scene = json.loads(made.read_bytes())
+    assert [thing["id"] for thing in scene["objects"]] == ["house", "lamp", "kira"]
+    assert scene["objects"][1]["lit"] is True and scene["objects"][2]["svg"].startswith("<svg")
+    assert view["camera"] == {"from": FROM, "to": TO, "settle": round(MOVE_S * FPS)}
+    assert view["near"] == CONFIG.shorts.camera.clear_m / 2
+    look = CONFIG.shorts.diorama
+    assert (view["blur"], view["focus"], view["band"]) == (look.blur_px, look.focus, list(look.band))
+    assert (view["caption"], view["smallest"]) == ("Kira's Snapshot", 20)
+    assert "caption" not in second["shots"][0]["view"]
+    assert second["shots"][0]["view"]["camera"] == {"from": FROM, "to": None, "settle": 0}
+
+
+def test_draft_shows_the_move_of_the_camera_and_the_last_frame_of_the_plan(puzzle: Puzzle) -> None:
+    """ФТ-10: ход камеры — кадром через draft_move_s до его конца; последний кадр плана — на последние draft_last_s."""
+    puzzle.graphics.draft(None)
+    moving, standing = puzzle.job(1)["shots"][0], puzzle.job(2)["shots"][0]
+    step, settle = round(CONFIG.shorts.draft_move_s * FPS), round(MOVE_S * FPS)
+
+    frames = [still["frame"] for still in moving["stills"]]
+    length = moving["view"]["length"]
+    assert frames == [0, *range(step, settle, step), settle, length - 1]
+    assert [still["frame"] for still in standing["stills"]] == [0, standing["view"]["length"] - 1]
+
+
+@pytest.mark.parametrize(
+    ("change", "dropped"),
+    [
+        (lambda p: p.scene(SCENE | {"states": SCENE["states"] | {"night": {"time": "night"}}}), True),
+        (lambda p: write(p.root / CONFIG.shorts.parts, PARTS.replace("#333", "#444")), True),
+        (lambda p: write(p.root / CONFIG.shorts.parts, PARTS.replace("#222", "#111")), False),  # Лазара в сцене нет
+        (lambda p: write(p.root / PAGE / "diorama/kinds/house.js", "// другой дом"), True),
+        (lambda p: write(p.root / PAGE / "diorama/kinds/glass.js", "// другое стекло"), False),
+        (lambda p: write(p.root / PAGE / "views/scene.js", "// другой вид"), True),
+        (lambda p: write(p.root / THREE, '{"version": "0.188.0"}'), True),
+        (lambda p: p.change_settings("diorama", grain=0.05), True),
+        (lambda p: p.change_settings("camera", clear_m=0.4), True),
+    ],
+    ids=["scene", "silhouette", "other-silhouette", "kind", "other-kind", "view", "three", "look", "near"],
+)
+def test_marks_drop_when_what_draws_the_plan_changes(puzzle: Puzzle, change: Any, dropped: bool) -> None:
+    """ФТ-16: отметка сверки снимается с плана, чьи кадры меняются, и только с него."""
+    puzzle.graphics.draft(None)
+    puzzle.graphics.accept("1.1")
+    puzzle.graphics.accept("2.1")
+    assert puzzle.unaccepted() == []
+
+    change(puzzle)
+    assert puzzle.unaccepted() == (["1.1", "2.1"] if dropped else [])
+
+
+def test_shots_writes_nothing_and_draft_tidies_old_scenes(puzzle: Puzzle) -> None:
+    """shots идёт без замка и ничего не пишет; draft пишет под замком и убирает прежние версии."""
+    puzzle.graphics.shots(None)
+    assert puzzle.built() == []
+    puzzle.graphics.draft(None)
+    (before,) = puzzle.built()
+
+    puzzle.scene(SCENE | {"states": SCENE["states"] | {"night": {"time": "night"}}})
+    puzzle.graphics.shots(None)
+    assert puzzle.built() == [before]
+    puzzle.graphics.draft(None)
+    (after,) = puzzle.built()
+    assert after != before
+
+
+def test_state_no_plan_needs_is_not_assembled(puzzle: Puzzle) -> None:
+    puzzle.pictures(photo={"about": ABOUT, "state": "night"}, spare={"about": ABOUT, "state": "dawn"})
+    puzzle.graphics.draft(1)
+    assert [file.name.split("-")[0] for file in puzzle.built()] == ["photo"]
+
+
+# --------------------------------------------------------------------------------------------------------- отказы
+
+
+def test_red_light_or_red_figure_stops_the_draft(puzzle: Puzzle) -> None:
+    write(puzzle.root / CONFIG.shorts.parts, PARTS.replace("#333", "#c01020"))
+    with pytest.raises(DetectiveError, match=r"parts\.svg#kira: <rect> fill=#c01020 — красное"):
+        puzzle.graphics.draft(None)
+    write(puzzle.root / CONFIG.shorts.parts, PARTS)
+    puzzle.change_settings("diorama", warm="#d01818")
+    with pytest.raises(DetectiveError, match="цвет огней #d01818"):
+        puzzle.graphics.draft(None)
+
+
+@pytest.mark.parametrize(
+    ("camera", "why"),
+    [
+        ({"from": FROM, "to": FROM | {"at": [3, 2, 0.1]}}, r"ближе 0\.3 м к house: .* — кадр \d+, [\d.]+ с от начала"),
+        ({"from": FROM | {"at": [3, -1, 9]}}, r"камера под землёй — кадр 0, 0\.00 с от начала плана"),
+        ({"from": FROM, "until": 1.0}, r"камера стоит \(нет to\), а ход кончается \(until\)"),
+        ({"from": FROM, "to": TO, "until": 99.0}, "ход камеры кончается на кадре .* — не внутри плана"),
+    ],
+)
+def test_camera_that_goes_where_it_must_not_is_refused_with_its_frame(
+    puzzle: Puzzle, camera: dict[str, Any], why: str
+) -> None:
+    puzzle.board(2, {"show": {"view": "scene", "picture": "photo", "camera": camera}})
+    with pytest.raises(DetectiveError, match=why):
+        puzzle.graphics.shots(None)
+
+
+@pytest.mark.parametrize(
+    ("entry", "why"),
+    [
+        ({"about": ABOUT}, "картинку загадки photo рисует код"),
+        ({"about": ABOUT, "state": "night", "draw": "a shop"}, "картинку загадки photo рисует код"),
+        ({"about": ABOUT, "state": "night", "take": 1}, "картинку загадки photo рисует код"),
+        ({"about": ABOUT, "state": "noon"}, "у картинки photo нет состояния noon в scene.yaml"),
+    ],
+)
+def test_picture_of_a_short_is_a_state_of_its_scene(puzzle: Puzzle, entry: dict[str, Any], why: str) -> None:
+    puzzle.pictures(photo=entry)
+    with pytest.raises(DetectiveError, match=why):
+        puzzle.graphics.draft(None)
+
+
+def test_short_without_a_scene_or_with_a_picture_view_is_refused(puzzle: Puzzle) -> None:
+    puzzle.board(2, {"show": {"view": "picture", "picture": "photo"}})
+    with pytest.raises(DetectiveError, match="картинки загадки — сцена в объёме: вид scene, а не picture"):
+        puzzle.graphics.shots(None)
+    (puzzle.project.folder / "scene.yaml").unlink()
+    with pytest.raises(DetectiveError, match=r"у загадки нет сцены: scene\.yaml"):
+        puzzle.graphics.shots(None)
+
+
+def test_page_without_three_is_refused(puzzle: Puzzle) -> None:
+    (puzzle.root / THREE).unlink()
+    with pytest.raises(DetectiveError, match=r"нет three\.js"):
+        puzzle.graphics.shots(None)
+
+
+def test_case_has_no_scene_no_state_and_no_caption(tmp_path: Path) -> None:
+    """Диорама и надпись рубрики — у загадки; у дела иллюстрации, задание серии — то же, что до загадок."""
+    film = Film(tmp_path)
+    film.graphics.draft(1)
+    view = film.job(1)[1]["view"]
+    assert view["kind"] != "scene" and not {"caption", "camera", "scene"} & set(view)
+
+    film.pictures(room={"about": ABOUT, "state": "night"})
+    with pytest.raises(DetectiveError, match="у картинки дела room не бывает state"):
+        film.graphics.draft(1)
+
+    film.pictures(room={"about": ABOUT})
+    scene = {"view": "scene", "picture": "room", "camera": {"from": FROM}}
+    film.board(1, [{"name": "room", "at": "start", "show": scene}])
+    with pytest.raises(DetectiveError, match=r"вид scene — только у загадки"):
+        film.graphics.draft(1)
+
+    film.board(1, [{"name": "room", "at": "start", "show": {"view": "picture", "picture": "room", "caption": "X"}}])
+    with pytest.raises(DetectiveError, match="caption"):
+        film.graphics.draft(1)

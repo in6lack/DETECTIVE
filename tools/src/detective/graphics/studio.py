@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
 import re
 import shutil
@@ -12,7 +11,7 @@ from pathlib import Path
 from detective.config import GraphicsConfig, PictureConfig, work_graphics
 from detective.errors import DetectiveError
 from detective.files import write
-from detective.graphics import video
+from detective.graphics import diorama, video
 from detective.graphics.acceptance import Acceptance
 from detective.graphics.draft import assemble, reel
 from detective.graphics.episode import read_episode, stamp
@@ -21,15 +20,14 @@ from detective.graphics.generator import Generator
 from detective.graphics.jobs import CLIP, KEY_CHARS, Artist, Drawing
 from detective.graphics.plans import Plan, ScenePlans, heard, longest_still, place
 from detective.graphics.renderer import Renderer
-from detective.graphics.storyboard import Document, Inventory, Picture, Sheet, Storyboard, load_storyboard
-from detective.graphics.svg import build
+from detective.graphics.storyboard import Document, Inventory, Picture, Scene, Sheet, Storyboard, load_storyboard
 from detective.lock import exclusive
 from detective.sound.layers import Layer, describe, layers
 from detective.sound.mixer import Mixed, Mixer
 from detective.sound.score import load_library
 from detective.voicing.studio import LOSSLESS, Say, Studio, clock
 
-PICTURES = "pictures"  # картинки загадки: исходники SVG в её папке, собранные — в out/
+SCENES = "scenes"  # собранные картинки загадки — состояния её сцены — в out/
 GPU_LOCK = Path("out/.gpu.lock")  # видеокарта одна на все дела
 GPU_BUSY = "видеокарта занята другой работой канала"
 PREVIEW_CHARS = 60  # сколько знаков слов показать у плана
@@ -53,7 +51,9 @@ class Graphics:
         self._acceptance = Acceptance(studio.folder)
         self._library = load_library(studio.root / studio.config.sound.library)
         self._mixer = Mixer(studio.root, studio.config, self._library)
-        self._built: dict[str, Path] = {}  # картинки загадки, собранные этой командой, по имени
+        self._built: dict[str, tuple[Path, diorama.Assembled]] = {}  # собранные этой командой картинки загадки
+        self._writing = False  # собранное пишут на диск только draft и film: они идут под замком работы
+        self._book: diorama.Book | None = None  # сцена загадки
 
     # ------------------------------------------------------------------------------------------------- команды
 
@@ -118,6 +118,7 @@ class Graphics:
 
     def draft(self, number: int | None) -> Path:
         """Черновик: неподвижные кадры с номерами под звук."""
+        self._writing = True
         scenes, artist = self._plans(number)
         drawings = [artist.drawings(scene) for scene in scenes]
         sounds = self._layers(scenes)
@@ -135,6 +136,7 @@ class Graphics:
 
     def film(self, number: int | None) -> Path:
         """Чистовик сцены или серии: ролики планов со звуком без потерь и громкостью для YouTube."""
+        self._writing = True
         scenes, artist = self._plans(number)
         drawings = [artist.drawings(scene) for scene in scenes]
         sounds = self._layers(scenes)
@@ -172,34 +174,42 @@ class Graphics:
         if number is not None and number not in known:
             raise DetectiveError(f"сцены {number} нет, в сценарии их {len(known)}")
         wanted = known if number is None else [number]
-        board = load_storyboard(self._studio.root, self._studio.folder, wanted, self._studio.work.short)
-        scenes = place(episode, board, self._config)
+        short = self._studio.work.short
+        board = load_storyboard(self._studio.root, self._studio.folder, wanted, short)
+        shorts = self._studio.config.shorts if short else None
+        scenes = place(episode, board, self._config, shorts)
+        self._book = board.scene
         return scenes, Artist(
             self._studio.root,
             self._studio.out,
             board,
             self._config,
-            self._build,
+            self._assemble,
             tick_s=self._studio.config.sound.clock_period_s,
+            shorts=shorts,
         )
 
-    def _build(self, name: str, source: str) -> Path:
-        """Картинка загадки, собранная из SVG в out/: деталь подставлена, красное проверено (ФТ-3, ФТ-5). В имени —
-        отпечаток содержимого: shots идёт без замка и пишет свою версию рядом, а не поверх той, что рисует draft."""
-        shorts = self._studio.config.shorts
-        data = build(self._studio.folder / PICTURES / source, self._studio.root / shorts.parts, shorts.red)
-        file = self._studio.out / PICTURES / f"{name}-{hashlib.sha256(data).hexdigest()[:KEY_CHARS]}.svg"
-        if not file.is_file():
+    def _assemble(self, name: str, state: str) -> tuple[Path, diorama.Assembled]:
+        """Картинка загадки — состояние её сцены, собранное для страницы: силуэты подставлены, красное проверено
+        (ФТ-3, ФТ-5). В имени — отпечаток содержимого. shots идёт без замка и ничего не пишет; draft и film пишут под
+        замком работы и убирают прежние версии."""
+        if name not in self._built:
+            shorts = self._studio.config.shorts
+            assert self._book is not None  # иначе раскадровка не прошла бы проверку
+            made = diorama.assemble(self._book, state, self._studio.root / shorts.parts, shorts)
+            file = self._studio.out / SCENES / f"{name}-{made.digest[:KEY_CHARS]}.json"
+            self._built[name] = (file, made)
+        file, made = self._built[name]
+        if self._writing and not file.is_file():
             file.parent.mkdir(parents=True, exist_ok=True)
-            write(file, data)
-        self._built[name] = file
-        return file
+            write(file, made.data)
+        return file, made
 
     def _tidy_built(self) -> None:
         """Убрать прежние версии собранных картинок: их отпечатки уже не нужны ни одному плану."""
-        for name, file in self._built.items():
-            version = re.compile(rf"{re.escape(name)}-[0-9a-f]{{{KEY_CHARS}}}\.svg")
-            for old in file.parent.glob(f"{name}-*.svg"):
+        for name, (file, _) in self._built.items():
+            version = re.compile(rf"{re.escape(name)}-[0-9a-f]{{{KEY_CHARS}}}\.json")
+            for old in file.parent.glob(f"{name}-*.json"):
                 if old != file and version.fullmatch(old.name):
                     old.unlink()
 
@@ -314,7 +324,7 @@ def what(plan: Plan) -> str:
     """План одной строкой."""
     show = plan.shot.show
     match show:
-        case Picture():
+        case Picture() | Scene():
             detail: str | None = show.picture
         case Inventory():
             detail = show.full

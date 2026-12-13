@@ -1,6 +1,12 @@
-# Сцена 5, «The End». Как на шапке канала, с надписью рубрики.
+# Сцена 5, «The End». Лазар и Кира под фонарём, надпись рубрики; сводка улик — этап 2в.
 
 - name: end
   at: start
-  show: {view: picture, picture: end, caption: "Kira's Snapshot", zoom: [1.0, 1.04], focus: [0.5, 0.6]}
+  show:
+    view: scene
+    picture: end
+    caption: "Kira's Snapshot"
+    camera:
+      from: {at: [-0.6, 3.0, 9.5], look: [-0.6, 1.8, 2.4], fov: 45}
+      to: {at: [-0.6, 2.8, 8.8], look: [-0.6, 1.8, 2.4], fov: 45}
   must: [Лазар и Кира под фонарём, надпись рубрики]

@@ -1,0 +1,99 @@
+# Сцена загадки — лавка Пелла в объёме (docs/TZ/shorts.md). Метры: x вдоль улицы, y вверх, z от фасада к мостовой;
+# фасад — z = 0, снег на тротуаре — y = 0, бордюр — z = 3. Предметы — из библиотеки tools/graphics/page/diorama/kinds/,
+# фигурки — силуэты series/drawings/parts.svg. Картинки загадки (pictures.yaml) — состояния внизу.
+
+objects:
+  # --- лавка Пелла: дом, проём двери, вывеска, витрина
+  - {id: shop-house, kind: house, x: [0, 8.6], height: 10.6, depth: 4, recess: 1.0, tone: 0.27,
+     openings: [{x: [6.3, 7.75], y: [0, 2.6]}], cornice: {y: 10.6, height: 0.35, depth: 0.3, tone: 0.42}}
+  - {id: chimney-left, kind: box, box: [[1.2, 10.95, -2], [2.1, 12.2, -1.2]], tone: 0.22}
+  - {id: chimney-right, kind: box, box: [[6.4, 10.95, -2], [7.1, 11.9, -1.3]], tone: 0.22}
+  - {id: pilaster-1, kind: box, box: [[0.55, 0, 0], [0.85, 3.45, 0.12]], tone: 0.42}
+  - {id: pilaster-2, kind: box, box: [[5.45, 0, 0], [5.75, 3.45, 0.12]], tone: 0.42}
+  - {id: pilaster-3, kind: box, box: [[6.0, 0, 0], [6.3, 3.45, 0.12]], tone: 0.42}
+  - {id: pilaster-4, kind: box, box: [[7.75, 0, 0], [8.05, 3.45, 0.12]], tone: 0.42}
+  - {id: sign, kind: sign, x: [0.5, 8.1], y: [3.45, 4.35], front: 0.0, text: "J. PELL · JEWELLER"}
+  - {id: shopfront, kind: shopfront, x: [0.85, 5.45], y: [0.62, 3.05], bars: [3.17], tone: 0.22}
+  - {id: glass, kind: glass, x: [0.85, 5.45], y: [0.62, 3.05], front: 0.04}
+  - {id: glass-broken, kind: glass, hidden: true, x: [0.85, 5.45], y: [0.62, 3.05], front: 0.04,
+     hole: {at: [2.04, 1.86], radius: 0.55, cracks: 9}}
+  - {id: door, kind: door, x: [6.3, 7.75], height: 2.6, front: 0.0, back: -1.0}
+  - {id: door-open, kind: door, hidden: true, x: [6.3, 7.75], height: 2.6, front: 0.0, back: -1.0, open: true}
+  - {id: window-1, kind: window, at: [1.0, 5.2], size: [1.1, 1.6]}
+  - {id: window-2, kind: window, at: [3.75, 5.2], size: [1.1, 1.6]}
+  - {id: pell-window, kind: window, at: [6.5, 5.2], size: [1.1, 1.6]}
+  - {id: window-4, kind: window, at: [1.0, 7.9], size: [1.1, 1.6]}
+  - {id: window-5, kind: window, at: [3.75, 7.9], size: [1.1, 1.6]}
+  - {id: window-6, kind: window, at: [6.5, 7.9], size: [1.1, 1.6]}
+
+  # --- соседние дома
+  - {id: left-house, kind: house, x: [-16, 0], height: 8.6, depth: 4, recess: 0.5, front: -0.3, tone: 0.2,
+     cornice: {y: 8.6, height: 0.3, depth: 0.25, tone: 0.36}}
+  - {id: left-window-1, kind: window, at: [-7.5, 4.6], size: [1.0, 1.4], front: -0.3}
+  - {id: left-window-2, kind: window, at: [-4.5, 4.6], size: [1.0, 1.4], front: -0.3}
+  - {id: left-window-3, kind: window, at: [-2.2, 4.6], size: [1.0, 1.4], front: -0.3}
+  - {id: left-window-4, kind: window, at: [-7.5, 6.6], size: [1.0, 1.4], front: -0.3}
+  - {id: left-window-5, kind: window, at: [-4.5, 6.6], size: [1.0, 1.4], front: -0.3}
+  - {id: left-window-6, kind: window, at: [-2.2, 6.6], size: [1.0, 1.4], front: -0.3}
+  - {id: right-house, kind: house, x: [8.6, 26], height: 12.2, depth: 4, recess: 0.5, front: -0.2, tone: 0.33,
+     cornice: {y: 12.2, height: 0.3, depth: 0.25, tone: 0.42}}
+  - {id: right-window-1, kind: window, at: [10, 4.8], size: [1.1, 1.5], front: -0.2}
+  - {id: right-window-2, kind: window, at: [13, 4.8], size: [1.1, 1.5], front: -0.2}
+  - {id: right-window-3, kind: window, at: [16, 4.8], size: [1.1, 1.5], front: -0.2}
+  - {id: right-window-4, kind: window, at: [10, 7.4], size: [1.1, 1.5], front: -0.2}
+  - {id: right-window-5, kind: window, at: [13, 7.4], size: [1.1, 1.5], front: -0.2}
+  - {id: far-window, kind: window, at: [16, 7.4], size: [1.1, 1.5], front: -0.2}
+  - {id: right-window-7, kind: window, at: [10, 9.9], size: [1.1, 1.5], front: -0.2}
+  - {id: right-window-8, kind: window, at: [13, 9.9], size: [1.1, 1.5], front: -0.2}
+  - {id: right-window-9, kind: window, at: [16, 9.9], size: [1.1, 1.5], front: -0.2}
+
+  # --- улица
+  - {id: pavement, kind: pavement, x: [-30, 40], z: [-0.5, 3.0], depth: 0.15, tone: 0.5}
+  - {id: kerb, kind: kerb, x: [-30, 40], z: [3.0, 3.12], top: -0.15, bottom: -0.42, tone: 0.42}
+  - {id: road, kind: road, x: [-30, 40], z: [3.12, 40], top: -0.25, depth: 0.2, tone: 0.45}
+  - {id: lamp, kind: lamp, at: [-0.6, 2.8], height: 4.2}
+
+  # --- что было той ночью
+  - {id: shards, kind: shards, hidden: true, area: [[1.2, 0.05], [4.8, 1.4]], count: 46, size: 0.05}
+  - {id: steps-one-half, kind: prints, hidden: true, path: [[-30, 2.45], [2.2, 2.45]], step: 0.72, side: 0.09,
+     size: [0.3, 0.12], who: constable, time: "1 a.m."}
+  - {id: steps-one, kind: prints, hidden: true, path: [[-30, 2.45], [40, 2.45]], step: 0.72, side: 0.09,
+     size: [0.3, 0.12], who: constable, time: "1 a.m."}
+  - {id: steps-dawn, kind: prints, hidden: true, path: [[-30, 2.12], [5.8, 2.12], [6.6, 1.5], [7.0, 0.2]], step: 0.72,
+     side: 0.085, size: [0.3, 0.12], who: constable, time: dawn}
+  - {id: constable, kind: figure, hidden: true, silhouette: constable, at: [2.6, 2.45], height: 1.85}
+  - {id: pell, kind: figure, hidden: true, silhouette: pell, at: [7.02, -0.35], height: 1.72}
+  - {id: lazar, kind: figure, hidden: true, silhouette: lazar, at: [-1.4, 2.2], height: 1.85, turn: 12}
+  - {id: kira, kind: figure, hidden: true, silhouette: kira, at: [0.1, 2.25], height: 1.7, turn: -12}
+
+marks:                         # места для обводки ответа (этап 2в)
+  dawn-steps: {prints: steps-dawn, along: [33.0, 38.1]}
+  under-window: {box: [[0.85, 0, 0.1], [5.45, 0.02, 1.9]]}
+
+states:
+  midnight:                    # снег только что лёг, следов нет, витрина цела
+    time: night
+    lit: [lamp, pell-window, far-window]
+  one:                         # час ночи: констебль идёт вдоль бордюра, следы только за ним
+    time: night
+    lit: [lamp, far-window]
+    show: [constable, steps-one-half]
+  broken:                      # ночь после кражи: дыра, осколки, следы констебля
+    time: night
+    lit: [lamp]
+    show: [glass-broken, shards, steps-one]
+    hide: [glass]
+  door:                        # два часа, как рассказывает Пелл: он в освещённых дверях
+    time: night
+    lit: [lamp, door-open, pell-window]
+    show: [glass-broken, shards, steps-one, pell, door-open]
+    hide: [glass, door]
+  photo:                       # снимок Киры на рассвете: два прохода констебля, гладкий снег под витриной
+    time: dawn
+    show: [glass-broken, shards, steps-one, steps-dawn]
+    hide: [glass]
+  end:                         # Лазар и Кира под фонарём
+    time: night
+    lit: [lamp]
+    show: [glass-broken, shards, steps-one, steps-dawn, lazar, kira]
+    hide: [glass]

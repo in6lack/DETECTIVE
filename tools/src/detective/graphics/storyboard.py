@@ -14,8 +14,10 @@ from pydantic import BaseModel, Field, RootModel, model_validator
 
 from detective.config import Strict, load
 from detective.errors import DetectiveError
+from detective.graphics.diorama import Book, load_scene
 from detective.graphics.episode import Place
 from detective.graphics.look import Look, load_look
+from detective.graphics.move import Camera
 
 PICTURES = "pictures.yaml"
 INVENTORY = "inventory.yaml"
@@ -48,7 +50,17 @@ class Picture(Strict):
     focus: tuple[Share, Share] = (0.5, 0.5)  # куда наезжаем
     weather: Literal["rain", "fog"] | None = None
     dim: Share = 0.0  # насколько темно до последней вспышки
-    caption: str | None = Field(default=None, min_length=1)  # надпись рубрики поверх плана — только у загадки
+
+
+class Scene(Strict):
+    """Картинка загадки — её сцена в объёме, на которую смотрит камера плана (`docs/TZ/shorts.md`)."""
+
+    view: Literal["scene"]
+    picture: str
+    camera: Camera
+    blur: float | None = Field(default=None, ge=0)  # размытие верха и низа, точек кадра; без него — из настроек
+    focus: Share | None = None  # где по высоте кадра резко; без него — из настроек
+    caption: str | None = Field(default=None, min_length=1)  # надпись рубрики поверх плана
 
 
 class Inventory(Strict):
@@ -119,7 +131,9 @@ class Hours(Strict):
     view: Literal["hours"]
 
 
-type Show = Annotated[Picture | Inventory | Sheet | Document | Title | House | Hours, Field(discriminator="view")]
+type Show = Annotated[
+    Picture | Scene | Inventory | Sheet | Document | Title | House | Hours, Field(discriminator="view")
+]
 type Value = int | str | tuple[float, float] | bool
 
 
@@ -192,7 +206,7 @@ class Face(Strict):
 
 class PictureEntry(Strict):
     about: str  # что нарисовано — по-русски, для карточки в черновике
-    svg: str | None = Field(default=None, pattern=r"^[a-z0-9]+(-[a-z0-9]+)*\.svg$")  # у загадки: файл в pictures/
+    state: str | None = None  # у загадки: состояние её сцены (scene.yaml)
     draw: str | None = None  # описание для генератора — по-английски, приметы людей и мест в скобках
     take: int | None = Field(default=None, ge=1)  # выбранный дубль
     faces: Literal["none"] | Annotated[tuple[Face, ...], Field(min_length=1)] | None = None  # лица на этом дубле
@@ -491,7 +505,8 @@ class Storyboard:
     documents: dict[str, DocumentEntry] = field(default_factory=dict)
     house: HouseBook | None = None
     hours: HoursBook | None = None
-    short: bool = False  # короткая загадка: картинки — SVG из кода, а не дубли генератора
+    short: bool = False  # короткая загадка: картинки — состояния её сцены, а не дубли генератора
+    scene: Book | None = None  # сцена загадки
 
 
 def load_storyboard(root: Path, case: Path, scenes: list[int], short: bool = False) -> Storyboard:
@@ -512,6 +527,7 @@ def load_storyboard(root: Path, case: Path, scenes: list[int], short: bool = Fal
         house=load(house, HouseBook) if house.is_file() else None,
         hours=load(hours, HoursBook) if hours.is_file() else None,
         short=short,
+        scene=load_scene(case) if short else None,
     )
 
 

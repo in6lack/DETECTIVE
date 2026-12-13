@@ -10,9 +10,11 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from itertools import pairwise
 
-from detective.config import GraphicsConfig
+from detective.config import GraphicsConfig, ShortsConfig
 from detective.errors import DetectiveError
+from detective.graphics.diorama import boxes
 from detective.graphics.episode import Episode, Place, PlaceError, SceneTime, Span, find, said, stamp
+from detective.graphics.move import Camera, collide
 from detective.graphics.storyboard import (
     GROUPS,
     LINE,
@@ -25,6 +27,7 @@ from detective.graphics.storyboard import (
     House,
     Inventory,
     Picture,
+    Scene,
     Sheet,
     SheetBook,
     Shot,
@@ -33,6 +36,7 @@ from detective.graphics.storyboard import (
 
 ALLOWED: dict[str, tuple[ActionKind, ...]] = {
     "picture": ("flash",),
+    "scene": (),
     "inventory": ("write", "circle", "tick"),
     "sheet": ("pin", "write", "note", "thread", "snap", "turn", "circle", "clock"),
     "document": ("circle", "tick", "note"),
@@ -65,6 +69,7 @@ class Plan:
     start: int
     length: int
     events: tuple[Event, ...]
+    settle: int = 0  # кадр от начала плана, на котором камера диорамы кончает ход
 
     @property
     def label(self) -> str:
@@ -102,13 +107,16 @@ def longest_still(scene: ScenePlans) -> tuple[int, int]:
     return longest, at
 
 
-def place(episode: Episode, board: Storyboard, config: GraphicsConfig) -> list[ScenePlans]:
-    """Планы сцен раскадровки. Всё, что в ней не так, — одним отказом."""
+def place(
+    episode: Episode, board: Storyboard, config: GraphicsConfig, shorts: ShortsConfig | None = None
+) -> list[ScenePlans]:
+    """Планы сцен раскадровки. Всё, что в ней не так, — одним отказом. shorts — настройки загадки: по ним
+    проверяется камера диорамы."""
     scenes = {scene.number: scene for scene in episode.scenes}
     problems: list[str] = []
     out: list[ScenePlans] = []
     for number, shots in sorted(board.boards.items()):
-        placing = _Placing(scenes[number], shots, episode.end_of(scenes[number]), board, config)
+        placing = _Placing(scenes[number], shots, episode.end_of(scenes[number]), board, config, shorts)
         out.append(placing.plans())
         problems += placing.problems
     if problems:
@@ -120,7 +128,13 @@ class _Placing:
     """Расстановка планов одной сцены."""
 
     def __init__(
-        self, scene: SceneTime, shots: tuple[Shot, ...], end_s: float, board: Storyboard, config: GraphicsConfig
+        self,
+        scene: SceneTime,
+        shots: tuple[Shot, ...],
+        end_s: float,
+        board: Storyboard,
+        config: GraphicsConfig,
+        shorts: ShortsConfig | None,
     ) -> None:
         self.problems: list[str] = []
         self._scene = scene
@@ -128,6 +142,7 @@ class _Placing:
         self._end_s = end_s
         self._board = board
         self._config = config
+        self._shorts = shorts
 
     def plans(self) -> ScenePlans:
         self._check_names()
@@ -144,7 +159,10 @@ class _Placing:
             start = self._frame(start_s)
             length = self._frame(end_s) - start
             events = tuple(self._events(i, shot, start_s, length))
-            plans.append(Plan(self._scene.number, i + 1, shot, start, length, events))
+            settle = self._settle(i, shot, start_s, length)
+            if settle is None:
+                continue
+            plans.append(Plan(self._scene.number, i + 1, shot, start, length, events, settle))
         return ScenePlans(self._scene, first, last - first, tuple(plans))
 
     def _check_names(self) -> None:
@@ -207,6 +225,43 @@ class _Placing:
                 walking[who] = end
             yield Event(cue, start, end)
 
+    def _settle(self, i: int, shot: Shot, start_s: float, length: int) -> int | None:
+        """Кадр, на котором камера диорамы кончает ход; None, если ход задан не так или камера налетает на сцену."""
+        show = shot.show
+        if not isinstance(show, Scene):
+            return 0
+        camera, last = show.camera, length - 1
+        if camera.to is None:
+            if camera.until is not None:
+                self._problem(i, "камера стоит (нет to), а ход кончается (until)")
+                return None
+            settle = 0
+        elif camera.until is None:
+            settle = last
+        elif isinstance(camera.until, Place):
+            if (span := self._find(i, camera.until)) is None:
+                return None
+            settle = self._frame(span.start_s - start_s)
+        else:
+            settle = self._frame(camera.until)
+        if camera.to is not None and not 0 < settle <= last:
+            self._problem(i, f"ход камеры кончается на кадре {settle} — не внутри плана из {length} кадров")
+            return None
+        return settle if self._clear(i, camera, settle, length, show.picture) else None
+
+    def _clear(self, i: int, camera: Camera, settle: int, length: int, picture: str) -> bool:
+        """Камера не налетает на сцену ни на одном кадре плана (ФТ-11)."""
+        entry, book, shorts = self._board.pictures.get(picture), self._board.scene, self._shorts
+        if entry is None or entry.state is None or book is None or entry.state not in book.states or shorts is None:
+            return True  # о картинке без состояния уже сказано в проверке ссылок
+        figure = (shorts.diorama.figure.width, shorts.diorama.figure.depth)
+        things = boxes(book, entry.state, figure)
+        if (bump := collide(camera, settle, length, things, shorts.camera.clear_m)) is not None:
+            fps = self._config.frame.fps
+            self._problem(i, f"{bump.what} — кадр {bump.frame}, {bump.frame / fps:.2f} с от начала плана")
+            return False
+        return True
+
     def _walker(self, cue: Cue) -> str | None:
         """Чья точка идёт по событию; путь, которого нет, уже назван в проверке ссылок."""
         house = self._board.house
@@ -258,9 +313,13 @@ def _references(shot: Shot, board: Storyboard) -> Iterator[str]:
         if (kind := cue.action[0]) not in allowed:
             yield f"у вида {show.view} не бывает события {kind}"
     if isinstance(show, Picture):
+        if board.short:
+            yield "картинки загадки — сцена в объёме: вид scene, а не picture"
         yield from _picture_references(show.picture, board)
-        if show.caption is not None and not board.short:
-            yield "надпись рубрики (caption) бывает только у загадки"
+    if isinstance(show, Scene):
+        if not board.short:
+            yield "вид scene — только у загадки: у дела иллюстрации (picture)"
+        yield from _picture_references(show.picture, board)
     if isinstance(show, Inventory):
         yield from _inventory_references(show, shot.cues, board)
     if isinstance(show, Sheet):
@@ -279,11 +338,15 @@ def _picture_references(name: str, board: Storyboard) -> Iterator[str]:
         return
     entry, look = board.pictures[name], board.look
     if board.short:
-        if entry.svg is None or entry.draw is not None or entry.take is not None or entry.faces is not None:
-            yield f"картинку загадки {name} рисует код: у неё svg и about, без draw, take и faces"
+        if entry.state is None or entry.draw is not None or entry.take is not None or entry.faces is not None:
+            yield f"картинку загадки {name} рисует код: у неё state и about, без draw, take и faces"
+        elif board.scene is None:
+            yield "у загадки нет сцены: scene.yaml"
+        elif entry.state not in board.scene.states:
+            yield f"у картинки {name} нет состояния {entry.state} в scene.yaml"
         return
-    if entry.svg is not None:
-        yield f"у картинки дела {name} не бывает svg: её рисует генератор"
+    if entry.state is not None:
+        yield f"у картинки дела {name} не бывает state: её рисует генератор"
         return
     if entry.draw is not None and (unknown := look.unknown(entry.draw)):
         yield f"у картинки {name} нет примет: {', '.join(unknown)}"

@@ -29,8 +29,58 @@ export interface PictureView extends View {
   focus: [number, number];
   weather: 'rain' | 'fog' | null;
   dim: number;
-  caption?: string; // надпись рубрики поверх плана — только у загадки
+}
+
+// Положение камеры диорамы: где, куда смотрит, угол обзора по вертикали в градусах.
+export interface Pose {
+  at: [number, number, number];
+  look: [number, number, number];
+  fov: number;
+}
+
+// Камера плана: идёт от from к to и кончает ход на кадре settle; без to стоит.
+export interface Camera {
+  from: Pose;
+  to: Pose | null;
+  settle: number;
+}
+
+// Картинка загадки: собранная сцена (путь от корня проекта), камера, размытие верха и низа, тон канала, надпись.
+export interface SceneView extends View {
+  kind: 'scene';
+  scene: string;
+  camera: Camera;
+  near: number; // ближняя плоскость камеры, м
+  blur: number; // размытие верха и низа кадра, точек кадра
+  focus: number; // где по высоте кадра резко, доля от верха
+  band: [number, number]; // от focus: где размытие начинается и где оно полное
+  mono: number;
+  vignette: number;
+  grain: number;
+  caption?: string; // надпись рубрики поверх плана
   smallest?: number; // и кегль, мельче которого она не бывает
+}
+
+// Габарит части предмета: x0, y0, z0, x1, y1, z1, метры. Его считает tools/src/detective/graphics/diorama.py.
+export type Box = [number, number, number, number, number, number];
+
+// Предмет собранной сцены: поля его вида из scene.yaml, габариты частей, горит ли он; у фигурки — силуэт и толщина.
+export interface Thing {
+  id: string;
+  kind: string;
+  parts: Record<string, Box>;
+  lit?: boolean;
+  tone?: number;
+  shine?: number;
+  [field: string]: unknown;
+}
+
+// Сцена, собранная для страницы: время суток, снег, цвет огней, видимые предметы.
+export interface Stage {
+  time: 'night' | 'dawn';
+  snow: { lying: boolean; falling: boolean };
+  warm: string;
+  objects: Thing[];
 }
 
 export interface InventoryLine {
@@ -177,7 +227,16 @@ export interface CardView extends View {
   never: string[];
 }
 
-export type AnyView = PictureView | InventoryView | SheetView | DocumentView | HouseView | HoursView | TitleView | CardView;
+export type AnyView =
+  | PictureView
+  | SceneView
+  | InventoryView
+  | SheetView
+  | DocumentView
+  | HouseView
+  | HoursView
+  | TitleView
+  | CardView;
 
 export interface Still {
   frame: number;
