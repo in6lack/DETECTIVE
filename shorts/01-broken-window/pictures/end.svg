@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
+<defs>
+
+<radialGradient id="sky" gradientUnits="userSpaceOnUse" cx="640" cy="1000" r="1300">
+  <stop offset="0" stop-color="#e9e3d3"/><stop offset=".22" stop-color="#a9a498"/>
+  <stop offset=".55" stop-color="#45433f"/><stop offset="1" stop-color="#0d0d0f"/></radialGradient>
+<linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#000" stop-opacity=".9"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient>
+<radialGradient id="snow" gradientUnits="userSpaceOnUse" cx="640" cy="1500" r="900">
+  <stop offset="0" stop-color="#e2ded3"/><stop offset=".5" stop-color="#8d8a82"/><stop offset="1" stop-color="#2b2a28"/></radialGradient>
+
+</defs>
+<rect width="1080" height="1920" fill="url(#sky)"/>
+<use href="parts.svg#house" transform="translate(120 1380) scale(1.6 1.5)" fill="#2b2a29" opacity="0.28"/>
+<use href="parts.svg#house" transform="translate(330 1380) scale(1.4400000000000002 1.35)" fill="#2b2a29" opacity="0.28"/>
+<use href="parts.svg#house" transform="translate(880 1380) scale(1.6800000000000002 1.5750000000000002)" fill="#2b2a29" opacity="0.28"/>
+<use href="parts.svg#house" transform="translate(-30 1500) scale(2.4 2.6)" fill="#0a0a0c"/>
+<use href="parts.svg#house" transform="translate(1120 1500) scale(2.6 2.8)" fill="#0a0a0c"/>
+<use href="parts.svg#window" transform="translate(70 980) scale(1.5)" opacity=".6"/>
+<use href="parts.svg#window" transform="translate(70 640) scale(1.5)" opacity=".6"/>
+<use href="parts.svg#window" transform="translate(980 800) scale(1.5)" opacity=".6"/>
+<use href="parts.svg#window" transform="translate(1020 460) scale(1.5)" opacity=".6"/>
+<rect x="0" y="1500" width="1080" height="420" fill="url(#snow)"/>
+<g filter="none" fill="url(#shade)" opacity=".75"><path d="M500,1500H560L330,1920H120Z"/><path d="M650,1500H700L760,1920H560Z"/></g>
+<use href="parts.svg#lamp" transform="translate(820 1504) scale(1.45)"/>
+<use href="parts.svg#lazar" transform="translate(470 1500) scale(1.55)"/>
+<use href="parts.svg#kira" transform="translate(660 1500) scale(1.48)"/>
+</svg>

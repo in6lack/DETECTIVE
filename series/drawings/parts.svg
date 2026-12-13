@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="500" viewBox="-60 -720 1000 760">
+<!--
+  Общие детали картинок коротких загадок — силуэты из шапки канала (channel/banner.svg).
+  Картинка загадки зовёт деталь так: <use href="parts.svg#lazar" transform="translate(540 1600) scale(1.4)"/>.
+  Начало координат детали — посередине у ног или основания, единица — точка шапки: Лазар ростом 400, Кира 388,
+  фонарь 696, дом 100 × 513. Дом, окно и дверь без своего цвета силуэта берут его у use (fill).
+  Красное есть только в галстуке Лазара; оно разрешено одной этой детали (tools/config.yaml, shorts.red).
+  Файл открывается и сам по себе: внизу все детали в ряд.
+-->
+<defs>
+  <radialGradient id="lamp-glow"><stop offset="0" stop-color="#fff8e4"/><stop offset=".15" stop-color="#f1e8cf" stop-opacity=".7"/><stop offset="1" stop-color="#e9e3d3" stop-opacity="0"/></radialGradient>
+
+  <!-- Лазар Видак: пальто, шляпа, красный галстук. -->
+  <symbol id="lazar" overflow="visible"><g transform="translate(0 -400)">
+    <g fill="#070709">
+      <path d="M-30,84C-56,92-66,100-70,122L-82,200C-84,218-72,228-57,229L-64,320L-18,327L0,322L20,327L66,318L57,229C72,228 84,218 82,200L70,122C66,100 56,92 30,84Z"/>
+      <path d="M-37,316L-32,388L-48,400L-9,400L-5,322ZM37,316L32,388L48,400L9,400L5,322Z"/>
+      <path d="M-32,96L-27,60L-10,82L10,82L27,60L32,96Z"/><ellipse cx="0" cy="50" rx="19" ry="27"/>
+      <path d="M-25,38C-28,10-21,0-11,3C-4,8 4,8 11,2C21,-1 28,9 25,36Z"/><path d="M-50,40C-32,26 32,24 49,33C42,47-38,53-50,40Z"/>
+    </g>
+    <path d="M-57,140L-60,205L-50,208L-49,150ZM57,140L60,205L50,208L49,150Z" fill="#8d897f" opacity=".85"/>
+    <path d="M-11,84L0,128L11,84L4,80L-4,80Z" fill="#cfc9bb"/><path d="M-3,84L3,84L5,118L0,126L-5,118Z" fill="#b3121d"/>
+    <path d="M-49,198H49M-28,88L-6,190M28,88L6,190M0,206V320" stroke="#4a4844" stroke-width="2.2" fill="none"/>
+    <path d="M-50,40C-32,26 32,24 49,33" stroke="#cfc9bb" stroke-width="2" fill="none"/>
+    <path d="M30,84C56,92 66,100 70,122L82,198" stroke="#cfc9bb" stroke-width="2" fill="none" opacity=".8"/>
+  </g></symbol>
+
+  <!-- Кира Светлова: шляпка, пальто, камера на груди. -->
+  <symbol id="kira" overflow="visible"><g transform="translate(0 -388)">
+    <g fill="#070709">
+      <path d="M-22,86C-42,92-50,100-56,120L-72,166C-74,178-66,184-56,182L-34,172L-32,190L-56,296L0,304L56,296L32,190L34,172L56,182C66,184 74,178 72,166L56,120C50,100 42,92 22,86Z"/>
+      <path d="M-27,294L-19,352L-25,376L-33,388L-6,388L-9,376L-7,298ZM27,294L19,352L25,376L33,388L6,388L9,376L7,298Z"/>
+      <path d="M-30,92L-25,74L-9,84L-8,70L8,70L9,84L25,74L30,92Z"/><ellipse cx="0" cy="52" rx="17" ry="25"/><path d="M-21,42C-25,58-25,66-18,69L18,69C25,66 25,58 21,42Z"/>
+      <path d="M-23,38C-24,14-14,6 0,8C16,9 25,18 24,36Z"/><path d="M-40,50C-34,30 28,20 42,38C30,42-18,42-40,50Z"/>
+    </g>
+    <path d="M-42,136L-58,168L-40,164L-31,150ZM42,136L58,168L40,164L31,150Z" fill="#8d897f" opacity=".85"/>
+    <rect x="-24" y="140" width="48" height="31" rx="4" fill="#17161a" stroke="#cfc9bb" stroke-width="1.6"/>
+    <circle cx="0" cy="156" r="11" fill="#2a282c" stroke="#cfc9bb" stroke-width="2"/><circle cx="3" cy="153" r="3.4" fill="#f4efe2"/>
+    <path d="M-18,92L-20,140M18,92L20,140M-33,188H33M0,190V300" stroke="#4a4844" stroke-width="2" fill="none"/>
+    <path d="M-40,50C-34,30 28,20 42,38" stroke="#cfc9bb" stroke-width="2" fill="none"/>
+    <path d="M22,86C42,92 50,100 56,120L72,164" stroke="#cfc9bb" stroke-width="2" fill="none" opacity=".8"/>
+  </g></symbol>
+
+  <!-- Фонарь: столб, фонарь со светом и ореол. -->
+  <symbol id="lamp" overflow="visible"><g transform="translate(-1070 -930)">
+    <g fill="#08080a"><rect x="1063" y="330" width="13" height="600"/><path d="M1050,930l8,-60h23l8,60Z"/><path d="M1044,330l8,-66h35l8,66ZM1046,262l24,-28 24,28Z"/><rect x="1052" y="400" width="36" height="7"/></g>
+    <rect x="1054" y="268" width="31" height="58" fill="#fff6dc"/><circle cx="1070" cy="298" r="90" fill="url(#lamp-glow)" opacity=".8"/>
+  </g></symbol>
+
+  <!-- Узкий дом в ряду: двускатная крыша и две трубы. -->
+  <symbol id="house" overflow="visible">
+    <path d="M-50,0V-413L0,-441L49,-413V0Z"/><rect x="-35" y="-446" width="12" height="39"/><rect x="14" y="-448" width="9" height="39"/>
+  </symbol>
+
+  <!-- Освещённое окно в четыре стекла, 30 × 50. -->
+  <symbol id="window" overflow="visible">
+    <rect x="-15" y="-50" width="30" height="50" fill="#c9b98c"/><path d="M0,-50v50M-15,-25h30" stroke="#0b0b0d" stroke-width="3"/>
+  </symbol>
+
+  <!-- Дверь лавки: филёнки, ручка, ступень; 120 × 300. -->
+  <symbol id="door" overflow="visible">
+    <path d="M-60,0V-300H60V0Z"/>
+    <path d="M-46,-286H-6V-170H-46ZM6,-286H46V-170H6ZM-46,-150H-6V-24H-46ZM6,-150H46V-24H6Z" fill="none" stroke="#2c2b2e" stroke-width="3"/>
+    <circle cx="36" cy="-150" r="5" fill="#8d897f"/>
+    <rect x="-72" y="0" width="144" height="12" fill="#1c1b1e"/>
+  </symbol>
+</defs>
+
+<use href="#lazar" x="0" y="0"/><use href="#kira" x="140" y="0"/><use href="#lamp" x="260" y="0"/>
+<use href="#house" x="400" y="0" fill="#0a0a0c"/><use href="#window" x="520" y="-200"/><use href="#door" x="640" y="0" fill="#0a0a0c"/>
+</svg>

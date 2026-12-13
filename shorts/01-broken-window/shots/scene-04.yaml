@@ -1,0 +1,11 @@
+# Сцена 4, «The Answer». Крупно следы констебля, потом гладкий снег под витриной; обводка — этап 2б.
+
+- name: steps
+  at: start
+  show: {view: picture, picture: kira-photo, zoom: [1.3, 1.36], focus: [0.3, 0.5]}
+  must: [следы констебля вдоль бордюра и к двери]
+
+- name: under
+  at: "Under the window"
+  show: {view: picture, picture: kira-photo, zoom: [1.35, 1.42], focus: [0.85, 0.42]}
+  must: [гладкий снег под витриной, осколки на нём]

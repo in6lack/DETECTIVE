@@ -246,6 +246,8 @@ def _references(shot: Shot, board: Storyboard) -> Iterator[str]:
             yield f"у вида {show.view} не бывает события {kind}"
     if isinstance(show, Picture):
         yield from _picture_references(show.picture, board)
+        if show.caption is not None and not board.short:
+            yield "надпись рубрики (caption) бывает только у загадки"
     if isinstance(show, Inventory):
         yield from _inventory_references(show, shot.cues, board)
     if isinstance(show, Sheet):
@@ -263,6 +265,13 @@ def _picture_references(name: str, board: Storyboard) -> Iterator[str]:
         yield f"нет картинки {name} в pictures.yaml"
         return
     entry, look = board.pictures[name], board.look
+    if board.short:
+        if entry.svg is None or entry.draw is not None or entry.take is not None or entry.faces is not None:
+            yield f"картинку загадки {name} рисует код: у неё svg и about, без draw, take и faces"
+        return
+    if entry.svg is not None:
+        yield f"у картинки дела {name} не бывает svg: её рисует генератор"
+        return
     if entry.draw is not None and (unknown := look.unknown(entry.draw)):
         yield f"у картинки {name} нет примет: {', '.join(unknown)}"
     # Кто на картинке без описания, неизвестно, поэтому о лицах говорят и тут.

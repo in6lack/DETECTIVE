@@ -190,3 +190,27 @@ class Project:
     @property
     def sent(self) -> list[list[str]]:
         return [[t.text for t in turns] for turns, _ in self.service.calls]
+
+
+TIMER = "The whole photograph. A timer: ten seconds."
+QUESTION = "Who broke the window?"
+SHORT = f"""## 1. The Question
+
+**ANN.** {ANN}
+
+**BEN.** {QUESTION}
+
+*{TIMER}*
+
+## 2. The Answer
+
+**ANN.** {LAST}
+"""
+
+
+def short(root: Path, script: str = SHORT, **score: Any) -> Project:
+    """Загадка «c»; без score — таймер на месте и пауза у него десять секунд."""
+    project = Project(root, "shorts/c")
+    project.script(script)
+    project.score(score or {"pauses": {TIMER: 10}, "timer": TIMER})
+    return project

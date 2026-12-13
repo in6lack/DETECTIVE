@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any
 
 import pytest
 
@@ -15,33 +14,11 @@ from detective.sound.score import load_score
 from detective.voicing.script import parse
 from detective.voicing.studio import check_timer
 from detective.work import find_work
-from fakes import ANN, LAST, REPO, Project, write
+from fakes import ANN, LAST, QUESTION, REPO, SHORT, TIMER, Project, short, write
 from film import FakeGenerator, FakeRenderer
 
-TIMER = "The whole photograph. A timer: ten seconds."
-QUESTION = "Who broke the window?"
-SHORT = f"""## 1. The Question
-
-**ANN.** {ANN}
-
-**BEN.** {QUESTION}
-
-*{TIMER}*
-
-## 2. The Answer
-
-**ANN.** {LAST}
-"""
 REAL = REPO / "shorts/01-broken-window"
 ROUNDING = 0.002  # время в timeline.json — до тысячных
-
-
-def short(root: Path, script: str = SHORT, **score: Any) -> Project:
-    """Загадка «c»; без score — таймер на месте и пауза у него десять секунд."""
-    project = Project(root, "shorts/c")
-    project.script(script)
-    project.score(score or {"pauses": {TIMER: 10}, "timer": TIMER})
-    return project
 
 
 def refused(project: Project, match: str) -> None:
@@ -261,4 +238,3 @@ def test_timer_of_the_real_short_is_after_its_question_and_lasts_the_timer() -> 
 
     assert [scene.title for scene in scenes] == ["The Hook", "The Case", "The Question", "The Answer", "The End"]
     assert {line.role for scene in scenes for line in scene.lines} == {"LAZAR", "PELL"}
-

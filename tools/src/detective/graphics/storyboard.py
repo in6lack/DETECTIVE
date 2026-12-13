@@ -46,6 +46,7 @@ class Picture(Strict):
     focus: tuple[Share, Share] = (0.5, 0.5)  # куда наезжаем
     weather: Literal["rain", "fog"] | None = None
     dim: Share = 0.0  # насколько темно до последней вспышки
+    caption: str | None = Field(default=None, min_length=1)  # надпись рубрики поверх плана — только у загадки
 
 
 class Inventory(Strict):
@@ -186,6 +187,7 @@ class Face(Strict):
 
 class PictureEntry(Strict):
     about: str  # что нарисовано — по-русски, для карточки в черновике
+    svg: str | None = Field(default=None, pattern=r"^[a-z0-9]+(-[a-z0-9]+)*\.svg$")  # у загадки: файл в pictures/
     draw: str | None = None  # описание для генератора — по-английски, приметы людей и мест в скобках
     take: int | None = Field(default=None, ge=1)  # выбранный дубль
     faces: Literal["none"] | Annotated[tuple[Face, ...], Field(min_length=1)] | None = None  # лица на этом дубле
@@ -473,7 +475,7 @@ class Catalogue(RootModel[dict[str, EvidenceEntry]]):
 
 @dataclass(frozen=True)
 class Storyboard:
-    """Всё, что раскадровке известно о деле; boards — по номеру сцены."""
+    """Всё, что раскадровке известно о деле или загадке; boards — по номеру сцены."""
 
     boards: dict[int, tuple[Shot, ...]]
     pictures: dict[str, PictureEntry]
@@ -484,10 +486,11 @@ class Storyboard:
     documents: dict[str, DocumentEntry] = field(default_factory=dict)
     house: HouseBook | None = None
     hours: HoursBook | None = None
+    short: bool = False  # короткая загадка: картинки — SVG из кода, а не дубли генератора
 
 
-def load_storyboard(root: Path, case: Path, scenes: list[int]) -> Storyboard:
-    """Раскадровка сцен дела."""
+def load_storyboard(root: Path, case: Path, scenes: list[int], short: bool = False) -> Storyboard:
+    """Раскадровка сцен дела или загадки."""
     files = {number: board_file(case, number) for number in scenes}
     if missing := [str(number) for number, file in files.items() if not file.is_file()]:
         raise DetectiveError(f"нет раскадровки сцен {', '.join(missing)}: {case / 'shots'}")
@@ -503,6 +506,7 @@ def load_storyboard(root: Path, case: Path, scenes: list[int]) -> Storyboard:
         documents=load(documents, Documents).root if documents.is_file() else {},
         house=load(house, HouseBook) if house.is_file() else None,
         hours=load(hours, HoursBook) if hours.is_file() else None,
+        short=short,
     )
 
 

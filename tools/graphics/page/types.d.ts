@@ -28,6 +28,8 @@ export interface PictureView extends View {
   focus: [number, number];
   weather: 'rain' | 'fog' | null;
   dim: number;
+  caption?: string; // надпись рубрики поверх плана — только у загадки
+  smallest?: number; // и кегль, мельче которого она не бывает
 }
 
 export interface InventoryLine {

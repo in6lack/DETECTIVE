@@ -1,7 +1,23 @@
 // Общее для видов: кадр, движение, случайность, холсты, картинки и шрифты.
 
-export const W = 1920;
-export const H = 1080;
+// Кадр в точках: серия — 1920 × 1080, загадка — 1080 × 1920. Задаёт задание при открытии плана (setFrame), один раз на
+// страницу: часть модулей берёт размер кадра при загрузке.
+export let W = 1920;
+export let H = 1080;
+let framed = false;
+
+/**
+ * Задать кадр страницы. Другой кадр на той же странице — ошибка: модули, загруженные под прежний, рисовали бы мимо.
+ * @param {number} width
+ * @param {number} height
+ */
+export function setFrame(width, height) {
+  if (framed && (width !== W || height !== H))
+    throw new Error(`страница рисует кадр ${W}×${H}, а план — ${width}×${height}: один формат на страницу`);
+  W = width;
+  H = height;
+  framed = true;
+}
 export const INK = '#17120d';
 export const RED = '#b3121d';
 export const GRAPHITE = '#3b3732';

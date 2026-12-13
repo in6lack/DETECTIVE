@@ -7,7 +7,7 @@ import shutil
 from collections.abc import Callable
 from pathlib import Path
 
-from detective.config import GraphicsConfig, PictureConfig
+from detective.config import GraphicsConfig, PictureConfig, work_graphics
 from detective.errors import DetectiveError
 from detective.files import write
 from detective.graphics import video
@@ -20,12 +20,14 @@ from detective.graphics.jobs import CLIP, Artist, Drawing
 from detective.graphics.plans import Plan, ScenePlans, heard, longest_still, place
 from detective.graphics.renderer import Renderer
 from detective.graphics.storyboard import Document, Inventory, Picture, Sheet, Storyboard, load_storyboard
+from detective.graphics.svg import build
 from detective.lock import exclusive
 from detective.sound.layers import Layer, describe, layers
 from detective.sound.mixer import Mixed, Mixer
 from detective.sound.score import load_library
 from detective.voicing.studio import LOSSLESS, Say, Studio, clock
 
+PICTURES = "pictures"  # картинки загадки: исходники SVG в её папке, собранные — в out/
 GPU_LOCK = Path("out/.gpu.lock")  # видеокарта одна на все дела
 GPU_BUSY = "видеокарта занята другой работой канала"
 PREVIEW_CHARS = 60  # сколько знаков слов показать у плана
@@ -41,7 +43,7 @@ class Graphics:
         say: Say,
     ) -> None:
         self._studio = studio
-        self._config = studio.config.graphics
+        self._config = work_graphics(studio.config, studio.work.short)
         self._make_renderer = renderer
         self._make_generator = generator
         self._say = say
@@ -167,9 +169,23 @@ class Graphics:
         if number is not None and number not in known:
             raise DetectiveError(f"сцены {number} нет, в сценарии их {len(known)}")
         wanted = known if number is None else [number]
-        board = load_storyboard(self._studio.root, self._studio.folder, wanted)
+        board = load_storyboard(self._studio.root, self._studio.folder, wanted, self._studio.work.short)
         scenes = place(episode, board, self._config)
-        return scenes, Artist(self._studio.root, self._studio.out, board, self._config)
+        return scenes, Artist(self._studio.root, self._studio.out, board, self._config, self._svgs(board))
+
+    def _svgs(self, board: Storyboard) -> dict[str, Path]:
+        """Картинки загадки, собранные из SVG в out/: деталь подставлена, красное проверено (ФТ-3, ФТ-5)."""
+        shorts, built = self._studio.config.shorts, {}
+        for name, entry in board.pictures.items():
+            if entry.svg is None:
+                continue
+            file = self._studio.out / PICTURES / f"{name}.svg"
+            data = build(self._studio.folder / PICTURES / entry.svg, self._studio.root / shorts.parts, shorts.red)
+            if not file.is_file() or file.read_bytes() != data:
+                file.parent.mkdir(parents=True, exist_ok=True)
+                write(file, data)
+            built[name] = file
+        return built
 
     def _check_ready(self, scenes: list[ScenePlans], drawings: list[list[Drawing]], sounds: list[Layer]) -> None:
         """В чистовик идут только нарисованные и сверенные планы (ФТ-11) и только со всеми звуками."""

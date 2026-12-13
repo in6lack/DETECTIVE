@@ -1,0 +1,7 @@
+# Сцена 1, «The Hook». Сразу место, без заставки; надпись рубрики поверх плана.
+
+- name: window
+  at: start
+  show: {view: picture, picture: shop-night, caption: "Kira's Snapshot", zoom: [1.0, 1.06], focus: [0.3, 0.62]}
+  must: [дыра в витрине, снег на тротуаре, надпись рубрики]
+  never: [красное, люди]

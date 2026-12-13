@@ -1,0 +1,25 @@
+# Сцена 2, «The Case». Ночь до кражи, констебль в час, Пелл в дверях, снимок Киры на рассвете.
+
+- name: shop
+  at: start
+  show: {view: picture, picture: shop-midnight, zoom: [1.0, 1.05], focus: [0.45, 0.6]}
+  must: [витрина цела, снег без следов]
+  never: [красное, люди, надписи]
+
+- name: constable
+  at: "At one, the constable passed"
+  show: {view: picture, picture: constable-one, zoom: [1.02, 1.08], focus: [0.6, 0.7]}
+  must: [констебль у бордюра, витрина цела, следы только за ним]
+  never: [красное, дыра в витрине]
+
+- name: pell
+  at: {remark: "Pell in the doorway, in a dressing gown."}
+  show: {view: picture, picture: pell-door, zoom: [1.05, 1.12], focus: [0.75, 0.62]}
+  must: [Пелл в халате в дверях, дыра в витрине]
+  never: [красное]
+
+- name: photo
+  at: {remark: "Kira's photograph at dawn, taken from the road. The constable's footprints run along the kerb and turn to the door. Between them and the window, a wide strip of snow, smooth to the wall. Glass lies on top of it. No awning."}
+  show: {view: picture, picture: kira-photo, zoom: [1.0, 1.04], focus: [0.55, 0.4]}
+  must: [следы вдоль бордюра и к двери, гладкий снег под витриной, осколки на снегу, навеса нет]
+  never: [красное, люди]

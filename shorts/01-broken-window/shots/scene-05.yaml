@@ -1,0 +1,6 @@
+# Сцена 5, «The End». Как на шапке канала, с надписью рубрики.
+
+- name: end
+  at: start
+  show: {view: picture, picture: end, caption: "Kira's Snapshot", zoom: [1.0, 1.04], focus: [0.5, 0.6]}
+  must: [Лазар и Кира под фонарём, надпись рубрики]

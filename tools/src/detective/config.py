@@ -255,10 +255,22 @@ class SoundConfig(Strict):
         return self
 
 
+class RedConfig(Strict):
+    """Красное на картинке загадки раньше слов выдаёт разгадку (ФТ-5)."""
+
+    delta_e: float = Field(gt=0)  # цвет ближе этого к красному канала (ΔE в Lab) — красный
+    allowed: tuple[str, ...]  # символы деталей, в которых красное можно: галстук Лазара
+
+
 class ShortsConfig(Strict):
     """Короткие загадки (`docs/TZ/shorts.md`)."""
 
     timer_s: float = Field(gt=0)  # таймер после вопроса: столько длится пауза его ремарки
+    frame: FrameConfig  # вертикальный кадр
+    draft_height: int = Field(gt=0, multiple_of=2)  # высота черновика
+    text_min_px: float = Field(gt=0)  # надпись рубрики и вопрос не мельче, в точках кадра
+    parts: str  # общие детали картинок, от корня проекта
+    red: RedConfig
 
 
 class Config(Strict):
@@ -266,6 +278,17 @@ class Config(Strict):
     graphics: GraphicsConfig
     sound: SoundConfig
     shorts: ShortsConfig
+
+
+def work_graphics(config: Config, short: bool) -> GraphicsConfig:
+    """Настройки картинки работы: у загадки свой кадр, черновик и наименьший кегль, остальное — как у серии."""
+    graphics = config.graphics
+    if not short:
+        return graphics
+    shorts = config.shorts
+    draft = graphics.draft.model_copy(update={"height": shorts.draft_height})
+    text = graphics.text.model_copy(update={"min_px": shorts.text_min_px})
+    return graphics.model_copy(update={"frame": shorts.frame, "draft": draft, "text": text})
 
 
 def read_yaml(path: Path) -> Any:

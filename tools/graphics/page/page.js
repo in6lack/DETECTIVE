@@ -1,5 +1,5 @@
-// Страница отрисовщика: открывает вид плана и рисует его кадры. Виды рисуют в точках кадра W × H.
-import { H, W, loadFonts } from './kit.js';
+// Страница отрисовщика: открывает вид плана и рисует его кадры. Виды рисуют в точках кадра W × H — это кадр задания.
+import { H, W, loadFonts, setFrame } from './kit.js';
 
 /** @import { AnyView, Draw, Frame } from './types.js' */
 
@@ -21,6 +21,7 @@ window.film = {
    * @param {Frame} frame
    */
   async open(view, frame) {
+    setFrame(frame.width, frame.height); // раньше вида: его модули берут размер кадра при загрузке
     await loadFonts();
     canvas.width = frame.width;
     canvas.height = frame.height;
