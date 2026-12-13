@@ -257,6 +257,16 @@ def test_comic_tones_are_checked() -> None:
         Config.model_validate(settings)
 
 
+def test_film_of_a_short_has_no_subtitles(puzzle: Puzzle) -> None:
+    """US-1.3: субтитры — только у серии (`docs/TZ/release.md`, допущения)."""
+    puzzle.graphics.draft(None)
+    for plan in ("1.p", "2.p"):
+        puzzle.graphics.accept(plan)
+    out = puzzle.graphics.film(None)
+    assert out.is_file()
+    assert not list(out.parent.glob("*.srt"))
+
+
 def test_shots_writes_nothing_and_draft_tidies_old_scenes(puzzle: Puzzle) -> None:
     """shots идёт без замка и ничего не пишет; draft пишет под замком и убирает прежние версии."""
     puzzle.graphics.shots(None)

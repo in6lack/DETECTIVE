@@ -339,11 +339,34 @@ class ShortsConfig(Strict):
         return self
 
 
+class SubtitleConfig(Strict):
+    """Пределы титра (`docs/TZ/release.md`, ФТ-3): по принятым нормам английских субтитров."""
+
+    line_chars: int = Field(gt=0)  # знаков в строке
+    lines: int = Field(gt=0)  # строк в титре
+    min_s: float = Field(gt=0)  # короче титр не показывается
+    max_s: float = Field(gt=0)  # дольше титр не показывается
+    gap_s: float = Field(ge=0)  # зазор между титрами
+
+    @model_validator(mode="after")
+    def _span(self) -> Self:
+        if self.min_s >= self.max_s:
+            raise ValueError(f"показ титра от {self.min_s:g} до {self.max_s:g} с — пустой промежуток")
+        return self
+
+
+class ReleaseConfig(Strict):
+    """Выход серии на YouTube: субтитры и обложка (`docs/TZ/release.md`)."""
+
+    subtitles: SubtitleConfig
+
+
 class Config(Strict):
     voicing: VoicingConfig
     graphics: GraphicsConfig
     sound: SoundConfig
     shorts: ShortsConfig
+    release: ReleaseConfig
 
 
 def work_graphics(config: Config, short: bool) -> GraphicsConfig:

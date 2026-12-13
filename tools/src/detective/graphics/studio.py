@@ -21,12 +21,14 @@ from detective.graphics.jobs import CLIP, KEY_CHARS, Artist, Drawing
 from detective.graphics.plans import Plan, ScenePlans, heard, longest_still, place
 from detective.graphics.renderer import Renderer
 from detective.graphics.storyboard import Document, Inventory, Picture, Scene, Sheet, Storyboard, load_storyboard
+from detective.graphics.subtitles import Title, subrip, titles
 from detective.lock import exclusive
 from detective.sound.layers import Layer, describe, layers
 from detective.sound.mixer import Mixed, Mixer
 from detective.sound.score import load_library
 from detective.voicing.studio import LOSSLESS, Say, Studio, clock
 
+SUBTITLES = "episode.en.srt"  # английские субтитры серии, рядом с её чистовиком
 SCENES = "scenes"  # собранные картинки загадки — состояния её сцены — в out/
 GPU_LOCK = Path("out/.gpu.lock")  # видеокарта одна на все дела
 GPU_BUSY = "видеокарта занята другой работой канала"
@@ -135,12 +137,14 @@ class Graphics:
         return out
 
     def film(self, number: int | None) -> Path:
-        """Чистовик сцены или серии: ролики планов со звуком без потерь и громкостью для YouTube."""
+        """Чистовик сцены или серии: ролики планов со звуком без потерь и громкостью для YouTube. Вместе с чистовиком
+        всей серии — её субтитры, по тому же времени реплик, что и звук ролика (ФТ-4); у сцены и у загадки их нет."""
         self._writing = True
         scenes, artist = self._plans(number)
         drawings = [artist.drawings(scene) for scene in scenes]
         sounds = self._layers(scenes)
         self._check_ready(scenes, drawings, sounds)
+        shown = self._titles(scenes) if number is None and not self._studio.work.short else None
         self._draw(scenes, drawings, artist, film=True)
         out = self._film / ("episode.mp4" if number is None else f"scene-{number:02d}.mp4")
         clips = [drawing.clip for made in drawings for drawing in made]
@@ -154,6 +158,10 @@ class Graphics:
             f"громкость {made.lufs:.1f} LUFS{off}, пик {made.peak_db:.1f} дБ: {out}"
         )
         self._report_mix(mixed)
+        if shown is not None:
+            subtitles = self._film / SUBTITLES
+            write(subtitles, subrip(shown))
+            self._say(f"субтитры — титров {len(shown)}: {subtitles}")
         return out
 
     # ------------------------------------------------------------------------------------------------ внутреннее
@@ -246,6 +254,12 @@ class Graphics:
         for scene, made in zip(scenes, drawings, strict=True):
             _keep(artist.folder(scene.time.number), _wanted(made, film), f"{CLIP}*.mp4" if film else STILL)
         self._tidy_built()
+
+    def _titles(self, scenes: list[ScenePlans]) -> list[Title]:
+        """Титры серии от начала ролика. Собираются до роликов планов: реплика, не влезающая в титры, остановит film
+        сразу, а не после получаса рисования."""
+        episode = read_episode(self._studio.episode())
+        return titles(episode, self._studio.config.release.subtitles, scenes[0].start / self._config.frame.fps)
 
     def _layers(self, scenes: list[ScenePlans]) -> list[Layer]:
         """Звуки сцен на своих местах; отказ, если sound.yaml не сходится со сценарием."""

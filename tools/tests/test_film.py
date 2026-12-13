@@ -118,6 +118,34 @@ def test_scene_is_the_same_as_its_part_of_the_episode(film: Film) -> None:
     assert scene == whole[start:]
 
 
+def test_episode_film_writes_subtitles_by_the_times_of_its_lines(film: Film) -> None:
+    """US-1.3, ФТ-4: субтитры — рядом с чистовиком всей серии, по тому же времени реплик; у сцены их нет."""
+    film.graphics.film(2)
+    assert not (film.root / "out/c/film/episode.en.srt").exists()
+
+    film.graphics.film(None)
+    srt = (film.root / "out/c/film/episode.en.srt").read_text(encoding="utf-8")
+    lines = [e for s in told(film)["scenes"] for e in s["events"] if e["kind"] == "line"]  # type: ignore[attr-defined]
+    shown = " ".join(re.sub(r"^\d+\n.+ --> .+\n", "", block).replace("\n", " ") for block in srt.split("\n\n"))
+    assert shown.strip() == " ".join(line["text"] for line in lines), "все реплики, текстом сценария"
+    first = re.match(r"1\n(\d\d):(\d\d):(\d\d),(\d{3}) -->", srt)
+    assert first is not None
+    hours, minutes, seconds, ms = map(int, first.groups())
+    assert hours * 3600 + minutes * 60 + seconds + ms / 1000 == lines[0]["words"][0]["start_s"]
+    assert any(said.startswith("субтитры — титров ") for said in film.said)
+
+
+def test_line_that_does_not_fit_the_titles_stops_the_film_before_drawing(film: Film) -> None:
+    calls = film.renderer.calls
+    found = yaml.safe_load((film.root / "tools/config.yaml").read_text(encoding="utf-8"))
+    found["release"]["subtitles"]["line_chars"] = 5
+    write(film.root / "tools/config.yaml", yaml.safe_dump(found, allow_unicode=True))
+    with pytest.raises(DetectiveError, match="слово не помещается в титр"):
+        film.graphics.film(None)
+    assert film.renderer.calls == calls
+    assert not (film.root / "out/c/film/episode.mp4").exists()
+
+
 def test_second_film_draws_nothing_and_a_corrected_plan_is_drawn_alone(film: Film) -> None:
     """ФТ-3."""
     film.graphics.film(None)
