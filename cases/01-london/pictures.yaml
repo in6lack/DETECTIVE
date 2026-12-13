@@ -203,11 +203,13 @@ kira-writes:
   take: 2  # ChatGPT по образцу дубля 1: изъян в плане 4.9 (владелец, 13.12.2026)
   faces: [{at: [0.278, 0.35], size: [0.03, 0.075], strength: 0.55}]
 body:
-  about: Джимми на полу, маленький, в светлом жилете; лицо затушёвано.
+  about: Джимми на полу, маленький, в светлом жилете, рядом разбитая бутылка; лицо затушёвано.
   draw: >-
     Scene: the bare floorboards of {room}, seen from the side at floor level. {jimmy} lies dead and still on his back,
-    straight, both arms along his body, his flat cap fallen over his face, the bright pale waistcoat clearly lit. One
-    hard flash throws a single long black shadow. Only the floor and the dead man.
+    straight, both arms along his body, his flat cap fallen over his face, the bright pale waistcoat clearly lit. Beside
+    his head lies a broken bottle of clear pale glass: its jagged bottom half, a scatter of shards, and the neck lying
+    apart with the cork still sealed in it. One hard flash throws a single long black shadow. Only the floor, the
+    broken bottle and the dead man.
   take: 7
   faces: [{at: [0.292, 0.427], size: [0.033, 0.055]}]
 kira-ceiling:
@@ -240,12 +242,12 @@ jimmy-tickets:
   take: 3
   faces: none
 dove-flowers:
-  about: "Хейл в прихожей отдаёт миссис Дав букет георгинов."
+  about: "Хейл в прихожей отдаёт миссис Дав букет."
   draw: >-
     Scene: {hall}, candlelight. On the left {hale}, in profile, holds out a small bouquet of winter flowers wrapped in
     paper, the flowers only a few loose smudged pale blots; on the right {dove} reaches out to take it, seen from
     the waist up. Nobody else.
-  # дубль 7: в букете георгины, как в развязке, — иначе в 10.17 видно, что принёс он другое (владелец, 13.12.2026)
+  # цветок в букете не узнать: георгины до развязки выдают Хейла (владелец, 13.12.2026, по сверке Codex)
   take: 7  # ChatGPT по образцу дубля 4: миссис Дав как в dove-dahlias (владелец, 13.12.2026)
   faces:
     - {at: [0.305, 0.255], size: [0.036, 0.075]}
@@ -398,7 +400,7 @@ hand-lydd:
     around. On the table lies one single man's right hand, palm up, fingers half curled: a soft, plump, fleshy
     hand, the palm glistening with beads of sweat, a dark suit cuff at the wrist. In the palm lies an old 1930s
     Bank of England ten-pound note, folded once in half with one plain crease: a thin sheet of white paper printed in
-    black on one side only, copperplate words, no portrait and no picture on it. Not a scratch on the hand. Nothing
+    black on one side only, copperplate words, no portrait; only a small seated Britannia in the top left corner. Not a scratch on the hand. Nothing
     else, nobody else, no face.
   take: 3  # дубль 2, где ChatGPT убрал портрет: у купюры 1933 года его нет
   faces: none
@@ -780,8 +782,8 @@ hale-wife:
   about: "Хейл сидит и смотрит в пол; говорит о жене и скачках."
   draw: >-
     Scene: {parlour}, one candle. {hale} sits alone on a hard chair, seen from the waist up, his bowler hat on his head,
-    leaning forward, elbows on his knees, his empty hands clasped together between his knees, staring down at the
-    floor. A dark empty room behind him. Nobody else.
+    leaning forward, elbows on his knees, his empty hands clasped together between his knees, the right hand wound
+    round with a plain clean white handkerchief, staring down at the floor. A dark empty room behind him. Nobody else.
   take: 4
   faces: [{at: [0.5625, 0.232], size: [0.022, 0.05]}]
 hale-knew:
@@ -804,7 +806,8 @@ hale-silent:
   about: "Хейл молчит; Лазар напротив, между ними пустой стол."
   draw: >-
     Scene: {parlour}, one candle on a bare empty table. Two men across the table from each other, seen from the side,
-    waist up: on the left {hale} sits straight and silent, his hands under the table; on the right {lazar} stands,
+    waist up: on the left {hale} sits straight and silent, his hands on his knees, the right one wound round with a
+    plain clean white handkerchief; on the right {lazar} stands,
     looking down at him. Nothing on the table but the candle. Nobody else.
   take: 4  # ChatGPT по дублю 2 (владелец, 12.12.2026)
   faces:
@@ -824,15 +827,17 @@ stroud-offer:
   about: "Страуд склоняется к Хейлу: «Инспектор! Даже тысячу забуду»."
   draw: >-
     Scene: {parlour}, candles. Two men, waist up: on the left {hale} sits straight and silent on a hard chair, his
-    hands out of sight; on the right {stroud} leans over him, friendly and confiding, smiling, speaking close to his
+    hands in his lap, the right one wound round with a plain clean white handkerchief; on the right {stroud} leans over him, friendly and confiding, smiling, speaking close to his
     ear. Nothing in Stroud's hands or mouth. Nobody else.
   take: 1
   faces: [{at: [0.347, 0.357], size: [0.035, 0.085]}, {at: [0.557, 0.285], size: [0.047, 0.10]}]
 hale-flowers:
-  about: "Хейл сидит и смотрит на цветы — георгины в вазе."
+  about: "Хейл сидит и смотрит на цветы в вазе — те, что принёс."
   draw: >-
     Scene: {parlour}, one candle. {hale} sits alone on a hard chair, seen from the side, waist up, perfectly still,
-    looking at a vase of big heavy dahlias on a small table in front of him. His hands out of sight. Nobody else.
+    looking at a small vase on a small table in front of him: the winter bouquet he brought, the flowers only a few
+    loose smudged pale blots. His hands rest on his knees, the right one wound round with a plain clean white
+    handkerchief. Nobody else.
   take: 1
   faces: [{at: [0.645, 0.27], size: [0.028, 0.07]}]
 telephone-hall:
@@ -847,9 +852,10 @@ telephone-hall:
 hale-telephone:
   about: "Хейл звонит в участок: силуэт у телефона в прихожей."
   draw: >-
-    Scene: {hall}, dim gaslight. {hale} stands alone at an old candlestick telephone on a wall shelf, seen from behind as
-    a black silhouette against the light of an open doorway, the earpiece held to his ear with his left hand, his
-    right hand out of sight. Nobody else.
+    Scene: {hall}, dim gaslight. {hale} stands alone close up against an old candlestick telephone on a wall shelf,
+    seen from behind as a black silhouette against the light of an open doorway, his head bent to the mouthpiece at
+    the top of its stem, speaking into it, the earpiece held to his ear with his left hand, his right hand out of
+    sight. Nobody else.
   take: 7  # ChatGPT по telephone-hall и hale/2, зеркально: рожок в левой руке (владелец, 13.12.2026)
   faces: none
 stroud-waits:
