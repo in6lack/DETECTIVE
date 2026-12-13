@@ -210,7 +210,7 @@ body:
     his head lies a broken bottle of clear pale glass: its jagged bottom half, a scatter of shards, and the neck lying
     apart with the cork still sealed in it. One hard flash throws a single long black shadow. Only the floor, the
     broken bottle and the dead man.
-  take: 7
+  take: 10  # ChatGPT по дублю 7 и описи 4.11: разбитая бутылка у тела (владелец, 13.12.2026)
   faces: [{at: [0.292, 0.427], size: [0.033, 0.055]}]
 kira-ceiling:
   about: Кира навела камеру на потолок комнаты.
@@ -248,7 +248,7 @@ dove-flowers:
     paper, the flowers only a few loose smudged pale blots; on the right {dove} reaches out to take it, seen from
     the waist up. Nobody else.
   # цветок в букете не узнать: георгины до развязки выдают Хейла (владелец, 13.12.2026, по сверке Codex)
-  take: 7  # ChatGPT по образцу дубля 4: миссис Дав как в dove-dahlias (владелец, 13.12.2026)
+  take: 8  # ChatGPT по дублю 7: букет без узнаваемого цветка (владелец, 13.12.2026)
   faces:
     - {at: [0.305, 0.255], size: [0.036, 0.075]}
     - {at: [0.667, 0.316], size: [0.037, 0.072]}
@@ -402,7 +402,7 @@ hand-lydd:
     Bank of England ten-pound note, folded once in half with one plain crease: a thin sheet of white paper printed in
     black on one side only, copperplate words, no portrait; only a small seated Britannia in the top left corner. Not a scratch on the hand. Nothing
     else, nobody else, no face.
-  take: 3  # дубль 2, где ChatGPT убрал портрет: у купюры 1933 года его нет
+  take: 4  # ChatGPT по дублю 3: правая рука, купюра 1933 года (владелец, 13.12.2026)
   faces: none
 hand-hale:
   about: "Правая рука Хейла одна на столе в круге света: кисть обмотана платком, крови нет."
@@ -784,7 +784,7 @@ hale-wife:
     Scene: {parlour}, one candle. {hale} sits alone on a hard chair, seen from the waist up, his bowler hat on his head,
     leaning forward, elbows on his knees, his empty hands clasped together between his knees, the right hand wound
     round with a plain clean white handkerchief, staring down at the floor. A dark empty room behind him. Nobody else.
-  take: 4
+  take: 7  # ChatGPT по дублю 4 и hand-hale/1: платок на правой руке (владелец, 13.12.2026)
   faces: [{at: [0.5625, 0.232], size: [0.022, 0.05]}]
 hale-knew:
   about: "Хейл поднимает глаза: «И я знал, что привыкну»."
@@ -809,7 +809,7 @@ hale-silent:
     waist up: on the left {hale} sits straight and silent, his hands on his knees, the right one wound round with a
     plain clean white handkerchief; on the right {lazar} stands,
     looking down at him. Nothing on the table but the candle. Nobody else.
-  take: 4  # ChatGPT по дублю 2 (владелец, 12.12.2026)
+  take: 5  # ChatGPT по дублю 4 и hand-hale/1: платок на правой руке (владелец, 13.12.2026)
   faces:
     - {at: [0.264, 0.355], size: [0.03, 0.06]}
     - {at: [0.693, 0.215], size: [0.036, 0.067]}
@@ -829,7 +829,7 @@ stroud-offer:
     Scene: {parlour}, candles. Two men, waist up: on the left {hale} sits straight and silent on a hard chair, his
     hands in his lap, the right one wound round with a plain clean white handkerchief; on the right {stroud} leans over him, friendly and confiding, smiling, speaking close to his
     ear. Nothing in Stroud's hands or mouth. Nobody else.
-  take: 1
+  take: 6  # ChatGPT по дублю 1 и hand-hale/1: платок на правой руке Хейла (владелец, 13.12.2026)
   faces: [{at: [0.347, 0.357], size: [0.035, 0.085]}, {at: [0.557, 0.285], size: [0.047, 0.10]}]
 hale-flowers:
   about: "Хейл сидит и смотрит на цветы в вазе — те, что принёс."
@@ -838,7 +838,7 @@ hale-flowers:
     looking at a small vase on a small table in front of him: the winter bouquet he brought, the flowers only a few
     loose smudged pale blots. His hands rest on his knees, the right one wound round with a plain clean white
     handkerchief. Nobody else.
-  take: 1
+  take: 6  # ChatGPT по дублю 1, hand-hale/1 и dove-flowers/8: платок, букет без георгинов (владелец, 13.12.2026)
   faces: [{at: [0.645, 0.27], size: [0.028, 0.07]}]
 telephone-hall:
   about: "Щелчок: в прихожей рука Хейла снимает рожок телефона-подсвечника. По образцу `telephone`."
