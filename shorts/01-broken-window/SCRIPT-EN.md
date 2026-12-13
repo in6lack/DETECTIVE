@@ -10,7 +10,7 @@ Short puzzle, "Kira's Snapshot". English script. Russian original: `SCRIPT-RU.md
 
 ## 1. The Hook
 
-*Night. A jeweller's shop window with a hole in the glass.*
+*Night. A jeweller's shop window with a hole in the glass. Snow on the pavement.*
 
 **LAZAR.** A thief broke into this shop last night. So the owner says.
 
@@ -18,40 +18,42 @@ Short puzzle, "Kira's Snapshot". English script. Russian original: `SCRIPT-RU.md
 
 ## 2. The Case
 
-*Kira's photograph, at dawn: the shop window from the street. Glass on the pavement. Behind it, empty velvet stands.*
+*Pell's shop in the dark. The snow has stopped.*
 
-**LAZAR.** Mr Pell, jeweller. Trade was dead, and a month ago he insured his stock for five hundred pounds. One door, one window. Kira photographed the shop at dawn.
+**LAZAR.** Mr Pell, jeweller. Trade was dead, and a month ago he insured his stock against theft. The snow stopped at midnight. At one, the constable passed. The window was whole.
 
 *Pell in the doorway, in a dressing gown.*
 
-**PELL.** I was asleep upstairs. In the morning I had to draw the bolt to let the constable in.
+**PELL.** At two I heard glass break. I ran down and saw a man climb out of the window.
 
-*The bolt on the door, inside.*
+*Kira's photograph at dawn, taken from the road. The constable's footprints run along the kerb and turn to the door. Between them and the window, a wide strip of snow, smooth to the wall. Glass lies on top of it. No awning.*
+
+**LAZAR.** Kira took this at dawn. Nobody else had passed.
 
 ---
 
 ## 3. The Question
 
-*The whole photograph. A timer: ten seconds.*
+**LAZAR.** How do I know nobody climbed out of that window?
 
-**LAZAR.** How do I know there was no thief?
+*The whole photograph. A timer: ten seconds.*
 
 ---
 
 ## 4. The Answer
 
-*The glass on the pavement is circled.*
+*The constable's footprints are circled.*
 
-**LAZAR.** The glass is outside. Glass falls away from the blow. This window was broken from inside.
+**LAZAR.** Here are the constable's footprints.
 
-*The bolt is circled.*
+*The smooth snow under the window is circled.*
 
-And the door stayed bolted until morning. Nobody came in. The thief was Mr Pell. He didn't dare go out at night with a hammer, onto a street where the constable walks.
+**LAZAR.** Under the window, there isn't one. Nobody climbed out. Mr Pell is lying.
 
 ---
 
 ## 5. The End
 
-*Kira's photograph, the rubric title below.*
+*Lazar and Kira under a street lamp, the rubric title below.*
 
-**LAZAR.** Did you spot it before I did? Tell me in the comments.
+**LAZAR.** Spotted it first? Tell me in the comments.
