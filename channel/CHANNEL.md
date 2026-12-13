@@ -23,6 +23,26 @@ Turn the lights down and start with any case.
 All characters and cases are fictional.
 ```
 
+## Плейлисты
+
+Серии сезона — в плейлист сезона, по порядку дел. Название плейлиста выбрал владелец 13.12.2026. Сквозной линии сезона в описании нет: решение 11 `docs/CONCEPT.md`.
+
+| Поле | Значение |
+|---|---|
+| Название | Season 01 |
+| Видимость | «Открытый доступ» |
+| Порядок | «Вручную», по номерам дел |
+
+```
+Season 1 of Detective Vidak: murder cases across Britain, 1933.
+
+Lazar Vidak, a Serbian private detective in London, and the photographer Kira Svetlova are called wherever somebody is lying. Every episode is one complete case, about twenty minutes long, and you get every clue the detective gets. Just before the end, it's your turn: name the killer.
+
+The cases go in order, and each one stands on its own.
+
+All characters and cases are fictional.
+```
+
 ## Ключевые слова
 
 Студия → «Настройки» → «Канал» → «Основная информация».
