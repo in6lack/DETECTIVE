@@ -205,13 +205,15 @@ kira-writes:
 body:
   about: Джимми на полу, маленький, в светлом жилете, рядом разбитая бутылка; лицо затушёвано.
   draw: >-
-    Scene: the bare floorboards of {room}, seen from the side at floor level. {jimmy} lies dead and still on his back,
-    straight, both arms along his body, his flat cap fallen over his face, the bright pale waistcoat clearly lit. Beside
-    his head lies a broken bottle of clear pale glass: its jagged bottom half, a scatter of shards, and the neck lying
-    apart with the cork still sealed in it. One hard flash throws a single long black shadow. Only the floor, the
-    broken bottle and the dead man.
-  take: 10  # ChatGPT по дублю 7 и описи 4.11: разбитая бутылка у тела (владелец, 13.12.2026)
-  faces: [{at: [0.292, 0.427], size: [0.033, 0.055]}]
+    Scene: the bare floorboards of {room}, seen from the side at floor level. {jimmy} lies dead just where he fell,
+    sprawled awkwardly half on his side, one arm flung out above his head, the other caught under him, one knee bent,
+    his face pressed down into the floorboards and turned away from us, his flat cap knocked off and lying a little way
+    off, the bright pale waistcoat clearly lit. Near his head a broken bottle of clear pale glass: the jagged bottom half
+    tipped on its side, shards scattered unevenly across the boards, the neck with the cork still sealed in it rolled
+    off at an angle. One hard flash throws a single long black shadow. Only the floor, the broken bottle and the dead
+    man.
+  take: 17  # ChatGPT по дублю 10 и jimmy/9: упал как попало, лицом в пол, лужа крови (владелец, 13.12.2026)
+  faces: none
 kira-ceiling:
   about: Кира навела камеру на потолок комнаты.
   draw: >-
@@ -838,7 +840,7 @@ hale-flowers:
     looking at a vase of big heavy dark dahlias on a small table in front of him. His hands rest on his knees, the right
     one wound round with a plain clean white handkerchief. Nobody else.
   # георгины — после «Well, dahlias» в 10.18, как в 11.10 (владелец, 13.12.2026)
-  take: 6  # ChatGPT по дублю 1, hand-hale/1 и dove-flowers/8: платок, букет без георгинов (владелец, 13.12.2026)
+  take: 7  # ChatGPT по дублю 6 и dahlias-vase/2: георгины в вазе (владелец, 13.12.2026)
   faces: [{at: [0.645, 0.27], size: [0.028, 0.07]}]
 telephone-hall:
   about: "Щелчок: в прихожей рука Хейла снимает рожок телефона-подсвечника. По образцу `telephone`."

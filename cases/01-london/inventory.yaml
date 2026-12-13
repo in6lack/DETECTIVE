@@ -1,5 +1,5 @@
 # Опись Киры: строки её рукой и то, что нарисовано рядом, — улика из кода (evidence) или кусок иллюстрации (picture).
-1: {text: The body, picture: body, crop: [0.11, 0.28, 0.87, 0.54]}
+1: {text: The body, picture: body, crop: [0.06, 0.36, 0.91, 0.53]}
 2: {text: "Broken glass, from a bottle", evidence: glass}
 3: {text: "Neck of the bottle, seal unbroken", evidence: neck}
 4: {text: "Money, £300, still tied up", evidence: money}
