@@ -84,9 +84,13 @@ class Artist:
         board: Storyboard,
         config: GraphicsConfig,
         drawn: Callable[[str, str], Path] | None = None,
+        *,
+        tick_s: float,
     ) -> None:
-        """drawn — сборщик картинки загадки из SVG: имя и исходник → собранный файл; зовётся только для нужных."""
+        """drawn — сборщик картинки загадки из SVG: имя и исходник → собранный файл; зовётся только для нужных.
+        tick_s — шаг часов: стрелка прыгает на тике, который слышно (sound.clock_period_s)."""
         self._root = root
+        self._tick = round(tick_s * config.frame.fps)
         self._out = out
         self._board = board
         self._config = config
@@ -138,6 +142,7 @@ class Artist:
             "reveal": round(effects.reveal_s * self._config.frame.fps),
             "events": [
                 {"kind": kind, "value": value, "start": event.start, "end": event.end}
+                | ({"tick": self._tick} if kind == "clock" else {})
                 for event in plan.events
                 for kind, value in [event.cue.action]
             ],

@@ -15,7 +15,7 @@ from detective.graphics.plans import Plan, longest_still, place
 from detective.graphics.storyboard import HoursBook, HouseBook, Storyboard
 from film import Film
 from test_sheet import BOOK
-from test_shots import CONFIG, FPS, TALK, board, shot
+from test_shots import CONFIG, FPS, TALK, TICK_S, board, shot
 from test_shots import told as spoken
 
 HOUSE = HouseBook.model_validate(
@@ -189,7 +189,7 @@ def test_hours_out_of_form_are_refused(change: dict[str, Any], why: str) -> None
 def view_of(show: dict[str, Any], *cues: dict[str, Any], root: Path) -> tuple[dict[str, Any], tuple[str, ...]]:
     made = house_board(shot("a", "start", *cues, show=show))
     scene = place(spoken(TALK), made, CONFIG)[0]
-    (drawing,) = Artist(root, root / "out", made, CONFIG).drawings(scene)
+    (drawing,) = Artist(root, root / "out", made, CONFIG, tick_s=TICK_S).drawings(scene)
     return drawing.view, drawing.missing
 
 

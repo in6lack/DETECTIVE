@@ -5,6 +5,7 @@ export interface Event {
   value: number | string | [number, number] | boolean;
   start: number; // кадры от начала плана
   end: number;
+  tick?: number; // у часов: кадров между тиками, стрелка прыгает на каждом
 }
 
 // Лицо на картинке, в долях её размера.

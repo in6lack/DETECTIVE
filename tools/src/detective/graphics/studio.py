@@ -174,7 +174,14 @@ class Graphics:
         wanted = known if number is None else [number]
         board = load_storyboard(self._studio.root, self._studio.folder, wanted, self._studio.work.short)
         scenes = place(episode, board, self._config)
-        return scenes, Artist(self._studio.root, self._studio.out, board, self._config, self._build)
+        return scenes, Artist(
+            self._studio.root,
+            self._studio.out,
+            board,
+            self._config,
+            self._build,
+            tick_s=self._studio.config.sound.clock_period_s,
+        )
 
     def _build(self, name: str, source: str) -> Path:
         """Картинка загадки, собранная из SVG в out/: деталь подставлена, красное проверено (ФТ-3, ФТ-5). В имени —

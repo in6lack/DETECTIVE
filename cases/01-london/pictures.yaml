@@ -453,7 +453,7 @@ stroud-mine:
     gone heavy and grim, his mouth shut tight, looking aside at something we cannot see. His hands are outside the
     picture. Nobody else.
   take: 2
-  faces: [{at: [0.565, 0.225], size: [0.05, 0.12]}]
+  faces: [{at: [0.578, 0.27], size: [0.055, 0.125]}]
 ted-swine:
   about: "Тед рвётся к Страуду: «Свинья! Взял и не заплатил!»"
   draw: >-
@@ -566,7 +566,7 @@ stroud-count:
     Scene: {parlour}, candles. {stroud} alone, seen from the waist up, no overcoat, triumphant and loud, laughing
     again, flinging one big ringed hand up in the air. Nothing in his mouth, no bottle, no glass. Nobody else.
   take: 4  # ChatGPT: руки в карманах — перстни на поднятой руке не выходили (владелец, 12.12.2026)
-  faces: [{at: [0.635, 0.21], size: [0.05, 0.11]}]
+  faces: [{at: [0.643, 0.28], size: [0.05, 0.11]}]
 
 # ------------------------------------------------------------------------------------------------- сцена 8
 ted-how-much:

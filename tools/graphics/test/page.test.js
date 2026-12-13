@@ -14,7 +14,7 @@ import { darkness, framing, light } from '../page/views/picture.js';
 import { CARD, sight } from '../page/cards.js';
 import { AREA, GRID, along, gridAt, layout as house, screen, walls, whereabouts } from '../page/views/house.js';
 import { AXIS, ROWS, inWindow, present, rowsAt, stagger, timeX } from '../page/views/hours.js';
-import { LINES, TAGS, fall, ringAt, rows, tagAt } from '../page/views/sheet.js';
+import { LINES, TAGS, clockHand, fall, ringAt, rows, tagAt } from '../page/views/sheet.js';
 import { noise } from '../page/weather.js';
 
 /** @import { Event, InventoryLine, Spot } from '../page/types.js' */
@@ -350,4 +350,15 @@ test('крупно почти весь лист: наезд резал бы кр
   assert.deepEqual(aim(lines, 0, 60, [card]), aim(lines, 59, 60, [card]), 'кадр не меняется');
   assert.ok(aim(lines, 59, 60).zoom > aim(lines, 0, 60).zoom, 'без карточек наезд остаётся');
   assert.throws(() => aim({ x: 0, y: 0, width: 1920, height: 1080 }, 0, 60, [{ x: -100, y: 0, width: 200, height: 100 }]), /режет карточку/);
+});
+
+test('стрелка часов стоит между тиками и прыгает на каждом, за jump кадров', () => {
+  /** @type {Event} */
+  const event = { kind: 'clock', value: true, start: 100, end: 350, tick: 25 };
+  assert.deepEqual(clockHand(event, 100, 3), { at: 0, total: 10 }); // первый тик — часы появились, стрелка вверху
+  assert.equal(clockHand(event, 124, 3).at, 0);
+  assert.ok(clockHand(event, 126, 3).at > 0 && clockHand(event, 126, 3).at < 1); // прыжок к первому делению
+  assert.equal(clockHand(event, 128, 3).at, 1);
+  assert.equal(clockHand(event, 149, 3).at, 1);
+  assert.equal(clockHand(event, 349, 3).at, 9); // последнюю секунду — на девятом, ноль совпадает с концом
 });

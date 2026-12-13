@@ -3,7 +3,7 @@
 import { aim, look } from '../camera.js';
 import { CARD, FACE, blank, cardFace, laid, pin, portrait, signed } from '../cards.js';
 import { loadDrawing } from '../drawing.js';
-import { DISPLAY, HAND, INK, W, easeOut, fit, makeCanvas, measurer, passed, smooth } from '../kit.js';
+import { GRAPHITE, HAND, INK, PRINT, clamp, easeOut, fit, makeCanvas, measurer, passed, smooth } from '../kit.js';
 import { handwriting, loadPaper, oldFilm, paper, pencilCircle, pencilLine } from '../paper.js';
 
 /** @import { Draw, Event, SheetCard, SheetLine, SheetNickname, SheetView } from '../types.js' */
@@ -13,7 +13,11 @@ import { handwriting, loadPaper, oldFilm, paper, pencilCircle, pencilLine } from
 export const LINES = { x: 80, top: 130, bottom: 1010, width: 860, size: 44, step: 80 };
 export const RING = { x: 1445, y: 440, rx: 333, ry: 295, most: 6 }; // середина и полуоси круга карточек
 export const TAGS = { y: 962, left: 1000, right: 1900, width: 200, height: 160, size: 44, photo: 104 };
-const CLOCK = { x: W / 2, y: 112, r: 78, size: 72, fade: 8, digits: 'rgba(23,18,13,0.4)' };
+// Часы паузы — карманный секундомер: латунный корпус, кремовый циферблат с цифрами I–X, стрелка «бреге». Стоят над
+// строками описи левее карточек; jump_s — за сколько стрелка перепрыгивает к следующему делению.
+const CLOCK = { x: 880, y: 158, r: 100, fade: 8, jump_s: 0.1, numerals: 10 };
+const BRASS = { body: '#a8874f', light: '#d6bd86', dark: '#5e4524' };
+const ROMAN = ['X', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
 const DROP = 0.9; // на сколько радиан опадает порванная нить
 const RING_ROOM = { x: 40, y: 40 }; // поля вокруг круга карточек, когда он крупно
 const LINE_ROOM = { x: 20, y: 0.3 }; // поля строки: по бокам в точках, сверху и снизу — в долях кегля
@@ -269,7 +273,23 @@ async function tagFaces(tag, measure, smallest) {
 }
 
 /**
- * Часы паузы: стрелка обходит круг, пока звучит её место, в середине — сколько секунд осталось.
+ * Где стрелка часов, в делениях от верха: прыгает на каждом тике и встаёт на следующее деление за jump кадров;
+ * делений столько, сколько тиков в событии.
+ * @param {Event} event
+ * @param {number} frame
+ * @param {number} jump
+ */
+export function clockHand(event, frame, jump) {
+  const tick = event.tick ?? 1;
+  const total = Math.max(1, Math.round((event.end - event.start) / tick));
+  const since = Math.max(0, frame - event.start);
+  const done = Math.min(total, Math.floor(since / tick)); // сколько тиков прозвучало после первого
+  const at = done === 0 ? 0 : done - 1 + easeOut(clamp((since - done * tick) / Math.max(1, jump)));
+  return { at, total };
+}
+
+/**
+ * Часы паузы: карманный секундомер, стрелка прыгает на тиках, оставшееся время заштриховано карандашом.
  * @param {CanvasRenderingContext2D} g
  * @param {Event[]} events
  * @param {number} frame
@@ -278,37 +298,132 @@ async function tagFaces(tag, measure, smallest) {
 function clock(g, events, frame, fps) {
   const event = events.find((e) => e.kind === 'clock');
   if (!event || frame < event.start) return;
-  const left = Math.max(0, Math.ceil((event.end - frame) / fps));
-  const angle = -Math.PI / 2 + 2 * Math.PI * passed(frame, event.start, event.end);
+  const { at, total } = clockHand(event, frame, CLOCK.jump_s * fps);
+  const r = CLOCK.r;
+  const top = -Math.PI / 2;
+  const hand = top + (2 * Math.PI * at) / total;
   g.save();
   g.globalAlpha = passed(frame, event.start, event.start + CLOCK.fade);
   g.translate(CLOCK.x, CLOCK.y);
+  watchCase(g, r);
+  // Циферблат: эмаль, дорожка делений, римские цифры.
   g.fillStyle = FACE.card;
-  g.strokeStyle = INK;
-  g.lineWidth = 6;
   g.beginPath();
-  g.arc(0, 0, CLOCK.r, 0, 2 * Math.PI);
+  g.arc(0, 0, r * 0.84, 0, 2 * Math.PI);
   g.fill();
+  g.strokeStyle = INK;
+  g.lineWidth = 1.5;
+  g.beginPath();
+  g.arc(0, 0, r * 0.76, 0, 2 * Math.PI);
   g.stroke();
-  g.lineWidth = 4;
-  for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * 2 * Math.PI;
+  for (let i = 0; i < CLOCK.numerals * 5; i++) {
+    const a = top + (i / (CLOCK.numerals * 5)) * 2 * Math.PI;
+    const inner = i % 5 === 0 ? 0.68 : 0.72;
+    g.lineWidth = i % 5 === 0 ? 3 : 1.2;
     g.beginPath();
-    g.moveTo(Math.cos(a) * CLOCK.r * 0.8, Math.sin(a) * CLOCK.r * 0.8);
-    g.lineTo(Math.cos(a) * CLOCK.r * 0.92, Math.sin(a) * CLOCK.r * 0.92);
+    g.moveTo(Math.cos(a) * r * inner, Math.sin(a) * r * inner);
+    g.lineTo(Math.cos(a) * r * 0.76, Math.sin(a) * r * 0.76);
     g.stroke();
   }
-  g.fillStyle = CLOCK.digits;
-  g.font = `${CLOCK.size}px "${DISPLAY}"`;
+  g.fillStyle = INK;
+  g.font = `${Math.round(r * 0.2)}px "${PRINT}"`;
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  g.fillText(String(left), 0, 4);
-  g.lineWidth = 5;
+  ROMAN.forEach((numeral, i) => {
+    const a = top + (i / CLOCK.numerals) * 2 * Math.PI;
+    g.fillText(numeral, Math.cos(a) * r * 0.53, Math.sin(a) * r * 0.53 + 1);
+  });
+  // Оставшееся время: сектор от стрелки до верха, заштрихованный карандашом.
+  if (at < total) {
+    g.save();
+    g.beginPath();
+    g.moveTo(0, 0);
+    g.arc(0, 0, r * 0.66, hand, top + 2 * Math.PI);
+    g.closePath();
+    g.clip();
+    g.strokeStyle = GRAPHITE;
+    g.globalAlpha *= 0.45;
+    g.lineWidth = 1.4;
+    for (let x = -r; x <= r; x += 5) {
+      g.beginPath();
+      g.moveTo(x - r, r);
+      g.lineTo(x + r, -r);
+      g.stroke();
+    }
+    g.restore();
+  }
+  // Стрелка «бреге»: тонкая игла с открытым кружком у острия и противовесом.
+  g.rotate(hand + Math.PI / 2);
+  g.strokeStyle = INK;
+  g.fillStyle = INK;
   g.lineCap = 'round';
+  g.lineWidth = 2.5;
   g.beginPath();
-  g.moveTo(0, 0);
-  g.lineTo(Math.cos(angle) * CLOCK.r * 0.85, Math.sin(angle) * CLOCK.r * 0.85);
+  g.moveTo(0, r * 0.22);
+  g.lineTo(0, -r * 0.74);
+  g.stroke();
+  g.lineWidth = 2;
+  g.beginPath();
+  g.arc(0, -r * 0.5, r * 0.06, 0, 2 * Math.PI);
+  g.stroke();
+  g.beginPath();
+  g.arc(0, r * 0.2, r * 0.07, 0, 2 * Math.PI);
+  g.fill();
+  g.beginPath();
+  g.arc(0, 0, r * 0.06, 0, 2 * Math.PI);
+  g.fillStyle = BRASS.body;
+  g.fill();
   g.stroke();
   g.restore();
+}
+
+/**
+ * Корпус карманных часов: тень, ушко и заводная головка сверху, латунный ободок и блик на стекле.
+ * @param {CanvasRenderingContext2D} g
+ * @param {number} r
+ */
+function watchCase(g, r) {
+  g.save();
+  g.shadowColor = FACE.shadow;
+  g.shadowBlur = 14;
+  g.shadowOffsetX = 4;
+  g.shadowOffsetY = 6;
+  g.fillStyle = BRASS.body;
+  g.beginPath();
+  g.arc(0, 0, r, 0, 2 * Math.PI);
+  g.fill();
+  g.restore();
+  g.strokeStyle = BRASS.dark;
+  g.fillStyle = BRASS.body;
+  // Ушко и головка.
+  g.lineWidth = 6;
+  g.beginPath();
+  g.ellipse(0, -r - r * 0.34, r * 0.2, r * 0.16, 0, 0, 2 * Math.PI);
+  g.stroke();
+  g.lineWidth = 2;
+  g.fillRect(-r * 0.13, -r - r * 0.2, r * 0.26, r * 0.22);
+  g.strokeRect(-r * 0.13, -r - r * 0.2, r * 0.26, r * 0.22);
+  for (let x = -r * 0.09; x <= r * 0.09; x += r * 0.06) {
+    g.beginPath();
+    g.moveTo(x, -r - r * 0.18);
+    g.lineTo(x, -r);
+    g.stroke();
+  }
+  // Ободок: светлая грань сверху слева, тёмная снизу справа.
+  const rim = g.createLinearGradient(-r, -r, r, r);
+  rim.addColorStop(0, BRASS.light);
+  rim.addColorStop(0.5, BRASS.body);
+  rim.addColorStop(1, BRASS.dark);
+  g.fillStyle = rim;
+  g.beginPath();
+  g.arc(0, 0, r, 0, 2 * Math.PI);
+  g.fill();
+  g.strokeStyle = INK;
+  g.lineWidth = 3;
+  g.stroke();
+  g.lineWidth = 1.5;
+  g.beginPath();
+  g.arc(0, 0, r * 0.9, 0, 2 * Math.PI);
+  g.stroke();
 }
 

@@ -30,7 +30,9 @@ from detective.voicing.script import parse
 from detective.voicing.timing import WORD
 from fakes import REPO
 
-CONFIG: GraphicsConfig = load(REPO / "tools/config.yaml", Config).graphics
+SETTINGS = load(REPO / "tools/config.yaml", Config)
+CONFIG: GraphicsConfig = SETTINGS.graphics
+TICK_S = SETTINGS.sound.clock_period_s  # шаг часов
 FPS = CONFIG.frame.fps
 WORD_S = 0.5  # столько звучит слово
 GAP_S = 0.5  # столько молчат между репликами

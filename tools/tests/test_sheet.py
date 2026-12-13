@@ -24,7 +24,7 @@ from detective.graphics.storyboard import (
 )
 from detective.graphics.studio import what
 from film import Film
-from test_shots import CONFIG, FPS, TALK, board, shot, told
+from test_shots import CONFIG, FPS, TALK, TICK_S, board, shot, told
 
 BOOK = SheetBook(
     centre="vic",
@@ -317,7 +317,7 @@ def test_document_rows_have_names_once() -> None:
 def view_of(show: dict[str, Any], *cues: dict[str, Any], root: Path) -> tuple[dict[str, Any], tuple[str, ...]]:
     made = sheet_board(shot("a", "start", *cues, show=show))
     scene = place(told(TALK), made, CONFIG)[0]
-    (drawing,) = Artist(root, root / "out", made, CONFIG).drawings(scene)
+    (drawing,) = Artist(root, root / "out", made, CONFIG, tick_s=TICK_S).drawings(scene)
     return drawing.view, drawing.missing
 
 
@@ -340,6 +340,13 @@ def test_sheet_view_keeps_every_thing_in_its_own_place(tmp_path: Path) -> None:
     (owl,) = view["nicknames"]
     assert (owl["title"], owl["sum"], owl["card"]["name"]) == ("The Owl", "£5", "ben")  # перевернут — нужен портрет
     assert (view["threads"], view["turned"], view["smallest"]) == (["ann"], [], CONFIG.text.min_px)
+
+
+def test_clock_in_the_job_ticks_with_the_clock_heard(tmp_path: Path) -> None:
+    """Стрелка прыгает на тике, который слышно: шаг — тот же, что у звука часов."""
+    view, _ = view_of(SHEET, {"at": {"remark": "A knock."}, "clock": True}, root=tmp_path)
+    (clock,) = view["events"]
+    assert (clock["kind"], clock["tick"]) == ("clock", round(TICK_S * FPS))
 
 
 def test_nickname_that_is_not_turned_needs_no_portrait(tmp_path: Path) -> None:
