@@ -12,8 +12,10 @@ from typing import Any
 import pytest
 import yaml
 
+from detective import loudness
 from detective.config import Config, load, work_graphics
 from detective.errors import DetectiveError
+from detective.graphics import video
 from detective.graphics.diorama import Book, _Scene, aim
 from detective.graphics.episode import Place, find
 from detective.graphics.studio import Graphics
@@ -41,6 +43,7 @@ SCENE: dict[str, Any] = {
 FROM = {"at": [3, 3, 9], "look": [3, 1, 0], "fov": 50}
 TO = {"at": [3, 2.5, 7], "look": [3, 1, 0], "fov": 45}
 MOVE_S = 1.0  # ход камеры первого плана
+LOOSE_LU = 10.0  # допуск громкости тестовой загадки
 STOPWATCH = {"at": {"remark": TIMER}, "timer": True}  # секундомер таймера загадки
 PAGE = "tools/graphics/page"
 THREE = "tools/graphics/node_modules/three/package.json"
@@ -59,6 +62,8 @@ class Puzzle:
         settings["shorts"] |= {"draft_height": 160, "text_min_px": 20}
         settings["graphics"]["draft"] |= {"preset": "ultrafast", "label_px": 6}
         settings["graphics"]["shots"]["min_s"] = 0.4  # подставные реплики коротки
+        # подставной голос — короткие тоны: ограничитель не даёт дотянуть их до цели; громкость проверяет свой тест
+        settings["graphics"]["film"]["loudness"]["tolerance_lu"] = LOOSE_LU
         self.settings(settings)
         kinds = [f"diorama/kinds/{kind}.js" for kind in ("house", "lamp", "figure")]
         for file in ("page.js", "views/scene.js", *kinds):
@@ -333,6 +338,56 @@ def test_film_of_a_short_has_no_subtitles(puzzle: Puzzle) -> None:
     out = puzzle.graphics.film(None)
     assert out.is_file()
     assert not list(out.parent.glob("*.srt"))
+
+
+def ready(puzzle: Puzzle) -> int:
+    """Загадка нарисована и сверена; её длина в кадрах."""
+    puzzle.graphics.draft(None)
+    for plan in ("1.p", "2.p"):
+        puzzle.graphics.accept(plan)
+    scenes, _ = puzzle.graphics._plans(None)
+    return sum(scene.length for scene in scenes)
+
+
+def test_short_longer_than_shorts_by_a_frame_is_refused_before_drawing(puzzle: Puzzle) -> None:
+    """КУ-2: предел — у всей загадки, на кадр длиннее — отказ до рисования роликов; ровно предел — выходит; сцене
+    отдельно предел не мешает."""
+    length = ready(puzzle)
+    settings = yaml.safe_load((puzzle.root / "tools/config.yaml").read_text(encoding="utf-8"))
+    settings["shorts"]["max_s"] = (length - 1) / FPS
+    puzzle.settings(settings)
+    puzzle.renderer.drawn.clear()
+    with pytest.raises(DetectiveError, match=r"загадка длится [\d.]+ с — дольше предела Shorts"):
+        puzzle.graphics.film(None)
+    assert puzzle.renderer.drawn == [] and not (puzzle.project.out / "film/episode.mp4").exists()
+    assert puzzle.graphics.film(1).is_file()
+
+    settings["shorts"]["max_s"] = length / FPS
+    puzzle.settings(settings)
+    assert puzzle.graphics.film(None).is_file()
+
+
+def test_short_off_its_loudness_keeps_the_film_it_had(puzzle: Puzzle, monkeypatch: pytest.MonkeyPatch) -> None:
+    """КУ-3: громкость загадки вне допуска — отказ, а не предупреждение; прежний чистовик остаётся, временного нет."""
+    ready(puzzle)
+    out = puzzle.graphics.film(None)
+    before = out.read_bytes()
+    settings = yaml.safe_load((puzzle.root / "tools/config.yaml").read_text(encoding="utf-8"))
+    level = CONFIG.graphics.film.loudness
+    settings["graphics"]["film"]["loudness"]["tolerance_lu"] = level.tolerance_lu
+    puzzle.settings(settings)
+    real = loudness.measure
+
+    def off(source: list[str], chain: str, timeout_s: float, data: bytes | None = None) -> loudness.Loudness:
+        made = real(source, chain, timeout_s, data)
+        quiet = level.target_lufs - level.tolerance_lu - 0.5  # замер готового файла — мимо цели
+        return loudness.Loudness(quiet, made.peak_db) if chain == "anull" else made
+
+    monkeypatch.setattr(video, "measure", off, raising=True)
+    with pytest.raises(DetectiveError, match=r"громкость -15\.5 LUFS мимо цели -14 ±1: чистовик не вышел"):
+        puzzle.graphics.film(None)
+    assert out.read_bytes() == before
+    assert not list(out.parent.glob(".*tmp*"))
 
 
 def test_shots_writes_nothing_and_draft_tidies_old_scenes(puzzle: Puzzle) -> None:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import re
 import shutil
 from collections.abc import Callable
@@ -19,7 +20,7 @@ from detective.graphics.episode import find, read_episode, stamp
 from detective.graphics.gallery import Gallery
 from detective.graphics.generator import Generator
 from detective.graphics.jobs import CLIP, KEY_CHARS, Artist, Drawing
-from detective.graphics.plans import Plan, ScenePlans, heard, longest_still, place
+from detective.graphics.plans import FRAME_EPSILON, Plan, ScenePlans, heard, longest_still, place
 from detective.graphics.renderer import Renderer
 from detective.graphics.storyboard import Document, Inventory, Picture, Scene, Sheet, Storyboard, load_storyboard
 from detective.graphics.subtitles import Title, subrip, titles
@@ -146,13 +147,15 @@ class Graphics:
         drawings = [artist.drawings(scene) for scene in scenes]
         sounds = self._layers(scenes)
         self._check_ready(scenes, drawings, sounds)
+        if self._studio.work.short and number is None:
+            self._check_length(scenes)
         shown = self._titles(scenes) if number is None and not self._studio.work.short else None
         self._draw(scenes, drawings, artist, film=True)
         out = self._film / ("episode.mp4" if number is None else f"scene-{number:02d}.mp4")
         clips = [drawing.clip for made in drawings for drawing in made]
         length = sum(scene.length for scene in scenes)
         mixed, sound = self._mix(scenes, sounds, number)
-        made = video.assemble(clips, sound, length, out, self._config)
+        made = video.assemble(clips, sound, length, out, self._config, strict=self._studio.work.short)
         level = self._config.film.loudness
         off = "" if abs(made.lufs - level.target_lufs) <= level.tolerance_lu else f" — мимо цели {level.target_lufs:g}"
         self._say(
@@ -251,6 +254,13 @@ class Graphics:
             for old in file.parent.glob(f"{name}-*.json"):
                 if old != file and version.fullmatch(old.name):
                     old.unlink()
+
+    def _check_length(self, scenes: list[ScenePlans]) -> None:
+        """Загадка целиком — не длиннее предела Shorts (КУ-2): проверяется до рисования роликов."""
+        fps, limit = self._config.frame.fps, self._studio.config.shorts.max_s
+        length = sum(scene.length for scene in scenes)
+        if length > math.floor(limit * fps + FRAME_EPSILON):
+            raise DetectiveError(f"загадка длится {length / fps:.2f} с — дольше предела Shorts {limit:g} с")
 
     def _check_ready(self, scenes: list[ScenePlans], drawings: list[list[Drawing]], sounds: list[Layer]) -> None:
         """В чистовик идут только нарисованные и сверенные планы (ФТ-11) и только со всеми звуками."""

@@ -361,6 +361,7 @@ class CircleConfig(Strict):
 class ShortsConfig(Strict):
     """Короткие загадки (`docs/TZ/shorts.md`)."""
 
+    max_s: float = Field(gt=0)  # предел длины Shorts: длиннее загадка не выходит (КУ-2)
     timer_s: float = Field(gt=0)  # таймер после вопроса: от начала первой его ремарки до конца отсчёта
     nudge_s: float = Field(gt=0)  # подгонялка сыщика — за столько до конца таймера
     frame: FrameConfig  # вертикальный кадр
