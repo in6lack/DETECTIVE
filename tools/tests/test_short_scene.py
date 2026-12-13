@@ -15,7 +15,7 @@ import yaml
 from detective.config import Config, load, work_graphics
 from detective.errors import DetectiveError
 from detective.graphics.studio import Graphics
-from fakes import ANN, QUESTION, REPO, Project, short, write
+from fakes import ANN, NUDGE, QUESTION, REPO, Project, short, write
 from film import ABOUT, FakeGenerator, FakeRenderer, Film
 
 CONFIG = load(REPO / "tools/config.yaml", Config)
@@ -243,9 +243,9 @@ def test_comic_puts_the_words_of_the_plan_on_its_panel(puzzle: Puzzle) -> None:
     assert look["kind"] == "comic" and {key: look[key] for key in comic} == comic
     assert look["smallest"] == 20
     roles = [(line["role"], line["speaker"]) for line in look["lines"]]
-    assert roles == [("ANN", None), ("BEN", "kira")], "у Бена есть фигурка, у Анны нет"
+    assert roles == [("ANN", None), ("BEN", "kira"), ("BEN", "kira")], "у Бена есть фигурка, у Анны нет"
     assert 0 <= look["lines"][0]["start"] < look["lines"][1]["start"]
-    assert [line["text"] for line in look["lines"]] == [ANN, QUESTION]
+    assert [line["text"] for line in look["lines"]] == [ANN, QUESTION, NUDGE]
     assert look["lines"][1]["start"] in [still["frame"] for still in shot["stills"]]
     assert "blur" not in look and shot["view"]["camera"]["settle"] == round(MOVE_S * FPS)
 

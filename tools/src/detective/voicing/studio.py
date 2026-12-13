@@ -9,7 +9,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
-from detective.config import Config, load
+from detective.config import Config, ShortsConfig, load
 from detective.errors import DetectiveError
 from detective.files import digest, fingerprint, write
 from detective.sound.score import Score, load_score
@@ -18,7 +18,7 @@ from detective.voicing.cast import check_cast, load_cast
 from detective.voicing.check import Mismatch, verify
 from detective.voicing.comparison import names_of
 from detective.voicing.fragments import Fragment, Run, runs
-from detective.voicing.montage import Montage, SceneSound
+from detective.voicing.montage import Countdown, Montage, SceneSound
 from detective.voicing.recognition import Listener, Recognizer
 from detective.voicing.script import Line, Scene, parse
 from detective.voicing.service import Turn, VoiceService
@@ -68,11 +68,15 @@ class Studio:
         check_cast(self.scenes, self.cast)
         self.score = load_score(folder)
         check_pauses(self.scenes, self.score.pauses)
-        check_timer(self.scenes, self.score, self.config.shorts.timer_s if self.work.short else None)
+        shorts = self.config.shorts if self.work.short else None
+        check_timer(self.scenes, self.score, shorts)
+        timer = self.score.timer
+        countdown = Countdown(timer.start, timer.end, shorts.timer_s) if shorts and timer else None
         self.out = self.work.out
         self.takes = Takes(self.out / "takes", self.cast.model)
         self._audio = Audio(self.config.voicing.audio)
-        self._montage = Montage(self.config.voicing, self._audio, self.cast, self.score.pauses)
+        self._montage = Montage(self.config.voicing, self._audio, self.cast, self.score.pauses, countdown)
+        self._countdown = countdown
         self._make_service = service
         self._make_recognizer = recognizer
         self._service: VoiceService | None = None
@@ -213,6 +217,7 @@ class Studio:
                 voicing.cut.model_dump(),
                 voicing.pauses.model_dump(),
                 self.score.pauses,
+                *([asdict(self._countdown)] if self._countdown else []),  # у дела серии его нет: её отпечаток прежний
             ],
             "takes": [
                 [self.takes.folder(turns).name, self.takes.chosen_number(turns)]
@@ -297,48 +302,79 @@ def check_pauses(scenes: list[Scene], pauses: dict[str, float]) -> None:
         raise DetectiveError(f"в sound.yaml паузы у ремарок, которых нет в сценарии: {'; '.join(unknown)}")
 
 
-def check_timer(scenes: list[Scene], score: Score, timer_s: float | None) -> None:
-    """Ремарка таймера (US-1.2, ФТ-4): одна, после вопроса, и её пауза — ровно таймер, без чужой паузы рядом. Между
-    вопросом и таймером могут стоять реплики той же сцены — «Tick-tock…» сыщика под начало тиканья.
-    timer_s None — работа без таймера, дело серии."""
-    if timer_s is None:
+def check_timer(scenes: list[Scene], score: Score, shorts: ShortsConfig | None) -> None:
+    """Таймер загадки (US-1.2, ФТ-4): первая ремарка — после вопроса, её пауза — timer_s − nudge_s; за ней подгонялка
+    сыщика и вторая ремарка в той же сцене, без других ремарок между ними; паузу второй досчитывает voice; после неё —
+    ответ. shorts None — работа без таймера, дело серии."""
+    if shorts is None:
         if score.timer is not None:
             raise DetectiveError("таймер в sound.yaml бывает только у короткой загадки")
         return
     timer = score.timer
     if timer is None:
-        raise DetectiveError("у загадки нет таймера: в sound.yaml нужен timer — ремарка после вопроса")
-    found = [(group, asked, answered) for group, asked, answered in _remark_groups(scenes) if timer in group]
-    if not found:
-        raise DetectiveError(f"ремарки таймера нет в сценарии: {timer}")
-    if len(found) > 1 or found[0][0].count(timer) > 1:
-        raise DetectiveError(f"ремарка таймера в сценарии не одна: {timer}")
-    group, asked, answered = found[0]
-    if not any(map(_is_question, asked)):
-        said = f"«{asked[-1].text}» (строка {asked[-1].at})" if asked else "ни одной реплики"
+        raise DetectiveError(
+            "у загадки нет таймера: в sound.yaml нужен timer — start, ремарка после вопроса, и end, после подгонялки"
+        )
+    places = _remark_places(scenes)
+    start, end = _only(places, timer.start), _only(places, timer.end)
+    if not any(map(_is_question, start.asked)):
+        said = f"«{start.asked[-1].text}» (строка {start.asked[-1].at})" if start.asked else "ни одной реплики"
         raise DetectiveError(f"таймер — не после вопроса: в его сцене до него вопроса нет, перед ним — {said}")
-    if not answered:
-        raise DetectiveError("после таймера нет ответа: ремарка таймера — в конце сценария")
-    pause = score.pauses.get(timer)
-    if pause is None:
-        raise DetectiveError(f"у ремарки таймера нет паузы в sound.yaml, а таймер — {timer_s:g} с")
-    if pause != timer_s:
-        raise DetectiveError(f"пауза ремарки таймера {pause:g} с, а таймер — {timer_s:g} с")
-    if rivals := [r for r in group if r != timer and r in score.pauses]:
+    if end.scene != start.scene or end.slot <= start.slot:
+        raise DetectiveError(f"вторая ремарка таймера — не после подгонялки в той же сцене, что первая: {timer.end}")
+    lines = scenes[start.scene].lines[start.slot : end.slot]
+    if any(line.remarks for line in lines[1:]):
+        raise DetectiveError("между ремарками таймера — другие ремарки: голос внутри таймера — только подгонялка")
+    if not end.answered:
+        raise DetectiveError("после таймера нет ответа: вторая ремарка таймера — в конце сценария")
+    wanted = shorts.timer_s - shorts.nudge_s
+    pause = score.pauses.get(timer.start)
+    if pause is None or not math.isclose(pause, wanted):
+        told = "нет паузы" if pause is None else f"пауза {pause:g} с"
+        raise DetectiveError(
+            f"у первой ремарки таймера {told}, а нужна {wanted:g} с: таймер {shorts.timer_s:g} с, "
+            f"подгонялка — за {shorts.nudge_s:g} с до конца"
+        )
+    if timer.end in score.pauses:
+        raise DetectiveError(f"у второй ремарки таймера своя пауза в sound.yaml, а её досчитывает voice: {timer.end}")
+    if rivals := [r for r in (*start.remarks, *end.remarks) if r not in (timer.start, timer.end) and r in score.pauses]:
         raise DetectiveError(f"у ремарок рядом с таймером своя пауза, она спорит с ним: {'; '.join(rivals)}")
 
 
-def _remark_groups(scenes: list[Scene]) -> list[tuple[tuple[str, ...], tuple[Line, ...], bool]]:
-    """Ремарки, стоящие вместе, по порядку сценария; реплики перед ними в их сцене — у первых ремарок сцены это
-    последняя реплика прежней сцены; и есть ли реплика после них: её нет только после ремарок конца последней сцены."""
-    groups: list[tuple[tuple[str, ...], tuple[Line, ...], bool]] = []
+@dataclass(frozen=True)
+class RemarkPlace:
+    """Ремарки, стоящие вместе: в какой сцене (номер по порядку) и перед какой её репликой — slot; slot, равный числу
+    реплик, — конец сцены. asked — реплики перед ними в их сцене, у первых ремарок сцены — последняя реплика прежней;
+    answered — есть ли реплика после них: её нет только после ремарок конца последней сцены."""
+
+    scene: int
+    slot: int
+    remarks: tuple[str, ...]
+    asked: tuple[Line, ...]
+    answered: bool
+
+
+def _remark_places(scenes: list[Scene]) -> list[RemarkPlace]:
+    places: list[RemarkPlace] = []
     last: tuple[Line, ...] = ()
     for index, scene in enumerate(scenes):
         for number, line in enumerate(scene.lines):
-            groups.append((line.remarks, tuple(scene.lines[:number]) or last, True))
+            places.append(RemarkPlace(index, number, line.remarks, tuple(scene.lines[:number]) or last, True))
         last = tuple(scene.lines[-1:]) or last
-        groups.append((scene.tail, tuple(scene.lines) or last, index + 1 < len(scenes)))
-    return groups
+        places.append(
+            RemarkPlace(index, len(scene.lines), scene.tail, tuple(scene.lines) or last, index + 1 < len(scenes))
+        )
+    return places
+
+
+def _only(places: list[RemarkPlace], remark: str) -> RemarkPlace:
+    """Место ремарки таймера: она в сценарии ровно раз."""
+    found = [place for place in places if remark in place.remarks]
+    if not found:
+        raise DetectiveError(f"ремарки таймера нет в сценарии: {remark}")
+    if len(found) > 1 or found[0].remarks.count(remark) > 1:
+        raise DetectiveError(f"ремарка таймера в сценарии не одна: {remark}")
+    return found[0]
 
 
 def _is_question(line: Line) -> bool:

@@ -320,7 +320,8 @@ class CameraConfig(Strict):
 class ShortsConfig(Strict):
     """Короткие загадки (`docs/TZ/shorts.md`)."""
 
-    timer_s: float = Field(gt=0)  # таймер после вопроса: столько длится пауза его ремарки
+    timer_s: float = Field(gt=0)  # таймер после вопроса: от начала первой его ремарки до конца отсчёта
+    nudge_s: float = Field(gt=0)  # подгонялка сыщика — за столько до конца таймера
     frame: FrameConfig  # вертикальный кадр
     draft_height: int = Field(gt=0, multiple_of=2)  # высота черновика
     draft_move_s: float = Field(ge=0)  # черновик показывает ход камеры кадром через столько секунд; 0 — каждым кадром
@@ -336,6 +337,8 @@ class ShortsConfig(Strict):
     def _vertical(self) -> ShortsConfig:
         if self.frame.height <= self.frame.width:
             raise ValueError(f"кадр загадки — вертикальный (ФТ-2), а не {self.frame.width}×{self.frame.height}")
+        if not self.nudge_s < self.timer_s:
+            raise ValueError(f"подгонялка за {self.nudge_s:g} с до конца — не внутри таймера {self.timer_s:g} с")
         return self
 
 

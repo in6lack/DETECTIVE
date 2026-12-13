@@ -14,7 +14,7 @@ from detective.sound.score import load_score
 from detective.voicing.script import parse
 from detective.voicing.studio import check_timer
 from detective.work import find_work
-from fakes import ANN, LAST, QUESTION, REPO, SHORT, TIMER, Project, short, write
+from fakes import ANN, CLOCK, LAST, NUDGE, QUESTION, REPO, SHORT, TIMER, TIMER_END, Project, short, write
 from film import FakeGenerator, FakeRenderer
 
 REAL = REPO / "shorts/01-broken-window"
@@ -93,12 +93,13 @@ def test_price_of_a_short_spends_nothing(tmp_path: Path) -> None:
 
     found = project.studio.estimate(None)
 
-    assert (found.fragments, found.chars) == (2, len(ANN) + len(QUESTION) + len(LAST))
+    assert (found.fragments, found.chars) == (3, len(ANN) + len(QUESTION) + len(NUDGE) + len(LAST))
     assert project.service.calls == []
 
 
-def test_question_is_followed_by_ten_seconds_without_a_voice_and_then_the_answer(tmp_path: Path) -> None:
-    """US-1.2: звук загадки, время каждого слова, после вопроса — таймер без голоса."""
+def test_ten_seconds_of_the_timer_hold_only_the_nudge_four_seconds_before_their_end(tmp_path: Path) -> None:
+    """US-1.2: звук загадки, время каждого слова; от начала первой ремарки таймера до конца второй — ровно таймер, в
+    нём голос только раз — подгонялка за четыре секунды до конца; потом ответ."""
     project = short(tmp_path)
 
     project.studio.voice(None)
@@ -106,15 +107,29 @@ def test_question_is_followed_by_ten_seconds_without_a_voice_and_then_the_answer
     told = json.loads((project.out / "timeline.json").read_text(encoding="utf-8"))
     events = [event for scene in told["scenes"] for event in scene["events"]]
     lines = [event for event in events if event["kind"] == "line"]
-    question, answer = next(e for e in lines if e["text"] == QUESTION), lines[-1]
-    timer = next(e for e in events if e["kind"] == "remark" and e["text"] == TIMER)
+    question, nudge, answer = (next(e for e in lines if e["text"] == text) for text in (QUESTION, NUDGE, LAST))
+    start, end = (next(e for e in events if e["kind"] == "remark" and e["text"] == text) for text in (TIMER, TIMER_END))
+    margin = project.studio.config.voicing.pauses.margin_s
     assert all(line["words"] for line in lines)
-    assert timer["start_s"] == question["end_s"]
-    margin = project.studio.config.voicing.pauses.margin_s  # край тишины у вопроса ремарка забирает себе
-    assert 10 - ROUNDING <= timer["end_s"] - timer["start_s"] <= 10 + margin + ROUNDING
-    assert answer["start_s"] - question["end_s"] >= 10
+    assert (
+        start["start_s"] == question["end_s"]
+        and start["end_s"] == nudge["start_s"]
+        and end["start_s"] == nudge["end_s"]
+    )
+    assert abs(end["end_s"] - start["start_s"] - 10) <= ROUNDING, "отсчёт — ровно таймер"
+    assert 6 - ROUNDING <= nudge["start_s"] - start["start_s"] <= 6 + 2 * margin + ROUNDING, (
+        "подгонялка — за 4 с до конца"
+    )
+    assert answer["start_s"] > end["end_s"], "ответ — после нуля"
     assert (project.out / "episode.mp3").is_file()
     assert any("загадка — " in said for said in project.said)
+
+
+def test_nudge_too_long_for_the_timer_is_refused(tmp_path: Path) -> None:
+    """Подгонялка не помещается в оставшиеся секунды — отказ сборки: retake."""
+    project = short(tmp_path, SHORT.replace(NUDGE, "Tick-tock, tick-tock. " * 12))
+    with pytest.raises(DetectiveError, match="подгонялка не помещается в таймер"):
+        project.studio.voice(None)
 
 
 def test_retake_of_a_short_revoices_only_its_fragment_and_keeps_the_old_take(tmp_path: Path) -> None:
@@ -144,20 +159,25 @@ def test_picture_of_a_short_is_refused_its_pictures_are_drawn_by_code(tmp_path: 
 
 
 def test_short_without_a_timer_is_refused(tmp_path: Path) -> None:
-    refused(short(tmp_path, pauses={TIMER: 10}), "нет таймера")
+    refused(short(tmp_path, pauses={TIMER: 6}), "нет таймера")
 
 
-def test_timer_remark_missing_from_the_script_is_refused(tmp_path: Path) -> None:
-    refused(short(tmp_path, timer="A clock."), "нет в сценарии")
+@pytest.mark.parametrize("which", ["start", "end"])
+def test_timer_remark_missing_from_the_script_is_refused(tmp_path: Path, which: str) -> None:
+    refused(short(tmp_path, timer=CLOCK | {which: "A clock."}, pauses={TIMER: 6}), "нет в сценарии: A clock.")
 
 
-def test_timer_remark_without_a_pause_is_refused(tmp_path: Path) -> None:
-    refused(short(tmp_path, timer=TIMER), "нет паузы")
+def test_first_timer_remark_without_a_pause_is_refused(tmp_path: Path) -> None:
+    refused(short(tmp_path, timer=CLOCK), "нет паузы, а нужна 6 с")
 
 
-@pytest.mark.parametrize("seconds", [0, 9, 10.5])
-def test_timer_pause_of_another_length_is_refused(tmp_path: Path, seconds: float) -> None:
-    refused(short(tmp_path, timer=TIMER, pauses={TIMER: seconds}), "а таймер — 10 с")
+@pytest.mark.parametrize("seconds", [0, 4, 10])
+def test_first_pause_other_than_the_timer_without_the_nudge_is_refused(tmp_path: Path, seconds: float) -> None:
+    refused(short(tmp_path, timer=CLOCK, pauses={TIMER: seconds}), "а нужна 6 с: таймер 10 с, подгонялка — за 4 с")
+
+
+def test_pause_of_the_second_timer_remark_is_refused_voice_counts_it(tmp_path: Path) -> None:
+    refused(short(tmp_path, timer=CLOCK, pauses={TIMER: 6, TIMER_END: 4}), "её досчитывает voice")
 
 
 def test_timer_not_after_the_question_is_refused(tmp_path: Path) -> None:
@@ -166,26 +186,46 @@ def test_timer_not_after_the_question_is_refused(tmp_path: Path) -> None:
 
 
 def test_line_between_the_question_and_the_timer_is_allowed(tmp_path: Path) -> None:
-    """«Tick-tock…» сыщика под начало тиканья (владелец, 13.12.2026): вопрос остаётся перед таймером в своей сцене."""
-    script = SHORT.replace(f"*{TIMER}*", f"**ANN.** Tick-tock. Your time's running out.\n\n*{TIMER}*")
+    script = SHORT.replace(f"*{TIMER}*", f"**ANN.** Think.\n\n*{TIMER}*")
     _ = short(tmp_path, script).studio
 
 
 def test_question_of_an_earlier_scene_does_not_count_for_the_timer(tmp_path: Path) -> None:
     """Вопрос из прежней сцены, за которым идут реплики, — уже не вопрос перед таймером."""
-    script = SHORT.replace(f"*{TIMER}*\n\n## 2. The Answer\n", f"## 2. The Answer\n\n**ANN.** {LAST}\n\n*{TIMER}*\n")
+    timer = f"*{TIMER}*\n\n**BEN.** {NUDGE}\n\n*{TIMER_END}*\n\n"
+    script = SHORT.replace(timer, "").replace("## 2. The Answer\n", f"## 2. The Answer\n\n**ANN.** {ANN}\n\n{timer}")
     refused(short(tmp_path, script), "не после вопроса")
 
 
 def test_timer_before_any_line_is_refused(tmp_path: Path) -> None:
-    script = SHORT.replace(f"*{TIMER}*\n\n## 2", "## 2")
-    script = script.replace("## 1. The Question\n", f"## 1. The Question\n\n*{TIMER}*\n")
+    timer = f"*{TIMER}*\n\n**BEN.** {NUDGE}\n\n*{TIMER_END}*\n\n"
+    script = SHORT.replace(timer, "").replace("## 1. The Question\n", f"## 1. The Question\n\n{timer}")
     refused(short(tmp_path, script), "ни одной реплики")
 
 
 @pytest.mark.parametrize("question", ["“Who broke the window?”", '"Who broke the window?"', "Who broke it (and when)?"])
 def test_question_in_quotes_is_still_a_question(tmp_path: Path, question: str) -> None:
     _ = short(tmp_path, SHORT.replace(QUESTION, question)).studio
+
+
+@pytest.mark.parametrize(
+    "script",
+    [
+        SHORT.replace(
+            f"*{TIMER}*\n\n**BEN.** {NUDGE}\n\n*{TIMER_END}*", f"*{TIMER_END}*\n\n**BEN.** {NUDGE}\n\n*{TIMER}*"
+        ),
+        SHORT.replace(f"**BEN.** {NUDGE}\n\n", ""),
+        SHORT.replace(f"*{TIMER_END}*\n\n## 2. The Answer\n", f"## 2. The Answer\n\n*{TIMER_END}*\n"),
+    ],
+    ids=["swapped", "no-nudge", "next-scene"],
+)
+def test_second_timer_remark_not_after_the_nudge_in_the_same_scene_is_refused(tmp_path: Path, script: str) -> None:
+    refused(short(tmp_path, script), "не после подгонялки в той же сцене")
+
+
+def test_another_remark_inside_the_timer_is_refused(tmp_path: Path) -> None:
+    script = SHORT.replace(f"*{TIMER_END}*", f"*Silence.*\n\n**BEN.** {NUDGE}\n\n*{TIMER_END}*")
+    refused(short(tmp_path, script), "между ремарками таймера — другие ремарки")
 
 
 def test_timer_without_an_answer_after_it_is_refused(tmp_path: Path) -> None:
@@ -196,48 +236,61 @@ def test_timer_without_an_answer_after_it_is_refused(tmp_path: Path) -> None:
 def test_endless_pause_is_refused_before_anything_is_paid(tmp_path: Path) -> None:
     """Ревью 13.12.2026: бесконечная пауза проходила проверку и роняла сборку после оплаты дублей."""
     project = short(tmp_path)
-    write(project.folder / "sound.yaml", f'timer: "{TIMER}"\npauses: {{"{TIMER}": .inf}}\n')
+    write(
+        project.folder / "sound.yaml", f'timer: {{start: "{TIMER}", end: "{TIMER_END}"}}\npauses: {{"{TIMER}": .inf}}\n'
+    )
     refused(project, "sound.yaml не по форме")
 
 
-def test_endless_timer_in_the_settings_is_refused(tmp_path: Path) -> None:
+@pytest.mark.parametrize(("old", "new"), [("timer_s: 10", "timer_s: .inf"), ("nudge_s: 4", "nudge_s: 10")])
+def test_timer_settings_out_of_shape_are_refused(tmp_path: Path, old: str, new: str) -> None:
+    """Бесконечный таймер; подгонялка не внутри таймера."""
     project = short(tmp_path)
     settings = tmp_path / "tools/config.yaml"
-    settings.write_text(settings.read_text(encoding="utf-8").replace("timer_s: 10", "timer_s: .inf"), encoding="utf-8")
+    settings.write_text(settings.read_text(encoding="utf-8").replace(old, new), encoding="utf-8")
     refused(project, "config.yaml не по форме")
 
 
 def test_pause_of_the_next_scene_after_the_timer_leaves_the_timer_whole(tmp_path: Path) -> None:
     """Паузы разных мест идут друг за другом, а не поглощают таймер, как паузы одного места."""
     script = SHORT.replace("## 2. The Answer\n", "## 2. The Answer\n\n*Silence.*\n")
-    project = short(tmp_path, script, timer=TIMER, pauses={TIMER: 10, "Silence.": 3})
+    project = short(tmp_path, script, timer=CLOCK, pauses={TIMER: 6, "Silence.": 3})
 
     project.studio.voice(None)
 
     told = json.loads((project.out / "timeline.json").read_text(encoding="utf-8"))
-    timer = next(e for s in told["scenes"] for e in s["events"] if e.get("text") == TIMER)
-    margin = project.studio.config.voicing.pauses.margin_s
-    assert 10 - ROUNDING <= timer["end_s"] - timer["start_s"] <= 10 + margin + ROUNDING
+    events = [e for s in told["scenes"] for e in s["events"] if e["kind"] == "remark"]
+    start, end = (next(e for e in events if e["text"] == text) for text in (TIMER, TIMER_END))
+    assert abs(end["end_s"] - start["start_s"] - 10) <= ROUNDING
 
 
-def test_timer_remark_twice_in_the_script_is_refused(tmp_path: Path) -> None:
-    refused(short(tmp_path, SHORT + f"\n*{TIMER}*\n"), "не одна")
+@pytest.mark.parametrize("remark", [TIMER, TIMER_END])
+def test_timer_remark_twice_in_the_script_is_refused(tmp_path: Path, remark: str) -> None:
+    refused(short(tmp_path, SHORT + f"\n*{remark}*\n"), "не одна")
 
 
-def test_another_pause_next_to_the_timer_is_refused(tmp_path: Path) -> None:
-    script = SHORT.replace(f"*{TIMER}*", f"*{TIMER}*\n\n*Silence.*")
-    refused(short(tmp_path, script, timer=TIMER, pauses={TIMER: 10, "Silence.": 12}), "спорит")
+@pytest.mark.parametrize("next_to", [TIMER, TIMER_END])
+def test_another_pause_next_to_the_timer_is_refused(tmp_path: Path, next_to: str) -> None:
+    script = SHORT.replace(f"*{next_to}*", f"*{next_to}*\n\n*Silence.*")
+    refused(short(tmp_path, script, timer=CLOCK, pauses={TIMER: 6, "Silence.": 12}), "спорит")
 
 
 def test_timer_at_the_start_of_the_next_scene_is_still_after_the_question(tmp_path: Path) -> None:
-    script = SHORT.replace(f"*{TIMER}*\n\n## 2. The Answer\n", f"## 2. The Answer\n\n*{TIMER}*\n")
-    _ = short(tmp_path, script).studio
+    timer = f"*{TIMER}*\n\n**BEN.** {NUDGE}\n\n*{TIMER_END}*\n\n"
+    script = SHORT.replace(timer, "").replace("## 2. The Answer\n", f"## 2. The Answer\n\n{timer}")
+    project = short(tmp_path, script)
+    project.studio.voice(None)
+    told = json.loads((project.out / "timeline.json").read_text(encoding="utf-8"))
+    events = [e for s in told["scenes"] for e in s["events"] if e["kind"] == "remark"]
+    start, end = (next(e for e in events if e["text"] == text) for text in (TIMER, TIMER_END))
+    margin = project.studio.config.voicing.pauses.margin_s  # ответ в той же сцене: край его тишины — после нуля
+    assert 10 - ROUNDING <= end["end_s"] - start["start_s"] <= 10 + margin + ROUNDING, "отсчёт — от начала сцены"
 
 
 def test_timer_in_a_case_is_refused(tmp_path: Path) -> None:
     project = Project(tmp_path)
     project.script(SHORT)
-    project.score({"pauses": {TIMER: 10}, "timer": TIMER})
+    project.score({"pauses": {TIMER: 6}, "timer": CLOCK})
     refused(project, "только у короткой загадки")
 
 
@@ -246,7 +299,7 @@ def test_timer_of_the_real_short_is_after_its_question_and_lasts_the_timer() -> 
     config = load(REPO / "tools/config.yaml", Config)
     scenes = parse((REAL / "SCRIPT-EN.md").read_text(encoding="utf-8"), "SCRIPT-EN.md")
 
-    check_timer(scenes, load_score(REAL), config.shorts.timer_s)
+    check_timer(scenes, load_score(REAL), config.shorts)
 
     assert [scene.title for scene in scenes] == ["The Hook", "The Case", "The Question", "The Answer", "The End"]
     assert {line.role for scene in scenes for line in scene.lines} == {"LAZAR", "PELL"}

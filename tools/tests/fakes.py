@@ -193,6 +193,9 @@ class Project:
 
 
 TIMER = "The whole photograph. A timer: ten seconds."
+TIMER_END = "Time is up."
+CLOCK = {"start": TIMER, "end": TIMER_END}  # таймер загадки в sound.yaml
+NUDGE = "Tick-tock."
 QUESTION = "Who broke the window?"
 SHORT = f"""## 1. The Question
 
@@ -202,6 +205,10 @@ SHORT = f"""## 1. The Question
 
 *{TIMER}*
 
+**BEN.** {NUDGE}
+
+*{TIMER_END}*
+
 ## 2. The Answer
 
 **ANN.** {LAST}
@@ -209,8 +216,8 @@ SHORT = f"""## 1. The Question
 
 
 def short(root: Path, script: str = SHORT, **score: Any) -> Project:
-    """Загадка «c»; без score — таймер на месте и пауза у него десять секунд."""
+    """Загадка «c»; без score — таймер на месте: первая ремарка с паузой до подгонялки, вторая — после неё."""
     project = Project(root, "shorts/c")
     project.script(script)
-    project.score(score or {"pauses": {TIMER: 10}, "timer": TIMER})
+    project.score(score or {"pauses": {TIMER: 6}, "timer": CLOCK})
     return project

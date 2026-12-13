@@ -38,6 +38,16 @@ class SceneSound:
 
 
 @dataclass(frozen=True)
+class Countdown:
+    """Таймер загадки: отсчёт идёт от начала ремарки start ровно seconds; паузу ремарки end сборка досчитывает так,
+    чтобы на её конце отсчёт кончился (`docs/TZ/shorts.md`, ФТ-4)."""
+
+    start: str
+    end: str
+    seconds: float
+
+
+@dataclass(frozen=True)
 class Span:
     """Абзацы отрывка, которые в заходе стоят подряд: с first по last включительно."""
 
@@ -72,12 +82,20 @@ class Reel:
 
 
 class Montage:
-    def __init__(self, config: VoicingConfig, audio: Audio, cast: Cast, remarks: Mapping[str, float]) -> None:
-        """remarks — ремарки со своей паузой, в секундах: действуют и на краю сцены."""
+    def __init__(
+        self,
+        config: VoicingConfig,
+        audio: Audio,
+        cast: Cast,
+        remarks: Mapping[str, float],
+        countdown: Countdown | None = None,
+    ) -> None:
+        """remarks — ремарки со своей паузой, в секундах: действуют и на краю сцены; countdown — таймер загадки."""
         self._config = config
         self._audio = audio
         self._cast = cast
         self._remarks = remarks
+        self._countdown = countdown
 
     def scene(self, scene: Scene, runs: list[Run], takes: Mapping[int, Take]) -> SceneSound:
         """takes — дубль каждого отрывка по его номеру."""
@@ -87,8 +105,16 @@ class Montage:
         cuts: list[Cut] = []
         lines: list[SpokenLine] = []
         sounds = {number: self._audio.read(take.audio) for number, take in takes.items()}
+        countdown = self._countdown
+        since: float | None = None  # где в сцене начался отсчёт таймера, с
         for index, run in enumerate(runs):
-            reel.add(self._audio.silence(_before(run, index == 0, pauses, self._remarks)))
+            if countdown is not None and countdown.start in run.remarks:
+                since = lines[-1].end_s if lines else 0.0  # ремарка — от конца прежней реплики, как в timeline.json
+            if countdown is not None and countdown.end in run.remarks:
+                pause = _rest(countdown, since, reel.length / rate)
+            else:
+                pause = _before(run, index == 0, pauses, self._remarks)
+            reel.add(self._audio.silence(pause))
             previous: Fragment | None = None
             for span in spans(run):
                 fragment = span.fragment
@@ -102,7 +128,11 @@ class Montage:
                 reel.add(pcm)
                 cuts += made
                 previous = fragment
-        reel.add(self._audio.silence(_own_pause(scene.tail, self._remarks) or 0.0))
+        if countdown is not None and countdown.end in scene.tail:
+            tail = _rest(countdown, since, reel.length / rate)
+        else:
+            tail = _own_pause(scene.tail, self._remarks) or 0.0
+        reel.add(self._audio.silence(tail))
         return SceneSound(reel.pcm, placed, cuts, lines)
 
     def episode(self, scenes: list[SceneSound]) -> tuple[Pcm, list[float]]:
@@ -222,6 +252,19 @@ def _between(left: Fragment, right: Fragment, pauses: PauseConfig) -> float:
         return right.narration.paragraph_s
     narration = left.narration or right.narration
     return narration.turn_s if narration is not None else pauses.fragment_s
+
+
+def _rest(countdown: Countdown, since: float | None, now: float) -> float:
+    """Пауза второй ремарки таймера: остаток отсчёта после подгонялки. Не помещается подгонялка — отказ."""
+    if since is None:
+        raise DetectiveError(f"вторая ремарка таймера раньше первой: {countdown.end}")
+    rest = countdown.seconds - (now - since)
+    if rest < 0:
+        raise DetectiveError(
+            f"подгонялка не помещается в таймер: от начала отсчёта до её конца {now - since:.2f} с, "
+            f"а таймер — {countdown.seconds:g} с; нужен дубль короче — retake"
+        )
+    return rest
 
 
 def _own_pause(remarks: tuple[str, ...], pauses: Mapping[str, float]) -> float | None:

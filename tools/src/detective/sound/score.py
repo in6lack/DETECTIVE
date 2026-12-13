@@ -45,11 +45,19 @@ class Sound(Strict):
         return self
 
 
+class Timer(Strict):
+    """Таймер короткой загадки (`docs/TZ/shorts.md`, ФТ-4): две ремарки и подгонялка сыщика между ними. Отсчёт идёт
+    от начала первой ровно `shorts.timer_s`: её пауза, подгонялка, пауза второй."""
+
+    start: str  # ремарка после вопроса; её пауза в pauses — timer_s − nudge_s
+    end: str  # ремарка после подгонялки; её паузу досчитывает voice по озвученному дублю
+
+
 class Score(Strict):
-    """Паузы по ремаркам — тишина, которую озвучка оставляет на ремарке, — ремарка таймера и звуки сцен по номерам."""
+    """Паузы по ремаркам — тишина, которую озвучка оставляет на ремарке, — таймер загадки и звуки сцен по номерам."""
 
     pauses: dict[str, Annotated[float, Field(ge=0)]] = Field(default_factory=dict)
-    timer: str | None = None  # у короткой загадки — ремарка таймера после вопроса; её пауза — время таймера
+    timer: Timer | None = None  # только у короткой загадки
     scenes: dict[int, tuple[Sound, ...]] = Field(default_factory=dict)
 
 
