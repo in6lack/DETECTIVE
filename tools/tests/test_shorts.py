@@ -165,6 +165,18 @@ def test_timer_not_after_the_question_is_refused(tmp_path: Path) -> None:
     refused(short(tmp_path, script), "не после вопроса")
 
 
+def test_line_between_the_question_and_the_timer_is_allowed(tmp_path: Path) -> None:
+    """«Tick-tock…» сыщика под начало тиканья (владелец, 13.12.2026): вопрос остаётся перед таймером в своей сцене."""
+    script = SHORT.replace(f"*{TIMER}*", f"**ANN.** Tick-tock. Your time's running out.\n\n*{TIMER}*")
+    _ = short(tmp_path, script).studio
+
+
+def test_question_of_an_earlier_scene_does_not_count_for_the_timer(tmp_path: Path) -> None:
+    """Вопрос из прежней сцены, за которым идут реплики, — уже не вопрос перед таймером."""
+    script = SHORT.replace(f"*{TIMER}*\n\n## 2. The Answer\n", f"## 2. The Answer\n\n**ANN.** {LAST}\n\n*{TIMER}*\n")
+    refused(short(tmp_path, script), "не после вопроса")
+
+
 def test_timer_before_any_line_is_refused(tmp_path: Path) -> None:
     script = SHORT.replace(f"*{TIMER}*\n\n## 2", "## 2")
     script = script.replace("## 1. The Question\n", f"## 1. The Question\n\n*{TIMER}*\n")

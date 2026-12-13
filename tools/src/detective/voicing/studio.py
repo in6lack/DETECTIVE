@@ -298,7 +298,8 @@ def check_pauses(scenes: list[Scene], pauses: dict[str, float]) -> None:
 
 
 def check_timer(scenes: list[Scene], score: Score, timer_s: float | None) -> None:
-    """Ремарка таймера (US-1.2, ФТ-4): одна, сразу после вопроса, и её пауза — ровно таймер, без чужой паузы рядом.
+    """Ремарка таймера (US-1.2, ФТ-4): одна, после вопроса, и её пауза — ровно таймер, без чужой паузы рядом. Между
+    вопросом и таймером могут стоять реплики той же сцены — «Tick-tock…» сыщика под начало тиканья.
     timer_s None — работа без таймера, дело серии."""
     if timer_s is None:
         if score.timer is not None:
@@ -307,15 +308,15 @@ def check_timer(scenes: list[Scene], score: Score, timer_s: float | None) -> Non
     timer = score.timer
     if timer is None:
         raise DetectiveError("у загадки нет таймера: в sound.yaml нужен timer — ремарка после вопроса")
-    found = [(group, before, answered) for group, before, answered in _remark_groups(scenes) if timer in group]
+    found = [(group, asked, answered) for group, asked, answered in _remark_groups(scenes) if timer in group]
     if not found:
         raise DetectiveError(f"ремарки таймера нет в сценарии: {timer}")
     if len(found) > 1 or found[0][0].count(timer) > 1:
         raise DetectiveError(f"ремарка таймера в сценарии не одна: {timer}")
-    group, before, answered = found[0]
-    if before is None or not before.text.rstrip(CLOSING).endswith("?"):
-        said = f"«{before.text}» (строка {before.at})" if before else "ни одной реплики"
-        raise DetectiveError(f"таймер — не после вопроса: перед ремаркой таймера {said}")
+    group, asked, answered = found[0]
+    if not any(map(_is_question, asked)):
+        said = f"«{asked[-1].text}» (строка {asked[-1].at})" if asked else "ни одной реплики"
+        raise DetectiveError(f"таймер — не после вопроса: в его сцене до него вопроса нет, перед ним — {said}")
     if not answered:
         raise DetectiveError("после таймера нет ответа: ремарка таймера — в конце сценария")
     pause = score.pauses.get(timer)
@@ -327,17 +328,21 @@ def check_timer(scenes: list[Scene], score: Score, timer_s: float | None) -> Non
         raise DetectiveError(f"у ремарок рядом с таймером своя пауза, она спорит с ним: {'; '.join(rivals)}")
 
 
-def _remark_groups(scenes: list[Scene]) -> list[tuple[tuple[str, ...], Line | None, bool]]:
-    """Ремарки, стоящие вместе, по порядку сценария; реплика перед ними — у первых ремарок сцены это последняя
-    реплика прежней сцены; и есть ли реплика после них: её нет только после ремарок конца последней сцены."""
-    groups: list[tuple[tuple[str, ...], Line | None, bool]] = []
-    before: Line | None = None
+def _remark_groups(scenes: list[Scene]) -> list[tuple[tuple[str, ...], tuple[Line, ...], bool]]:
+    """Ремарки, стоящие вместе, по порядку сценария; реплики перед ними в их сцене — у первых ремарок сцены это
+    последняя реплика прежней сцены; и есть ли реплика после них: её нет только после ремарок конца последней сцены."""
+    groups: list[tuple[tuple[str, ...], tuple[Line, ...], bool]] = []
+    last: tuple[Line, ...] = ()
     for index, scene in enumerate(scenes):
-        for line in scene.lines:
-            groups.append((line.remarks, before, True))
-            before = line
-        groups.append((scene.tail, before, index + 1 < len(scenes)))
+        for number, line in enumerate(scene.lines):
+            groups.append((line.remarks, tuple(scene.lines[:number]) or last, True))
+        last = tuple(scene.lines[-1:]) or last
+        groups.append((scene.tail, tuple(scene.lines) or last, index + 1 < len(scenes)))
     return groups
+
+
+def _is_question(line: Line) -> bool:
+    return line.text.rstrip(CLOSING).endswith("?")
 
 
 def places(fragments: list[Fragment]) -> str:

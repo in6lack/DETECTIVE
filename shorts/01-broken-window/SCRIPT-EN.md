@@ -36,6 +36,8 @@ Short puzzle, "Kira's Snapshot". English script. Russian original: `SCRIPT-RU.md
 
 **LAZAR.** How do I know nobody climbed out of that window?
 
+**LAZAR.** Tick-tock. Your time's running out.
+
 *The whole photograph. A timer: ten seconds.*
 
 ---
@@ -54,6 +56,6 @@ Short puzzle, "Kira's Snapshot". English script. Russian original: `SCRIPT-RU.md
 
 ## 5. The End
 
-*Lazar and Kira under a street lamp, the rubric title below.*
+*Lazar and Kira under a street lamp, the rubric title above.*
 
 **LAZAR.** Spotted it first? Tell me in the comments.
