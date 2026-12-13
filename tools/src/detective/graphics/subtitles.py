@@ -1,4 +1,5 @@
-"""Английские субтитры серии (`docs/TZ/release.md`, US-1): реплики сценария по времени их слов, в титрах SubRip."""
+"""Английские субтитры серии (`docs/ARCHIVE/TZ-release.md`, US-1): реплики сценария по времени их слов, в титрах
+SubRip."""
 
 from __future__ import annotations
 

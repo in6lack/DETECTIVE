@@ -343,7 +343,7 @@ class ShortsConfig(Strict):
 
 
 class SubtitleConfig(Strict):
-    """Пределы титра (`docs/TZ/release.md`, ФТ-3): по принятым нормам английских субтитров."""
+    """Пределы титра (`docs/ARCHIVE/TZ-release.md`, ФТ-3): по принятым нормам английских субтитров."""
 
     line_chars: int = Field(gt=0)  # знаков в строке
     lines: int = Field(gt=0)  # строк в титре
@@ -359,13 +359,13 @@ class SubtitleConfig(Strict):
 
 
 class CoverConfig(Strict):
-    """Обложка серии (`docs/TZ/release.md`, ФТ-6)."""
+    """Обложка серии (`docs/ARCHIVE/TZ-release.md`, ФТ-6)."""
 
     min_px: float = Field(gt=0)  # вопрос не мельче, в точках кадра: иначе в миниатюре его не прочесть
 
 
 class ReleaseConfig(Strict):
-    """Выход серии на YouTube: субтитры и обложка (`docs/TZ/release.md`)."""
+    """Выход серии на YouTube: субтитры и обложка (`docs/ARCHIVE/TZ-release.md`)."""
 
     subtitles: SubtitleConfig
     cover: CoverConfig

@@ -1,4 +1,4 @@
-# Обложка серии на YouTube (docs/TZ/release.md, US-2); собирает poetry run detective cover 01-london
+# Обложка серии на YouTube (docs/ARCHIVE/TZ-release.md, US-2); собирает poetry run detective cover 01-london
 # Вид выбрал владелец 13.12.2026: пятеро подозреваемых и вопрос на языке загадок (решение 9 в docs/CONCEPT.md).
 picture: five                      # картинка из pictures.yaml, с выбранным дублем и лицами
 question: WHICH ONE IS THE KILLER?  # внизу, шрифтом заставки; последний знак вопроса — красный

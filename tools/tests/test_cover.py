@@ -1,4 +1,4 @@
-"""Обложка серии (`docs/TZ/release.md`, US-2, ФТ-5): задание виду cover, кадр рядом с чистовиком, отказы."""
+"""Обложка серии (`docs/ARCHIVE/TZ-release.md`, US-2, ФТ-5): задание виду cover, кадр рядом с чистовиком, отказы."""
 
 from __future__ import annotations
 

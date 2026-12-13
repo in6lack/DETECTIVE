@@ -261,7 +261,7 @@ export interface TitleView extends View {
   below: string | null;
 }
 
-// Обложка серии: один кадр, его рисует команда cover (docs/TZ/release.md).
+// Обложка серии: один кадр, его рисует команда cover (docs/ARCHIVE/TZ-release.md).
 export interface CoverView extends View {
   kind: 'cover';
   image: string; // путь от корня проекта
