@@ -31,3 +31,9 @@ fog-street:
   source: Freesound — Clubadub, «Breezy night outdoors» (ночь в Шотландии), https://freesound.org/people/clubadub/sounds/386823/
   license: Creative Commons 0
   sha256: 4b039039c420dc246ddb738ce6828959ff7f5e97401d4608239dc5557a13a2fb
+
+hippodrome:
+  file: hippodrome.mp3
+  source: ZvukBox.ru — «Шум ипподрома»; исходный источник сайт не указывает
+  license: "лицензия ZvukBox.ru (https://zvukbox.ru/liczenzionnoe-soglashenie/, 15.06.2025): коммерческое использование и видео разрешены, атрибуция не обязательна; чистоту прав каждого файла сайт не гарантирует"
+  sha256: 954e3647a13f324dff6ff68025bb781466d8966bc8089012c73785ba96642454

@@ -10,7 +10,7 @@
   lydd: b305e091c45ddb00
   scream: 28d326c34ebbdb85
   stand-back: cd4b1ab9ecebb82e
-  stroud: 1e0d5ec20608b65c
+  stroud: 933896b1e5e2fae9
   ted: ecc73b908fcecf83
   ten-o-clock: 55498eaa5abff1bf
   titles: 889c97626adbfa37
@@ -20,32 +20,34 @@
   arrivals: d677edfd8da8950b
   body: 3d461f64d4b332e0
   book: 637ee1be1170e58b
-  buyer: 03371352eb25bc5f
-  deposit: 42f15659f64f3063
+  buyer: 1a59d4a9b2ad0821
+  deposit: 42ce15c55e00ecdf
   doorway: 6107240e98331de2
-  flowers: 53d8fcf07658f34c
+  flowers: 27cae69ff44209c3
   four-up: 637ea54936129f5a
   friends: e79317538c97c27b
-  gramophone: 2a0fa271520476b0
+  gramophone: 1eb8f4f51f5ef82c
   house: 09c33c1288f35c2c
-  jimmy: 99d3318ffb7792b5
+  jimmy: 34adf24681fc160f
   jimmy-says: 121d9dd442ede95a
-  jimmy-worse: 96945e12462b6e76
+  jimmy-worse: 7d185749c98217d8
   key: 37b8b06fae0acd89
   lamps: 9aefd3ab91ab4e29
   parlour: 039fca35cb2558d7
+  pledges: bd818dcce946ac08
+  races: ab9a55643ef8ede4
   running: e2a0707addc03601
-  stroud: 7a606812def1e707
+  stroud: 81c4ffa68c7aae79
   tickets: 2396784612db6fbb
 3:
-  dove: 66e4ea34844e8596
+  dove: 03c0c80901095022
   five: 00b8a768316ca105
   hale: 15f013355ce29c8b
   kira: 446d4dca842bf504
   lantern: 34ec22715bbb4a4e
   lazar: 26a665ddfb0ad13b
   railings: df0ecb84b473933d
-  stroud: 411069d723e27752
+  stroud: cfccf2e0f45624d4
   telephone: ff975cbcc6f6b7e2
 4:
   hale-report: fba21e969bd3e0dc
@@ -53,13 +55,13 @@
   inventory: 414922ebbbdf2d15
   kira-ceiling: 3eeeda69636c52d2
   kira-photographs: 5e4004bdbb5805d7
-  kira-thinks: 1acf7a6448a30084
-  kira-writes: 8ccba314e7119088
+  kira-thinks: 36ecc624ffaead2a
+  kira-writes: d42ceaeced96006a
   lazar-approves: 9ee50c1d91cbdbd6
   lazar-other-end: 635999593b0cdea5
   locked-door: e490d41b6e0f2f4c
   no-book: 3b002012e48f3872
-  stroud-hug: 31d1ff7393d6272f
+  stroud-hug: 2f15756f10a93f70
   stroud-opens: 2d0e4190790e7907
 5:
   constance-ring: bbdbd97c8adcd55e
@@ -138,11 +140,11 @@
   bottle: 3a58a1bbae2a0db4
   coat: b65e1357fe2ce47a
   columns: 4fa327ed14bf4a98
-  copper: 4caf54b4d0665926
-  dahlia: 29673d5b8f9f66be
-  dahlias: 404f8c3f2055f2d2
+  copper: ffa42403887823a2
+  dahlia: b93425c38e6fb27a
+  dahlias: c4e6e335e58d45c6
   dictionary: 09f3293d2579c371
-  flowers: 1694faf2193145f3
+  flowers: 594005c803d960b0
   glass: dc23ac2a4a4ee0fe
   glass-hand: 48ede4f334e13155
   knew: 27a85b536aff8ea7

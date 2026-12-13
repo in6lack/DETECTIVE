@@ -17,12 +17,23 @@
   at: "He used to be a jockey"
   show: {view: picture, picture: jimmy, zoom: [1.0, 1.08]}
 
+- name: races
+  at: "He took bets on horses"
+  show: {view: picture, picture: races, zoom: [1.0, 1.06]}
+  never: [надписи и цифры на досках]
+
 - name: jimmy-says
   at: "There's no money in a broken leg"
   show: {view: picture, picture: jimmy, zoom: [1.3, 1.38], focus: [0.47, 0.3]}
 
-- name: jimmy-worse
+- name: pledges
   at: "He did something worse"
+  show: {view: picture, picture: pledges, zoom: [1.0, 1.08]}
+  must: [простое обручальное кольцо среди залогов]
+  never: [колье, руки, надписи]
+
+- name: jimmy-worse
+  at: "By morning, nobody else in London"
   show: {view: picture, picture: jimmy, zoom: [1.12, 1.02]}
 
 - name: tickets

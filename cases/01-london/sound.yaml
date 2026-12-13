@@ -24,6 +24,8 @@ scenes:
     - {play: stairs-run, at: {remark: "A scream. Footsteps on the stairs, many of them.", plus_s: 1.6}, to: {quote: "The dead man's name", plus_s: -0.75}, level: -13}
     - {play: theme, at: {remark: "Titles."}, level: -3}
   2:
+    # Скачки под планом races — середина записи ипподрома, её выбрал владелец.
+    - {play: hippodrome, at: "He took bets on horses", to: "There's no money in a broken leg", from_s: 24, begin: fade, level: -10}
     - {play: lamp, at: {remark: "Outside, a street lamp goes out. Then a second. A third. A card: Stroud."}}
     - {play: lamp, at: {remark: "Outside, a street lamp goes out. Then a second. A third. A card: Stroud.", plus_s: 0.7}}
     - {play: lamp, at: {remark: "Outside, a street lamp goes out. Then a second. A third. A card: Stroud.", plus_s: 1.4}}

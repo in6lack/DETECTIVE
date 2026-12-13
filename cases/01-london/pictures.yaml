@@ -64,6 +64,25 @@ jimmy:
     and the table look too big for him. Nobody else in the room.
   take: 9  # ChatGPT по дублю 8: убраны лишний стул у стены и лестница в комнате (владелец, 12.12.2026)
   faces: [{at: [0.477, 0.337], size: [0.027, 0.045]}]
+races:
+  about: "Скачки: финиш заезда, за перилами толпа в котелках, букмекеры на ящиках с досками ставок."
+  draw: >-
+    Scene: an English racecourse on a grey afternoon in the 1930s. Racehorses with small jockeys thunder past the
+    finishing post on the turf, a blur of hooves and mud. Behind the white rail a dense crowd of men in bowler hats
+    and flat caps cheers; in front of the crowd a few bookmakers stand on wooden boxes beside blank chalk boards.
+    No writing anywhere, no numbers, no signs. All the people small and far away.
+  take: 7  # ChatGPT: прямой отрезок без трибун — у генератора дорожка заворачивала за трибуны (владелец, 13.12.2026)
+  faces: none  # люди мелкие, к нам спиной
+# Залоги, кольцо — честная зацепка к рукам Констанс в сцене 10; колье — нет: оно улика в шкатулке, 4.11 (владелец, 13.12.2026)
+pledges:
+  about: "Ящик стола Джимми с залогами: часы на цепочке, портсигар, запонки, медаль и простое обручальное кольцо."
+  draw: >-
+    Scene: a close still life seen from above: an open drawer of an old wooden desk, lit by one lamp. Inside, a few
+    pledged valuables lie loose, apart from each other: a gold pocket watch with its chain, a flat silver cigarette
+    case, a pair of cufflinks, a war medal on a ribbon, and one plain thin gold wedding ring. No necklace, no money,
+    no paper, no writing. No hands, nobody there.
+  take: 2
+  faces: none
 
 five:
   about: "Пятеро в гостиной силуэтами: котелок, великан в кепке, дама под вуалью, толстяк с портфелем, здоровяк в костюме."
@@ -105,8 +124,8 @@ stroud:
   draw: >-
     Portrait study on an empty sheet of paper: {stroud}, head and shoulders, leaning back, laughing, one ringed hand
     holding the lapel of his jacket. Nothing in his mouth. Wide empty bare paper around him. Nobody else.
-  take: 1
-  faces: [{at: [0.718, 0.34], size: [0.08, 0.125]}]
+  take: 3  # ChatGPT по образцу дубля 1: перстни как в поздних сценах (владелец, 13.12.2026)
+  faces: [{at: [0.718, 0.355], size: [0.08, 0.14]}]
 hale:
   about: Портрет Хейла — котелок, тёмное пальто; рук не видно.
   draw: >-
@@ -138,7 +157,7 @@ stroud-hug:
     Scene: {hall}, empty except for one man. {stroud} stands alone in the middle of the hall, seen from the knees
     up, both arms flung wide open in welcome, laughing. His hands are small in the picture, bare and empty, five
     fingers each. Nothing in his mouth. Bare walls around him.
-  take: 11
+  take: 12  # ChatGPT по образцу дубля 11: перстни как в поздних сценах (владелец, 13.12.2026)
   faces: [{at: [0.496, 0.156], size: [0.028, 0.055]}]
 hall:
   about: "Прихожая дома миссис Дав: ваза с цветами на столике и вешалка с пальто."
@@ -176,15 +195,13 @@ kira-camera:
   take: 1
   faces: [{at: [0.625, 0.326], size: [0.044, 0.097]}]
 kira-writes:
-  about: Кира пишет в блокнот, Лазар — в тени напротив.
+  about: Кира пишет в блокнот при керосиновой лампе; напротив — густая тень, на дубле 2 Лазара в ней нет.
   draw: >-
     Scene: close view over the shoulder. {kira}, seen from behind in three-quarter view at the left, writes with a
     pencil in a small open notebook; opposite her, in deep shadow, {lazar}. A kerosene lantern stands on a table beside
     her. Nothing else on the table. Wide empty bare paper on the right side.
-  take: 1
-  faces:
-    - {at: [0.284, 0.345], size: [0.032, 0.087], strength: 0.55}
-    - {at: [0.447, 0.276], size: [0.05, 0.101], strength: 0.55}
+  take: 2  # ChatGPT по образцу дубля 1: изъян в плане 4.9 (владелец, 13.12.2026)
+  faces: [{at: [0.278, 0.35], size: [0.03, 0.075], strength: 0.55}]
 body:
   about: Джимми на полу, маленький, в светлом жилете; лицо затушёвано.
   draw: >-
@@ -223,15 +240,16 @@ jimmy-tickets:
   take: 3
   faces: none
 dove-flowers:
-  about: "Хейл в прихожей отдаёт миссис Дав букет — зимние цветы без узнаваемого цветка."
+  about: "Хейл в прихожей отдаёт миссис Дав букет георгинов."
   draw: >-
     Scene: {hall}, candlelight. On the left {hale}, in profile, holds out a small bouquet of winter flowers wrapped in
     paper, the flowers only a few loose smudged pale blots; on the right {dove} reaches out to take it, seen from
     the waist up. Nobody else.
-  take: 4  # миссис Дав около шестидесяти (владелец, 12.12.2026)
+  # дубль 7: в букете георгины, как в развязке, — иначе в 10.17 видно, что принёс он другое (владелец, 13.12.2026)
+  take: 7  # ChatGPT по образцу дубля 4: миссис Дав как в dove-dahlias (владелец, 13.12.2026)
   faces:
-    - {at: [0.304, 0.25], size: [0.035, 0.07]}
-    - {at: [0.667, 0.316], size: [0.035, 0.07]}
+    - {at: [0.305, 0.255], size: [0.036, 0.075]}
+    - {at: [0.667, 0.316], size: [0.037, 0.072]}
 lamps-out:
   about: "Улица в тумане: фонари гаснут один за другим."
   draw: >-
@@ -256,15 +274,15 @@ stroud-accuses:
   draw: >-
     Scene: {parlour}, candles behind him. {stroud}, alone, waist up, leaning forward, laughing, pointing one ringed
     finger straight at us. Nothing in his mouth, no glass, no bottle. Nobody else.
-  take: 2
-  faces: [{at: [0.504, 0.3], size: [0.065, 0.12]}]
+  take: 4  # ChatGPT по образцу дубля 2: перстни как в поздних сценах (владелец, 13.12.2026)
+  faces: [{at: [0.51, 0.31], size: [0.068, 0.13]}]
 dove-man:
   about: "Миссис Дав у штор: «Есть один человек. Иностранец»."
   draw: >-
     Scene: {parlour}. {dove} stands alone by the heavy curtains, waist up, one hand at her throat, speaking softly.
     Candles. Nobody else.
-  take: 4  # миссис Дав около шестидесяти (владелец, 12.12.2026)
-  faces: [{at: [0.6375, 0.22], size: [0.04, 0.08]}]
+  take: 7  # ChatGPT по образцу дубля 4: миссис Дав как в dove-dahlias (владелец, 13.12.2026)
+  faces: [{at: [0.632, 0.24], size: [0.04, 0.09]}]
 telephone:
   about: "Ночь, тёмная комната Лазара: звонит старый телефон-подсвечник."
   draw: >-
@@ -756,8 +774,8 @@ dove-dahlias:
     Scene: {parlour}, candles. {dove} with a low round neckline and a string of pearls, alone, seen from the waist up,
     smiling fondly and dreamily, her head tilted, her eyes half closed, her plump empty hands clasped together under
     her chin. Nobody else.
-  take: 6
-  faces: [{at: [0.594, 0.29], size: [0.035, 0.08]}]
+  take: 7  # ChatGPT по образцу дубля 6: без огрехов генератора (владелец, 13.12.2026)
+  faces: [{at: [0.595, 0.295], size: [0.042, 0.095]}]
 hale-wife:
   about: "Хейл сидит и смотрит в пол; говорит о жене и скачках."
   draw: >-
