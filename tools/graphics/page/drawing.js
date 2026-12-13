@@ -10,9 +10,16 @@ export const MOST_FACES = 12; // столько лиц затушуем на о�
 const SPREAD = 0.03;
 // Овал затушёван целиком, за краем уголь сходит на нет: от этой доли полуоси до этой.
 const EDGE = [0.95, 1.25];
+// Светлое под овалом — бумага за профилем и блики кожи — не темнеет до серого тона угля, а растирается в дымку:
+// от этой светлоты дымки до этой уголь уступает ей. Иначе перед лицом в профиль висит серое пятно (владелец,
+// 13.12.2026). Бумага рисунков — 0.80–0.90, кожа в тени и черты — ниже 0.70 (замер по 115 лицам первой серии).
+const PAPER = [0.7, 0.82];
+// Шаг дымки — во столько раз шире шага смаза: контур профиля на бумаге и черты светлого лица расплываются целиком.
+const HAZE = 3;
 
 // Внутри каждого овала картинка смазывается вдоль штриха и темнеет от полей шляпы: остаются тени глазниц, носа и скулы,
-// черт нет. Размеры — в точках картинки, поэтому уголь везде одинаков.
+// черт нет; светлое — бумага и блики — расплывается дымкой без угля. Размеры — в точках картинки, поэтому уголь везде
+// одинаков.
 const SMUDGE = `#version 300 es
 precision highp float;
 out vec4 o;
@@ -33,17 +40,20 @@ void main() {
 
     // смазать
     float wide = face[k].z, sum = 0., light = 0.;
-    vec3 soft = vec3(0);
+    vec3 soft = vec3(0), haze = vec3(0);
     vec2 shake = (vec2(vn(px * .10), vn(px * .10 + 31.)) - .5) * wide * .07;
     for (int x = -5; x <= 5; x++) for (int y = -5; y <= 5; y++) {
       float g = exp(-float(x * x + y * y) / 9.);
       vec3 t = texture(picture, (px + shake + vec2(x, y) * wide * ${SPREAD}) / size).rgb;
       soft += g * t;
       light += g * dot(t, vec3(.333));
+      haze += g * texture(picture, (px + shake + vec2(x, y) * wide * ${SPREAD * HAZE}) / size).rgb;
       sum += g;
     }
     light /= sum;
     soft /= sum;
+    haze /= sum;
+    float paper = smoothstep(${PAPER[0]}, ${PAPER[1]}, dot(haze, vec3(.333)));
     vec3 hue = mix(vec3(1.07, 1., .86), soft / max(dot(soft, vec3(.333)), .05), .4);
 
     // растереть углём: зерно по штриху, тень от полей, четыре тона вместо черт
@@ -55,7 +65,8 @@ void main() {
     tone = mix(tone, .47, smoothstep(.32, .44, light));
     tone = mix(tone, .66, smoothstep(.52, .64, light));
     tone = mix(tone, light * .95, .25) * (.90 + .20 * coal);
-    c = mix(c, hue * tone + vec3(.012, .008, .004), inside * strength[k]);
+    vec3 coalTone = hue * tone + vec3(.012, .008, .004);
+    c = mix(c, mix(coalTone, haze, paper), inside * strength[k]);
   }
   o = vec4(c, 1.);
 }`;
