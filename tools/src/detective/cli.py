@@ -17,7 +17,7 @@ from detective.voicing.recognition import Whisper
 from detective.voicing.studio import Studio
 
 ROOT = Path(__file__).resolve().parents[3]
-CASE_BUSY = "с этим делом уже идёт работа"
+WORK = "дело (01-london или cases/01-london) или загадка (shorts/01-broken-window)"
 
 
 def parser() -> argparse.ArgumentParser:
@@ -32,27 +32,27 @@ def parser() -> argparse.ArgumentParser:
         ("film", "чистовик сцены или серии: только нарисованные и сверенные планы"),
     ):
         command = commands.add_parser(name, help=about)
-        command.add_argument("case", help="папка дела в cases/")
-        command.add_argument("--scene", type=int, help="номер сцены; без него — вся серия")
+        command.add_argument("work", help=WORK)
+        command.add_argument("--scene", type=int, help="номер сцены; без него — вся серия или загадка")
     for name, about in (
         ("retake", "записать отрывок ещё раз, прежние дубли остаются"),
         ("choose", "взять в серию другой дубль отрывка"),
     ):
         command = commands.add_parser(name, help=about)
-        command.add_argument("case", help="папка дела в cases/")
+        command.add_argument("work", help=WORK)
         command.add_argument("scene", type=int)
         command.add_argument("fragment", type=int)
         if name == "choose":
             command.add_argument("take", type=int)
     command = commands.add_parser("picture", help="нарисовать дубли иллюстрации или внести дубль со стороны")
-    command.add_argument("case", help="папка дела в cases/")
+    command.add_argument("work", help=WORK)
     command.add_argument("name", help="имя иллюстрации в pictures.yaml")
     way = command.add_mutually_exclusive_group()
     way.add_argument("--takes", type=_count, help="сколько дублей; без него — сколько в config.yaml")
     way.add_argument("--from", dest="source", type=Path, help="внести дубль из файла: в папке картинки или полный путь")
     command.add_argument("--note", default="", help="откуда дубль со стороны: чем и по какому образцу нарисован")
     command = commands.add_parser("accept", help="отметить план сверенным со сценарием")
-    command.add_argument("case", help="папка дела в cases/")
+    command.add_argument("work", help=WORK)
     command.add_argument("plan", help="сцена и номер или имя плана: 4.3 или 4.hall")
     return top
 
@@ -83,7 +83,7 @@ def main(argv: list[str] | None = None) -> int:
         print(text, flush=True)
 
     try:
-        studio = Studio(ROOT, args.case, service, recognizer, say)
+        studio = Studio(ROOT, args.work, service, recognizer, say)
         graphics = Graphics(studio, renderer, generator, say)
         if args.command == "shots":
             graphics.shots(args.scene)
@@ -95,7 +95,7 @@ def main(argv: list[str] | None = None) -> int:
                 f"осталось {studio.remaining()}, запас {studio.config.voicing.service.reserve}"
             )
             return 0
-        with exclusive(studio.out / ".lock", CASE_BUSY):
+        with exclusive(studio.out / ".lock", f"с {studio.work.label} уже идёт работа"):
             match args.command:
                 case "voice":
                     studio.voice(args.scene)

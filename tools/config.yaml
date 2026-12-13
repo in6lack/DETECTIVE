@@ -41,6 +41,7 @@ voicing:
       whiskey: whisky
       alright: all right
       altogether: all together
+      jeweler: jeweller
     margin_s: 0.3              # сколько тишины оставить по краям реплики, когда она слушается отдельно
 sound:                         # шумы и музыка серии (US-5); что и где звучит — sound.yaml дела
   folder: sounds               # от корня проекта, в git не идёт; список файлов — library
@@ -143,3 +144,5 @@ graphics:
     takes: 3                   # сколько дублей за раз
     outside_crop: 0.03         # дубль со стороны (--from) обрезается до width×height, но не больше этой доли кадра
     sheet: {columns: 2, width: 960, label_px: 48}  # лист дублей: width — ширина одного
+shorts:                        # короткие загадки, docs/TZ/shorts.md
+  timer_s: 10                  # таймер после вопроса; пауза его ремарки в sound.yaml загадки — ровно столько

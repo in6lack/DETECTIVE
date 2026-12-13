@@ -1,4 +1,4 @@
-"""Озвучка дела: что озвучено, что ещё нет, сколько это стоит, — сборка сцен и серии и проверка записи."""
+"""Озвучка дела или загадки: что озвучено, что ещё нет, сколько это стоит, — сборка сцен и целого и проверка записи."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from typing import Any
 from detective.config import Config, load
 from detective.errors import DetectiveError
 from detective.files import digest, fingerprint, write
-from detective.sound.score import load_score
+from detective.sound.score import Score, load_score
 from detective.voicing.audio import Audio
 from detective.voicing.cast import check_cast, load_cast
 from detective.voicing.check import Mismatch, verify
@@ -20,10 +20,11 @@ from detective.voicing.comparison import names_of
 from detective.voicing.fragments import Fragment, Run, runs
 from detective.voicing.montage import Montage, SceneSound
 from detective.voicing.recognition import Listener, Recognizer
-from detective.voicing.script import Scene, parse
+from detective.voicing.script import Line, Scene, parse
 from detective.voicing.service import Turn, VoiceService
 from detective.voicing.takes import Take, Takes
 from detective.voicing.timeline import timeline
+from detective.work import find_work
 
 SCRIPT = "SCRIPT-EN.md"
 CONFIG = Path("tools/config.yaml")
@@ -48,15 +49,15 @@ class Studio:
     def __init__(
         self,
         root: Path,
-        case: str,
+        work: str,
         service: Callable[[Config], VoiceService],
         recognizer: Callable[[Config], Recognizer],
         say: Say,
     ) -> None:
+        """work — дело или загадка, как их называют в командах: `01-london`, `shorts/01-broken-window`."""
         self.root = root
-        self.folder = folder = root / "cases" / case
-        if not folder.is_dir():
-            raise DetectiveError(f"нет дела {folder}")
+        self.work = find_work(root, work)
+        self.folder = folder = self.work.folder
         script = folder / SCRIPT
         if not script.is_file():
             raise DetectiveError(f"нет сценария {script}")
@@ -66,7 +67,8 @@ class Studio:
         check_cast(self.scenes, self.cast)
         self.score = load_score(folder)
         check_pauses(self.scenes, self.score.pauses)
-        self.out = root / "out" / case
+        check_timer(self.scenes, self.score, self.config.shorts.timer_s if self.work.short else None)
+        self.out = self.work.out
         self.takes = Takes(self.out / "takes", self.cast.model)
         self._audio = Audio(self.config.voicing.audio)
         self._montage = Montage(self.config.voicing, self._audio, self.cast, self.score.pauses)
@@ -78,7 +80,7 @@ class Studio:
     # ------------------------------------------------------------------------------------------------- команды
 
     def voice(self, number: int | None) -> None:
-        """Озвучить недостающее и собрать: сцену или, без номера, всю серию."""
+        """Озвучить недостающее и собрать: сцену или, без номера, всю серию или загадку."""
         scenes = self._scenes(number)
         self._record(self._missing(scenes))
         sounds = [self._assemble(scene) for scene in scenes]
@@ -87,7 +89,8 @@ class Studio:
         if number is not None:
             return
         starts = self._episode(sounds)
-        self._say(f"серия — {clock(starts[-1] + len(sounds[-1].pcm) / self._audio.rate)}, {self.out / EPISODE}")
+        length = clock(starts[-1] + len(sounds[-1].pcm) / self._audio.rate)
+        self._say(f"{self.work.whole} — {length}, {self.out / EPISODE}")
         for scene, start in zip(scenes, starts, strict=True):
             self._say(f"  {clock(start)}  {scene.number}. {scene.title}")
 
@@ -134,10 +137,10 @@ class Studio:
         и звук разошлись бы."""
         file = self.out / TIMELINE
         if not all(path.is_file() for path in (file, self.out / EPISODE, self.out / LOSSLESS)):
-            raise DetectiveError("серия не собрана: сначала voice")
+            raise DetectiveError(f"{self.work.whole} не собрана: сначала voice")
         told: dict[str, Any] = json.loads(file.read_text(encoding="utf-8"))
         if told.get(BUILD) != self._build():
-            raise DetectiveError("звук серии и время реплик — не от нынешних сценария, голосов и дублей: сначала voice")
+            raise DetectiveError("звук и время реплик — не от нынешних сценария, голосов и дублей: сначала voice")
         return told
 
     # ------------------------------------------------------------------------------------------------ внутреннее
@@ -291,6 +294,47 @@ def check_pauses(scenes: list[Scene], pauses: dict[str, float]) -> None:
     remarks = {r for scene in scenes for r in (*scene.tail, *(r for line in scene.lines for r in line.remarks))}
     if unknown := sorted(set(pauses) - remarks):
         raise DetectiveError(f"в sound.yaml паузы у ремарок, которых нет в сценарии: {'; '.join(unknown)}")
+
+
+def check_timer(scenes: list[Scene], score: Score, timer_s: float | None) -> None:
+    """Ремарка таймера (US-1.2, ФТ-4): одна, сразу после вопроса, и её пауза — ровно таймер, без чужой паузы рядом.
+    timer_s None — работа без таймера, дело серии."""
+    if timer_s is None:
+        if score.timer is not None:
+            raise DetectiveError("таймер в sound.yaml бывает только у короткой загадки")
+        return
+    timer = score.timer
+    if timer is None:
+        raise DetectiveError("у загадки нет таймера: в sound.yaml нужен timer — ремарка после вопроса")
+    found = [(group, before) for group, before in _remark_groups(scenes) if timer in group]
+    if not found:
+        raise DetectiveError(f"ремарки таймера нет в сценарии: {timer}")
+    if len(found) > 1 or found[0][0].count(timer) > 1:
+        raise DetectiveError(f"ремарка таймера в сценарии не одна: {timer}")
+    group, before = found[0]
+    if before is None or not before.text.endswith("?"):
+        said = f"«{before.text}» (строка {before.at})" if before else "ни одной реплики"
+        raise DetectiveError(f"таймер — не после вопроса: перед ремаркой таймера {said}")
+    pause = score.pauses.get(timer)
+    if pause is None:
+        raise DetectiveError(f"у ремарки таймера нет паузы в sound.yaml, а таймер — {timer_s:g} с")
+    if pause != timer_s:
+        raise DetectiveError(f"пауза ремарки таймера {pause:g} с, а таймер — {timer_s:g} с")
+    if rivals := [r for r in group if r != timer and r in score.pauses]:
+        raise DetectiveError(f"у ремарок рядом с таймером своя пауза, она спорит с ним: {'; '.join(rivals)}")
+
+
+def _remark_groups(scenes: list[Scene]) -> list[tuple[tuple[str, ...], Line | None]]:
+    """Ремарки, стоящие вместе, по порядку сценария, и реплика перед ними: у первых ремарок сцены — последняя
+    реплика прежней сцены."""
+    groups: list[tuple[tuple[str, ...], Line | None]] = []
+    before: Line | None = None
+    for scene in scenes:
+        for line in scene.lines:
+            groups.append((line.remarks, before))
+            before = line
+        groups.append((scene.tail, before))
+    return groups
 
 
 def places(fragments: list[Fragment]) -> str:

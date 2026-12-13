@@ -152,6 +152,9 @@ class Graphics:
     # ------------------------------------------------------------------------------------------------ внутреннее
 
     def _board_with(self, name: str) -> Storyboard:
+        """Раскадровка с иллюстрацией name. У загадки иллюстраций генератора нет: её картинки рисует код."""
+        if self._studio.work.short:
+            raise DetectiveError("картинки загадки рисует код, а не генератор: picture — только для дела")
         board = load_storyboard(self._studio.root, self._studio.folder, [])
         if name not in board.pictures:
             raise DetectiveError(f"нет картинки {name}, есть: {', '.join(sorted(board.pictures)) or 'ни одной'}")

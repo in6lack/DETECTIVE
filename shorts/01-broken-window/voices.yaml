@@ -1,0 +1,4 @@
+# Голоса ролей загадки из библиотеки ElevenLabs. Выбор владельца, 13.12.2026.
+# Имя роли — как перед репликой в SCRIPT-EN.md. Лазар и Кира — в series/voices.yaml.
+voices:
+  PELL: {voice: fGIZlgPQ75MMlvQ6WxgY, name: Gerald}

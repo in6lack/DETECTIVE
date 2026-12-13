@@ -150,16 +150,19 @@ def write(path: Path, text: str) -> None:
 
 
 class Project:
-    """Проект с делом «c»: две сцены, два голоса, подставной сервис."""
+    """Проект с делом «c» или, если work = "shorts/c", с загадкой «c»: две сцены, два голоса, подставной сервис."""
 
-    def __init__(self, root: Path) -> None:
+    def __init__(self, root: Path, work: str = "cases/c") -> None:
         self.root = root
+        self.work = work
+        self.folder = root / work
+        self.out = root / "out" / ("shorts/c" if work.startswith("shorts/") else "c")
         self.service = FakeService()
         self.recognizer = FakeRecognizer()
         self.said: list[str] = []
         write(root / "tools/config.yaml", (REPO / "tools/config.yaml").read_text(encoding="utf-8"))
         self.voices("{voice: a, name: A}")
-        write(root / "cases/c/voices.yaml", "voices: {BEN: {voice: b, name: B}}")
+        write(self.folder / "voices.yaml", "voices: {BEN: {voice: b, name: B}}")
         self.script(SCRIPT)
 
     def voices(self, ann: str) -> None:
@@ -167,16 +170,19 @@ class Project:
 
     def script(self, text: str) -> None:
         """Сценарий и паузы тех ремарок из PAUSES, что в нём есть: пауза чужой ремарки — отказ."""
-        write(self.root / "cases/c/SCRIPT-EN.md", text)
+        write(self.folder / "SCRIPT-EN.md", text)
         pauses = {remark: seconds for remark, seconds in PAUSES.items() if f"*{remark}*" in text}
-        write(self.root / "cases/c/sound.yaml", json.dumps({"pauses": pauses}))
+        self.score({"pauses": pauses})
+
+    def score(self, score: dict[str, Any]) -> None:
+        write(self.folder / "sound.yaml", json.dumps(score))
 
     @property
     def studio(self) -> Studio:
-        return Studio(self.root, "c", lambda _: self.service, lambda _: self.recognizer, self.said.append)
+        return Studio(self.root, self.work, lambda _: self.service, lambda _: self.recognizer, self.said.append)
 
     def sound(self, name: str) -> Pcm:
-        return Audio(self.studio.config.voicing.audio).read(self.root / "out/c" / name)
+        return Audio(self.studio.config.voicing.audio).read(self.out / name)
 
     def seconds(self, name: str) -> float:
         return len(self.sound(name)) / RATE

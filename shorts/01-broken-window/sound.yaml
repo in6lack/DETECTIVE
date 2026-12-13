@@ -1,0 +1,6 @@
+# Звук загадки: паузы по ремаркам и таймер. Шумы и музыка — этап 3 docs/TZ/shorts.md.
+
+timer: "The whole photograph. A timer: ten seconds."   # таймер после вопроса; его пауза — shorts.timer_s в tools/config.yaml
+
+pauses:                        # сколько тишины озвучка оставляет на ремарке, с; пересборка voice знаков не тратит
+  "The whole photograph. A timer: ten seconds.": 10

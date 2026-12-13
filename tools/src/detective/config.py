@@ -255,10 +255,17 @@ class SoundConfig(Strict):
         return self
 
 
+class ShortsConfig(Strict):
+    """Короткие загадки (`docs/TZ/shorts.md`)."""
+
+    timer_s: float = Field(gt=0)  # таймер после вопроса: столько длится пауза его ремарки
+
+
 class Config(Strict):
     voicing: VoicingConfig
     graphics: GraphicsConfig
     sound: SoundConfig
+    shorts: ShortsConfig
 
 
 def read_yaml(path: Path) -> Any:

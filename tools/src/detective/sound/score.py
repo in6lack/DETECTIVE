@@ -1,5 +1,5 @@
-"""Звук дела: `cases/<дело>/sound.yaml` — паузы по ремаркам, шумы и музыка сцен; `series/sounds.yaml` — файлы
-фонотеки, которые лежат в `sounds/` (US-5, ФТ-10, ФТ-12)."""
+"""Звук работы: `sound.yaml` дела или загадки — паузы по ремаркам, таймер загадки, шумы и музыка сцен;
+`series/sounds.yaml` — файлы фонотеки, которые лежат в `sounds/` (US-5, ФТ-10, ФТ-12)."""
 
 from __future__ import annotations
 
@@ -46,9 +46,10 @@ class Sound(Strict):
 
 
 class Score(Strict):
-    """Паузы по ремаркам — тишина, которую озвучка оставляет на ремарке, — и звуки сцен по номерам."""
+    """Паузы по ремаркам — тишина, которую озвучка оставляет на ремарке, — ремарка таймера и звуки сцен по номерам."""
 
     pauses: dict[str, Annotated[float, Field(ge=0)]] = Field(default_factory=dict)
+    timer: str | None = None  # у короткой загадки — ремарка таймера после вопроса; её пауза — время таймера
     scenes: dict[int, tuple[Sound, ...]] = Field(default_factory=dict)
 
 
