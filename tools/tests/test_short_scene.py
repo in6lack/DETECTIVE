@@ -184,7 +184,7 @@ def test_draft_shows_the_move_of_the_camera_and_the_last_frame_of_the_plan(puzzl
     """ФТ-10: ход камеры — кадром через draft_move_s до его конца; последний кадр плана — на последние draft_last_s."""
     puzzle.graphics.draft(None)
     moving, standing = puzzle.job(1)["shots"][0], puzzle.job(2)["shots"][0]
-    step, settle = round(CONFIG.shorts.draft_move_s * FPS), round(MOVE_S * FPS)
+    step, settle = max(1, round(CONFIG.shorts.draft_move_s * FPS)), round(MOVE_S * FPS)
 
     frames = [still["frame"] for still in moving["stills"]]
     length = moving["view"]["length"]

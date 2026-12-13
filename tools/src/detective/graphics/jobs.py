@@ -283,8 +283,8 @@ class Artist:
         return version
 
     def _changes(self, plan: Plan) -> Iterator[tuple[int, int]]:
-        """Кадры черновика. У загадки ещё ход камеры — кадром через draft_move_s — и последний кадр плана на его
-        последние draft_last_s: по нему план сверяют (ФТ-10)."""
+        """Кадры черновика. У загадки ещё ход камеры — кадром через draft_move_s, при 0 — каждым кадром, — и последний
+        кадр плана на его последние draft_last_s: по нему план сверяют (ФТ-10)."""
         seen = dict(changes(plan))
         shorts, fps = self._shorts, self._config.frame.fps
         if shorts is None:

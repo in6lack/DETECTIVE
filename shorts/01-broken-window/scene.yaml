@@ -54,7 +54,7 @@ objects:
   - {id: lamp, kind: lamp, at: [-0.6, 2.8], height: 4.2}
 
   # --- что было той ночью
-  - {id: shards, kind: shards, hidden: true, area: [[1.2, 0.05], [4.8, 1.4]], count: 46, size: 0.05}
+  - {id: shards, kind: shards, hidden: true, area: [[1.2, 0.05], [4.8, 1.4]], count: 70, size: 0.13}
   - {id: steps-one-half, kind: prints, hidden: true, path: [[-30, 2.45], [2.2, 2.45]], step: 0.72, side: 0.09,
      size: [0.3, 0.12], who: constable, time: "1 a.m."}
   - {id: steps-one, kind: prints, hidden: true, path: [[-30, 2.45], [40, 2.45]], step: 0.72, side: 0.09,

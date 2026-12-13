@@ -463,8 +463,8 @@ def parts(thing: Object, figure: tuple[float, float]) -> dict[str, Box]:
             pad = thing.side + max(thing.size)
             return {"trail": (min(xs) - pad, 0.0, min(zs) - pad, max(xs) + pad, PRINT_DEPTH, max(zs) + pad)}
         case Shards():
-            (x0, z0), (x1, z1) = thing.area
-            return {"heap": (x0, 0.0, z0, x1, PRINT_DEPTH, z1)}
+            ((x0, z0), (x1, z1)), s = thing.area, thing.size  # осколок выходит за площадку и встаёт над снегом
+            return {"heap": (x0 - s, 0.0, z0 - s, x1 + s, s, z1 + s)}
         case Figure():
             (x, z), h = thing.at, thing.height
             ratio, depth = figure

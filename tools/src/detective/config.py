@@ -298,7 +298,7 @@ class ShortsConfig(Strict):
     timer_s: float = Field(gt=0)  # таймер после вопроса: столько длится пауза его ремарки
     frame: FrameConfig  # вертикальный кадр
     draft_height: int = Field(gt=0, multiple_of=2)  # высота черновика
-    draft_move_s: float = Field(gt=0)  # черновик показывает ход камеры кадром через столько секунд
+    draft_move_s: float = Field(ge=0)  # черновик показывает ход камеры кадром через столько секунд; 0 — каждым кадром
     draft_last_s: float = Field(gt=0)  # и последний кадр плана — на столько секунд в его конце
     text_min_px: float = Field(gt=0)  # надпись рубрики и вопрос не мельче, в точках кадра
     parts: str  # силуэты фигурок, от корня проекта
