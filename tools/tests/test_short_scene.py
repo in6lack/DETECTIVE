@@ -15,7 +15,7 @@ import yaml
 from detective.config import Config, load, work_graphics
 from detective.errors import DetectiveError
 from detective.graphics.studio import Graphics
-from fakes import REPO, Project, short, write
+from fakes import ANN, QUESTION, REPO, Project, short, write
 from film import ABOUT, FakeGenerator, FakeRenderer, Film
 
 CONFIG = load(REPO / "tools/config.yaml", Config)
@@ -30,7 +30,8 @@ SCENE: dict[str, Any] = {
     "objects": [
         HOUSE | {"openings": [{"x": [1, 2], "y": [0, 2.4]}]},
         {"id": "lamp", "kind": "lamp", "at": [-0.5, 2.5], "height": 4},
-        {"id": "kira", "kind": "figure", "silhouette": "kira", "at": [3, 2], "height": 1.7, "hidden": True},
+        {"id": "kira", "kind": "figure", "silhouette": "kira", "at": [3, 2], "height": 1.7, "hidden": True}
+        | {"role": "BEN"},
     ],
     "states": {"night": {"time": "night", "lit": ["lamp"], "show": ["kira"]}, "dawn": {"time": "dawn"}},
 }
@@ -54,6 +55,7 @@ class Puzzle:
         settings["shorts"] |= {"draft_height": 160, "text_min_px": 20}
         settings["graphics"]["draft"] |= {"preset": "ultrafast", "label_px": 6}
         settings["graphics"]["shots"]["min_s"] = 0.4  # подставные реплики коротки
+        settings["shorts"]["look"] = "diorama"
         self.settings(settings)
         kinds = [f"diorama/kinds/{kind}.js" for kind in ("house", "lamp", "figure")]
         for file in ("page.js", "views/scene.js", *kinds):
@@ -76,6 +78,12 @@ class Puzzle:
     def change_settings(self, section: str, **values: Any) -> None:
         settings = yaml.safe_load((self.root / "tools/config.yaml").read_text(encoding="utf-8"))
         settings["shorts"][section] |= values
+        self.settings(settings)
+
+    def choose(self, look: str) -> None:
+        """Вид картинки загадки: диорама или комикс."""
+        settings = yaml.safe_load((self.root / "tools/config.yaml").read_text(encoding="utf-8"))
+        settings["shorts"]["look"] = look
         self.settings(settings)
 
     def scene(self, scene: dict[str, Any]) -> None:
@@ -174,7 +182,9 @@ def test_draft_of_a_short_is_vertical_and_its_picture_is_the_assembled_scene(puz
     assert view["camera"] == {"from": FROM, "to": TO, "settle": round(MOVE_S * FPS)}
     assert view["near"] == CONFIG.shorts.camera.clear_m / 2
     look = CONFIG.shorts.diorama
-    assert (view["blur"], view["focus"], view["band"]) == (look.blur_px, look.focus, list(look.band))
+    assert view["look"]["kind"] == "diorama"
+    assert (view["look"]["blur"], view["look"]["focus"]) == (look.blur_px, look.focus)
+    assert view["look"]["band"] == list(look.band)
     assert (view["caption"], view["smallest"]) == ("Kira's Snapshot", 20)
     assert "caption" not in second["shots"][0]["view"]
     assert second["shots"][0]["view"]["camera"] == {"from": FROM, "to": None, "settle": 0}
@@ -204,8 +214,13 @@ def test_draft_shows_the_move_of_the_camera_and_the_last_frame_of_the_plan(puzzl
         (lambda p: write(p.root / THREE, '{"version": "0.188.0"}'), True),
         (lambda p: p.change_settings("diorama", grain=0.05), True),
         (lambda p: p.change_settings("camera", clear_m=0.4), True),
+        (lambda p: p.choose("comic"), True),
+        (lambda p: p.change_settings("comic", cell_px=12), False),  # у диорамы растра нет
     ],
-    ids=["scene", "silhouette", "other-silhouette", "kind", "other-kind", "view", "three", "look", "near"],
+    ids=[
+        *("scene", "silhouette", "other-silhouette", "kind", "other-kind"),
+        *("view", "three", "look", "near", "comic", "cell"),
+    ],
 )
 def test_marks_drop_when_what_draws_the_plan_changes(puzzle: Puzzle, change: Any, dropped: bool) -> None:
     """ФТ-16: отметка сверки снимается с плана, чьи кадры меняются, и только с него."""
@@ -216,6 +231,32 @@ def test_marks_drop_when_what_draws_the_plan_changes(puzzle: Puzzle, change: Any
 
     change(puzzle)
     assert puzzle.unaccepted() == (["1.1", "2.1"] if dropped else [])
+
+
+def test_comic_puts_the_words_of_the_plan_on_its_panel(puzzle: Puzzle) -> None:
+    """Вид комикса: те же сцена и камера; слова под планом — подписями, реплика роли, чья фигурка видна, — пузырём к
+    ней; черновик показывает кадр, где появляется каждая."""
+    puzzle.choose("comic")
+    puzzle.graphics.draft(None)
+    shot = puzzle.job(1)["shots"][0]
+    look = shot["view"]["look"]
+    comic = CONFIG.shorts.comic.model_dump(mode="json")
+
+    assert look["kind"] == "comic" and {key: look[key] for key in comic} == comic
+    assert look["smallest"] == 20
+    roles = [(line["role"], line["speaker"]) for line in look["lines"]]
+    assert roles == [("ANN", None), ("BEN", "kira")], "у Бена есть фигурка, у Анны нет"
+    assert 0 <= look["lines"][0]["start"] < look["lines"][1]["start"]
+    assert [line["text"] for line in look["lines"]] == [ANN, QUESTION]
+    assert look["lines"][1]["start"] in [still["frame"] for still in shot["stills"]]
+    assert "blur" not in look and shot["view"]["camera"]["settle"] == round(MOVE_S * FPS)
+
+
+def test_comic_tones_are_checked() -> None:
+    settings = yaml.safe_load((REPO / "tools/config.yaml").read_text(encoding="utf-8"))
+    settings["shorts"]["comic"] |= {"black": 0.9, "white": 0.2}
+    with pytest.raises(Exception, match=r"порог туши 0\.9 не темнее порога бумаги 0\.2"):
+        Config.model_validate(settings)
 
 
 def test_shots_writes_nothing_and_draft_tidies_old_scenes(puzzle: Puzzle) -> None:

@@ -136,12 +136,6 @@ def find(scene: SceneTime, place: Place) -> Span:
     return Span(start + place.plus_s, end + place.plus_s)
 
 
-def said(scene: SceneTime, start_s: float, end_s: float) -> str:
-    """Слова, которые начинаются на отрезке серии."""
-    words = (w.text for e in scene.events if e.kind == "line" for w in e.words if start_s <= w.start_s < end_s)
-    return " ".join(words)
-
-
 def stamp(seconds: float) -> str:
     """Время серии с десятыми: 7:28.3."""
     tenths = round(seconds * 10)

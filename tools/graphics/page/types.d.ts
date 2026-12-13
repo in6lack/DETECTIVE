@@ -51,14 +51,47 @@ export interface SceneView extends View {
   scene: string;
   camera: Camera;
   near: number; // ближняя плоскость камеры, м
+  look: DioramaLook | ComicLook;
+  caption?: string; // надпись рубрики поверх плана
+  smallest?: number; // и кегль, мельче которого она не бывает
+}
+
+// Диорама: «миниатюра» — размытые верх и низ кадра, — тон канала, виньетка и зерно.
+export interface DioramaLook {
+  kind: 'diorama';
   blur: number; // размытие верха и низа кадра, точек кадра
   focus: number; // где по высоте кадра резко, доля от верха
   band: [number, number]; // от focus: где размытие начинается и где оно полное
   mono: number;
   vignette: number;
   grain: number;
-  caption?: string; // надпись рубрики поверх плана
-  smallest?: number; // и кегль, мельче которого она не бывает
+}
+
+// Реплика под планом: роль, слова, кадр первого слова от начала плана; speaker — фигурка, к которой хвост пузыря.
+export interface Spoken {
+  role: string;
+  text: string;
+  start: number;
+  speaker: string | null;
+}
+
+// Комикс: панель на весь кадр, тушь и растр, подписи и пузыри (tools/config.yaml, shorts.comic).
+export interface ComicLook {
+  kind: 'comic';
+  margin_px: number;
+  border_px: number;
+  cell_px: number;
+  angle: number;
+  black: number;
+  white: number;
+  ink: string;
+  paper: string;
+  text_px: number;
+  box: number;
+  bottom: number;
+  head: number;
+  smallest: number;
+  lines: Spoken[];
 }
 
 // Габарит части предмета: x0, y0, z0, x1, y1, z1, метры. Его считает tools/src/detective/graphics/diorama.py.

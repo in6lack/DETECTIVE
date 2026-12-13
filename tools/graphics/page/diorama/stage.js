@@ -68,14 +68,34 @@ export async function show(stage, view) {
      */
     render(pose, seconds) {
       if (!renderer || !world) throw new Error('сцена уже освобождена');
-      const camera = new THREE.PerspectiveCamera(pose.fov, W / H, view.near, FAR);
-      camera.position.set(...pose.at);
-      camera.lookAt(...pose.look);
       weather?.(seconds);
-      renderer.render(world, camera);
+      renderer.render(world, lens(pose, view.near));
       return renderer.domElement;
     },
+    /**
+     * Где точка сцены в кадре камерой pose, в точках кадра.
+     * @param {Pose} pose
+     * @param {[number, number, number]} point
+     * @returns {[number, number]}
+     */
+    project(pose, point) {
+      const seen = new THREE.Vector3(...point).project(lens(pose, view.near));
+      return [((seen.x + 1) / 2) * W, ((1 - seen.y) / 2) * H];
+    },
   };
+}
+
+/**
+ * Камера плана.
+ * @param {Pose} pose
+ * @param {number} near
+ */
+function lens(pose, near) {
+  const camera = new THREE.PerspectiveCamera(pose.fov, W / H, near, FAR);
+  camera.position.set(...pose.at);
+  camera.lookAt(...pose.look);
+  camera.updateMatrixWorld();
+  return camera;
 }
 
 /** Освободить сцену: всё, что она заняла на видеокарте. */

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Annotated, Any, Self
+from typing import Annotated, Any, Literal, Self
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
@@ -288,6 +288,29 @@ class DioramaConfig(Strict):
         return self
 
 
+class ComicConfig(Strict):
+    """Вид комикса: панель на весь кадр, тушь и растр, подписи и пузыри со словами плана (сравнение с диорамой)."""
+
+    margin_px: int = Field(ge=0)  # поля бумаги вокруг панели
+    border_px: int = Field(gt=0)  # рамка панели тушью
+    cell_px: float = Field(gt=1)  # шаг растра
+    angle: float  # наклон растра, градусы
+    black: float = Field(ge=0, le=1)  # темнее этого — сплошная тушь
+    white: float = Field(ge=0, le=1)  # светлее этого — чистая бумага
+    ink: str
+    paper: str
+    text_px: float = Field(gt=0)  # кегль подписей и пузырей
+    box: float = Field(gt=0, le=1)  # ширина подписи и пузыря, доля панели
+    bottom: float = Field(gt=0, le=1)  # низ стопки подписей, доля высоты кадра
+    head: float = Field(gt=0, le=1)  # хвост пузыря — к этой доле роста фигурки
+
+    @model_validator(mode="after")
+    def _tones(self) -> ComicConfig:
+        if not self.black < self.white:
+            raise ValueError(f"порог туши {self.black} не темнее порога бумаги {self.white}")
+        return self
+
+
 class CameraConfig(Strict):
     clear_m: float = Field(gt=0)  # ближе к предмету камера не подходит: он резался бы кадром
 
@@ -303,7 +326,9 @@ class ShortsConfig(Strict):
     text_min_px: float = Field(gt=0)  # надпись рубрики и вопрос не мельче, в точках кадра
     parts: str  # силуэты фигурок, от корня проекта
     red: RedConfig
+    look: Literal["diorama", "comic"]  # вид картинки загадки: диорама или комикс — сравнение владельца
     diorama: DioramaConfig
+    comic: ComicConfig
     camera: CameraConfig
 
     @model_validator(mode="after")

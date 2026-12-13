@@ -125,3 +125,21 @@ test('освобождение сцены отдаёт всё: геометри�
   for (const thing of owned(world)) thing.dispose();
   assert.deepEqual([...taken].filter((thing) => !freed.has(thing)), []);
 });
+
+test('растр комикса: доля туши в клетке — тон, тушь и бумага по порогам, края без лесенки', async () => {
+  const { inked, screen, tone } = await import('../page/diorama/comic.js');
+  const look = { black: 0.1, white: 0.8 };
+  assert.deepEqual([tone(0.05, look), tone(0.9, look), tone(0.45, look)], [1, 0, 0.5]);
+  const cell = 9;
+  const size = cell * 20;
+  const grid = screen(size, size, cell, 45);
+  for (const wanted of [0.1, 0.3, 0.5, 0.7, 0.9]) {
+    let sum = 0;
+    for (let i = 0; i < grid.node.length; i++) sum += inked(wanted, grid.node[i], grid.gap[i], cell);
+    assert.ok(Math.abs(sum / grid.node.length - wanted) < 0.05, `тон ${wanted}: туши ${(sum / grid.node.length).toFixed(3)}`);
+  }
+  assert.equal(inked(0, 0, cell, cell), 0, 'бумага — без точек');
+  assert.equal(inked(1, cell, 0, cell), 1, 'тушь — сплошь');
+  const edge = [...grid.node].map((node, i) => inked(0.3, node, grid.gap[i], cell)).filter((k) => k > 0 && k < 1);
+  assert.ok(edge.length > 0, 'край точки сглажен');
+});

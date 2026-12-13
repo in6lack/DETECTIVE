@@ -13,7 +13,7 @@ from itertools import pairwise
 from detective.config import GraphicsConfig, ShortsConfig
 from detective.errors import DetectiveError
 from detective.graphics.diorama import boxes
-from detective.graphics.episode import Episode, Place, PlaceError, SceneTime, Span, find, said, stamp
+from detective.graphics.episode import Episode, LineEvent, Place, PlaceError, SceneTime, Span, find, stamp
 from detective.graphics.move import Camera, collide
 from detective.graphics.storyboard import (
     GROUPS,
@@ -86,9 +86,20 @@ class ScenePlans:
 
 def heard(scene: ScenePlans, plan: Plan, fps: int) -> str:
     """Слова, которые звучат под планом."""
+    return " ".join(text for _, text, _ in spoken(scene.time, plan, fps))
+
+
+def spoken(time: SceneTime, plan: Plan, fps: int) -> list[tuple[str, str, int]]:
+    """Реплики под планом по порядку: роль, слова, которые звучат под ним, и кадр первого из них от начала плана."""
     # Граница плана — кадр, ближайший к слову: он бывает и на полкадра позже начала слова.
     begin = (plan.start - 0.5) / fps
-    return said(scene.time, begin, begin + plan.length / fps)
+    end = begin + plan.length / fps
+    out = []
+    for event in time.events:
+        if isinstance(event, LineEvent) and (words := [w for w in event.words if begin <= w.start_s < end]):
+            first = max(0, round(words[0].start_s * fps) - plan.start)
+            out.append((event.role, " ".join(word.text for word in words), first))
+    return out
 
 
 def longest_still(scene: ScenePlans) -> tuple[int, int]:

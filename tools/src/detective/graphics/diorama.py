@@ -285,13 +285,14 @@ class Shards(Thing):
 
 class Figure(Thing):
     """Фигурка: силуэт из parts.svg, выдавленный на толщину из настроек; стоит ногами в at, лицом к зрителю, повёрнута
-    на turn градусов."""
+    на turn градусов. role — роль сценария, чьи реплики комикс пишет в пузыре к этой фигурке."""
 
     kind: Literal["figure"]
     silhouette: str = Field(pattern=NAME)
     at: Flat
     height: Size
     turn: float = 0.0
+    role: str | None = None
 
 
 type Object = Annotated[

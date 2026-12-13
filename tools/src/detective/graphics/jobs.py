@@ -16,9 +16,10 @@ from typing import Any
 from detective.config import GraphicsConfig, ShortsConfig
 from detective.errors import DetectiveError
 from detective.files import digest, fingerprint
-from detective.graphics.diorama import Assembled
+from detective.graphics.diorama import Assembled, Figure
+from detective.graphics.episode import SceneTime
 from detective.graphics.gallery import Gallery
-from detective.graphics.plans import Plan, ScenePlans
+from detective.graphics.plans import Plan, ScenePlans, spoken
 from detective.graphics.storyboard import (
     Document,
     Hours,
@@ -109,7 +110,7 @@ class Artist:
         self._encoding = fingerprint([encoding(config), config.film.quality])[:KEY_CHARS]
 
     def drawings(self, scene: ScenePlans) -> list[Drawing]:
-        return [self._drawing(plan) for plan in scene.plans]
+        return [self._drawing(plan, scene.time) for plan in scene.plans]
 
     def folder(self, scene: int) -> Path:
         """Где лежат готовые кадры сцены."""
@@ -132,10 +133,10 @@ class Artist:
         frame = self._config.frame.model_dump() | {"quality": self._config.film.quality}
         return {"frame": frame, "encode": encoding(self._config), "shots": shots}
 
-    def _drawing(self, plan: Plan) -> Drawing:
+    def _drawing(self, plan: Plan, time: SceneTime) -> Drawing:
         digests: list[str] = []
         missing: list[str] = []
-        view = self._view(plan, digests, missing)
+        view = self._view(plan, time, digests, missing)
         page = self._root / PAGE
         modules = parts(page / "page.js") | parts(page / "views" / f"{view['kind']}.js")
         seen = {
@@ -173,11 +174,11 @@ class Artist:
         def file(frame: int) -> Path:
             return folder / f"{frame:0{FRAME_DIGITS}d}.jpg"
 
-        stills = tuple(Still(since, frame, file(frame)) for since, frame in self._changes(plan))
+        stills = tuple(Still(since, frame, file(frame)) for since, frame in self._changes(plan, view))
         clip = folder / f"{CLIP}{self._encoding}.mp4"
         return Drawing(plan, view, tuple(missing), stills, file(plan.length - 1), clip, sight)
 
-    def _view(self, plan: Plan, pictures: list[str], missing: list[str]) -> dict[str, Any]:
+    def _view(self, plan: Plan, time: SceneTime, pictures: list[str], missing: list[str]) -> dict[str, Any]:
         """Что нарисовать; pictures пополняется отпечатками картинок, что есть, missing — именами тех, которых нет."""
         show = plan.shot.show
         match show:
@@ -195,7 +196,7 @@ class Artist:
                     "dim": show.dim,
                 }
             case Scene():
-                return self._scene(show, plan, pictures)
+                return self._scene(show, plan, time, pictures)
             case Inventory():
                 written = [*show.written, *(e.cue.write for e in plan.events if e.cue.write is not None)]
                 return {
@@ -227,12 +228,12 @@ class Artist:
                 assert self._board.hours is not None
                 return self._hours(self._board.hours)
 
-    def _scene(self, show: Scene, plan: Plan, pictures: list[str]) -> dict[str, Any]:
-        """Картинка загадки: собранная сцена, камера плана, размытие и тон диорамы, надпись рубрики."""
+    def _scene(self, show: Scene, plan: Plan, time: SceneTime, pictures: list[str]) -> dict[str, Any]:
+        """Картинка загадки: собранная сцена, камера плана, вид — диорама или комикс, надпись рубрики."""
         assert self._shorts is not None and self._scenes is not None  # вид scene бывает только у загадки
         file, made = self._scenes(show.picture, self._state(show))
         pictures.append(made.digest)
-        look, camera = self._shorts.diorama, show.camera
+        camera = show.camera
         view = {
             "kind": "scene",
             "scene": self._path(file),
@@ -242,16 +243,34 @@ class Artist:
                 "settle": plan.settle,
             },
             "near": self._shorts.camera.clear_m / 2,  # ближе допуска камера не подходит: ничего не срежется
-            "blur": look.blur_px if show.blur is None else show.blur,
-            "focus": look.focus if show.focus is None else show.focus,
-            "band": list(look.band),
-            "mono": look.mono,
-            "vignette": look.vignette,
-            "grain": look.grain,
+            "look": self._look(show, plan, time),
         }
         if show.caption is not None:
             view |= {"caption": show.caption, "smallest": self._config.text.min_px}
         return view
+
+    def _look(self, show: Scene, plan: Plan, time: SceneTime) -> dict[str, Any]:
+        """Вид картинки загадки: диорама — размытие и тон канала; комикс — тушь, растр и слова под планом."""
+        assert self._shorts is not None and self._board.scene is not None
+        if self._shorts.look == "diorama":
+            look = self._shorts.diorama
+            return {
+                "kind": "diorama",
+                "blur": look.blur_px if show.blur is None else show.blur,
+                "focus": look.focus if show.focus is None else show.focus,
+                "band": list(look.band),
+                "mono": look.mono,
+                "vignette": look.vignette,
+                "grain": look.grain,
+            }
+        visible = self._board.scene.visible(self._state(show))
+        speakers = {thing.role: thing.id for thing in visible if isinstance(thing, Figure) and thing.role is not None}
+        lines = [
+            {"role": role, "text": text, "start": start, "speaker": speakers.get(role)}
+            for role, text, start in spoken(time, plan, self._config.frame.fps)
+        ]
+        comic = self._shorts.comic.model_dump(mode="json")
+        return {"kind": "comic", **comic, "smallest": self._config.text.min_px, "lines": lines}
 
     def _built(self, show: Scene) -> Assembled:
         assert self._scenes is not None
@@ -269,7 +288,7 @@ class Artist:
         return {
             "modules": [[self._path(file), self._digest(file)] for file in sorted(modules)],
             "three": self._three(),
-            "diorama": self._shorts.diorama.model_dump(mode="json"),
+            "diorama": self._shorts.diorama.model_dump(mode="json"),  # огни и силуэты — и в комиксе
             "length": plan.length,
             "frames": [[event.start, event.end] for event in plan.events],
         }
@@ -282,7 +301,7 @@ class Artist:
         version: str = json.loads(file.read_text(encoding="utf-8"))["version"]
         return version
 
-    def _changes(self, plan: Plan) -> Iterator[tuple[int, int]]:
+    def _changes(self, plan: Plan, view: dict[str, Any]) -> Iterator[tuple[int, int]]:
         """Кадры черновика. У загадки ещё ход камеры — кадром через draft_move_s, при 0 — каждым кадром, — и последний
         кадр плана на его последние draft_last_s: по нему план сверяют (ФТ-10)."""
         seen = dict(changes(plan))
@@ -294,6 +313,9 @@ class Artist:
             step = max(1, round(shorts.draft_move_s * fps))
             for frame in [*range(step, plan.settle, step), plan.settle]:
                 seen.setdefault(frame, frame)
+        if view["kind"] == "scene" and view["look"]["kind"] == "comic":
+            for line in view["look"]["lines"]:  # подпись или пузырь появляются с первым словом
+                seen.setdefault(line["start"], line["start"])
         tail = max(plan.length - round(shorts.draft_last_s * fps), max(seen) + 1)
         if tail < plan.length:
             seen[tail] = plan.length - 1

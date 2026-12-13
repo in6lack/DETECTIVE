@@ -62,8 +62,8 @@ objects:
   - {id: steps-dawn, kind: prints, hidden: true, path: [[-30, 2.12], [5.8, 2.12], [6.6, 1.5], [7.0, 0.2]], step: 0.72,
      side: 0.085, size: [0.3, 0.12], who: constable, time: dawn}
   - {id: constable, kind: figure, hidden: true, silhouette: constable, at: [2.6, 2.45], height: 1.85}
-  - {id: pell, kind: figure, hidden: true, silhouette: pell, at: [7.02, -0.35], height: 1.72}
-  - {id: lazar, kind: figure, hidden: true, silhouette: lazar, at: [-1.4, 2.2], height: 1.85, turn: 12}
+  - {id: pell, kind: figure, hidden: true, silhouette: pell, at: [7.02, -0.35], height: 1.72, role: PELL}
+  - {id: lazar, kind: figure, hidden: true, silhouette: lazar, at: [-1.4, 2.2], height: 1.85, turn: 12, role: LAZAR}
   - {id: kira, kind: figure, hidden: true, silhouette: kira, at: [0.1, 2.25], height: 1.7, turn: -12}
 
 marks:                         # места для обводки ответа (этап 2в)

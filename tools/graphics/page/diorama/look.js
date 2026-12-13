@@ -3,7 +3,7 @@
 // видеокарте рисуют один и тот же кадр то так, то эдак на единицу яркости, и план не выходил бы одинаковым (ФТ-15).
 import { H, W, clamp, makeCanvas, random } from '../kit.js';
 
-/** @import { SceneView } from '../types.js' */
+/** @import { DioramaLook } from '../types.js' */
 
 const STOPS = 64; // ступеней маски размытия по высоте кадра
 const VIGNETTE_STOPS = 16;
@@ -18,7 +18,7 @@ const smoothstep = (a, b, x) => {
 
 /**
  * Насколько размыта строка кадра на высоте y (доля от верха): резко у focus, полностью — дальше band[1].
- * @param {Pick<SceneView, 'focus' | 'band'>} view
+ * @param {Pick<DioramaLook, 'focus' | 'band'>} view
  * @param {number} y
  */
 export function softness(view, y) {
@@ -26,8 +26,8 @@ export function softness(view, y) {
 }
 
 /**
- * Проход вида: рисует кадр сцены source на холст g.
- * @param {SceneView} view
+ * Проход диорамы: рисует кадр сцены source на холст g.
+ * @param {DioramaLook} view
  */
 export function makeLook(view) {
   const soft = makeCanvas(W, H);
