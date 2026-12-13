@@ -12,7 +12,7 @@ from detective.errors import DetectiveError
 
 
 class Strict(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True)
+    model_config = ConfigDict(extra="forbid", frozen=True, allow_inf_nan=False)  # бесконечная пауза уронила бы сборку
 
 
 class ServiceConfig(Strict):

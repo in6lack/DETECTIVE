@@ -15,7 +15,7 @@ from detective.sound.score import load_score
 from detective.voicing.script import parse
 from detective.voicing.studio import check_timer
 from detective.work import find_work
-from fakes import ANN, LAST, REPO, Project
+from fakes import ANN, LAST, REPO, Project, write
 from film import FakeGenerator, FakeRenderer
 
 TIMER = "The whole photograph. A timer: ten seconds."
@@ -33,7 +33,7 @@ SHORT = f"""## 1. The Question
 **ANN.** {LAST}
 """
 REAL = REPO / "shorts/01-broken-window"
-SLACK = 0.15  # кодек и окна поиска тишины
+ROUNDING = 0.002  # время в timeline.json — до тысячных
 
 
 def short(root: Path, script: str = SHORT, **score: Any) -> Project:
@@ -64,16 +64,27 @@ def test_case_is_named_with_or_without_its_folder_and_short_with_it(tmp_path: Pa
     assert (case.label, puzzle.label) == ("cases/x", "shorts/x")
 
 
-@pytest.mark.parametrize("text", ["../x", "shorts/../x", "shorts/..", "cases/a/b", "series/x", "shorts/", "shorts/.x"])
+@pytest.mark.parametrize(
+    "text", ["../x", "shorts/../x", "shorts/..", "cases/a/b", "series/x", "shorts/.x", "cases/shorts.", "shorts/x."]
+)
 def test_name_outside_cases_and_shorts_is_refused(tmp_path: Path, text: str) -> None:
     with pytest.raises(DetectiveError, match="не понял работу"):
         find_work(tmp_path, text)
 
 
-def test_case_named_shorts_is_refused_its_sound_would_lie_among_the_shorts(tmp_path: Path) -> None:
-    (tmp_path / "cases/shorts").mkdir(parents=True)
+@pytest.mark.parametrize("name", ["shorts", "Shorts", "SHORTS"])
+def test_case_named_shorts_is_refused_its_sound_would_lie_among_the_shorts(tmp_path: Path, name: str) -> None:
+    """В любом регистре: на NTFS out/Shorts — та же папка, что out/shorts (ревью 13.12.2026)."""
+    (tmp_path / "cases" / name).mkdir(parents=True)
     with pytest.raises(DetectiveError, match="не может называться shorts"):
-        find_work(tmp_path, "shorts")
+        find_work(tmp_path, name)
+
+
+@pytest.mark.parametrize("text", ["x/", "cases/x/", "shorts/x/", "shorts\\x\\"])
+def test_trailing_separator_from_tab_completion_is_ignored(tmp_path: Path, text: str) -> None:
+    for folder in ("cases/x", "shorts/x"):
+        (tmp_path / folder).mkdir(parents=True)
+    assert find_work(tmp_path, text).name == "x"
 
 
 def test_unknown_short_is_refused(tmp_path: Path) -> None:
@@ -122,7 +133,8 @@ def test_question_is_followed_by_ten_seconds_without_a_voice_and_then_the_answer
     timer = next(e for e in events if e["kind"] == "remark" and e["text"] == TIMER)
     assert all(line["words"] for line in lines)
     assert timer["start_s"] == question["end_s"]
-    assert timer["end_s"] - timer["start_s"] == pytest.approx(10, abs=SLACK + 0.15)  # и край отрывка
+    margin = project.studio.config.voicing.pauses.margin_s  # край тишины у вопроса ремарка забирает себе
+    assert 10 - ROUNDING <= timer["end_s"] - timer["start_s"] <= 10 + margin + ROUNDING
     assert answer["start_s"] - question["end_s"] >= 10
     assert (project.out / "episode.mp3").is_file()
     assert any("загадка — " in said for said in project.said)
@@ -180,6 +192,43 @@ def test_timer_before_any_line_is_refused(tmp_path: Path) -> None:
     script = SHORT.replace(f"*{TIMER}*\n\n## 2", "## 2")
     script = script.replace("## 1. The Question\n", f"## 1. The Question\n\n*{TIMER}*\n")
     refused(short(tmp_path, script), "ни одной реплики")
+
+
+@pytest.mark.parametrize("question", ["“Who broke the window?”", '"Who broke the window?"', "Who broke it (and when)?"])
+def test_question_in_quotes_is_still_a_question(tmp_path: Path, question: str) -> None:
+    _ = short(tmp_path, SHORT.replace(QUESTION, question)).studio
+
+
+def test_timer_without_an_answer_after_it_is_refused(tmp_path: Path) -> None:
+    script = SHORT[: SHORT.index("## 2.")]
+    refused(short(tmp_path, script), "нет ответа")
+
+
+def test_endless_pause_is_refused_before_anything_is_paid(tmp_path: Path) -> None:
+    """Ревью 13.12.2026: бесконечная пауза проходила проверку и роняла сборку после оплаты дублей."""
+    project = short(tmp_path)
+    write(project.folder / "sound.yaml", f'timer: "{TIMER}"\npauses: {{"{TIMER}": .inf}}\n')
+    refused(project, "sound.yaml не по форме")
+
+
+def test_endless_timer_in_the_settings_is_refused(tmp_path: Path) -> None:
+    project = short(tmp_path)
+    settings = tmp_path / "tools/config.yaml"
+    settings.write_text(settings.read_text(encoding="utf-8").replace("timer_s: 10", "timer_s: .inf"), encoding="utf-8")
+    refused(project, "config.yaml не по форме")
+
+
+def test_pause_of_the_next_scene_after_the_timer_leaves_the_timer_whole(tmp_path: Path) -> None:
+    """Паузы разных мест идут друг за другом, а не поглощают таймер, как паузы одного места."""
+    script = SHORT.replace("## 2. The Answer\n", "## 2. The Answer\n\n*Silence.*\n")
+    project = short(tmp_path, script, timer=TIMER, pauses={TIMER: 10, "Silence.": 3})
+
+    project.studio.voice(None)
+
+    told = json.loads((project.out / "timeline.json").read_text(encoding="utf-8"))
+    timer = next(e for s in told["scenes"] for e in s["events"] if e.get("text") == TIMER)
+    margin = project.studio.config.voicing.pauses.margin_s
+    assert 10 - ROUNDING <= timer["end_s"] - timer["start_s"] <= 10 + margin + ROUNDING
 
 
 def test_timer_remark_twice_in_the_script_is_refused(tmp_path: Path) -> None:

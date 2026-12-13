@@ -10,7 +10,7 @@ from pathlib import Path
 from detective.errors import DetectiveError
 
 CASES, SHORTS = "cases", "shorts"
-NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*")
+NAME = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9_.-]*[A-Za-z0-9_-])?")  # точку в конце Windows отбросит: shorts. = shorts
 
 
 @dataclass(frozen=True)
@@ -33,14 +33,14 @@ class Work:
 
 def find_work(root: Path, text: str) -> Work:
     """Работа по её имени в команде: `01-london` и `cases/01-london` — дело, `shorts/01-broken-window` — загадка."""
-    parts = text.replace("\\", "/").split("/")
+    parts = text.replace("\\", "/").rstrip("/").split("/")  # концевой «/» добавляет дополнение по Tab
     if len(parts) == 1:
         parts = [CASES, *parts]
     if len(parts) != 2 or parts[0] not in (CASES, SHORTS) or not NAME.fullmatch(parts[1]) or ".." in parts[1]:
         raise DetectiveError(f"не понял работу «{text}»: нужно дело (01-london) или загадка (shorts/x)")
     kind, name = parts
     short = kind == SHORTS
-    if not short and name == SHORTS:  # его out/shorts совпал бы с папкой звука всех загадок
+    if not short and name.casefold() == SHORTS:  # его out/shorts совпал бы с папкой загадок: на NTFS и в любом регистре
         raise DetectiveError(f"дело не может называться {SHORTS}: это имя папки загадок в out/")
     folder = root / kind / name
     if not folder.is_dir():

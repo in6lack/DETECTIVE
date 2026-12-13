@@ -34,6 +34,7 @@ TIMELINE = "timeline.json"
 BUILD = "build"  # в файле времени — из чего собрана серия
 HEARD = "heard"  # папка услышанного
 PREVIEW_CHARS = 50  # сколько знаков первой реплики показывать у отрывка
+CLOSING = "\"'”’)»"  # кавычки и скобки после знака вопроса
 
 type Say = Callable[[str], None]
 
@@ -306,15 +307,17 @@ def check_timer(scenes: list[Scene], score: Score, timer_s: float | None) -> Non
     timer = score.timer
     if timer is None:
         raise DetectiveError("у загадки нет таймера: в sound.yaml нужен timer — ремарка после вопроса")
-    found = [(group, before) for group, before in _remark_groups(scenes) if timer in group]
+    found = [(group, before, answered) for group, before, answered in _remark_groups(scenes) if timer in group]
     if not found:
         raise DetectiveError(f"ремарки таймера нет в сценарии: {timer}")
     if len(found) > 1 or found[0][0].count(timer) > 1:
         raise DetectiveError(f"ремарка таймера в сценарии не одна: {timer}")
-    group, before = found[0]
-    if before is None or not before.text.endswith("?"):
+    group, before, answered = found[0]
+    if before is None or not before.text.rstrip(CLOSING).endswith("?"):
         said = f"«{before.text}» (строка {before.at})" if before else "ни одной реплики"
         raise DetectiveError(f"таймер — не после вопроса: перед ремаркой таймера {said}")
+    if not answered:
+        raise DetectiveError("после таймера нет ответа: ремарка таймера — в конце сценария")
     pause = score.pauses.get(timer)
     if pause is None:
         raise DetectiveError(f"у ремарки таймера нет паузы в sound.yaml, а таймер — {timer_s:g} с")
@@ -324,16 +327,16 @@ def check_timer(scenes: list[Scene], score: Score, timer_s: float | None) -> Non
         raise DetectiveError(f"у ремарок рядом с таймером своя пауза, она спорит с ним: {'; '.join(rivals)}")
 
 
-def _remark_groups(scenes: list[Scene]) -> list[tuple[tuple[str, ...], Line | None]]:
-    """Ремарки, стоящие вместе, по порядку сценария, и реплика перед ними: у первых ремарок сцены — последняя
-    реплика прежней сцены."""
-    groups: list[tuple[tuple[str, ...], Line | None]] = []
+def _remark_groups(scenes: list[Scene]) -> list[tuple[tuple[str, ...], Line | None, bool]]:
+    """Ремарки, стоящие вместе, по порядку сценария; реплика перед ними — у первых ремарок сцены это последняя
+    реплика прежней сцены; и есть ли реплика после них: её нет только после ремарок конца последней сцены."""
+    groups: list[tuple[tuple[str, ...], Line | None, bool]] = []
     before: Line | None = None
-    for scene in scenes:
+    for index, scene in enumerate(scenes):
         for line in scene.lines:
-            groups.append((line.remarks, before))
+            groups.append((line.remarks, before, True))
             before = line
-        groups.append((scene.tail, before))
+        groups.append((scene.tail, before, index + 1 < len(scenes)))
     return groups
 
 
