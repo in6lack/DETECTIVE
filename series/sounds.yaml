@@ -37,3 +37,27 @@ hippodrome:
   source: ZvukBox.ru — «Шум ипподрома»; исходный источник сайт не указывает
   license: "лицензия ZvukBox.ru (https://zvukbox.ru/liczenzionnoe-soglashenie/, 15.06.2025): коммерческое использование и видео разрешены, атрибуция не обязательна; чистоту прав каждого файла сайт не гарантирует"
   sha256: 954e3647a13f324dff6ff68025bb781466d8966bc8089012c73785ba96642454
+
+clap:
+  file: clap.wav
+  source: Freesound — semccab, «hand clap» (медленные хлопки), https://freesound.org/people/semccab/sounds/154399/
+  license: Creative Commons 0
+  sha256: 9049d6e585e4b12ef707256dd9f94b2a597906a9dae146586a448677d0abed66
+
+tram:
+  file: tram.wav
+  source: Freesound — ajvds, «Tram02 links rechts» (трамвай в Амстердаме проезжает со звонком), https://freesound.org/people/ajvds/sounds/123990/
+  license: Creative Commons 0
+  sha256: 7744d484efe11a2c3a3b3d0d8c72b214e0911daf744e457e819691089deda68b
+
+phone-voice:
+  file: phone-voice.mp3
+  source: zvukipro.com — «Сотрудник ФБР слушает чужой разговор», https://zvukipro.com/situacii/2080-zvuki-razgovora-po-telefonu.html; звуки на сайте «собирались пользователями из свободного интернета», исходный источник не указан
+  license: "условия zvukipro.com (https://zvukipro.com/uslovija-ispolzovanija.html, https://zvukipro.com/polzovatelskoe-soglashenie.html, 13.12.2026): публикация на YouTube разрешена, просят указать Zvukipro.com источником; соглашение даёт права для «личного некоммерческого использования», права на файлы сайт не гарантирует. Владелец оставил файл, зная это (13.12.2026)"
+  sha256: cb9fd603184238d5d27f5948254c3883340515d1352012e88a93ecea1c6671d7
+
+waves:
+  file: waves.mp3
+  source: sound-pack.net — Sound_15188 (волны на гальке), https://sound-pack.ru/download/Sound_15188.mp3; сайт пишет, что звуки «собраны из открытых источников», исходный источник не указан
+  license: "условий использования на sound-pack.net нет (проверено 13.12.2026), права на файлы сайт не гарантирует. Владелец оставил файл, зная это (13.12.2026)"
+  sha256: 807db6c170d82036fbcfb042d0cc91199bcf549a9f2a748cf583e76790387c6f

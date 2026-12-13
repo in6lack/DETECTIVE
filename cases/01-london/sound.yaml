@@ -12,6 +12,12 @@ pauses:                        # сколько тишины озвучка ос
   "Ten seconds. The clock.": 10
   "Silence. The clock.": 3.0                                                       # три тика часов до «Oh.»
   "A long pause.": 1.5
+  "Slow applause.": 2.5                                                           # хлопки Страуда до первых слов
+  "The click of a receiver.": 0.8
+  "A pause. A voice on the line, too faint to make out.": 1.5
+  "He hangs up.": 0.7
+  "The fog is lifting. A street, rooftops, the first tram.": 2.5                  # трамвай слышен до первых слов
+  "End.": 8.0                                                                      # тема под плакатом конца
 
 scenes:
   1:
@@ -40,3 +46,17 @@ scenes:
   10:
     # Тишина после «георгинов»: часы тикают, пока не перевернётся карточка Dahlia.
     - {play: clock, at: {remark: "Silence. The clock."}, to: {remark: "The card marked \"Dahlia\" turns over."}}
+  11:
+    - {play: clap, at: {remark: "Slow applause."}, to: {quote: "Beautiful", nth: 1}, level: -8}
+    - {play: click, at: {remark: "The click of a receiver."}}
+    # Голос дежурного в трубке — слишком тихо, чтобы разобрать.
+    - {play: phone-voice, at: {remark: "A pause. A voice on the line, too faint to make out."}, to: "No, Sergeant", end: cut, level: -20}
+    - {play: click, at: {remark: "He hangs up."}}
+  12:
+    # Утро: первый трамвай подходит и проходит под рассказ, затихает к вдове у моря.
+    - {play: tram, at: {remark: "The fog is lifting. A street, rooftops, the first tram."}, to: "Jimmy's widow went to the sea", from_s: 4, begin: fade, level: -14}
+    # Кира защёлкивает футляр громче, чем нужно.
+    # Волны на гальке: с 35-й секунды файла, под вдову у моря.
+    - {play: waves, at: "Jimmy's widow went to the sea", to: "She said nobody wore", from_s: 35, begin: fade, level: -12}
+    - {play: click, at: {quote: "Rather louder than she needed to", plus_s: -0.4}, level: -4}
+    - {play: theme, at: {remark: "End."}, level: -3}

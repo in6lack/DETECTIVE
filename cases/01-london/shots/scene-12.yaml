@@ -48,3 +48,7 @@
     close: line 3
   must: [строка 3 рукой Киры крупно]
   never: [нить к Страуду]
+
+- name: end
+  at: {remark: "End."}
+  show: {view: title, above: "Detective Vidak", title: "Jimmy Rook’s Last Night", below: "The End"}

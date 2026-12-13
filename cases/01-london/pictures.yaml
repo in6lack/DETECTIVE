@@ -816,41 +816,57 @@ stroud-applause:
   about: "Страуд медленно хлопает: «Красиво. Нет, правда, красиво»."
   draw: >-
     Scene: {parlour}, candles. {stroud} alone, seen from the waist up, no overcoat, clapping slowly with his big
-    ringed hands, a broad mocking smile, his head tilted. Nothing in his mouth, no bottle, no glass. Nobody else.
+    bare hands, no rings on them, a broad mocking smile, his head tilted. Nothing in his mouth, no bottle, no glass.
+    Nobody else.
+  take: 6  # ChatGPT по дублю 1: руки без перстней (владелец, 13.12.2026)
+  faces: [{at: [0.59, 0.19], size: [0.045, 0.11]}]
 stroud-offer:
   about: "Страуд склоняется к Хейлу: «Инспектор! Даже тысячу забуду»."
   draw: >-
     Scene: {parlour}, candles. Two men, waist up: on the left {hale} sits straight and silent on a hard chair, his
     hands out of sight; on the right {stroud} leans over him, friendly and confiding, smiling, speaking close to his
     ear. Nothing in Stroud's hands or mouth. Nobody else.
+  take: 1
+  faces: [{at: [0.34, 0.31], size: [0.035, 0.08]}, {at: [0.57, 0.26], size: [0.045, 0.10]}]
 hale-flowers:
   about: "Хейл сидит и смотрит на цветы — георгины в вазе."
   draw: >-
     Scene: {parlour}, one candle. {hale} sits alone on a hard chair, seen from the side, waist up, perfectly still,
     looking at a vase of big heavy dahlias on a small table in front of him. His hands out of sight. Nobody else.
+  take: 1
+  faces: [{at: [0.645, 0.27], size: [0.028, 0.07]}]
 telephone-hall:
-  about: "Щелчок: в прихожей снят рожок телефона-подсвечника. По образцу `telephone`."
+  about: "Щелчок: в прихожей рука Хейла снимает рожок телефона-подсвечника. По образцу `telephone`."
   draw: >-
     Scene: {hall}, dim gaslight. A close view of an old 1910s upright candlestick telephone on a small wall shelf: a
-    tall thin black stem on a round base, a mouthpiece at the top, and its cone-shaped earpiece lifted off the hook,
-    hanging in the air on a straight cloth cord. No dial, no handset, no coiled cord. Nobody in sight.
+    tall thin black stem on a round base, a mouthpiece at the top. A man's left hand in a dark overcoat sleeve comes in
+    from the edge of the picture and lifts its cone-shaped earpiece off the hook. Only that one hand, no face, nobody
+    else.
+  take: 6  # ChatGPT по telephone/8 и hall/1: тот же аппарат, рожок снимает рука (владелец, 13.12.2026)
+  faces: none
 hale-telephone:
   about: "Хейл звонит в участок: силуэт у телефона в прихожей."
   draw: >-
-    Scene: {hall}, dim gaslight. {hale} stands alone at an old candlestick telephone on the wall, seen from behind as
+    Scene: {hall}, dim gaslight. {hale} stands alone at an old candlestick telephone on a wall shelf, seen from behind as
     a black silhouette against the light of an open doorway, the earpiece held to his ear with his left hand, his
     right hand out of sight. Nobody else.
+  take: 7  # ChatGPT по telephone-hall и hale/2, зеркально: рожок в левой руке (владелец, 13.12.2026)
+  faces: none
 stroud-waits:
   about: "Страуд сидит, без улыбки: «Дурак» — почти с уважением."
   draw: >-
     Scene: {parlour}, candles. {stroud} sits alone in an armchair, seen from the waist up, no overcoat, no longer
-    smiling, leaning back heavily, looking aside at something we cannot see with grudging respect. His hands rest on
-    the arms of the chair. Nothing in his mouth. Nobody else.
+    smiling, leaning back heavily, looking aside at something we cannot see with grudging respect. His right hand is tucked
+    into his jacket out of sight, his bare left hand rests on the arm of the chair. Nothing in his mouth. Nobody else.
+  take: 6  # ChatGPT по дублю 1: правая рука с перстнями спрятана (владелец, 13.12.2026)
+  faces: [{at: [0.425, 0.21], size: [0.03, 0.09]}]
 dahlias-vase:
   about: "Георгины в вазе на столе, одна свеча: «Им нужна свежая вода. Каждый день»."
   draw: >-
     Scene: {parlour}, late at night, one candle. A close still life: a vase of big heavy dark dahlias on a bare small
     table, a few petals fallen beside it, the candle burning low. Nothing else, nobody there.
+  take: 2
+  faces: none
 
 # ------------------------------------------------------------------------------------------------ сцена 12
 morning-street:
@@ -859,40 +875,60 @@ morning-street:
     Scene: a London street at early morning, the fog lifting and thinning into pale light: rooftops and chimney pots
     against a grey sky, wet cobblestones, and far down the street the first old double-decker tram coming, its
     headlamp still lit. Nobody close.
+  take: 3
+  faces: none
 constable-handcuffs:
   about: "Молодой констебль не может застегнуть наручники; Хейл показывает как."
   draw: >-
     Scene: {hall}, grey morning light. Two men, waist up: on the left a very young London police constable in a tall
     custodian helmet, fumbling, embarrassed, with a pair of handcuffs; on the right {hale}, calm, holds out his wrists
     to him, his right hand still wound in a plain white handkerchief. Nobody else.
+  take: 6  # ChatGPT по дублю 1 и hale-handkerchief/4: без огрехов генератора (владелец, 13.12.2026)
+  faces: [{at: [0.27, 0.33], size: [0.035, 0.07]}, {at: [0.645, 0.27], size: [0.035, 0.09]}]
 widow-sea:
   about: "Вдова Джимми у моря: маленькая женщина в чёрном на гальке."
   draw: >-
     Scene: a grey English seaside in the morning: an empty pebble beach, a calm pale sea, a low sky. A small woman in
     a black coat and a black hat stands alone at the water's edge, seen from behind, far away. Nobody else.
+  take: 3
+  faces: none
 stroud-deposit:
   about: "Страуд у себя в конторе, с сигарой: «Задаток есть задаток»."
   draw: >-
     Scene: a smart office in the daytime, blinds half down. {stroud} sits behind a big desk, seen from the waist up,
-    leaning back, cheerful, a fat cigar in his ringed hand, shrugging. Nobody else.
+    leaning back, cheerful, shrugging, a fat cigar in his bare left
+    hand, his right hand out of sight. Nobody else.
+  take: 6  # ChatGPT по дублю 2: правая рука с перстнями спрятана (владелец, 13.12.2026)
+  faces: [{at: [0.575, 0.27], size: [0.045, 0.10]}]
 dove-door:
   about: "Миссис Дав провожает на пороге, утро: «Как же вы догадались?»"
   draw: >-
     Scene: the open front door of {house}, grey morning light. {dove} stands alone in the doorway, seen from the
     street, waist up, kindly and curious, a shawl round her shoulders. Nobody else.
+  take: 6  # ChatGPT по дублю 1 и dove-dahlias/7: миссис Дав как в dove-dahlias (владелец, 13.12.2026)
+  faces: [{at: [0.655, 0.31], size: [0.03, 0.065]}]
 kira-case:
   about: "Кира защёлкивает футляр камеры — громче, чем нужно."
   draw: >-
-    Scene: {hall}, grey morning light. {kira} alone, seen from the waist up, snapping shut a square black leather
-    camera case, her mouth set firm, not looking at us. Nobody else.
+    Scene: {hall}, grey morning light. {kira} alone, seen from the waist up, her mouth set firm, not looking at us.
+    In front of her on a small table stands an open square black leather camera case with {camera} folded up inside
+    it, and with both hands she slams its lid shut. Nobody else.
+  take: 6  # ChatGPT по kira-fog/7 и hall/1: та же камера в футляре (владелец, 13.12.2026)
+  faces: [{at: [0.595, 0.29], size: [0.045, 0.11]}]
 street-two:
   about: "Улица, утро: две фигуры, теперь их хорошо видно — Лазар и Кира идут рядом."
   draw: >-
     Scene: a London street in clear grey morning light after the fog, wet cobblestones, railings, rooftops. {lazar}
-    and {kira} walk side by side away from a tall dark house, seen from the side, full figures, clearly visible, the
-    camera case in her hand. Nobody else.
+    and {kira} walk side by side away from a tall dark house, seen from the side, full figures, clearly visible. She
+    carries the closed square black leather camera case by its handle; his hands are empty, deep in his coat
+    pockets. Nobody else.
+  take: 6  # ChatGPT по дублю 1 и kira-case/6: у Киры футляр, руки Лазара в карманах (владелец, 13.12.2026)
+  faces: [{at: [0.44, 0.24], size: [0.022, 0.06]}, {at: [0.60, 0.285], size: [0.02, 0.05]}]
 kira-what-for:
   about: "Кира на ходу, с усмешкой: «Зачем? Всё есть в описи»."
   draw: >-
     Scene: a London street in clear grey morning light. A close view: {kira} walking, head and shoulders, a small wry
-    smile, looking straight ahead and not at the man beside her. Nobody else.
+    smile, looking straight ahead and not at {lazar}. They both walk towards us side by side; he is beside her, half
+    out of the picture, facing forward too. Nobody else.
+  take: 6  # ChatGPT по дублю 1 и lazar-still/5: рядом Лазар, оба идут к нам (владелец, 13.12.2026)
+  faces: [{at: [0.515, 0.28], size: [0.045, 0.11]}, {at: [0.838, 0.21], size: [0.032, 0.075]}]
