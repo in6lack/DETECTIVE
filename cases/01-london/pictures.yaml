@@ -856,7 +856,7 @@ hale-telephone:
     seen from behind as a black silhouette against the light of an open doorway, his head bent to the mouthpiece at
     the top of its stem, speaking into it, the earpiece held to his ear with his left hand, his right hand out of
     sight. Nobody else.
-  take: 7  # ChatGPT по telephone-hall и hale/2, зеркально: рожок в левой руке (владелец, 13.12.2026)
+  take: 9  # ChatGPT по gpt-3 и дублю 7: говорит в аппарат вплотную, рожок в левой руке (владелец, 13.12.2026)
   faces: none
 stroud-waits:
   about: "Страуд сидит, без улыбки: «Дурак» — почти с уважением."
