@@ -355,10 +355,17 @@ class SubtitleConfig(Strict):
         return self
 
 
+class CoverConfig(Strict):
+    """Обложка серии (`docs/TZ/release.md`, ФТ-6)."""
+
+    min_px: float = Field(gt=0)  # вопрос не мельче, в точках кадра: иначе в миниатюре его не прочесть
+
+
 class ReleaseConfig(Strict):
     """Выход серии на YouTube: субтитры и обложка (`docs/TZ/release.md`)."""
 
     subtitles: SubtitleConfig
+    cover: CoverConfig
 
 
 class Config(Strict):

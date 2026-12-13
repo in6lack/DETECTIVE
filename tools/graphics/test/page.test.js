@@ -11,6 +11,7 @@ import { wrap } from '../page/views/card.js';
 import { LEDGER_PAGE, NOTEBOOK, ledgerRows, placeColumns, placeLedger } from '../page/views/document.js';
 import { current, layout, strokes } from '../page/views/inventory.js';
 import { darkness, framing, light } from '../page/views/picture.js';
+import { layoutCover } from '../page/views/cover.js';
 import { CARD, sight } from '../page/cards.js';
 import { AREA, GRID, along, gridAt, layout as house, screen, walls, whereabouts } from '../page/views/house.js';
 import { AXIS, ROWS, inWindow, present, rowsAt, stagger, timeX } from '../page/views/hours.js';
@@ -361,4 +362,24 @@ test('стрелка часов стоит между тиками и прыга
   assert.equal(clockHand(event, 128, 3).at, 1);
   assert.equal(clockHand(event, 149, 3).at, 1);
   assert.equal(clockHand(event, 349, 3).at, 9); // последнюю секунду — на девятом, ноль совпадает с концом
+});
+
+test('обложка: вопрос ужимается до ширины кадра, знак вопроса отдельно, мельче предела — отказ', () => {
+  const measure = (/** @type {string} */ text, /** @type {number} */ size) => text.length * size * 0.6;
+  const cover = layoutCover('WHICH ONE IS THE KILLER?', 'Can you solve it?', 90, measure, measure);
+  const { question, band, tag } = cover;
+  assert.equal(question.body, 'WHICH ONE IS THE KILLER');
+  assert.equal(question.mark, '?');
+  assert.ok(question.size <= 150 && question.size >= 90);
+  assert.ok(question.x >= 0 && question.x + measure('WHICH ONE IS THE KILLER?', question.size) <= 1920, 'в кадре');
+  assert.equal(question.markX, question.x + measure(question.body, question.size), 'знак вопроса — сразу за словами');
+  assert.ok(question.y > band.y && question.y < 1080, 'вопрос — на полосе бумаги внизу');
+  assert.equal(band.y + band.height, 1080);
+  assert.equal(tag.text, 'CAN YOU SOLVE IT?');
+  assert.ok(tag.box.x + tag.box.width <= 1920 / 2 && tag.box.y + tag.box.height < band.y, 'пометка — вверху слева');
+
+  assert.equal(layoutCover('WHO?', 'Tag', 90, measure, measure).question.size, 150, 'короткий — наибольшим кеглем');
+  assert.equal(layoutCover('Who did it', 'Tag', 90, measure, measure).question.mark, '', 'нет знака — нет красного');
+  assert.throws(() => layoutCover('A QUESTION FAR TOO LONG TO BE READ IN A LITTLE THUMBNAIL?', 'Tag', 90, measure, measure), /мельче 90/);
+  assert.throws(() => layoutCover('WHO?', 'A tag far too long for its little red plate', 90, measure, measure), /длиннее плашки/);
 });

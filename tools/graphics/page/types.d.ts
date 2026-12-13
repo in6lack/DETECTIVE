@@ -261,6 +261,16 @@ export interface TitleView extends View {
   below: string | null;
 }
 
+// Обложка серии: один кадр, его рисует команда cover (docs/TZ/release.md).
+export interface CoverView extends View {
+  kind: 'cover';
+  image: string; // путь от корня проекта
+  faces: Face[];
+  question: string;
+  tag: string;
+  smallest: number; // вопрос не мельче, в точках кадра
+}
+
 export interface CardView extends View {
   kind: 'card';
   heading: string;
@@ -278,7 +288,8 @@ export type AnyView =
   | HouseView
   | HoursView
   | TitleView
-  | CardView;
+  | CardView
+  | CoverView;
 
 export interface Still {
   frame: number;
