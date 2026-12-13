@@ -68,9 +68,9 @@ objects:
   - {id: lazar, kind: figure, hidden: true, silhouette: lazar, at: [-1.4, 2.2], height: 1.85, turn: 12, role: LAZAR}
   - {id: kira, kind: figure, hidden: true, silhouette: kira, at: [0.1, 2.25], height: 1.7, turn: -12}
 
-marks:                         # места для обводки ответа (этап 2в)
-  dawn-steps: {prints: steps-dawn, along: [33.0, 38.1]}
-  under-window: {box: [[0.85, 0, 0.1], [5.45, 0.02, 1.9]]}
+marks:                         # места, которые обводит ответ
+  dawn-steps: {prints: steps-dawn, along: [35.0, 38.1]}         # рассветный проход: от бордюра у двери — к двери
+  under-window: {box: [[1.0, 0, 0.1], [3.1, 0.02, 1.9]]}        # гладкий снег под пробоиной, от стены до следов
 
 states:
   midnight:                    # снег только что лёг, следов нет, витрина цела

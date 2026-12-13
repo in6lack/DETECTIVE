@@ -15,7 +15,7 @@ from detective.graphics import diorama, video
 from detective.graphics.acceptance import Acceptance
 from detective.graphics.cover import CoverJob, read_cover
 from detective.graphics.draft import assemble, reel
-from detective.graphics.episode import read_episode, stamp
+from detective.graphics.episode import find, read_episode, stamp
 from detective.graphics.gallery import Gallery
 from detective.graphics.generator import Generator
 from detective.graphics.jobs import CLIP, KEY_CHARS, Artist, Drawing
@@ -349,6 +349,9 @@ class Graphics:
                 red = "  КРАСНОЕ" if event.red else ""
                 told = kind if value is True else f"{kind} {value}"
                 until = "" if event.cue.to is None else f" – {event.cue.to}"
+                if kind == "circle" and isinstance(show, Scene):  # КУ-4: насколько обводка позже слова
+                    word = find(scene.time, event.cue.at).start_s - event.cue.at.plus_s
+                    until += f", через {(plan.start + event.start) / fps - word:.2f} с после слова"
                 self._say(f"        {stamp(begin + event.start / fps):>7}  {told} — {event.cue.at}{until}{red}")
         self._remarks(scene, drawings)
 

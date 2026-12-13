@@ -234,3 +234,191 @@ test('секундомер: отсчёт ровно в длину события
   for (let f = 15; f < 315; f++) digits.add(countdown(f, timer, 30)?.digit);
   assert.deepEqual([...digits], [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]);
 });
+
+/**
+ * Сколько штрихов карандаш проводит, обводя на долю k.
+ * @param {number} k
+ */
+async function strokes(k) {
+  const { pencilCircle } = await import('../page/paper.js');
+  let count = 0;
+  const g = new Proxy({}, { get: (_, key) => (key === 'stroke' ? () => count++ : () => {}), set: () => true });
+  pencilCircle(/** @type {CanvasRenderingContext2D} */ (/** @type {unknown} */ (g)), [300, 300, 120, 80], k, 211);
+  return count;
+}
+
+test('обводка: на кадре события карандаш уже провёл штрих, до него — ничего, к концу события овал готов', async () => {
+  const { drawn } = await import('../page/diorama/circle.js');
+  for (const event of [{ start: 40, end: 64 }, { start: 0, end: 90 }]) {
+    assert.equal(await strokes(drawn(event.start - 1, event)), 0, 'до слова красного нет');
+    assert.ok((await strokes(drawn(event.start, event))) > 0, 'первый красный кадр — кадр события');
+  }
+  const event = { start: 40, end: 64 };
+  assert.ok(drawn(50, event) > drawn(40, event) && drawn(50, event) < 1);
+  assert.equal(drawn(63, event), 1);
+  assert.equal(drawn(90, event), 1, 'и стоит до конца плана');
+});
+
+test('овал обводки: середина охвата точек, полуоси — pad половины охвата, но не меньше min_px', async () => {
+  const { oval } = await import('../page/diorama/circle.js');
+  assert.deepEqual(oval([[100, 200], [300, 260]], { pad: 1.25, min_px: 50 }), [200, 230, 125, 50]);
+  assert.deepEqual(oval([[10, 10]], { pad: 2, min_px: 30 }), [10, 10, 30, 30], 'точку обводят видным кольцом');
+  assert.throws(() => oval([], { pad: 1, min_px: 1 }), /нет точек/);
+});
+
+test('охват овала покрывает каждый штрих карандаша и не шире него больше чем на несколько точек', async () => {
+  const { reach } = await import('../page/diorama/circle.js');
+  const { pencilCircle } = await import('../page/paper.js');
+  for (const [ring, seed] of /** @type {[[number, number, number, number], number][]} */ ([
+    [[500, 900, 200, 120], 211],
+    [[300, 400, 70, 70], 212],
+    [[540, 1000, 400, 60], 7],
+  ])) {
+    let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity];
+    let width = 0;
+    const g = new Proxy(
+      {
+        set lineWidth(/** @type {number} */ w) {
+          width = w;
+        },
+        /** @param {number} x @param {number} y */
+        lineTo(x, y) {
+          [left, top] = [Math.min(left, x - width / 2), Math.min(top, y - width / 2)];
+          [right, bottom] = [Math.max(right, x + width / 2), Math.max(bottom, y + width / 2)];
+        },
+      },
+      { get: (target, key) => (key in target ? Reflect.get(target, key) : () => {}), set: (target, key, v) => Reflect.set(target, key, v) },
+    );
+    pencilCircle(/** @type {CanvasRenderingContext2D} */ (/** @type {unknown} */ (g)), ring, 1, seed);
+    const box = reach(ring);
+    assert.ok(box[0] <= left && box[1] <= top && box[2] >= right && box[3] >= bottom, `штрих ${[left, top, right, bottom]} за охватом ${box}`);
+    const slack = 8 + 0.06 * Math.max(ring[2], ring[3]); // набухание считается от полуоси
+    assert.ok(left - box[0] < slack && box[2] - right < slack && top - box[1] < slack && box[3] - bottom < slack, 'охват не намного шире штриха');
+  }
+});
+
+test('обводка за кадром или в зоне Shorts — отказ со стороной; внутри безопасной части — можно', async () => {
+  const { outside, safe } = await import('../page/diorama/circle.js');
+  const room = safe({ top: 0.15, bottom: 0.35, left: 0.0445, right: 0.178 }, 1080, 1920);
+  assert.deepEqual(room.map(Math.round), [48, 288, 888, 1248]);
+  assert.equal(outside([100, 300, 800, 1200], room, 1080, 1920), null);
+  assert.equal(outside([100, 300, 800, 1300], room, 1080, 1920), 'в зоне Shorts снизу');
+  assert.equal(outside([20, 200, 900, 1200], room, 1080, 1920), 'в зоне Shorts слева и сверху и справа');
+  assert.equal(outside([-5, 300, 800, 2000], room, 1080, 1920), 'за кадром слева и снизу');
+});
+
+test('закрытость цели: чужая поверхность ближе точки больше чем на допуск закрывает её, своя и дальняя — нет', async () => {
+  const { hiddenShare } = await import('../page/diorama/circle.js');
+  /** @type {import('../page/types.js').Eye} */
+  const eye = ([x, y, z]) => [x, y, z]; // точка сцены сразу в кадре: x, y — точка, z — расстояние
+  const covers = new Map([
+    ['1,1', { thing: 5, far: 2 }], // чужое, ближе на 8 м — закрывает
+    ['2,1', { thing: 3, far: 2 }], // своё — не закрывает
+    ['3,1', { thing: 5, far: 9.98 }], // чужое, но в пределах допуска — та же поверхность
+    ['4,1', { thing: 0, far: 0 }], // пусто
+  ]);
+  /** @type {import('../page/types.js').Whom} */
+  const whom = (x, y) => covers.get(`${x},${y}`) ?? null;
+  const points = /** @type {[number, number, number][]} */ ([[1, 1, 10], [2, 1, 10], [3, 1, 10], [4, 1, 10], [9, 9, 10], [4, 1, -1]]);
+  assert.equal(hiddenShare(points, new Set([3]), eye, whom, 0.05), 3 / 6, 'закрыта первая, вне кадра и за камерой');
+});
+
+/**
+ * Холст, который записывает, докуда дошла краска: прямоугольники, дуги, овалы и линии со штрихом.
+ * @returns {{ g: CanvasRenderingContext2D, marks: { what: string, box: number[] }[] }}
+ */
+function recorder() {
+  /** @type {{ what: string, box: number[] }[]} */
+  const marks = [];
+  let width = 1;
+  const own = {
+    set lineWidth(/** @type {number} */ w) {
+      width = w;
+    },
+    get lineWidth() {
+      return width;
+    },
+    /** @param {number} x @param {number} y @param {number} w @param {number} h */
+    strokeRect(x, y, w, h) {
+      marks.push({ what: 'rect', box: [x - width / 2, y - width / 2, x + w + width / 2, y + h + width / 2] });
+    },
+    /** @param {number} x @param {number} y @param {number} w @param {number} h */
+    fillRect(x, y, w, h) {
+      marks.push({ what: 'fill', box: [x, y, x + w, y + h] });
+    },
+    /** @param {number} x @param {number} y @param {number} r */
+    arc(x, y, r) {
+      marks.push({ what: 'arc', box: [x - r - width / 2, y - r - width / 2, x + r + width / 2, y + r + width / 2] });
+    },
+    /** @param {number} x @param {number} y @param {number} rx @param {number} ry */
+    ellipse(x, y, rx, ry) {
+      marks.push({ what: 'ellipse', box: [x - rx - width / 2, y - ry - width / 2, x + rx + width / 2, y + ry + width / 2] });
+    },
+    /** @param {string} text */
+    measureText(text) {
+      return { width: text.length * 20 };
+    },
+    createImageData(/** @type {number} */ w, /** @type {number} */ h) {
+      return { data: new Uint8ClampedArray(w * h * 4) };
+    },
+  };
+  const g = new Proxy(own, {
+    get: (target, key) => (key in target ? Reflect.get(target, key) : () => {}),
+    set: (target, key, value) => (key in target ? Reflect.set(target, key, value) : true),
+  });
+  return { g: /** @type {CanvasRenderingContext2D} */ (/** @type {unknown} */ (g)), marks };
+}
+
+/** @param {number[][]} boxes */
+const hull = (boxes) => [0, 1, 2, 3].map((i) => (i < 2 ? Math.min : Math.max)(...boxes.map((b) => b[i])));
+
+test('секундомер: его рамка для проверки зон охватывает весь рисунок со штрихами', async () => {
+  const { drawStopwatch, stopwatchBox } = await import('../page/diorama/stopwatch.js');
+  const look = { at: /** @type {[number, number]} */ ([0.72, 0.245]), radius_px: 100, ink: '#000', paper: '#fff', grey: '#888' };
+  const { g, marks } = recorder();
+  drawStopwatch(g, look, [1080, 1920], { left: 0.5, digit: 5 });
+  const drawn = hull(marks.map((m) => m.box));
+  const box = stopwatchBox(look, [1080, 1920]);
+  assert.ok(box[0] <= drawn[0] && box[1] <= drawn[1] && box[2] >= drawn[2] && box[3] >= drawn[3], `${drawn} за рамкой ${box}`);
+  // холст берёт толщину линии в момент дуги, а корпус обводится толще: запас рамки — до полуразницы толщин
+  assert.ok(Math.max(drawn[0] - box[0], drawn[1] - box[1], box[2] - drawn[2], box[3] - drawn[3]) < 3, 'и не намного шире него');
+});
+
+test('слова комикса: проверка зон видит рамку подписи и овал пузыря там же, где они нарисованы, и только звучащие', async () => {
+  const { setFrame } = await import('../page/kit.js');
+  setFrame(1080, 1920);
+  const { g: stub } = recorder();
+  /** @type {any} */ (globalThis).document = { createElement: () => ({ getContext: () => stub }) };
+  const { makeComic } = await import('../page/diorama/comic.js');
+  /** @type {import('../page/types.js').ComicLook} */
+  const look = {
+    kind: 'comic', margin_px: 34, border_px: 7, line_px: 3, crease: 45, soften_px: 3, black: 0.1, white: 0.45, grey: 0.45,
+    ink: '#0a0a0a', paper: '#efe9da', text_px: 40, box: 0.66, bottom: 0.64, head: 0.92, smallest: 20,
+    lines: [
+      { role: 'LAZAR', text: 'Here are the footprints of the constable.', start: 0, speaker: null },
+      { role: 'PELL', text: 'At two I heard glass break.', start: 5, speaker: 'pell' },
+    ],
+  };
+  const pell = { id: 'pell', kind: 'figure', parts: {}, at: [0, 0], height: 1.7 };
+  const comic = makeComic(look, [pell]);
+  /** @type {(point: [number, number, number]) => [number, number]} */
+  const project = () => [500, 1500];
+  assert.deepEqual(comic.boxes(3, project).map((b) => b.what), ['подпись «Here are the footprints of the constable.»']);
+  const { g, marks } = recorder();
+  comic.words(g, 10, project);
+  const [caption, balloon] = comic.boxes(10, project);
+  assert.deepEqual(caption.box, marks.find((m) => m.what === 'rect')?.box);
+  const ovals = marks.filter((m) => m.what === 'ellipse');
+  assert.deepEqual(balloon.box, ovals[0].box);
+  assert.ok(caption.box[3] <= 0.64 * 1920 + 4 / 2, 'низ стопки подписей — на bottom');
+  delete (/** @type {any} */ (globalThis).document);
+});
+
+test('надпись рубрики: рамка для проверки зон — по ширине текста и кеглю, по середине кадра', async () => {
+  const { setFrame } = await import('../page/kit.js');
+  setFrame(1080, 1920);
+  const { layoutCaption } = await import('../page/caption.js');
+  const made = layoutCaption("Kira's Snapshot", 36, (text, size) => (text.length * size) / 2);
+  const half = (15 * made.size) / 4;
+  assert.deepEqual(made.box, [540 - half, 384 - made.size / 2, 540 + half, 384 + made.size / 2]);
+});

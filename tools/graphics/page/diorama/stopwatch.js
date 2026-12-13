@@ -23,6 +23,19 @@ export function countdown(frame, event, fps) {
 }
 
 /**
+ * Где секундомер на кадре вместе со штрихом корпуса и головкой: слева, сверху, справа, снизу.
+ * @param {Stopwatch} look
+ * @param {[number, number]} frameSize
+ * @returns {[number, number, number, number]}
+ */
+export function stopwatchBox(look, frameSize) {
+  const k = look.radius_px / PROBE;
+  const [cx, cy] = [look.at[0] * frameSize[0], look.at[1] * frameSize[1]];
+  const side = look.radius_px + 5 * k; // полтолщины корпуса
+  return [cx - side, cy - look.radius_px - 34 * k - 3 * k, cx + side, cy + side]; // сверху — головка с полуштрихом
+}
+
+/**
  * @param {CanvasRenderingContext2D} g
  * @param {Stopwatch} look
  * @param {[number, number]} frameSize ширина и высота кадра

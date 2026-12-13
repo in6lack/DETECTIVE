@@ -6,7 +6,7 @@ import { H, W, makeCanvas } from '../kit.js';
 import { KEPT, FLAKE } from './comic.js';
 import { chance } from './common.js';
 
-/** @import { Passes, Pose, SceneView, Stage, Thing } from '../types.js' */
+/** @import { Passes, Pose, SceneView, Stage, Thing, Eye, Whom } from '../types.js' */
 /** @import { Kit } from './common.js' */
 
 // Свет суток: небо и туман, рассеянный свет, луна или солнце, выдержка. Числа — по пробе var/shorts-look.
@@ -39,6 +39,30 @@ let world;
 let weather;
 /** @type {ReturnType<typeof flatten> | undefined} */
 let flat; // наряды комикса: заводятся с первым его кадром
+/** @type {ReturnType<typeof tagged> | undefined} */
+let whose; // наряд прохода «кто где»: заводится с первой проверкой обводки
+/** @type {THREE.WebGLRenderTarget | undefined} */
+let plain; // цель прохода «кто где»: без сглаживания, иначе номера предметов на краях смешались бы
+
+// Проход «кто где»: в каждой точке — номер предмета (R, G) и расстояние от камеры вдоль её оси (B, A), по 16 бит.
+const WHOSE_VERTEX = `
+#include <common>
+varying float far;
+void main() {
+  #include <begin_vertex>
+  #include <project_vertex>
+  far = -mvPosition.z;
+}`;
+const WHOSE_FRAGMENT = `
+uniform float who;
+uniform float reach;
+varying float far;
+void main() {
+  float d = floor(clamp(far / reach, 0.0, 1.0) * 65535.0 + 0.5);
+  float high = floor(d / 256.0);
+  gl_FragColor = vec4(floor(who / 256.0), mod(who, 256.0), high, d - high * 256.0) / 255.0;
+}`;
+const WHOSE_MAX = 65535; // предметов в сцене не больше: номер — 16 бит
 
 /**
  * Построить сцену плана; прежняя освобождается.
@@ -60,7 +84,12 @@ export async function show(stage, view) {
   world.fog = new THREE.Fog(time.sky, time.fog[0], time.fog[1]);
   const [up, down, power] = time.ambient;
   world.add(new THREE.HemisphereLight(up, down, power));
-  for (const thing of stage.objects) world.add(await build(thing, kit));
+  for (const [i, thing] of stage.objects.entries()) {
+    const built = await build(thing, kit);
+    built.traverse((object) => (object.userData.thing = i + 1)); // номер предмета для прохода «кто где»; 0 — пусто
+    world.add(built);
+  }
+  if (stage.objects.length > WHOSE_MAX) throw new Error(`предметов в сцене ${stage.objects.length} — больше ${WHOSE_MAX}`);
   world.add(source(time.source, bounds(stage.objects)));
   weather = stage.snow.falling ? snowfall(world, bounds(stage.objects)) : undefined;
   renderer.toneMappingExposure = time.exposure;
@@ -102,6 +131,62 @@ export async function show(stage, view) {
       flat.wear('own');
       world.background = background;
       world.fog = fog;
+    },
+    /**
+     * Взгляд камерой pose: где точка сцены в кадре, в точках кадра, и как она далеко вдоль оси камеры, м.
+     * @param {Pose} pose
+     * @returns {Eye}
+     */
+    eye(pose) {
+      const camera = lens(pose, view.near);
+      const seen = new THREE.Vector3();
+      return (point) => {
+        seen.set(...point).applyMatrix4(camera.matrixWorldInverse);
+        const far = -seen.z;
+        seen.applyMatrix4(camera.projectionMatrix);
+        return [((seen.x + 1) / 2) * W, ((1 - seen.y) / 2) * H, far];
+      };
+    },
+    /**
+     * Проход «кто где» камерой pose на секунде seconds: что видно в каждой точке прямоугольника area кадра (слева,
+     * сверху, справа, снизу — точки кадра) — номер предмета сцены с единицы (0 — пусто) и как он далеко, м. Падающий
+     * снег не в счёт: он не предмет.
+     * @param {Pose} pose
+     * @param {number} seconds
+     * @param {[number, number, number, number]} area
+     * @returns {Whom}
+     */
+    whom(pose, seconds, area) {
+      if (!renderer || !world) throw new Error('сцена уже освобождена');
+      weather?.(seconds);
+      const [left, top] = [Math.max(0, Math.floor(area[0])), Math.max(0, Math.floor(area[1]))];
+      const [right, bottom] = [Math.min(W, Math.ceil(area[2])), Math.min(H, Math.ceil(area[3]))];
+      const [width, height] = [Math.max(0, right - left), Math.max(0, bottom - top)];
+      const bytes = new Uint8Array(width * height * 4);
+      if (width > 0 && height > 0) {
+        plain ??= new THREE.WebGLRenderTarget(W, H, { samples: 0 });
+        whose ??= tagged(world);
+        const background = world.background;
+        const clear = renderer.getClearColor(new THREE.Color());
+        const alpha = renderer.getClearAlpha();
+        world.background = null;
+        whose.wear(true);
+        renderer.setRenderTarget(plain);
+        renderer.setClearColor(0, 0);
+        renderer.clear();
+        renderer.render(world, lens(pose, view.near));
+        renderer.readRenderTargetPixels(plain, left, H - bottom, width, height, bytes);
+        renderer.setRenderTarget(null);
+        renderer.setClearColor(clear, alpha);
+        whose.wear(false);
+        world.background = background;
+      }
+      return (x, y) => {
+        const [col, row] = [Math.floor(x) - left, bottom - 1 - Math.floor(y)]; // строки цели — снизу вверх
+        if (col < 0 || row < 0 || col >= width || row >= height) return null;
+        const p = 4 * (row * width + col);
+        return { thing: bytes[p] * 256 + bytes[p + 1], far: ((bytes[p + 2] * 256 + bytes[p + 3]) / WHOSE_MAX) * FAR };
+      };
     },
     /**
      * Где точка сцены в кадре камерой pose, в точках кадра.
@@ -174,6 +259,46 @@ function flatten(scene) {
 }
 
 /**
+ * Наряд прохода «кто где»: у каждой сетки — материал с номером её предмета; хлопья спрятаны.
+ * @param {THREE.Scene} scene
+ */
+function tagged(scene) {
+  /** @type {[THREE.Mesh, THREE.Material | THREE.Material[], THREE.Material][]} */
+  const meshes = [];
+  /** @type {THREE.Points[]} */
+  const flakes = [];
+  /** @type {Map<number, THREE.ShaderMaterial>} */
+  const made = new Map();
+  scene.traverse((object) => {
+    if (object instanceof THREE.Mesh) {
+      const who = /** @type {number} */ (object.userData.thing ?? 0);
+      let material = made.get(who);
+      if (!material) {
+        material = new THREE.ShaderMaterial({
+          uniforms: { who: { value: who }, reach: { value: FAR } },
+          vertexShader: WHOSE_VERTEX,
+          fragmentShader: WHOSE_FRAGMENT,
+          side: THREE.DoubleSide,
+        });
+        made.set(who, material);
+      }
+      meshes.push([object, object.material, material]);
+    }
+    if (object instanceof THREE.Points) flakes.push(object);
+  });
+  return {
+    /** @param {boolean} on */
+    wear(on) {
+      for (const [mesh, own, tag] of meshes) mesh.material = on ? tag : own;
+      for (const points of flakes) points.visible = !on;
+    },
+    dispose() {
+      for (const material of made.values()) material.dispose();
+    },
+  };
+}
+
+/**
  * Цвет, который проход предметов отдаёт байтами value (RGBA одним числом, как в ImageData).
  * @param {number} value
  */
@@ -196,6 +321,8 @@ function read(into) {
 export function release() {
   flat?.dispose();
   flat = undefined;
+  whose?.dispose();
+  whose = undefined;
   if (!world) return;
   for (const thing of owned(world)) thing.dispose();
   world = undefined;

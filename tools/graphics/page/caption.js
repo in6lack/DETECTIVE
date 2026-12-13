@@ -13,7 +13,10 @@ const SHADOW = 'rgba(0,0,0,0.85)';
  */
 export function layoutCaption(text, smallest, measure = measurer(DISPLAY)) {
   const size = fit(text, W * CAPTION.width, CAPTION.px, smallest, measure);
-  return { text, size, x: W / 2, y: H * CAPTION.top };
+  const half = measure(text, size) / 2;
+  // надпись — по середине строки: кегль вверх и вниз от неё — с запасом на выносные элементы
+  const box = /** @type {[number, number, number, number]} */ ([W / 2 - half, H * CAPTION.top - size / 2, W / 2 + half, H * CAPTION.top + size / 2]);
+  return { text, size, x: W / 2, y: H * CAPTION.top, box };
 }
 
 /** @type {(g: CanvasRenderingContext2D, caption: ReturnType<typeof layoutCaption>) => void} */

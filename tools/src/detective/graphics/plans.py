@@ -6,13 +6,14 @@
 
 from __future__ import annotations
 
+import math
 from collections.abc import Iterator
 from dataclasses import dataclass
 from itertools import pairwise
 
 from detective.config import GraphicsConfig, ShortsConfig
 from detective.errors import DetectiveError
-from detective.graphics.diorama import boxes
+from detective.graphics.diorama import boxes, unseen
 from detective.graphics.episode import Episode, LineEvent, Place, PlaceError, SceneTime, Span, find, stamp
 from detective.graphics.move import Camera, collide
 from detective.graphics.storyboard import (
@@ -36,7 +37,7 @@ from detective.graphics.storyboard import (
 
 ALLOWED: dict[str, tuple[ActionKind, ...]] = {
     "picture": ("flash",),
-    "scene": ("timer",),
+    "scene": ("timer", "circle"),
     "inventory": ("write", "circle", "tick"),
     "sheet": ("pin", "write", "note", "thread", "snap", "turn", "circle", "clock"),
     "document": ("circle", "tick", "note"),
@@ -44,6 +45,7 @@ ALLOWED: dict[str, tuple[ActionKind, ...]] = {
     "hours": ("circle",),
 }
 RED: tuple[ActionKind, ...] = ("circle", "thread", "snap")  # что рисуется красным (ФТ-8)
+FRAME_EPSILON = 1e-6  # доля кадра: сбой округления, а не опоздание
 
 
 @dataclass(frozen=True)
@@ -225,6 +227,10 @@ class _Placing:
             if span is None:
                 continue
             start = self._frame(span.start_s - start_s)
+            if cue.circle is not None and isinstance(shot.show, Scene):
+                if (first := self._first_red(i, cue, span, start_s)) is None:
+                    continue
+                start = first
             if not 0 <= start < length:
                 self._problem(i, f"событие {cue.at} на {stamp(span.start_s)} — не внутри плана")
                 continue
@@ -259,6 +265,21 @@ class _Placing:
                     continue
                 walking[who] = end
             yield Event(cue, start, end)
+
+    def _first_red(self, i: int, cue: Cue, span: Span, start_s: float) -> int | None:
+        """Первый красный кадр обводки загадки от начала плана: первый кадр, который начинается не раньше слова
+        (ФТ-5), — и не дальше shorts.circle.late_s от него (КУ-4). None — отказ уже назван."""
+        assert self._shorts is not None  # вид scene бывает только у загадки
+        fps, late = self._config.frame.fps, self._shorts.circle.late_s
+        if cue.at.plus_s < 0:
+            self._problem(i, f"обводка {cue.circle} раньше своих слов ({cue.at.plus_s:g} с): красное выдаёт разгадку")
+            return None
+        frame = math.ceil(span.start_s * fps - FRAME_EPSILON)
+        delay = frame / fps - (span.start_s - cue.at.plus_s)
+        if delay > late + FRAME_EPSILON / fps:
+            self._problem(i, f"обводка {cue.circle} через {delay:.2f} с после слов — дальше {late:g} с")
+            return None
+        return frame - self._frame(start_s)
 
     def _settle(self, i: int, shot: Shot, start_s: float, length: int) -> int | None:
         """Кадр, на котором камера диорамы кончает ход; None, если ход задан не так или камера налетает на сцену."""
@@ -358,6 +379,7 @@ def _references(shot: Shot, board: Storyboard) -> Iterator[str]:
         if not board.short:
             yield "вид scene — только у загадки: у дела иллюстрации (picture)"
         yield from _picture_references(show.picture, board)
+        yield from _scene_circles(show, shot.cues, board)
     if isinstance(show, Inventory):
         yield from _inventory_references(show, shot.cues, board)
     if isinstance(show, Sheet):
@@ -391,6 +413,16 @@ def _picture_references(name: str, board: Storyboard) -> Iterator[str]:
     # Кто на картинке без описания, неизвестно, поэтому о лицах говорят и тут.
     if entry.take is not None and entry.faces is None and (entry.draw is None or look.people_on(entry.draw)):
         yield f"на картинке {name} люди, а лица не отмечены: в faces нужны овалы или none"
+
+
+def _scene_circles(show: Scene, cues: tuple[Cue, ...], board: Storyboard) -> Iterator[str]:
+    """Обводка загадки: цель — предмет или место сцены, видное в картинке плана."""
+    entry, book = board.pictures.get(show.picture), board.scene
+    if entry is None or entry.state is None or book is None or entry.state not in book.states:
+        return  # о картинке без состояния уже сказано
+    for cue in cues:
+        if cue.circle is not None and (why := unseen(book, entry.state, cue.circle)) is not None:
+            yield f"обвести нельзя: {why}"
 
 
 def _inventory_references(show: Inventory, cues: tuple[Cue, ...], board: Storyboard) -> Iterator[str]:

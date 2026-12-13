@@ -16,7 +16,7 @@ from typing import Any
 from detective.config import GraphicsConfig, ShortsConfig
 from detective.errors import DetectiveError
 from detective.files import digest, fingerprint
-from detective.graphics.diorama import Assembled, Figure
+from detective.graphics.diorama import Assembled, Figure, aim
 from detective.graphics.episode import SceneTime
 from detective.graphics.gallery import Gallery
 from detective.graphics.plans import Plan, ScenePlans, spoken
@@ -249,6 +249,17 @@ class Artist:
             view |= {"caption": show.caption, "smallest": self._config.text.min_px}
         if any(event.cue.timer is not None for event in plan.events):
             view["stopwatch"] = self._shorts.stopwatch.model_dump(mode="json")
+        if circled := sorted({event.cue.circle for event in plan.events if event.cue.circle is not None}):
+            assert self._board.scene is not None  # иначе раскадровка не прошла бы проверку
+            book, figure = self._board.scene, self._shorts.diorama.figure
+            size = (figure.width, figure.depth)
+            aimed = {name: aim(book, name, size, self._shorts.circle) for name in circled}
+            view["targets"] = {
+                name: {"points": [list(point) for point in target.points], "own": list(target.own)}
+                for name, target in aimed.items()
+            }
+            view["circle"] = self._shorts.circle.model_dump(mode="json", include={"pad", "min_px", "hidden", "depth_m"})
+        view["zones"] = self._shorts.zones.model_dump(mode="json")
         return view
 
     def _look(self, show: Scene, plan: Plan, time: SceneTime) -> dict[str, Any]:
@@ -318,6 +329,10 @@ class Artist:
         for event in plan.events:  # каждая цифра секундомера, а не законченный отсчёт, как у прочих событий
             if event.cue.timer is not None:
                 seen |= {frame: frame for frame in range(event.start, event.end, fps)}
+            if event.cue.circle is not None:  # первый красный кадр и готовая обводка
+                seen[event.start] = event.start
+                if event.end < plan.length:
+                    seen.setdefault(event.end, event.end)
         if view["kind"] == "scene" and view["look"]["kind"] == "comic":
             for line in view["look"]["lines"]:  # подпись или пузырь появляются с первым словом
                 seen.setdefault(line["start"], line["start"])

@@ -55,7 +55,40 @@ export interface SceneView extends View {
   caption?: string; // надпись рубрики поверх плана
   smallest?: number; // и кегль, мельче которого она не бывает
   stopwatch?: Stopwatch; // у плана с таймером загадки
+  zones: Zones; // что закрывает интерфейс Shorts
+  targets?: Record<string, Target>; // цели обводки плана по именам
+  circle?: CircleLook; // и как их обводят
 }
+
+// Что закрывает интерфейс Shorts: доли кадра от каждого края.
+export interface Zones {
+  top: number;
+  bottom: number;
+  left: number;
+  right: number;
+}
+
+// Цель обводки: точки в метрах сцены и предметы, которые её не закрывают, — она сама.
+export interface Target {
+  points: [number, number, number][];
+  own: string[];
+}
+
+// Красный карандаш загадки: полуоси овала к половине охвата цели и не меньше min_px; закрыто больше доли hidden точек
+// (чужая поверхность ближе точки больше чем на depth_m) — отказ.
+export interface CircleLook {
+  pad: number;
+  min_px: number;
+  hidden: number;
+  depth_m: number;
+}
+
+// Взгляд камерой: точка сцены — в точку кадра и расстояние вдоль оси камеры, м.
+export type Eye = (point: [number, number, number]) => [number, number, number];
+
+// Проход «кто где»: что видно в точке кадра — номер предмета сцены с единицы (0 — пусто) и как далеко, м; вне
+// прочитанного прямоугольника — null.
+export type Whom = (x: number, y: number) => { thing: number; far: number } | null;
 
 // Секундомер таймера загадки: середина циферблата в долях кадра, радиус и краски.
 export interface Stopwatch {

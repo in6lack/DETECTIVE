@@ -129,7 +129,9 @@ export function makeInker(look, width, height) {
 }
 
 /**
- * Проход комикса.
+ * Проход комикса: рисунок панели (art) и слова поверх него (words) — между ними ложится то, что слова не закрывают
+ * (обводка); toPanel — где точка кадра сцены на панели; boxes — где на кадре слова, что уже звучат: их проверяют на
+ * зоны Shorts.
  * @param {ComicLook} look
  * @param {Thing[]} things предметы сцены: к фигуркам тянутся хвосты пузырей
  */
@@ -154,12 +156,11 @@ export function makeComic(look, things) {
   const red = rgb(RED);
   const bytes = out.data;
   /**
+   * Панель: кадр сцены тушью, поля бумаги и рамка.
    * @param {CanvasRenderingContext2D} g
    * @param {Passes} passes проходы кадра сцены во весь кадр
-   * @param {number} frame от начала плана
-   * @param {(point: [number, number, number]) => [number, number]} project точка сцены — в точку кадра сцены
    */
-  return (g, passes, frame, project) => {
+  const art = (g, passes) => {
     const share = inker(passes.lit, passes.ids, passes.normals);
     for (let y = 0; y < H; y++) {
       const [to, from] = [y * W, (H - 1 - y) * W]; // проходы — снизу вверх
@@ -181,17 +182,49 @@ export function makeComic(look, things) {
     g.lineWidth = look.border_px;
     g.strokeStyle = look.ink;
     g.strokeRect(m + look.border_px / 2, m + look.border_px / 2, pw - look.border_px, ph - look.border_px);
-    for (const caption of captions) if (frame >= caption.start) drawCaption(g, caption, look);
-    for (const balloon of balloons) {
-      if (frame < balloon.line.start) continue;
-      const thing = things.find((one) => one.id === balloon.line.speaker);
-      if (!thing) throw new Error(`нет фигурки ${balloon.line.speaker}: к ней пузырь реплики ${balloon.line.role}`);
-      const [x, z] = /** @type {[number, number]} */ (thing.at);
-      const head = toPanel(project([x, /** @type {number} */ (thing.height) * look.head, z]));
-      drawBalloon(g, balloon, head, look);
-    }
     g.restore();
   };
+  /**
+   * Где пузырь на кадре: над головой его фигурки.
+   * @param {ReturnType<typeof layoutBalloon>} balloon
+   * @param {(point: [number, number, number]) => [number, number]} project точка сцены — в точку кадра сцены
+   */
+  const placed = (balloon, project) => {
+    const thing = things.find((one) => one.id === balloon.line.speaker);
+    if (!thing) throw new Error(`нет фигурки ${balloon.line.speaker}: к ней пузырь реплики ${balloon.line.role}`);
+    const [x, z] = /** @type {[number, number]} */ (thing.at);
+    return placeBalloon(balloon, toPanel(project([x, /** @type {number} */ (thing.height) * look.head, z])), look);
+  };
+  /**
+   * Слова, что уже звучат: подписи и пузыри.
+   * @param {CanvasRenderingContext2D} g
+   * @param {number} frame от начала плана
+   * @param {(point: [number, number, number]) => [number, number]} project точка сцены — в точку кадра сцены
+   */
+  const words = (g, frame, project) => {
+    g.save();
+    for (const caption of captions) if (frame >= caption.start) drawCaption(g, caption, look);
+    for (const balloon of balloons) if (frame >= balloon.line.start) drawBalloon(g, balloon, placed(balloon, project), look);
+    g.restore();
+  };
+  /**
+   * Где на кадре слова, что уже звучат: рамка подписи и овал пузыря со штрихом.
+   * @param {number} frame
+   * @param {(point: [number, number, number]) => [number, number]} project
+   * @returns {{ what: string, box: [number, number, number, number] }[]}
+   */
+  const boxes = (frame, project) => [
+    ...captions
+      .filter((caption) => frame >= caption.start)
+      .map((c) => ({ what: `подпись «${c.text}»`, box: grow([c.x, c.y, c.x + c.width, c.y + c.height], BOX.stroke / 2) })),
+    ...balloons
+      .filter((balloon) => frame >= balloon.line.start)
+      .map((b) => {
+        const { cx, cy } = placed(b, project);
+        return { what: `пузырь ${b.line.role} «${b.line.text}»`, box: grow([cx - b.rx, cy - b.ry, cx + b.rx, cy + b.ry], BALLOON.stroke / 2) };
+      }),
+  ];
+  return { art, words, toPanel, boxes };
 }
 
 /**
@@ -236,7 +269,7 @@ function stackCaptions(look, measure, pw) {
   const width = pw * look.box;
   const placed = look.lines
     .filter((line) => line.speaker === null)
-    .map((line) => ({ start: line.start, ...block(line.text, width, look, measure) }));
+    .map((line) => ({ start: line.start, text: line.text, ...block(line.text, width, look, measure) }));
   let y = H * look.bottom - placed.reduce((sum, one) => sum + one.height, 0) - (placed.length - 1) * look.text_px * BOX.gap;
   return placed.map((one) => {
     const at = { ...one, x: look.margin_px + BOX.inset, y };
@@ -289,16 +322,35 @@ function layoutBalloon(line, look, measure, pw) {
 }
 
 /**
- * @param {CanvasRenderingContext2D} g
+ * Прямоугольник, раздвинутый на by во все стороны.
+ * @param {[number, number, number, number]} box
+ * @param {number} by
+ * @returns {[number, number, number, number]}
+ */
+function grow([left, top, right, bottom], by) {
+  return [left - by, top - by, right + by, bottom + by];
+}
+
+/**
+ * Место пузыря: над головой head, но внутри панели; хвост — к голове.
  * @param {ReturnType<typeof layoutBalloon>} balloon
  * @param {[number, number]} head
  * @param {ComicLook} look
  */
-function drawBalloon(g, balloon, head, look) {
+function placeBalloon(balloon, head, look) {
   const m = look.margin_px + look.border_px + BALLOON.gap;
   const cx = clamp(head[0], m + balloon.rx, W - m - balloon.rx);
   const cy = clamp(head[1] - H * BALLOON.lift - balloon.ry, m + balloon.ry, H - m - balloon.ry);
-  const tip = [head[0], head[1] - BALLOON.gap];
+  return { cx, cy, tip: /** @type {[number, number]} */ ([head[0], head[1] - BALLOON.gap]) };
+}
+
+/**
+ * @param {CanvasRenderingContext2D} g
+ * @param {ReturnType<typeof layoutBalloon>} balloon
+ * @param {ReturnType<typeof placeBalloon>} at
+ * @param {ComicLook} look
+ */
+function drawBalloon(g, balloon, { cx, cy, tip }, look) {
   const root = balloon.rx * BALLOON.tail;
   g.fillStyle = '#ffffff';
   g.strokeStyle = look.ink;

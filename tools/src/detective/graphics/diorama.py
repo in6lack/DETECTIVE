@@ -22,7 +22,7 @@ from typing import Annotated, Any, Literal, Self
 
 from pydantic import Field, RootModel, model_validator
 
-from detective.config import ShortsConfig, Strict, load
+from detective.config import CircleConfig, ShortsConfig, Strict, load
 from detective.errors import DetectiveError
 from detective.graphics.colors import is_red
 
@@ -496,6 +496,78 @@ def _house(house: House) -> dict[str, Box]:
 def boxes(book: Book, state: str, figure: tuple[float, float]) -> list[tuple[str, Box]]:
     """Габариты всех видимых в состоянии частей: имя предмета и коробка."""
     return [(thing.id, box) for thing in book.visible(state) for box in parts(thing, figure).values()]
+
+
+# ----------------------------------------------------------------------------------------------------------- обводка
+
+
+@dataclass(frozen=True)
+class Target:
+    """Что обводит красный карандаш: точки цели в метрах — по ним страница строит овал и проверяет, не закрыта ли
+    цель, — и предметы, которые её не закрывают: она сама."""
+
+    points: tuple[Vec, ...]
+    own: tuple[str, ...]
+
+
+def unseen(book: Book, state: str, name: str) -> str | None:
+    """Почему цель name не обвести в состоянии state: её нет в сцене или она там скрыта. None — обвести можно."""
+    visible = {thing.id for thing in book.visible(state)}
+    if (mark := book.marks.get(name)) is not None:
+        if isinstance(mark, Trail) and mark.prints not in visible:
+            return f"место {name} — на следах {mark.prints}, а в картинке {state} их нет"
+        return None
+    if all(thing.id != name for thing in book.objects):
+        return f"нет предмета или места {name} в {SCENE}"
+    return None if name in visible else f"предмет {name} в картинке {state} скрыт"
+
+
+def aim(book: Book, name: str, figure: tuple[float, float], circle: CircleConfig) -> Target:
+    """Точки цели: участок цепочки — по её пути, место-коробка и предмет — сеткой по граням частей."""
+    if (mark := book.marks.get(name)) is not None:
+        if isinstance(mark, Area):
+            return Target(tuple(_lattice(_box(mark.box), circle)), ())
+        trail = next(thing for thing in book.objects if thing.id == mark.prints)
+        assert isinstance(trail, Prints)  # иначе сцена не прошла бы проверку
+        return Target(_trail(trail.path, mark.along, circle.step_m), (trail.id,))
+    thing = next(thing for thing in book.objects if thing.id == name)
+    if isinstance(thing, Prints):
+        return Target(_trail(thing.path, (0.0, thing.length), circle.step_m), (name,))
+    points = [point for box in parts(thing, figure).values() for point in _lattice(box, circle)]
+    return Target(tuple(points), (name,))
+
+
+def _box(corners: tuple[Vec, Vec]) -> Box:
+    (x0, y0, z0), (x1, y1, z1) = corners
+    return (x0, y0, z0, x1, y1, z1)
+
+
+def _trail(path: tuple[Flat, ...], along: tuple[float, float], step: float) -> tuple[Vec, ...]:
+    """Точки на снегу по ломаной path от along[0] до along[1] метров пути через step, концы — всегда."""
+    count = max(1, math.ceil((along[1] - along[0]) / step))
+    wanted = [along[0] + (along[1] - along[0]) * i / count for i in range(count + 1)]
+    out: list[Vec] = []
+    walked = 0.0
+    legs = list(pairwise(path))
+    for n, ((ax, az), (bx, bz)) in enumerate(legs):
+        length = math.dist((ax, az), (bx, bz))
+        while wanted and (wanted[0] <= walked + length or n == len(legs) - 1):
+            k = (wanted.pop(0) - walked) / length
+            out.append((ax + (bx - ax) * k, 0.0, az + (bz - az) * k))
+        walked += length
+    return tuple(out)
+
+
+def _lattice(box: Box, circle: CircleConfig) -> list[Vec]:
+    """Точки на гранях коробки: сетка через step_m, но не больше samples вдоль стороны; плоская сторона — один ряд."""
+    axes: list[list[float]] = []
+    for low, high in ((box[0], box[3]), (box[1], box[4]), (box[2], box[5])):
+        count = 1 if high == low else min(circle.samples, max(2, math.ceil((high - low) / circle.step_m) + 1))
+        axes.append([low + (high - low) * i / max(1, count - 1) for i in range(count)])
+    edge = [{values[0], values[-1]} for values in axes]
+    return [
+        (x, y, z) for x in axes[0] for y in axes[1] for z in axes[2] if x in edge[0] or y in edge[1] or z in edge[2]
+    ]
 
 
 # ------------------------------------------------------------------------------------------------------------ сборка

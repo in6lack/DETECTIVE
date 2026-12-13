@@ -331,6 +331,33 @@ class CameraConfig(Strict):
     clear_m: float = Field(gt=0)  # ближе к предмету камера не подходит: он резался бы кадром
 
 
+class ZonesConfig(Strict):
+    """Что закрывает интерфейс Shorts — доли кадра от каждого края (ФТ-7): надписи и обводки лежат между ними."""
+
+    top: Share
+    bottom: Share
+    left: Share
+    right: Share
+
+    @model_validator(mode="after")
+    def _room(self) -> Self:
+        if self.top + self.bottom >= 1 or self.left + self.right >= 1:
+            raise ValueError("зоны Shorts закрывают весь кадр: надписям не остаётся места")
+        return self
+
+
+class CircleConfig(Strict):
+    """Красный карандаш загадки (`docs/TZ/shorts.md`, «Обводка»): когда, каким овалом и что значит «закрыто»."""
+
+    late_s: float = Field(ge=0)  # обводка — на своём слове и не позже стольких секунд после него (КУ-4)
+    pad: float = Field(ge=1)  # полуоси овала к половине охвата цели в кадре
+    min_px: float = Field(gt=0)  # и не меньше: короткий след обводят видным кольцом
+    step_m: float = Field(gt=0)  # точки цели для проверки видимости — через столько метров
+    samples: int = Field(ge=2)  # и не больше стольких вдоль одной стороны части предмета
+    hidden: Share  # закрыто другими предметами больше этой доли точек — отказ
+    depth_m: float = Field(gt=0)  # точка закрыта, если чужая поверхность ближе неё больше чем на столько
+
+
 class ShortsConfig(Strict):
     """Короткие загадки (`docs/TZ/shorts.md`)."""
 
@@ -347,6 +374,8 @@ class ShortsConfig(Strict):
     comic: ComicConfig
     stopwatch: StopwatchConfig
     camera: CameraConfig
+    zones: ZonesConfig
+    circle: CircleConfig
 
     @model_validator(mode="after")
     def _vertical(self) -> ShortsConfig:
@@ -354,6 +383,8 @@ class ShortsConfig(Strict):
             raise ValueError(f"кадр загадки — вертикальный (ФТ-2), а не {self.frame.width}×{self.frame.height}")
         if not self.nudge_s < self.timer_s:
             raise ValueError(f"подгонялка за {self.nudge_s:g} с до конца — не внутри таймера {self.timer_s:g} с")
+        if self.comic.bottom > 1 - self.zones.bottom:
+            raise ValueError(f"подписи комикса кончаются на {self.comic.bottom:g} кадра — в нижней зоне Shorts")
         frames = self.timer_s * self.frame.fps  # секундомер и звук часов идут кадрами: отсчёт обязан сойтись до кадра
         if abs(frames - round(frames)) > FRAME_TOLERANCE:
             raise ValueError(f"таймер {self.timer_s:g} с не сходится до кадра при {self.frame.fps} к/с")

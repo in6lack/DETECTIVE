@@ -14,8 +14,10 @@ import yaml
 
 from detective.config import Config, load, work_graphics
 from detective.errors import DetectiveError
+from detective.graphics.diorama import Book, _Scene, aim
+from detective.graphics.episode import Place, find
 from detective.graphics.studio import Graphics
-from fakes import ANN, NUDGE, QUESTION, REPO, TIMER, Project, short, write
+from fakes import ANN, LAST, NUDGE, QUESTION, REPO, TIMER, Project, short, write
 from film import ABOUT, FakeGenerator, FakeRenderer, Film
 
 CONFIG = load(REPO / "tools/config.yaml", Config)
@@ -314,6 +316,15 @@ def test_comic_tones_are_checked() -> None:
         Config.model_validate(settings)
 
 
+def test_comic_captions_in_the_bottom_zone_of_shorts_are_refused() -> None:
+    """ФТ-7: стопка подписей комикса кончается выше нижней зоны Shorts — иначе их закроют кнопки и подпись ролика."""
+    settings = yaml.safe_load((REPO / "tools/config.yaml").read_text(encoding="utf-8"))
+    assert CONFIG.shorts.comic.bottom <= 1 - CONFIG.shorts.zones.bottom
+    settings["shorts"]["comic"] |= {"bottom": 0.76}
+    with pytest.raises(Exception, match=r"подписи комикса кончаются на 0\.76 кадра — в нижней зоне Shorts"):
+        Config.model_validate(settings)
+
+
 def test_film_of_a_short_has_no_subtitles(puzzle: Puzzle) -> None:
     """US-1.3: субтитры — только у серии (`docs/ARCHIVE/TZ-release.md`, допущения)."""
     puzzle.graphics.draft(None)
@@ -343,6 +354,102 @@ def test_state_no_plan_needs_is_not_assembled(puzzle: Puzzle) -> None:
     puzzle.pictures(photo={"about": ABOUT, "state": "night"}, spare={"about": ABOUT, "state": "dawn"})
     puzzle.graphics.draft(1)
     assert [file.name.split("-")[0] for file in puzzle.built()] == ["photo"]
+
+
+# ------------------------------------------------------------------------------------------------------- обводка
+
+STEPS = {
+    "id": "steps",
+    "kind": "prints",
+    "path": [[0, 2], [4, 2], [4, 0.5]],
+    "step": 0.7,
+    "side": 0.1,
+    "size": [0.3, 0.12],
+}
+STEPS |= {"who": "constable", "time": "dawn", "hidden": True}
+MARKS = {"turn": {"prints": "steps", "along": [3.0, 5.0]}, "strip": {"box": [[1, 0, 0.2], [2, 0.02, 1.0]]}}
+CIRCLED = {**SCENE, "objects": [*SCENE["objects"], STEPS], "marks": MARKS}
+CIRCLED["states"] = SCENE["states"] | {"night": {"time": "night", "lit": ["lamp"], "show": ["kira", "steps"]}}
+
+
+def circle(target: str, **at: Any) -> dict[str, Any]:
+    """Обводка цели target на последних словах загадки."""
+    return {"at": {"quote": LAST, **at}, "circle": target}
+
+
+def answer(puzzle: Puzzle, *cues: dict[str, Any], picture: str = "photo") -> None:
+    puzzle.scene(CIRCLED)
+    puzzle.pictures(photo={"about": ABOUT, "state": "night"}, morning={"about": ABOUT, "state": "dawn"})
+    puzzle.board(2, {"show": {"view": "scene", "picture": picture, "camera": {"from": FROM}}, "cues": list(cues)})
+
+
+def test_circle_turns_red_on_the_first_frame_not_before_its_words(puzzle: Puzzle) -> None:
+    """ФТ-5, КУ-4: первый красный кадр — первый кадр, который начинается не раньше слова; черновик показывает его и
+    готовую обводку; задание несёт точки цели, настройки карандаша и зоны Shorts."""
+    answer(puzzle, circle("turn"), circle("strip", plus_s=0.2), circle("kira", plus_s=0.4))
+    puzzle.graphics.draft(None)
+    shot = puzzle.job(2)["shots"][0]
+    view = shot["view"]
+    graphics = puzzle.graphics
+    scenes, _ = graphics._plans(2)
+    ((plan,),) = [scene.plans for scene in scenes]
+    word = find(scenes[0].time, Place(quote=LAST)).start_s
+    circles = [event for event in view["events"] if event["kind"] == "circle"]
+
+    for event, shift in zip(circles, (0.0, 0.2, 0.4), strict=True):
+        shown = (plan.start + event["start"]) / FPS
+        assert word + shift <= shown < word + shift + 1 / FPS
+        assert event["end"] == min(event["start"] + round(CONFIG.graphics.effects.circle_s * FPS), view["length"])
+        stills = [still["frame"] for still in shot["stills"]]
+        assert event["start"] in stills and (event["end"] in stills or event["end"] == view["length"])
+    assert set(view["targets"]) == {"turn", "strip", "kira"}
+    assert view["targets"]["turn"]["own"] == ["steps"] and view["targets"]["strip"]["own"] == []
+    assert view["targets"]["kira"]["own"] == ["kira"]
+    assert view["circle"] == CONFIG.shorts.circle.model_dump(include={"pad", "min_px", "hidden", "depth_m"})
+    assert view["zones"] == CONFIG.shorts.zones.model_dump()
+    puzzle.said.clear()
+    puzzle.graphics.shots(2)
+    told = [line for line in puzzle.said if "circle" in line]
+    assert len(told) == 3 and all(re.search(r"через 0\.\d\d с после слова  КРАСНОЕ$", line) for line in told)
+
+
+def test_circle_points_follow_the_trail_the_strip_and_the_faces_of_a_thing() -> None:
+    """Участок цепочки — точки по её пути, коробка — по граням, через step_m и не больше samples вдоль стороны."""
+    book = load_scene_from(CIRCLED)
+    rule = CONFIG.shorts.circle
+    turn = aim(book, "turn", (0.42, 0.12), rule)
+    assert turn.points[0] == pytest.approx((3.0, 0.0, 2.0)) and turn.points[-1] == pytest.approx((4.0, 0.0, 1.0))
+    assert len(turn.points) == round(2.0 / rule.step_m) + 1
+    assert any(point == pytest.approx((4.0, 0.0, 2.0)) for point in turn.points), "угол пути — на пути"
+    strip = aim(book, "strip", (0.42, 0.12), rule)
+    xs, ys = sorted({p[0] for p in strip.points}), sorted({p[1] for p in strip.points})
+    assert (xs[0], xs[-1], len(xs)) == (1, 2, min(rule.samples, round(1 / rule.step_m) + 1))
+    assert ys == [0, 0.02]
+    house = aim(book, "house", (0.42, 0.12), rule)
+    assert house.own == ("house",) and all(0 <= p[0] <= 6 for p in house.points)
+
+
+@pytest.mark.parametrize(
+    ("cue", "picture", "why"),
+    [
+        (circle("nothing"), "photo", "обвести нельзя: нет предмета или места nothing"),
+        (circle("kira"), "morning", "обвести нельзя: предмет kira в картинке dawn скрыт"),
+        (circle("turn"), "morning", "обвести нельзя: место turn — на следах steps, а в картинке dawn их нет"),
+        (circle("strip", plus_s=-0.1), "photo", r"обводка strip раньше своих слов \(-0\.1 с\)"),
+        (circle("strip", plus_s=0.6), "photo", r"обводка strip через 0\.6\d с после слов — дальше 0\.5 с"),
+    ],
+    ids=["unknown", "hidden-thing", "hidden-trail", "early", "late"],
+)
+def test_circle_that_cannot_be_seen_or_comes_early_or_late_is_refused(
+    puzzle: Puzzle, cue: dict[str, Any], picture: str, why: str
+) -> None:
+    answer(puzzle, cue, picture=picture)
+    with pytest.raises(DetectiveError, match=why):
+        puzzle.graphics.shots(None)
+
+
+def load_scene_from(scene: dict[str, Any]) -> Book:
+    return _Scene.model_validate(scene).root
 
 
 # --------------------------------------------------------------------------------------------------------- отказы
