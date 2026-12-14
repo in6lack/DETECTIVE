@@ -25,7 +25,11 @@ All characters and cases are fictional.
 
 ## Плейлисты
 
-Серии сезона — в плейлист сезона, по порядку дел. Название плейлиста выбрал владелец 13.12.2026. Сквозной линии сезона в описании нет: решение 11 `docs/CONCEPT.md`.
+Два плейлиста: серии сезона — в плейлист сезона, по порядку дел; короткие загадки — в плейлист рубрики «Kira's Snapshot», по порядку загадок. Сквозной линии сезона в описаниях нет: решение 11 `docs/CONCEPT.md`.
+
+### Season 01
+
+Название выбрал владелец 13.12.2026.
 
 | Поле | Значение |
 |---|---|
@@ -39,6 +43,28 @@ Season 1 of Detective Vidak: murder cases across Britain, 1933.
 Lazar Vidak, a Serbian private detective in London, and the photographer Kira Svetlova are called wherever somebody is lying. Every episode is one complete case, about twenty minutes long, and you get every clue the detective gets. Just before the end, it's your turn: name the killer.
 
 The cases go in order, and each one stands on its own.
+
+All characters and cases are fictional.
+```
+
+### Kira's Snapshot
+
+Название и описание утвердил владелец 14.12.2026. В описании «Britain», а не «London»: загадки, как и дела сезона, бывают по всей Британии. Последний абзац ведёт зрителя от загадок к полным сериям.
+
+| Поле | Значение |
+|---|---|
+| Название | Kira's Snapshot |
+| Видимость | «Открытый доступ» |
+| Порядок | «Вручную», по номерам загадок |
+
+```
+Kira's Snapshot: one-minute detective riddles from the casebook of Lazar Vidak.
+
+Britain, 1933. Kira Svetlova photographs the scene, and somewhere in her picture is the clue that gives the liar away. You get ten seconds to spot it before Vidak does. Then he shows you what he saw.
+
+Every riddle stands on its own. Leave your answer in the comments before the clock runs out.
+
+For the full murder cases, about twenty minutes each, see the Season 01 playlist.
 
 All characters and cases are fictional.
 ```
