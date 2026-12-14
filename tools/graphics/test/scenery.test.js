@@ -1,16 +1,16 @@
-// Диорама загадки без видеокарты: ход камеры — по общей с Python таблице, следы, повторяемость предметов
-// и освобождение сцены. Предметы строятся из stage.json — сцены, которую собрал Python (tools/tests/test_diorama.py
+// Сцена загадки без видеокарты: ход камеры — по общей с Python таблице, следы, повторяемость предметов
+// и освобождение сцены. Предметы строятся из stage.json — сцены, которую собрал Python (tools/tests/test_scenery.py
 // сверяет её с test/scene.yaml): так проверяется договор между ними.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import * as THREE from 'three';
-import { cameraAt } from '../page/diorama/move.js';
-import { steps } from '../page/diorama/kinds/prints.js';
-import { owned } from '../page/diorama/stage.js';
+import { cameraAt } from '../page/scenery/move.js';
+import { steps } from '../page/scenery/kinds/prints.js';
+import { owned } from '../page/scenery/stage.js';
 
 /** @import { Camera, Pose, Thing } from '../page/types.js' */
-/** @import { Kit } from '../page/diorama/common.js' */
+/** @import { Kit } from '../page/scenery/common.js' */
 
 const read = (/** @type {string} */ name) => JSON.parse(readFileSync(new URL(name, import.meta.url), 'utf8'));
 /** @type {{ cases: { camera: Camera, frame: number, pose: Pose }[] }} */
@@ -32,7 +32,7 @@ const KIT = { warm: new THREE.Color('#ffd9a0'), lying: true, night: true, canvas
 /** @param {Thing} thing */
 async function build(thing) {
   /** @type {{ build: (thing: Thing, kit: Kit) => THREE.Object3D }} */
-  const library = await import(`../page/diorama/kinds/${thing.kind}.js`);
+  const library = await import(`../page/scenery/kinds/${thing.kind}.js`);
   return library.build(thing, KIT);
 }
 
@@ -132,7 +132,7 @@ function field(size, at) {
 const inkedColumns = (ink, size, y) => [...ink.slice(y * size, (y + 1) * size)].flatMap((k, x) => (k > 0 ? [x] : []));
 
 test('контур комикса: линия толщиной line_px там, где кончается предмет или ломается грань, и больше нигде', async () => {
-  const { FLAKE, contour } = await import('../page/diorama/comic.js');
+  const { FLAKE, contour } = await import('../page/scenery/comic.js');
   const size = 24;
   const look = { line_px: 3, crease: 45 };
   const flat = /** @type {[number, number, number]} */ ([0, 0, 1]);
@@ -158,7 +158,7 @@ test('контур комикса: линия толщиной line_px там, �
 });
 
 test('пятна комикса: тушь темнее black, бумага светлее white, ровная заливка grey между ними', async () => {
-  const { spots } = await import('../page/diorama/comic.js');
+  const { spots } = await import('../page/scenery/comic.js');
   const look = { black: 0.1, white: 0.45, grey: 0.45 };
   const ink = new Float32Array(4);
   spots(new Float32Array([0.05, 0.2, 0.4, 0.6]), look, ink);
@@ -166,7 +166,7 @@ test('пятна комикса: тушь темнее black, бумага св�
 });
 
 test('кадр комикса: края сглажены, по туше контур — бумагой, разрешённое красное — красным, хлопок — бумага', async () => {
-  const { FLAKE, KEPT, blur, makeInker } = await import('../page/diorama/comic.js');
+  const { FLAKE, KEPT, blur, makeInker } = await import('../page/scenery/comic.js');
   const size = 24;
   const look = /** @type {import('../page/types.js').ComicLook} */ (
     /** @type {unknown} */ ({ line_px: 3, crease: 45, soften_px: 2, black: 0.1, white: 0.45, grey: 0.45 })
@@ -206,7 +206,7 @@ test('кадр комикса: края сглажены, по туше конт
 });
 
 test('секундомер: отсчёт ровно в длину события — полное число в первом кадре, единица в последней секунде, вне — ничего', async () => {
-  const { countdown } = await import('../page/diorama/stopwatch.js');
+  const { countdown } = await import('../page/scenery/stopwatch.js');
   const timer = { start: 15, end: 315 };
   assert.equal(countdown(14, timer, 30), null);
   assert.equal(countdown(315, timer, 30), null);
@@ -233,7 +233,7 @@ async function strokes(k) {
 }
 
 test('обводка: на кадре события карандаш уже провёл штрих, до него — ничего, к концу события овал готов', async () => {
-  const { drawn } = await import('../page/diorama/circle.js');
+  const { drawn } = await import('../page/scenery/circle.js');
   for (const event of [{ start: 40, end: 64 }, { start: 0, end: 90 }]) {
     assert.equal(await strokes(drawn(event.start - 1, event)), 0, 'до слова красного нет');
     assert.ok((await strokes(drawn(event.start, event))) > 0, 'первый красный кадр — кадр события');
@@ -245,14 +245,14 @@ test('обводка: на кадре события карандаш уже п�
 });
 
 test('овал обводки: середина охвата точек, полуоси — pad половины охвата, но не меньше min_px', async () => {
-  const { oval } = await import('../page/diorama/circle.js');
+  const { oval } = await import('../page/scenery/circle.js');
   assert.deepEqual(oval([[100, 200], [300, 260]], { pad: 1.25, min_px: 50 }), [200, 230, 125, 50]);
   assert.deepEqual(oval([[10, 10]], { pad: 2, min_px: 30 }), [10, 10, 30, 30], 'точку обводят видным кольцом');
   assert.throws(() => oval([], { pad: 1, min_px: 1 }), /нет точек/);
 });
 
 test('охват овала покрывает каждый штрих карандаша и не шире него больше чем на несколько точек', async () => {
-  const { reach } = await import('../page/diorama/circle.js');
+  const { reach } = await import('../page/scenery/circle.js');
   const { pencilCircle } = await import('../page/paper.js');
   for (const [ring, seed] of /** @type {[[number, number, number, number], number][]} */ ([
     [[500, 900, 200, 120], 211],
@@ -283,7 +283,7 @@ test('охват овала покрывает каждый штрих кара�
 });
 
 test('обводка за кадром или в зоне Shorts — отказ со стороной; внутри безопасной части — можно', async () => {
-  const { outside, safe } = await import('../page/diorama/circle.js');
+  const { outside, safe } = await import('../page/scenery/circle.js');
   const room = safe({ top: 0.15, bottom: 0.35, left: 0.0445, right: 0.178 }, 1080, 1920);
   assert.deepEqual(room.map(Math.round), [48, 288, 888, 1248]);
   assert.equal(outside([100, 300, 800, 1200], room, 1080, 1920), null);
@@ -293,7 +293,7 @@ test('обводка за кадром или в зоне Shorts — отказ 
 });
 
 test('проверка зон проходит каждый кадр: надпись или овал, ушедшие в зону на позднем кадре, — отказ с кадром и стороной', async () => {
-  const { safe, stray } = await import('../page/diorama/circle.js');
+  const { safe, stray } = await import('../page/scenery/circle.js');
   const room = safe({ top: 0.15, bottom: 0.35, left: 0.0445, right: 0.178 }, 1080, 1920);
   /** @type {(frame: number) => { what: string, box: [number, number, number, number] }[]} */
   const sinking = (frame) => [{ what: 'обводка strip: овал', box: [300, 600 + 10 * frame, 700, 900 + 10 * frame] }];
@@ -303,7 +303,7 @@ test('проверка зон проходит каждый кадр: надпи
 });
 
 test('закрытость цели: чужая поверхность ближе точки больше чем на допуск закрывает её, своя и дальняя — нет', async () => {
-  const { hiddenShare } = await import('../page/diorama/circle.js');
+  const { hiddenShare } = await import('../page/scenery/circle.js');
   /** @type {import('../page/types.js').Eye} */
   const eye = ([x, y, z]) => [x, y, z]; // точка сцены сразу в кадре: x, y — точка, z — расстояние
   const covers = new Map([
@@ -372,7 +372,7 @@ function recorder() {
 const hull = (boxes) => [0, 1, 2, 3].map((i) => (i < 2 ? Math.min : Math.max)(...boxes.map((b) => b[i])));
 
 test('секундомер: его рамка для проверки зон охватывает весь рисунок со штрихами', async () => {
-  const { drawStopwatch, stopwatchBox } = await import('../page/diorama/stopwatch.js');
+  const { drawStopwatch, stopwatchBox } = await import('../page/scenery/stopwatch.js');
   const look = { at: /** @type {[number, number]} */ ([0.72, 0.245]), radius_px: 100, ink: '#000', paper: '#fff', grey: '#888' };
   const { g, marks } = recorder();
   drawStopwatch(g, look, [1080, 1920], { left: 0.5, digit: 5 });
@@ -388,7 +388,7 @@ test('слова комикса: проверка зон видит рамку �
   setFrame(1080, 1920);
   const { g: stub } = recorder();
   /** @type {any} */ (globalThis).document = { createElement: () => ({ getContext: () => stub }) };
-  const { makeComic } = await import('../page/diorama/comic.js');
+  const { makeComic } = await import('../page/scenery/comic.js');
   /** @type {import('../page/types.js').ComicLook} */
   const look = {
     margin_px: 34, border_px: 7, line_px: 3, crease: 45, soften_px: 3, black: 0.1, white: 0.45, grey: 0.45,
@@ -447,7 +447,7 @@ function journal() {
 }
 
 test('бумага сводки: пятна бледнеют до бумаги, рёбра остаются тушью; без бумаги кадр прежний', async () => {
-  const { makeInker } = await import('../page/diorama/comic.js');
+  const { makeInker } = await import('../page/scenery/comic.js');
   const size = 24;
   const look = { line_px: 3, crease: 45, soften_px: 2, black: 0.1, white: 0.45, grey: 0.45 };
   const inker = makeInker(look, size, size);
@@ -469,7 +469,7 @@ test('бумага сводки: пятна бледнеют до бумаги, 
 });
 
 test('бумага ложится плавно: до события ничего, с его конца целиком', async () => {
-  const { paperShare } = await import('../page/diorama/summary.js');
+  const { paperShare } = await import('../page/scenery/summary.js');
   const event = /** @type {import('../page/types.js').Event} */ ({ kind: 'paper', value: true, start: 10, end: 20 });
   assert.deepEqual([0, 10, 15, 20, 40].map((frame) => paperShare(frame, event)), [0, 0, 0.5, 1, 1]);
 });
@@ -491,7 +491,7 @@ const SUMMARY = {
 const MEASURE = (/** @type {string} */ text, /** @type {number} */ size) => (text.length * size) / 2;
 
 test('подписи сводки: строки по переводу строки и по ширине label_px, рамка — серединой в точке подписи', async () => {
-  const { labelBox, labelBoxes, layoutLabels, overlap } = await import('../page/diorama/summary.js');
+  const { labelBox, labelBoxes, layoutLabels, overlap } = await import('../page/scenery/summary.js');
   const labels = layoutLabels(SUMMARY, MEASURE);
   assert.deepEqual(labels.map((l) => l.rows), [['Constable', '1 a.m.'], ['Pell: a man', 'climbed out'], ['No awning']]);
   assert.deepEqual(labels.map((l) => l.target), [[1, 0, 2], null, [3, 3, 0]], 'у версии выноски нет: её стрелка — к подписи');
@@ -508,7 +508,7 @@ test('подписи сводки: строки по переводу строк
 });
 
 test('подписи сводки рисуются там, где их рамку видит проверка зон', async () => {
-  const { drawLabels, labelBoxes, layoutLabels } = await import('../page/diorama/summary.js');
+  const { drawLabels, labelBoxes, layoutLabels } = await import('../page/scenery/summary.js');
   const labels = layoutLabels(SUMMARY, MEASURE);
   /** @type {import('../page/types.js').Eye} */
   const eye = (point) => [100 + point[0] * 100, 300 + point[2] * 100 - point[1] * 50, 5];
@@ -522,7 +522,7 @@ test('подписи сводки рисуются там, где их рамк�
 });
 
 test('схема сводки — внутри панели: рисунок обрезан её рамкой, до бумаги не рисуется', async () => {
-  const { drawSchema, layoutLabels } = await import('../page/diorama/summary.js');
+  const { drawSchema, layoutLabels } = await import('../page/scenery/summary.js');
   const labels = layoutLabels(SUMMARY, MEASURE);
   /** @type {import('../page/types.js').Eye} */
   const eye = (point) => [point[0] * 100, point[2] * 100, 5];
@@ -552,7 +552,7 @@ test('рубрика на бумаге сводки темнеет до туши
 });
 
 test('путь схемы, уходящий за камеру, обрезается там, где уходит, а не соединяется хордой', async () => {
-  const { frontRuns } = await import('../page/diorama/summary.js');
+  const { frontRuns } = await import('../page/scenery/summary.js');
   /** @type {import('../page/types.js').Eye} */
   const eye = (point) => [point[0] * 100, point[1] * 100, point[2]]; // глубина — z точки
   const runs = frontRuns([[0, 0, 2], [1, 0, -2], [2, 0, 2]], eye, (p) => p);
@@ -564,7 +564,7 @@ test('путь схемы, уходящий за камеру, обрезает�
 });
 
 test('знаки схемы для проверки подписей: острие стрелки у конца версии и точки выносок на уликах', async () => {
-  const { arrowHead, labelBoxes, layoutLabels, overlap, schemaMarks } = await import('../page/diorama/summary.js');
+  const { arrowHead, labelBoxes, layoutLabels, overlap, schemaMarks } = await import('../page/scenery/summary.js');
   const labels = layoutLabels(SUMMARY, MEASURE);
   /** @type {import('../page/types.js').Eye} */
   const eye = (point) => [100 + point[0] * 100, 300 + point[2] * 100 - point[1] * 50, 5];
@@ -590,7 +590,7 @@ test('знаки схемы для проверки подписей: остри
 });
 
 test('подпись на обводке: по эллипсу со штрихом, а не по описанному прямоугольнику', async () => {
-  const { onOval, reach } = await import('../page/diorama/circle.js');
+  const { onOval, reach } = await import('../page/scenery/circle.js');
   /** @type {[number, number, number, number]} */
   const ring = [500, 500, 100, 60];
   const outer = reach(ring);

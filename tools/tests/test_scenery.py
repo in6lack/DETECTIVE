@@ -14,8 +14,8 @@ from pydantic import ValidationError
 from detective.config import Config, load
 from detective.errors import DetectiveError
 from detective.graphics.colors import distance, is_red
-from detective.graphics.diorama import SCENE, Book, House, Opening, _house, _Scene, aim, assemble, boxes, load_scene
 from detective.graphics.move import Camera, collide, ease, pose
+from detective.graphics.scenery import SCENE, Book, House, Opening, _house, _Scene, aim, assemble, boxes, load_scene
 from fakes import REPO, write
 
 CONFIG = load(REPO / "tools/config.yaml", Config)
@@ -143,7 +143,7 @@ def test_unknown_state_and_silhouette_are_refused(tmp_path: Path) -> None:
 
 
 def test_sample_assembles_to_what_the_page_builds() -> None:
-    """Договор Python и страницы: из сцены-образца собирается ровно stage.json, из него строит test/diorama.test.js."""
+    """Договор Python и страницы: из сцены-образца собирается ровно stage.json, из него строит test/scenery.test.js."""
     sample = load(SAMPLE / "scene.yaml", _Scene).root
     shorts = SHORTS.model_copy(update={"scene": SHORTS.scene.model_copy(update={"warm": SAMPLE_WARM})})
     made = assemble(sample, "night", REPO / CONFIG.shorts.parts, shorts)
@@ -201,7 +201,7 @@ def test_only_the_tie_of_lazar_may_be_red(tmp_path: Path) -> None:
         ("rgb(999, 0, 0)", True),  # канал больше 255 рисуется как 255
         ("#e0a0a0", False),  # розовый — уже не красный
         ("#808080", False),
-        ("#ffd9a0", False),  # огни диорамы
+        ("#ffd9a0", False),  # огни сцены
         ("none", False),
     ],
 )

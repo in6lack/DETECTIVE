@@ -14,7 +14,7 @@ from pydantic import ValidationError
 from detective.config import GraphicsConfig, PictureConfig, Strict, work_graphics
 from detective.errors import DetectiveError
 from detective.files import digest, write
-from detective.graphics import diorama, video
+from detective.graphics import scenery, video
 from detective.graphics.acceptance import Acceptance
 from detective.graphics.cover import CoverJob, read_cover
 from detective.graphics.draft import assemble, reel
@@ -72,9 +72,9 @@ class Graphics:
         self._acceptance = Acceptance(studio.folder)
         self._library = load_library(studio.root / studio.config.sound.library)
         self._mixer = Mixer(studio.root, studio.config, self._library)
-        self._built: dict[str, tuple[Path, diorama.Assembled]] = {}  # собранные этой командой картинки загадки
+        self._built: dict[str, tuple[Path, scenery.Assembled]] = {}  # собранные этой командой картинки загадки
         self._writing = False  # собранное пишут на диск только draft и film: они идут под замком работы
-        self._book: diorama.Book | None = None  # сцена загадки
+        self._book: scenery.Book | None = None  # сцена загадки
 
     # ------------------------------------------------------------------------------------------------- команды
 
@@ -288,14 +288,14 @@ class Graphics:
             shorts=shorts,
         )
 
-    def _assemble(self, name: str, state: str) -> tuple[Path, diorama.Assembled]:
+    def _assemble(self, name: str, state: str) -> tuple[Path, scenery.Assembled]:
         """Картинка загадки — состояние её сцены, собранное для страницы: силуэты подставлены, красное проверено
         (ФТ-3, ФТ-5). В имени — отпечаток содержимого. shots идёт без замка и ничего не пишет; draft и film пишут под
         замком работы и убирают прежние версии."""
         if name not in self._built:
             shorts = self._studio.config.shorts
             assert self._book is not None  # иначе раскадровка не прошла бы проверку
-            made = diorama.assemble(self._book, state, self._studio.root / shorts.parts, shorts)
+            made = scenery.assemble(self._book, state, self._studio.root / shorts.parts, shorts)
             file = self._studio.out / SCENES / f"{name}-{made.digest[:KEY_CHARS]}.json"
             self._built[name] = (file, made)
         file, made = self._built[name]

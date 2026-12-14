@@ -14,10 +14,10 @@ from pydantic import BaseModel, Field, RootModel, model_validator
 
 from detective.config import Strict, load
 from detective.errors import DetectiveError
-from detective.graphics.diorama import Book, load_scene
 from detective.graphics.episode import Place
 from detective.graphics.look import Look, load_look
 from detective.graphics.move import Camera
+from detective.graphics.scenery import Book, load_scene
 
 PICTURES = "pictures.yaml"
 INVENTORY = "inventory.yaml"

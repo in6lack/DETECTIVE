@@ -1,4 +1,4 @@
-"""Картинка короткой загадки (`docs/TZ/shorts.md`, этапы 2а и 2б): вертикальный кадр, диорама — состояние сцены,
+"""Картинка короткой загадки (`docs/TZ/shorts.md`, этапы 2а и 2б): вертикальный кадр, комикс по состоянию сцены,
 собранное для страницы, — камера плана, надпись рубрики, черновик загадки и отпечатки сверки её планов (ФТ-16)."""
 
 from __future__ import annotations
@@ -19,9 +19,9 @@ from detective import loudness
 from detective.config import Config, load, work_graphics
 from detective.errors import DetectiveError
 from detective.graphics import video
-from detective.graphics.diorama import Book, _Scene, aim
 from detective.graphics.episode import Place, find
 from detective.graphics.plans import longest_still
+from detective.graphics.scenery import Book, _Scene, aim
 from detective.graphics.studio import Graphics
 from fakes import ANN, LAST, NUDGE, QUESTION, REPO, TIMER, Project, short, write
 from film import ABOUT, FakeGenerator, FakeRenderer, Film
@@ -68,10 +68,10 @@ class Puzzle:
         # подставной голос — короткие тоны: ограничитель не даёт дотянуть их до цели; громкость проверяет свой тест
         settings["graphics"]["film"]["loudness"]["tolerance_lu"] = LOOSE_LU
         self.settings(settings)
-        kinds = [f"diorama/kinds/{kind}.js" for kind in ("house", "lamp", "figure")]
+        kinds = [f"scenery/kinds/{kind}.js" for kind in ("house", "lamp", "figure")]
         for file in ("page.js", "views/scene.js", *kinds):
             write(root / PAGE / file, f"// {file}")
-        write(root / PAGE / "diorama/kinds/glass.js", "// стекло: в сцене загадки его нет")
+        write(root / PAGE / "scenery/kinds/glass.js", "// стекло: в сцене загадки его нет")
         write(root / PAGE / "evidence/catalogue.json", "{}")
         write(root / THREE, '{"version": "0.187.0"}')
         write(root / "series/look.yaml", "{style: Ink., people: {lazar: a detective}}")
@@ -169,7 +169,7 @@ def test_frame_of_a_short_that_is_not_9_by_16_is_refused(tmp_path: Path, size: t
         load(tmp_path / "config.yaml", Config)
 
 
-# ------------------------------------------------------------------------------------------- черновик диорамы
+# ------------------------------------------------------------------------------------------- черновик сцены
 
 
 def test_draft_of_a_short_is_vertical_and_its_picture_is_the_assembled_scene(puzzle: Puzzle) -> None:
@@ -303,8 +303,8 @@ def test_timer_that_misses_a_frame_is_refused() -> None:
         (lambda p: p.scene(SCENE | {"states": SCENE["states"] | {"night": {"time": "night"}}}), True),
         (lambda p: write(p.root / CONFIG.shorts.parts, PARTS.replace("#333", "#444")), True),
         (lambda p: write(p.root / CONFIG.shorts.parts, PARTS.replace("#222", "#111")), False),  # Лазара в сцене нет
-        (lambda p: write(p.root / PAGE / "diorama/kinds/house.js", "// другой дом"), True),
-        (lambda p: write(p.root / PAGE / "diorama/kinds/glass.js", "// другое стекло"), False),
+        (lambda p: write(p.root / PAGE / "scenery/kinds/house.js", "// другой дом"), True),
+        (lambda p: write(p.root / PAGE / "scenery/kinds/glass.js", "// другое стекло"), False),
         (lambda p: write(p.root / PAGE / "views/scene.js", "// другой вид"), True),
         (lambda p: write(p.root / THREE, '{"version": "0.188.0"}'), True),
         (lambda p: p.change_settings("scene", warm="#ffe0b0"), True),
@@ -872,7 +872,7 @@ def test_page_without_three_is_refused(puzzle: Puzzle) -> None:
 
 
 def test_case_has_no_scene_no_state_and_no_caption(tmp_path: Path) -> None:
-    """Диорама и надпись рубрики — у загадки; у дела иллюстрации, задание серии — то же, что до загадок."""
+    """Сцена в объёме и надпись рубрики — у загадки; у дела иллюстрации, задание серии — то же, что до загадок."""
     film = Film(tmp_path)
     film.graphics.draft(1)
     view = film.job(1)[1]["view"]

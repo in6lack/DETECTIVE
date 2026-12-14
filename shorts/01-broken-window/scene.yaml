@@ -1,5 +1,5 @@
 # Сцена загадки — лавка Пелла в объёме (docs/TZ/shorts.md). Метры: x вдоль улицы, y вверх, z от фасада к мостовой;
-# фасад — z = 0, снег на тротуаре — y = 0, бордюр — z = 3. Предметы — из библиотеки tools/graphics/page/diorama/kinds/,
+# фасад — z = 0, снег на тротуаре — y = 0, бордюр — z = 3. Предметы — из библиотеки tools/graphics/page/scenery/kinds/,
 # фигурки — силуэты series/drawings/parts.svg. Картинки загадки (pictures.yaml) — состояния внизу.
 
 objects:

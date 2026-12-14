@@ -16,10 +16,10 @@ from typing import Any
 from detective.config import GraphicsConfig, ShortsConfig
 from detective.errors import DetectiveError
 from detective.files import digest, fingerprint
-from detective.graphics.diorama import Assembled, Figure, aim, schema
 from detective.graphics.episode import SceneTime
 from detective.graphics.gallery import Gallery
 from detective.graphics.plans import Plan, ScenePlans, spoken, summary_circles
+from detective.graphics.scenery import Assembled, Figure, aim, schema
 from detective.graphics.storyboard import (
     Document,
     Hours,
@@ -39,8 +39,8 @@ from detective.graphics.video import encoding
 
 PAGE = Path("tools/graphics/page")
 EVIDENCE = PAGE / "evidence"  # рисунки улик
-KINDS = PAGE / "diorama/kinds"  # библиотека предметов диорамы: модуль на вид предмета
-THREE = Path("tools/graphics/node_modules/three/package.json")  # three.js, которым страница рисует диораму
+KINDS = PAGE / "scenery/kinds"  # библиотека предметов сцены: модуль на вид предмета
+THREE = Path("tools/graphics/node_modules/three/package.json")  # three.js, которым страница рисует сцену загадки
 KEY_CHARS = 16  # столько знаков отпечатка в имени папки
 FRAME_DIGITS = 5
 CLIP = "clip-"  # ролик плана в папке его кадров: clip-<отпечаток сжатия>.mp4

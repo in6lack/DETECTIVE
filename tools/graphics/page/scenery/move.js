@@ -1,4 +1,4 @@
-// Ход камеры диорамы: та же формула, что в tools/src/detective/graphics/move.py; что они совпадают, проверяет общая
+// Ход камеры сцены: та же формула, что в tools/src/detective/graphics/move.py; что они совпадают, проверяет общая
 // таблица test/move.json.
 import { clamp, lerp, smooth } from '../kit.js';
 

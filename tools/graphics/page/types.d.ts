@@ -31,7 +31,7 @@ export interface PictureView extends View {
   dim: number;
 }
 
-// Положение камеры диорамы: где, куда смотрит, угол обзора по вертикали в градусах.
+// Положение камеры сцены: где, куда смотрит, угол обзора по вертикали в градусах.
 export interface Pose {
   at: [number, number, number];
   look: [number, number, number];
@@ -175,7 +175,7 @@ export interface ComicLook {
   lines: Spoken[];
 }
 
-// Габарит части предмета: x0, y0, z0, x1, y1, z1, метры. Его считает tools/src/detective/graphics/diorama.py.
+// Габарит части предмета: x0, y0, z0, x1, y1, z1, метры. Его считает tools/src/detective/graphics/scenery.py.
 export type Box = [number, number, number, number, number, number];
 
 // Предмет собранной сцены: поля его вида из scene.yaml, габариты частей, горит ли он; у фигурки — силуэт и толщина.

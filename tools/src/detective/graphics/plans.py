@@ -13,9 +13,9 @@ from itertools import pairwise
 
 from detective.config import GraphicsConfig, ShortsConfig
 from detective.errors import DetectiveError
-from detective.graphics.diorama import boxes, unseen
 from detective.graphics.episode import Episode, LineEvent, Place, PlaceError, SceneTime, Span, find, stamp
 from detective.graphics.move import Camera, collide
+from detective.graphics.scenery import boxes, unseen
 from detective.graphics.storyboard import (
     GROUPS,
     LINE,
@@ -73,7 +73,7 @@ class Plan:
     start: int
     length: int
     events: tuple[Event, ...]
-    settle: int = 0  # кадр от начала плана, на котором камера диорамы кончает ход
+    settle: int = 0  # кадр от начала плана, на котором камера сцены кончает ход
     # сводка: кадры, когда она обводит улики ответа (обводить нечего — пусто, с конца бумаги); None — не сводка
     summary: tuple[int, int] | None = None
 
@@ -144,7 +144,7 @@ def place(
     countdown: Timer | None = None,
 ) -> list[ScenePlans]:
     """Планы сцен раскадровки. Всё, что в ней не так, — одним отказом. shorts — настройки загадки: по ним
-    проверяется камера диорамы; countdown — её таймер: на первой ремарке ставят секундомер, ровно одним событием, а
+    проверяется камера сцены; countdown — её таймер: на первой ремарке ставят секундомер, ровно одним событием, а
     звук от неё до конца второй длится ровно shorts.timer_s."""
     scenes = {scene.number: scene for scene in episode.scenes}
     timer = None if countdown is None else countdown.start
@@ -354,7 +354,7 @@ class _Placing:
         return circles
 
     def _settle(self, i: int, shot: Shot, start_s: float, length: int) -> int | None:
-        """Кадр, на котором камера диорамы кончает ход; None, если ход задан не так или камера налетает на сцену."""
+        """Кадр, на котором камера сцены кончает ход; None, если ход задан не так или камера налетает на сцену."""
         show = shot.show
         if not isinstance(show, Scene):
             return 0

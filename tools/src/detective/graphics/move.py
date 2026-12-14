@@ -1,7 +1,7 @@
-"""Камера диорамы: где она на каждом кадре плана и не заходит ли туда, где ей нельзя (`docs/TZ/shorts.md`, ФТ-11).
+"""Камера сцены: где она на каждом кадре плана и не заходит ли туда, где ей нельзя (`docs/TZ/shorts.md`, ФТ-11).
 
 Камера идёт от начального положения к конечному плавно, с разгоном и торможением, и кончает ход на кадре settle. Та же
-формула — в `tools/graphics/page/diorama/move.js`; что они совпадают, проверяет общая таблица
+формула — в `tools/graphics/page/scenery/move.js`; что они совпадают, проверяет общая таблица
 `tools/graphics/test/move.json`.
 """
 
@@ -15,8 +15,8 @@ from typing import Annotated
 from pydantic import Field
 
 from detective.config import Strict
-from detective.graphics.diorama import Box, Vec
 from detective.graphics.episode import Place
+from detective.graphics.scenery import Box, Vec
 
 
 class Pose(Strict):

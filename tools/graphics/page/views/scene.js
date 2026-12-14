@@ -4,12 +4,12 @@
 // надпись, подпись схемы или обводка выходит за кадр или в зону Shorts (ФТ-7), подписи наезжают друг на друга или на
 // слова, или цель обводки закрыта другими предметами.
 import { layoutCaption, writeCaption } from '../caption.js';
-import { drawCircle, drawn, hiddenShare, onOval, outside, oval, reach, safe, stray } from '../diorama/circle.js';
-import { makeComic } from '../diorama/comic.js';
-import { cameraAt } from '../diorama/move.js';
-import { show } from '../diorama/stage.js';
-import { countdown, drawStopwatch, stopwatchBox } from '../diorama/stopwatch.js';
-import { drawLabels, drawSchema, labelBoxes, layoutLabels, overlap, paperShare, schemaMarks } from '../diorama/summary.js';
+import { drawCircle, drawn, hiddenShare, onOval, outside, oval, reach, safe, stray } from '../scenery/circle.js';
+import { makeComic } from '../scenery/comic.js';
+import { cameraAt } from '../scenery/move.js';
+import { show } from '../scenery/stage.js';
+import { countdown, drawStopwatch, stopwatchBox } from '../scenery/stopwatch.js';
+import { drawLabels, drawSchema, labelBoxes, layoutLabels, overlap, paperShare, schemaMarks } from '../scenery/summary.js';
 import { H, TYPED, W, measurer } from '../kit.js';
 
 /** @import { CircleLook, Draw, Event, Pose, SceneView, Stage, Target } from '../types.js' */
