@@ -61,3 +61,9 @@ waves:
   source: sound-pack.net — Sound_15188 (волны на гальке), https://sound-pack.ru/download/Sound_15188.mp3; сайт пишет, что звуки «собраны из открытых источников», исходный источник не указан
   license: "условий использования на sound-pack.net нет (проверено 13.12.2026), права на файлы сайт не гарантирует. Владелец оставил файл, зная это (13.12.2026)"
   sha256: 807db6c170d82036fbcfb042d0cc91199bcf549a9f2a748cf583e76790387c6f
+
+glass:
+  file: glass.wav
+  source: Freesound — kyles, «window break with axe glass shatter in trailer», https://freesound.org/people/kyles/sounds/452667/
+  license: Creative Commons 0
+  sha256: 125694a797df4810e39bc3d4e7de35d2c310d810cf9022f1eda7e11a15810315

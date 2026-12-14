@@ -1,9 +1,28 @@
-# Звук загадки: паузы по ремаркам и таймер. Шумы и музыка — этап 3 docs/TZ/shorts.md.
+# Звук загадки: паузы по ремаркам, таймер, шумы и музыка сцен (этап 3 docs/TZ/shorts.md). Громкость level — к голосу,
+# в дБ. Часы таймера, карандаш обводок и карандаш сводки звучат сами, здесь их нет.
 
 timer:                         # таймер после вопроса: от начала первой ремарки ровно shorts.timer_s из tools/config.yaml
   start: "The whole photograph. A timer: ten seconds."   # её пауза — timer_s − nudge_s: подгонялка за 4 с до конца
   end: "Time is up."           # после подгонялки; её паузу досчитывает voice — остаток до конца таймера
 
 pauses:                        # сколько тишины озвучка оставляет на ремарке, с; пересборка voice знаков не тратит
+  "Night. A jeweller's shop window with a hole in the glass. Snow on the pavement.": 1  # звон стекла до первых слов
   "The whole photograph. A timer: ten seconds.": 6
   "From above, the street fades to paper: the footprints, Pell's story and the clues on one plan. The rubric title above.": 3.5  # сводка: камера поднимается, затем ложится бумага — до призыва
+
+# Музыка — тема канала: под рассказом и на сводке; на вопросе её нет — в таймере только часы (владелец, 14.12.2026).
+# Звук не переживает своей сцены, поэтому тема вступает со сцены 2, а не с первого кадра. Под речью тема на 2 дБ
+# громче общего under_speech_db — на слух владельца.
+scenes:
+  1:
+    - {play: fog-street, at: start, level: -12}
+    # Окно бьют на первом кадре: удар в файле — с 0,28 с; звон затихает к концу первой фразы Лазара.
+    - {play: glass, at: start, to: "So the owner says", from_s: 0.25, level: -4}
+  2:
+    - {play: fog-street, at: start, begin: fade, level: -12}
+    - {play: theme, at: start, begin: fade, level: -6, under: -16}  # затухает в паузе перед вопросом
+  4:
+    - {play: fog-street, at: start, begin: fade, level: -12}
+  5:
+    - {play: fog-street, at: start, begin: fade, level: -14}
+    - {play: theme, at: {remark: "From above, the street fades to paper: the footprints, Pell's story and the clues on one plan. The rubric title above."}, begin: fade, level: -1, under: -16}
