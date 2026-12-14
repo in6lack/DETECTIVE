@@ -796,3 +796,43 @@ def test_case_has_no_scene_no_state_and_no_caption(tmp_path: Path) -> None:
     film.board(1, [{"name": "room", "at": "start", "show": {"view": "picture", "picture": "room", "caption": "X"}}])
     with pytest.raises(DetectiveError, match="caption"):
         film.graphics.draft(1)
+
+
+def test_summary_circles_sound_with_the_red_pencil(puzzle: Puzzle) -> None:
+    """Этап 3: карандаш сводки, обводящий улики ответа, слышен, как красный карандаш любой обводки, — с конца бумаги
+    до конца обводок."""
+    summarised(puzzle, SUMMED, PAPER_CUE)
+    graphics = puzzle.graphics
+    (scene,), _ = graphics._plans(3)
+    (plan,) = scene.plans
+    assert plan.summary is not None
+    rate = CONFIG.voicing.audio.rate
+    pencils = [layer for layer in graphics._layers([scene]) if layer.red]
+    assert [(layer.play, layer.start, layer.stop) for layer in pencils] == [
+        (
+            "pencil",
+            round((plan.start + plan.summary[0]) * rate / FPS),
+            round((plan.start + plan.summary[1]) * rate / FPS),
+        )
+    ]
+    assert pencils[0].level == CONFIG.sound.code.red
+
+
+def test_sound_of_a_puzzle_follows_its_own_frames_not_those_of_the_episode(puzzle: Puzzle) -> None:
+    """Звук загадки считает кадры её планов по частоте её кадра (`shorts.frame.fps`), а не серии: иначе часы таймера и
+    звуки sound.yaml встали бы мимо кадров (пункт 17 бэклога)."""
+    fps = 24
+    assert fps != CONFIG.graphics.frame.fps
+    puzzle.change_settings("frame", fps=fps)
+    graphics = puzzle.graphics
+    scenes, _ = graphics._plans(None)
+    rate = CONFIG.voicing.audio.rate
+    sounds = graphics._layers(scenes)
+    (plan,) = scenes[0].plans
+    (timer,) = [event for event in plan.events if event.cue.action[0] == "timer"]
+    (clock,) = [layer for layer in sounds if layer.play == "clock"]
+    assert (clock.start, clock.stop) == (
+        round((plan.start + timer.start) * rate / fps),
+        round((plan.start + timer.end) * rate / fps),
+    )
+    assert clock.limit == round((scenes[0].start + scenes[0].length) * rate / fps)

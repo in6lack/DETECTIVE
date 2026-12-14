@@ -377,7 +377,9 @@ class Graphics:
     def _layers(self, scenes: list[ScenePlans]) -> list[Layer]:
         """Звуки сцен на своих местах; отказ, если sound.yaml не сходится со сценарием."""
         episode = read_episode(self._studio.episode())
-        return layers(episode, scenes, self._studio.score, self._library, self._studio.config)
+        config = self._studio.config
+        rate, fps = config.voicing.audio.rate, self._config.frame.fps
+        return layers(episode, scenes, self._studio.score, self._library, config.sound, rate, fps)
 
     def _mix(self, scenes: list[ScenePlans], sounds: list[Layer], number: int | None) -> tuple[Mixed, Path]:
         """Свести звук ровно на кадры сцен: голоса, шумы и музыку."""
