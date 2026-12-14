@@ -211,7 +211,7 @@ RUSSIAN_SCRIPT = """# Название
 
 
 def test_russian_script_is_read_with_russian_roles_and_aloud() -> None:
-    """`docs/TZ/subtitles-ru.md`, ФТ-2: русский текст серии — те же правила, свои роли и «вслух»."""
+    """`docs/ARCHIVE/TZ-subtitles-ru.md`, ФТ-2: русский текст серии — те же правила, свои роли и «вслух»."""
     (scene,) = parse(RUSSIAN_SCRIPT, "SCRIPT-RU.md", RUSSIAN)
     assert [(x.role, x.text, x.cue, x.aloud) for x in scene.lines] == [
         ("ЭНН", "Раз.", 1, False),

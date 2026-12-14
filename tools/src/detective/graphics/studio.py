@@ -36,7 +36,7 @@ from detective.voicing.studio import LOSSLESS, TIMELINE, Say, Studio, clock
 
 FILM = "episode.mp4"  # чистовик серии
 SUBTITLES = "episode.en.srt"  # английские субтитры серии, рядом с её чистовиком
-RUSSIAN_SUBTITLES = "episode.ru.srt"  # русские, docs/TZ/subtitles-ru.md
+RUSSIAN_SUBTITLES = "episode.ru.srt"  # русские, docs/ARCHIVE/TZ-subtitles-ru.md
 SEAL = "episode.sound.json"  # отпечаток времени реплик, по которому сведён звук чистовика серии
 RUSSIAN_SCRIPT = "SCRIPT-RU.md"  # русский текст серии, абзац в абзац с озвученным
 COVER = "cover.jpg"  # обложка серии, рядом с её чистовиком
@@ -49,7 +49,7 @@ STILL, TEMPORARY = "*.jpg", ".*.tmp*"  # кадр черновика; файл, 
 
 class Seal(Strict):
     """Отпечаток чистовика серии: по какому времени реплик сведён его звук и с какой секунды серии он начинается.
-    По нему субтитры собираются без пересборки ролика (`docs/TZ/subtitles-ru.md`, ФТ-5, ФТ-6)."""
+    По нему субтитры собираются без пересборки ролика (`docs/ARCHIVE/TZ-subtitles-ru.md`, ФТ-5, ФТ-6)."""
 
     timeline: str
     offset_s: float
@@ -158,7 +158,7 @@ class Graphics:
     def film(self, number: int | None) -> Path:
         """Чистовик сцены или серии: ролики планов со звуком без потерь и громкостью для YouTube. Вместе с чистовиком
         всей серии — её английские субтитры и отпечаток времени реплик, по которому сведён звук (ФТ-4; ФТ-6
-        `docs/TZ/subtitles-ru.md`); у сцены и у загадки их нет. Русские собирает subtitles."""
+        `docs/ARCHIVE/TZ-subtitles-ru.md`); у сцены и у загадки их нет. Русские собирает subtitles."""
         self._writing = True
         scenes, artist = self._plans(number)
         drawings = [artist.drawings(scene) for scene in scenes]
@@ -189,7 +189,8 @@ class Graphics:
 
     def subtitles(self) -> list[Path]:
         """Английские и русские субтитры серии по времени реплик, с которым собран её чистовик, — без пересборки ролика
-        (`docs/TZ/subtitles-ru.md`, US-1). Файлы пишутся, только когда собраны оба: отказ не оставляет ни одного."""
+        (`docs/ARCHIVE/TZ-subtitles-ru.md`, US-1). Файлы пишутся, только когда собраны оба: отказ не оставляет
+        ни одного."""
         if self._studio.work.short:
             raise DetectiveError("субтитры — только у серии")
         sealed = _sealed(self._film / SEAL)

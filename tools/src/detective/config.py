@@ -425,8 +425,8 @@ class SubtitleConfig(Strict):
 
 
 class SubtitlesConfig(Strict):
-    """Субтитры серии (`docs/TZ/subtitles-ru.md`): пределы английских и русских титров — отдельно, чтобы менять одни,
-    не задевая других."""
+    """Субтитры серии (`docs/ARCHIVE/TZ-subtitles-ru.md`): пределы английских и русских титров — отдельно, чтобы
+    менять одни, не задевая других."""
 
     en: SubtitleConfig
     ru: SubtitleConfig

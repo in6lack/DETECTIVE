@@ -317,7 +317,7 @@ def russian(film: Film, text: str = RUSSIAN) -> None:
 
 
 def test_episode_film_leaves_the_seal_of_its_sound_and_a_scene_does_not(film: Film) -> None:
-    """ФТ-6 `docs/TZ/subtitles-ru.md`: отпечаток — отпечаток timeline.json и начало ролика в серии."""
+    """ФТ-6 `docs/ARCHIVE/TZ-subtitles-ru.md`: отпечаток — отпечаток timeline.json и начало ролика в серии."""
     film.graphics.film(2)
     assert not (film.root / SEAL).exists()
     film.graphics.film(None)
