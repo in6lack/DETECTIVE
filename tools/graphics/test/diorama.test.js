@@ -307,6 +307,16 @@ test('обводка за кадром или в зоне Shorts — отказ 
   assert.equal(outside([-5, 300, 800, 2000], room, 1080, 1920), 'за кадром слева и снизу');
 });
 
+test('проверка зон проходит каждый кадр: надпись или овал, ушедшие в зону на позднем кадре, — отказ с кадром и стороной', async () => {
+  const { safe, stray } = await import('../page/diorama/circle.js');
+  const room = safe({ top: 0.15, bottom: 0.35, left: 0.0445, right: 0.178 }, 1080, 1920);
+  /** @type {(frame: number) => { what: string, box: [number, number, number, number] }[]} */
+  const sinking = (frame) => [{ what: 'обводка strip: овал', box: [300, 600 + 10 * frame, 700, 900 + 10 * frame] }];
+  assert.equal(stray(0, 30, sinking, room, [1080, 1920], 30), null, 'до кадра 30 овал выше нижней зоны');
+  assert.equal(stray(0, 60, sinking, room, [1080, 1920], 30), 'обводка strip: овал, кадр 35 (1.17 с от начала плана): в зоне Shorts снизу');
+  assert.equal(stray(36, 60, sinking, room, [1080, 1920], 30)?.startsWith('обводка strip: овал, кадр 36'), true, 'с from, а не с нуля');
+});
+
 test('закрытость цели: чужая поверхность ближе точки больше чем на допуск закрывает её, своя и дальняя — нет', async () => {
   const { hiddenShare } = await import('../page/diorama/circle.js');
   /** @type {import('../page/types.js').Eye} */
@@ -350,6 +360,10 @@ function recorder() {
     arc(x, y, r) {
       marks.push({ what: 'arc', box: [x - r - width / 2, y - r - width / 2, x + r + width / 2, y + r + width / 2] });
     },
+    /** @param {number} x @param {number} y */
+    lineTo(x, y) {
+      marks.push({ what: 'line', box: [x - width / 2, y - width / 2, x + width / 2, y + width / 2] });
+    },
     /** @param {number} x @param {number} y @param {number} rx @param {number} ry */
     ellipse(x, y, rx, ry) {
       marks.push({ what: 'ellipse', box: [x - rx - width / 2, y - ry - width / 2, x + rx + width / 2, y + ry + width / 2] });
@@ -384,7 +398,7 @@ test('секундомер: его рамка для проверки зон о�
   assert.ok(Math.max(drawn[0] - box[0], drawn[1] - box[1], box[2] - drawn[2], box[3] - drawn[3]) < 3, 'и не намного шире него');
 });
 
-test('слова комикса: проверка зон видит рамку подписи и овал пузыря там же, где они нарисованы, и только звучащие', async () => {
+test('слова комикса: проверка зон видит рамку подписи и пузырь с хвостом там же, где они нарисованы, и только звучащие', async () => {
   const { setFrame } = await import('../page/kit.js');
   setFrame(1080, 1920);
   const { g: stub } = recorder();
@@ -408,8 +422,12 @@ test('слова комикса: проверка зон видит рамку �
   comic.words(g, 10, project);
   const [caption, balloon] = comic.boxes(10, project);
   assert.deepEqual(caption.box, marks.find((m) => m.what === 'rect')?.box);
-  const ovals = marks.filter((m) => m.what === 'ellipse');
-  assert.deepEqual(balloon.box, ovals[0].box);
+  const drawn = marks.filter((m) => m.what === 'ellipse' || m.what === 'line');
+  const [oval] = drawn.filter((m) => m.what === 'ellipse');
+  const tip = Math.max(...drawn.map((m) => m.box[3]));
+  assert.ok(tip > oval.box[3] + 100, 'хвост уходит к голове далеко ниже овала');
+  for (const { box } of drawn) // и овал, и хвост до острия — внутри рамки, которую видит проверка зон
+    assert.ok(balloon.box[0] <= box[0] && balloon.box[1] <= box[1] && balloon.box[2] >= box[2] && balloon.box[3] >= box[3]);
   assert.ok(caption.box[3] <= 0.64 * 1920 + 4 / 2, 'низ стопки подписей — на bottom');
   delete (/** @type {any} */ (globalThis).document);
 });

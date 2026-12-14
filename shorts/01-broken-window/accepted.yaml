@@ -1,15 +1,15 @@
 # Планы, сверенные со сценарием. Пишет detective accept; руками не править.
 1:
-  window: 7d30cccebbc862da
+  window: 30363f2e4b628f4f
 2:
-  constable: c8a28f8efaa04026
-  pell: c335b8a4a84bbd67
-  photo: c8d89cafa0a54c04
-  shop: b20676a1b7a2826b
+  constable: babd946bfbef43fb
+  pell: 5f89a24cc8acc158
+  photo: 78035dc3700011f3
+  shop: 59c353bd64ad4412
 3:
-  question: 108de2e1bb168a13
+  question: 36882bf2727214cb
 4:
-  steps: 7e91311c91c4437a
-  under: 6eee6bf8e0270e5e
+  steps: f42d8bb5ec846fc3
+  under: a8f7c3b7c16d8c39
 5:
-  end: 13d47fb9a17b512a
+  end: 407f02732c140a99

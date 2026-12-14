@@ -3,12 +3,14 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import subprocess
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pytest
 import yaml
 
@@ -166,11 +168,13 @@ def test_short_has_its_own_frame_and_draft_and_the_case_keeps_the_series_one() -
     assert puzzle.model_copy(update={"frame": case.frame, "draft": case.draft, "text": case.text}) == case
 
 
-def test_horizontal_frame_of_a_short_is_refused(tmp_path: Path) -> None:
+@pytest.mark.parametrize("size", [(1920, 1080), (1080, 1440), (1080, 1922)], ids=["horizontal", "3:4", "almost"])
+def test_frame_of_a_short_that_is_not_9_by_16_is_refused(tmp_path: Path, size: tuple[int, int]) -> None:
+    """ФТ-2: кадр загадки — вертикальный 9:16; любой другой, даже вертикальный, — отказ настроек."""
     settings = yaml.safe_load((REPO / "tools/config.yaml").read_text(encoding="utf-8"))
-    settings["shorts"]["frame"] |= {"width": 1920, "height": 1080}
+    settings["shorts"]["frame"] |= dict(zip(("width", "height"), size, strict=True))
     write(tmp_path / "config.yaml", yaml.safe_dump(settings, allow_unicode=True))
-    with pytest.raises(DetectiveError, match="кадр загадки — вертикальный"):
+    with pytest.raises(DetectiveError, match="кадр загадки — вертикальный 9:16"):
         load(tmp_path / "config.yaml", Config)
 
 
@@ -212,8 +216,10 @@ def test_draft_shows_the_move_of_the_camera_and_the_last_frame_of_the_plan(puzzl
     frames = [still["frame"] for still in moving["stills"]]
     length = moving["view"]["length"]
     (timer,) = [event for event in moving["view"]["events"] if event["kind"] == "timer"]
-    digits = range(timer["start"], timer["end"], FPS)  # каждая цифра секундомера, а не конец отсчёта
-    assert frames == [*sorted({0, *range(step, settle, step), settle, *digits}), length - 1]
+    digits = range(timer["start"], timer["end"], FPS)  # каждая цифра секундомера
+    assert timer["end"] < length - 1
+    gone = timer["end"]  # и кадр, где секундомера уже нет: «1» не стоит дольше, чем тикают часы
+    assert frames == [*sorted({0, *range(step, settle, step), settle, *digits, gone}), length - 1]
     assert [still["frame"] for still in standing["stills"]] == [0, standing["view"]["length"] - 1]
 
 
@@ -231,6 +237,24 @@ def test_stopwatch_counts_the_timer_exactly_from_its_first_remark(puzzle: Puzzle
     rate = CONFIG.voicing.audio.rate
     (clock,) = [layer for layer in graphics._layers(scenes) if layer.play == "clock"]
     assert (clock.start, clock.stop) == (timer["start"] * rate // FPS, timer["end"] * rate // FPS)
+
+
+def test_draft_shows_each_digit_where_the_page_changes_it_even_for_a_fractional_timer(puzzle: Puzzle) -> None:
+    """ФТ-10: цифра секундомера — оставшиеся целые секунды, считая от конца; при таймере 10,5 с первая цифра 11 стоит
+    полсекунды, и черновик показывает каждую смену там же, где её рисует страница (общее ревью ТЗ, 14.12.2026)."""
+    settings = yaml.safe_load((puzzle.root / "tools/config.yaml").read_text(encoding="utf-8"))
+    settings["shorts"]["timer_s"] = 10.5
+    puzzle.settings(settings)
+    puzzle.project.score({"pauses": {TIMER: 6.5}, "timer": fakes.CLOCK})
+    puzzle.project.studio.voice(None)
+    puzzle.graphics.draft(None)
+    shot = puzzle.job(1)["shots"][0]
+    (timer,) = [event for event in shot["view"]["events"] if event["kind"] == "timer"]
+    start, end = timer["start"], timer["end"]
+    assert end - start == round(10.5 * FPS)
+    changes = {start, *range(end - FPS, start, -FPS)}  # 11 с первого кадра, 10 — за 10 с до конца, …, 1 — за 1 с
+    frames = {still["frame"] for still in shot["stills"]}
+    assert changes <= frames and end in frames
 
 
 @pytest.mark.parametrize(
@@ -262,6 +286,18 @@ def test_stopwatch_that_outlasts_its_plan_is_refused(puzzle: Puzzle) -> None:
         puzzle.graphics.shots(None)
 
 
+def test_timer_that_lasts_other_than_timer_s_in_the_timeline_is_refused(puzzle: Puzzle) -> None:
+    """Таблица «Тесты» ТЗ: таймер, не сходящийся с timer_s, — отказ и в shots: секундомер стоит timer_s, и разошедшийся
+    звук он бы не показал (общее ревью ТЗ, 14.12.2026)."""
+    file = puzzle.project.out / "timeline.json"
+    told = json.loads(file.read_text(encoding="utf-8"))
+    (last,) = [e for s in told["scenes"] for e in s["events"] if e["kind"] == "remark" and e["text"] == fakes.TIMER_END]
+    last["end_s"] -= 0.25
+    file.write_text(json.dumps(told), encoding="utf-8")
+    with pytest.raises(DetectiveError, match=r"таймер в timeline\.json длится 9\.750 с, а shorts\.timer_s — 10 с"):
+        puzzle.graphics.shots(None)
+
+
 def test_timer_that_misses_a_frame_is_refused() -> None:
     """Таймер, не сходящийся до кадра, разошёлся бы со звуком на долю кадра."""
     settings = yaml.safe_load((REPO / "tools/config.yaml").read_text(encoding="utf-8"))
@@ -284,10 +320,11 @@ def test_timer_that_misses_a_frame_is_refused() -> None:
         (lambda p: p.change_settings("camera", clear_m=0.4), True),
         (lambda p: p.choose("comic"), True),
         (lambda p: p.change_settings("comic", grey=0.6), False),  # у диорамы заливки комикса нет
+        (lambda p: p.change_settings("frame", width=144, height=256), True),  # другой кадр — другие кадры
     ],
     ids=[
         *("scene", "silhouette", "other-silhouette", "kind", "other-kind"),
-        *("view", "three", "look", "near", "comic", "grey"),
+        *("view", "three", "look", "near", "comic", "grey", "frame"),
     ],
 )
 def test_marks_drop_when_what_draws_the_plan_changes(puzzle: Puzzle, change: Any, dropped: bool) -> None:
@@ -397,6 +434,63 @@ def test_short_off_its_loudness_keeps_the_film_it_had(puzzle: Puzzle, monkeypatc
         puzzle.graphics.film(None)
     assert out.read_bytes() == before
     assert not list(out.parent.glob(".*tmp*"))
+
+
+def recorded(puzzle: Puzzle, **sounds: tuple[float, float, bool]) -> None:
+    """Файлы фонотеки загадки в sounds/ и их список: имя — длина, тон, музыка ли это."""
+    listed = {}
+    for name, (seconds, hz, music) in sounds.items():
+        file = puzzle.root / "sounds" / f"{name}.flac"
+        file.parent.mkdir(parents=True, exist_ok=True)
+        t = np.arange(round(seconds * fakes.RATE)) / fakes.RATE
+        pcm = (0.3 * np.sin(2 * np.pi * hz * t)).astype(np.float32)
+        subprocess.run(
+            ["ffmpeg", "-v", "error", "-f", "f32le", "-ac", "1", "-ar", str(fakes.RATE), "-i", "-", "-y", str(file)],
+            input=pcm.tobytes(),
+            check=True,
+        )
+        sha = hashlib.sha256(file.read_bytes()).hexdigest()
+        listed[name] = {"file": file.name, "music": music, "source": "проба", "license": "своё", "sha256": sha}
+    write(puzzle.root / "series/sounds.yaml", yaml.safe_dump(listed, allow_unicode=True))
+
+
+def pcm_of(file: Path) -> Any:
+    raw = subprocess.run(
+        ["ffmpeg", "-v", "error", "-i", str(file), "-f", "f32le", "-ac", "1", "-ar", str(fakes.RATE), "-"],
+        capture_output=True,
+        check=True,
+    ).stdout
+    return np.frombuffer(raw, np.float32)
+
+
+def strength(pcm: Any, hz: float) -> float:
+    t = np.arange(len(pcm)) / fakes.RATE
+    return float(abs(np.dot(pcm, np.exp(-2j * np.pi * hz * t))) * 2 / max(1, len(pcm)))
+
+
+def test_noise_and_music_of_the_puzzle_sound_in_their_scenes_and_the_film_keeps_its_limits(puzzle: Puzzle) -> None:
+    """US-3.1, US-3.2: шум и музыка из sound.yaml загадки звучат в своих сценах, музыка под речью тише голоса;
+    чистовик с ними проходит те же пределы длины и громкости (общее ревью ТЗ, 14.12.2026)."""
+    recorded(puzzle, hum=(3.0, 1000.0, False), theme=(20.0, 440.0, True))
+    scenes = {1: [{"play": "hum", "at": "start", "level": -10}], 2: [{"play": "theme", "at": "start", "level": -6}]}
+    puzzle.project.score({"pauses": {TIMER: 6}, "timer": fakes.CLOCK, "scenes": scenes})
+    puzzle.graphics.draft(None)
+    mixed = pcm_of(puzzle.project.out / "film/sound.flac")
+    voice = pcm_of(puzzle.project.out / "episode.flac")[: len(mixed)]
+    added = mixed[: len(voice)] - voice
+    planned, _ = puzzle.graphics._plans(None)
+    second = round(planned[1].start * fakes.RATE / FPS)
+    window = round(0.5 * fakes.RATE)
+    first_part, second_part = added[:window], added[second : second + window]
+    assert strength(first_part, 1000) > 10 * strength(first_part, 440), "в сцене 1 — шум, без музыки"
+    assert strength(second_part, 440) > 10 * strength(second_part, 1000), "в сцене 2 — музыка, шум кончился"
+    assert any("музыка под речью тише голоса на" in line for line in puzzle.said)
+
+    for plan in ("1.p", "2.p"):
+        puzzle.graphics.accept(plan)
+    puzzle.said.clear()
+    assert puzzle.graphics.film(None).is_file()
+    assert any(re.search(r"чистовик — .*громкость -?[\d.]+ LUFS", line) for line in puzzle.said)
 
 
 def test_shots_writes_nothing_and_draft_tidies_old_scenes(puzzle: Puzzle) -> None:
@@ -509,6 +603,18 @@ def test_circle_that_cannot_be_seen_or_comes_early_or_late_is_refused(
 ) -> None:
     answer(puzzle, cue, picture=picture)
     with pytest.raises(DetectiveError, match=why):
+        puzzle.graphics.shots(None)
+
+
+def test_circle_on_a_remark_and_not_on_words_is_refused(puzzle: Puzzle) -> None:
+    """ФТ-5: красное — не раньше слов. Ремарка перед ответом стоит раньше слов об улике, и обводка на ней выдала бы
+    разгадку до них: обводку ставят только на слова."""
+    told = "The strip is circled."
+    puzzle.project.script(fakes.SHORT.replace(f"**ANN.** {LAST}", f"*{told}*\n\n**ANN.** {LAST}"))
+    puzzle.project.score({"pauses": {TIMER: 6}, "timer": fakes.CLOCK})
+    puzzle.project.studio.voice(None)
+    answer(puzzle, {"at": {"remark": told}, "circle": "strip"})
+    with pytest.raises(DetectiveError, match="обводку strip ставят на слова, а не на ремарку"):
         puzzle.graphics.shots(None)
 
 
@@ -820,7 +926,7 @@ def test_summary_circles_sound_with_the_red_pencil(puzzle: Puzzle) -> None:
 
 def test_sound_of_a_puzzle_follows_its_own_frames_not_those_of_the_episode(puzzle: Puzzle) -> None:
     """Звук загадки считает кадры её планов по частоте её кадра (`shorts.frame.fps`), а не серии: иначе часы таймера и
-    звуки sound.yaml встали бы мимо кадров (пункт 17 бэклога)."""
+    звуки sound.yaml встали бы мимо кадров (найдено 14.12.2026 при секундомере таймера)."""
     fps = 24
     assert fps != CONFIG.graphics.frame.fps
     puzzle.change_settings("frame", fps=fps)

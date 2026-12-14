@@ -1,4 +1,5 @@
-// Дверь: закрытая — полотно с филёнками и ручкой; открытая и горящая — свет из глубины, длинная тень на снег.
+// Дверь: закрытая — полотно с филёнками и ручкой; за ней глубина проёма — горит светом из лавки и даёт длинную тень
+// на снег или темна. Части — из сборки Python: камера и обводка видят дверь там же, где она нарисована.
 import * as THREE from 'three';
 import { block, glow, grey } from '../common.js';
 
@@ -8,6 +9,7 @@ import { block, glow, grey } from '../common.js';
 const LEAF = 0.16; // тон полотна
 const PANEL = 0.2; // тон филёнок
 const BACK_GLOW = 3; // как горит глубина
+const BACK_DARK = 0.04; // тон глубины, когда в лавке темно
 const SPOT = { power: 900, reach: 26, angle: 0.8, soft: 0.3, decay: 1.6, map: 2048, bias: -0.0004, radius: 3 };
 
 /**
@@ -20,6 +22,7 @@ export function build(thing, kit) {
   const height = /** @type {number} */ (thing.height);
   const back = /** @type {number} */ (thing.back);
   const front = /** @type {number} */ (thing.front);
+  group.add(block(thing.parts.back, thing.lit ? glow(kit.warm, BACK_GLOW) : grey(BACK_DARK)));
   const middle = (x0 + x1) / 2;
   if (thing.parts.leaf) {
     group.add(block(thing.parts.leaf, grey(LEAF)));
@@ -29,7 +32,6 @@ export function build(thing, kit) {
         group.add(block([left, low, front, left + width, high, front + 0.03], grey(PANEL)));
   }
   if (thing.lit) {
-    group.add(block([x0, 0, back, x1, height, back + 0.005], glow(kit.warm, BACK_GLOW)));
     const spot = new THREE.SpotLight(kit.warm, SPOT.power, SPOT.reach, SPOT.angle, SPOT.soft, SPOT.decay);
     spot.position.set(middle, height * 0.9, back + 0.05);
     spot.target.position.set(middle, 0, front + 5);

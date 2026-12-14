@@ -325,6 +325,8 @@ def check_timer(scenes: list[Scene], score: Score, shorts: ShortsConfig | None) 
     lines = scenes[start.scene].lines[start.slot : end.slot]
     if any(line.remarks for line in lines[1:]):
         raise DetectiveError("между ремарками таймера — другие ремарки: голос внутри таймера — только подгонялка")
+    if len(lines) != 1:
+        raise DetectiveError(f"голос внутри таймера — только подгонялка, а реплик {len(lines)}")
     if not end.answered:
         raise DetectiveError("после таймера нет ответа: вторая ремарка таймера — в конце сценария")
     wanted = shorts.timer_s - shorts.nudge_s

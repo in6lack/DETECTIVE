@@ -54,7 +54,8 @@ def reel(scenes: list[ScenePlans], drawings: list[list[Drawing]], fps: int) -> R
 
 
 def assemble(made: Reel, sound: Path, out: Path, config: GraphicsConfig) -> None:
-    """Собрать черновик в файл out. sound — сведение на те же кадры; сжатый звук сверяется с ним (BACKLOG 13)."""
+    """Собрать черновик в файл out. sound — сведение на те же кадры; сжатый звук сверяется с ним (архив PROGRESS,
+    12.12.2026)."""
     draft, fps = config.draft, config.frame.fps
     folder = out.parent
     width = round(config.frame.width * draft.height / config.frame.height / 2) * 2

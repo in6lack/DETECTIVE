@@ -325,10 +325,12 @@ class Artist:
         return state
 
     def _scene_sight(self, plan: Plan, modules: set[Path]) -> dict[str, Any]:
-        """Что ещё меняет кадры плана диорамы (ФТ-16): модули вида и предметов, three.js, вид диорамы, длина плана и
-        кадры событий. У планов серии этого в отпечатке нет — их отметки целы (ФТ-9)."""
+        """Что ещё меняет кадры плана диорамы (ФТ-16): модули вида и предметов, three.js, вид диорамы, размер кадра,
+        длина плана и кадры событий. У планов серии этого в отпечатке нет — их отметки целы (ФТ-9)."""
         assert self._shorts is not None
+        frame = self._config.frame
         return {
+            "frame": [frame.width, frame.height],
             "modules": [[self._path(file), self._digest(file)] for file in sorted(modules)],
             "three": self._three(),
             "diorama": self._shorts.diorama.model_dump(mode="json"),  # огни и силуэты — и в комиксе
@@ -357,8 +359,10 @@ class Artist:
             for frame in [*range(step, plan.settle, step), plan.settle]:
                 seen.setdefault(frame, frame)
         for event in plan.events:  # каждая цифра секундомера, а не законченный отсчёт, как у прочих событий
-            if event.cue.timer is not None:
-                seen |= {frame: frame for frame in range(event.start, event.end, fps)}
+            if event.cue.timer is not None:  # цифра — оставшиеся целые секунды: меняется за целое число секунд до конца
+                seen |= {frame: frame for frame in (event.start, *range(event.end - fps, event.start, -fps))}
+                if event.end < plan.length:  # и кадр, где секундомера уже нет: «1» не стоит дольше отсчёта
+                    seen.setdefault(event.end, event.end)
             if event.cue.circle is not None:  # первый красный кадр и готовая обводка
                 seen[event.start] = event.start
                 if event.end < plan.length:

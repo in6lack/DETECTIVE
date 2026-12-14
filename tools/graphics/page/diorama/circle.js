@@ -77,6 +77,25 @@ export function outside(box, room, width, height) {
 }
 
 /**
+ * Первое, что на кадрах from…to−1 выходит за кадр или в зону Shorts: надпись или овал вместе с кадром и стороной;
+ * null — все кадры чисты. Проверяется каждый кадр: при ходе камеры за край уходит и поздний.
+ * @param {number} from
+ * @param {number} to
+ * @param {(frame: number) => { what: string, box: Rect }[]} at что видно на кадре и где
+ * @param {Rect} room безопасная часть кадра
+ * @param {[number, number]} size кадр
+ * @param {number} fps
+ */
+export function stray(from, to, at, room, [width, height], fps) {
+  for (let frame = from; frame < to; frame++)
+    for (const { what, box } of at(frame)) {
+      const off = outside(box, room, width, height);
+      if (off) return `${what}, кадр ${frame} (${(frame / fps).toFixed(2)} с от начала плана): ${off}`;
+    }
+  return null;
+}
+
+/**
  * Какая доля точек цели закрыта: точка вне кадра, за камерой или под чужой поверхностью, которая ближе неё больше
  * чем на depth_m. Поверхности самой цели (own) её не закрывают.
  * @param {[number, number, number][]} points

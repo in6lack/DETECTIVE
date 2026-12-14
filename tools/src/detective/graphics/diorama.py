@@ -36,6 +36,7 @@ WINDOW_SILL, WINDOW_LINTEL, WINDOW_OUT, WINDOW_FRAME = 0.12, 0.14, 0.16, 0.1  # 
 SHOP_RISER, SHOP_FRAME, SHOP_OUT = 0.1, 0.1, 0.16  # цоколь витрины от стены, рама, вынос подоконника
 SIGN_OUT = 0.14  # толщина вывески
 LEAF = 0.05  # толщина двери
+DOOR_BACK = 0.005  # толщина глубины проёма за дверью: плоскость, которая горит светом из лавки
 LAMP_POST, LAMP_HEAD, LAMP_HALF = 0.08, 0.5, 0.2  # радиус столба, высота фонаря на нём, его полуширина
 PRINT_DEPTH = 0.01  # след в снегу
 CORNICE_OVERHANG = 0.15  # карниз шире дома с каждой стороны
@@ -498,8 +499,9 @@ def parts(thing: Object, figure: tuple[float, float]) -> dict[str, Box]:
             (x0, x1), (y0, y1), f = thing.x, thing.y, thing.front
             return {"board": (x0, y0, f, x1, y1, f + SIGN_OUT)}
         case Door():
-            (x0, x1), f = thing.x, thing.front
-            return {} if thing.open else {"leaf": (x0, 0.0, f - LEAF, x1, thing.height, f)}
+            (x0, x1), f, b = thing.x, thing.front, thing.back
+            back = {"back": (x0, 0.0, b, x1, thing.height, b + DOOR_BACK)}  # глубина проёма: горит или темна
+            return back if thing.open else {"leaf": (x0, 0.0, f - LEAF, x1, thing.height, f)} | back
         case Lamp():
             (x, z), h, r = thing.at, thing.height, LAMP_POST
             half = LAMP_HALF

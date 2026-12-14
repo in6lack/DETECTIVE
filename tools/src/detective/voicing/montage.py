@@ -255,11 +255,12 @@ def _between(left: Fragment, right: Fragment, pauses: PauseConfig) -> float:
 
 
 def _rest(countdown: Countdown, since: float | None, now: float) -> float:
-    """Пауза второй ремарки таймера: остаток отсчёта после подгонялки. Не помещается подгонялка — отказ."""
+    """Пауза второй ремарки таймера: остаток отсчёта после подгонялки. Не помещается подгонялка или доходит до самого
+    нуля, не оставив паузы, — отказ."""
     if since is None:
         raise DetectiveError(f"вторая ремарка таймера раньше первой: {countdown.end}")
     rest = countdown.seconds - (now - since)
-    if rest < 0:
+    if rest <= 0:
         raise DetectiveError(
             f"подгонялка не помещается в таймер: от начала отсчёта до её конца {now - since:.2f} с, "
             f"а таймер — {countdown.seconds:g} с; нужен дубль короче — retake"

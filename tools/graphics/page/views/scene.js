@@ -4,7 +4,7 @@
 // надпись, подпись схемы или обводка выходит за кадр или в зону Shorts (ФТ-7), подписи наезжают друг на друга или на
 // слова, или цель обводки закрыта другими предметами.
 import { layoutCaption, writeCaption } from '../caption.js';
-import { drawCircle, drawn, hiddenShare, onOval, outside, oval, reach, safe } from '../diorama/circle.js';
+import { drawCircle, drawn, hiddenShare, onOval, outside, oval, reach, safe, stray } from '../diorama/circle.js';
 import { makeComic, makeInked } from '../diorama/comic.js';
 import { makeLook } from '../diorama/look.js';
 import { cameraAt } from '../diorama/move.js';
@@ -110,11 +110,8 @@ export async function open(view, fps) {
     const off = outside(box, room, W, H);
     if (off) throw new Error(`${what}: ${off}`);
   }
-  for (let frame = 0; frame < view.length; frame++)
-    for (const { what, box } of said(frame)) {
-      const off = outside(box, room, W, H);
-      if (off) throw new Error(`${what}, кадр ${frame} (${(frame / fps).toFixed(2)} с от начала плана): ${off}`);
-    }
+  const strayWord = stray(0, view.length, said, room, [W, H], fps);
+  if (strayWord) throw new Error(strayWord);
 
   // Подписи схемы — с бумаги до конца плана: в безопасной части кадра и на панели, не наезжают ни на надписи, ни на
   // знаки самой схемы, ни на обводки, начатые к этому кадру.
@@ -138,9 +135,14 @@ export async function open(view, fps) {
   }
 
   // На каждом кадре от начала обводки до конца плана овал со штрихом — в кадре и вне зон
-  // Shorts, цель закрыта другими предметами не больше доли hidden. Кадры с той же камерой проверяются один раз.
+  // Shorts, цель закрыта другими предметами не больше доли hidden. Закрытость на кадрах с той же камерой — один раз.
   const numbers = new Map(scene.objects.map((thing, i) => [thing.id, i + 1]));
   for (const { event, name, target, rule } of circles) {
+    const oval = (/** @type {number} */ frame) => [
+      { what: `обводка ${name}: овал`, box: reach(ring(cameraAt(view.camera, frame), target, rule)) },
+    ];
+    const off = stray(event.start, view.length, oval, room, [W, H], fps);
+    if (off) throw new Error(off);
     const own = new Set(target.own.map((id) => numbers.get(id) ?? 0));
     const checked = new Set();
     for (let frame = event.start; frame < view.length; frame++) {
@@ -149,8 +151,6 @@ export async function open(view, fps) {
       if (checked.has(key)) continue;
       checked.add(key);
       const where = `обводка ${name}, кадр ${frame} (${(frame / fps).toFixed(2)} с от начала плана)`;
-      const off = outside(reach(ring(pose, target, rule)), room, W, H);
-      if (off) throw new Error(`${where}: овал ${off}`);
       const eye = stage.eye(pose);
       const seen = target.points.map(eye);
       const [xs, ys] = [seen.map((p) => p[0]), seen.map((p) => p[1])];

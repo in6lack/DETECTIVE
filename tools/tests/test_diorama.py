@@ -14,7 +14,7 @@ from pydantic import ValidationError
 from detective.config import Config, ShortsConfig, load
 from detective.errors import DetectiveError
 from detective.graphics.colors import distance, is_red
-from detective.graphics.diorama import SCENE, Book, House, Opening, _house, _Scene, assemble, boxes, load_scene
+from detective.graphics.diorama import SCENE, Book, House, Opening, _house, _Scene, aim, assemble, boxes, load_scene
 from detective.graphics.move import Camera, collide, ease, pose
 from fakes import REPO, write
 
@@ -268,6 +268,23 @@ def test_camera_may_go_into_an_opening_but_not_through_the_wall(x: float, bump: 
     things = boxes(book, "s", FIGURE)
     found = collide(camera([x, 1.2, 4], [x, 1.2, -0.5], look=[x, 1.2, -3]), 30, 60, things, CLEAR)
     assert (found.what.split(":")[0] if found else None) == bump
+
+
+def test_open_door_has_its_lit_back_where_the_page_draws_it() -> None:
+    """Глубина открытого проёма — часть двери: страница рисует там свет, и Python видит её там же — камера в неё не
+    заходит, а обводке двери есть что обвести (общее ревью ТЗ, 14.12.2026)."""
+    deep = HOUSE | {"id": "deep", "recess": 1.0}
+    door = {"id": "door", "kind": "door", "x": [1, 2], "height": 2.4, "front": 0, "back": -0.8, "open": True}
+    states = {"night": {"time": "night", "lit": ["door"]}}
+    shop = Book.model_validate({"look": "diorama", "objects": [deep, door], "states": states})
+    things = boxes(shop, "night", FIGURE)
+    (back,) = [box for name, box in things if name == "door"]
+    assert (back[0], back[2], back[3], back[4]) == (1, -0.8, 2, 2.4)
+    into = camera([1.5, 1.2, 4], [1.5, 1.2, -0.55], look=[1.5, 1.2, -3])
+    assert collide(into, 30, 60, [thing for thing in things if thing[0] != "door"], CLEAR) is None, "в проём — можно"
+    found = collide(into, 30, 60, things, CLEAR)
+    assert found is not None and found.what.startswith("камера ближе 0.3 м к door")
+    assert aim(shop, "door", FIGURE, CONFIG.shorts.circle).points, "у открытой двери есть что обвести"
 
 
 def test_camera_is_checked_until_it_stops_and_says_on_which_frame() -> None:

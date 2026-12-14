@@ -34,6 +34,7 @@ from detective.graphics.storyboard import (
     Shot,
     Storyboard,
 )
+from detective.sound.score import Timer
 
 ALLOWED: dict[str, tuple[ActionKind, ...]] = {
     "picture": ("flash",),
@@ -46,6 +47,7 @@ ALLOWED: dict[str, tuple[ActionKind, ...]] = {
 }
 RED: tuple[ActionKind, ...] = ("circle", "thread", "snap")  # что рисуется красным (ФТ-8)
 FRAME_EPSILON = 1e-6  # доля кадра: сбой округления, а не опоздание
+HALF_FRAME = 0.5  # расхождение меньше полукадра на экране не видно: кадр тот же
 
 
 @dataclass(frozen=True)
@@ -139,12 +141,14 @@ def place(
     board: Storyboard,
     config: GraphicsConfig,
     shorts: ShortsConfig | None = None,
-    timer: str | None = None,
+    countdown: Timer | None = None,
 ) -> list[ScenePlans]:
     """Планы сцен раскадровки. Всё, что в ней не так, — одним отказом. shorts — настройки загадки: по ним
-    проверяется камера диорамы; timer — первая ремарка её таймера: на ней ставят секундомер, ровно одним событием."""
+    проверяется камера диорамы; countdown — её таймер: на первой ремарке ставят секундомер, ровно одним событием, а
+    звук от неё до конца второй длится ровно shorts.timer_s."""
     scenes = {scene.number: scene for scene in episode.scenes}
-    problems: list[str] = []
+    timer = None if countdown is None else countdown.start
+    problems: list[str] = _counted(episode, countdown, shorts, config.frame.fps)
     out: list[ScenePlans] = []
     for number, shots in sorted(board.boards.items()):
         placing = _Placing(scenes[number], shots, episode.end_of(scenes[number]), board, config, shorts, timer)
@@ -159,6 +163,23 @@ def place(
     if problems:
         raise DetectiveError("раскадровка не сходится:\n  " + "\n  ".join(problems))
     return out
+
+
+def _counted(episode: Episode, countdown: Timer | None, shorts: ShortsConfig | None, fps: int) -> list[str]:
+    """Таймер в звуке — от начала первой ремарки до конца второй — длится shorts.timer_s с точностью до кадра: иначе
+    секундомер и часы разойдутся с голосом (ФТ-4)."""
+    if countdown is None or shorts is None:
+        return []
+    remarks = {e.text: e for scene in episode.scenes for e in scene.events if e.kind == "remark"}
+    first, last = remarks.get(countdown.start), remarks.get(countdown.end)
+    if first is None or last is None:
+        return []  # ремарки таймера в сценарии проверяет voice; без них звук не собран
+    counted = last.end_s - first.start_s
+    if abs(counted - shorts.timer_s) * fps > HALF_FRAME:
+        return [
+            f"таймер в timeline.json длится {counted:.3f} с, а shorts.timer_s — {shorts.timer_s:g} с: сначала voice"
+        ]
+    return []
 
 
 class _Placing:
@@ -290,6 +311,9 @@ class _Placing:
         (ФТ-5), — и не дальше shorts.circle.late_s от него (КУ-4). None — отказ уже назван."""
         assert self._shorts is not None  # вид scene бывает только у загадки
         fps, late = self._config.frame.fps, self._shorts.circle.late_s
+        if cue.at.quote is None:
+            self._problem(i, f"обводку {cue.circle} ставят на слова, а не на ремарку: ремарка раньше слов об улике")
+            return None
         if cue.at.plus_s < 0:
             self._problem(i, f"обводка {cue.circle} раньше своих слов ({cue.at.plus_s:g} с): красное выдаёт разгадку")
             return None

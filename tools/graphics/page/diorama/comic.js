@@ -14,6 +14,7 @@ import { wrap } from '../views/card.js';
 const BOX = { pad: 0.5, gap: 0.45, lead: 1.2, stroke: 4, inset: 26 };
 // Пузырь: поля — доля ширины, высота овала — к высоте строк и не ниже low ширины; подъём над головой — доля высоты кадра
 const BALLOON = { pad: 0.16, aspect: 1.25, low: 0.2, stroke: 5, lift: 0.07, tail: 0.18, gap: 14 };
+const MITER = 10; // предел острого угла штриха у холста (miterLimit по умолчанию): дальше угол срезается
 const LUMA = [0.2126, 0.7152, 0.0722];
 const HALF = 127.5; // ноль нормали в байте
 const EDGE_SOFT = 1; // край линии и пятна сглажен квадратом такого радиуса, точек: без лесенки
@@ -192,7 +193,7 @@ export function makeComic(look, things) {
     g.restore();
   };
   /**
-   * Где на кадре слова, что уже звучат: рамка подписи и овал пузыря со штрихом.
+   * Где на кадре слова, что уже звучат: рамка подписи и пузырь со штрихом — овал и хвост до острия.
    * @param {number} frame
    * @param {(point: [number, number, number]) => [number, number]} project
    * @returns {{ what: string, box: [number, number, number, number] }[]}
@@ -204,8 +205,14 @@ export function makeComic(look, things) {
     ...balloons
       .filter((balloon) => frame >= balloon.line.start)
       .map((b) => {
-        const { cx, cy } = placed(b, project);
-        return { what: `пузырь ${b.line.role} «${b.line.text}»`, box: grow([cx - b.rx, cy - b.ry, cx + b.rx, cy + b.ry], BALLOON.stroke / 2) };
+        const { cx, cy, tip } = placed(b, project);
+        const oval = grow([cx - b.rx, cy - b.ry, cx + b.rx, cy + b.ry], BALLOON.stroke / 2);
+        const [x, y] = tip;
+        const end = grow([x, y, x, y], (MITER * BALLOON.stroke) / 2); // острие хвоста со штрихом: угол — до предела среза
+        const box = /** @type {[number, number, number, number]} */ ([
+          Math.min(oval[0], end[0]), Math.min(oval[1], end[1]), Math.max(oval[2], end[2]), Math.max(oval[3], end[3]),
+        ]);
+        return { what: `пузырь ${b.line.role} «${b.line.text}»`, box };
       }),
   ];
   const edge = m + look.border_px;

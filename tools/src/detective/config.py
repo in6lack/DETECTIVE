@@ -314,6 +314,7 @@ class ComicConfig(Strict):
 
 
 FRAME_TOLERANCE = 1e-6  # доля кадра: сбой округления, а не настройка
+SHORTS_RATIO = (9, 16)  # кадр Shorts — ширина к высоте (ФТ-2): это формат площадки, а не настройка
 type Share = Annotated[float, Field(ge=0, le=1)]  # доля кадра
 
 
@@ -394,8 +395,9 @@ class ShortsConfig(Strict):
 
     @model_validator(mode="after")
     def _vertical(self) -> ShortsConfig:
-        if self.frame.height <= self.frame.width:
-            raise ValueError(f"кадр загадки — вертикальный (ФТ-2), а не {self.frame.width}×{self.frame.height}")
+        if self.frame.width * SHORTS_RATIO[1] != self.frame.height * SHORTS_RATIO[0]:
+            w, h = SHORTS_RATIO
+            raise ValueError(f"кадр загадки — вертикальный {w}:{h} (ФТ-2), а не {self.frame.width}×{self.frame.height}")
         if not self.nudge_s < self.timer_s:
             raise ValueError(f"подгонялка за {self.nudge_s:g} с до конца — не внутри таймера {self.timer_s:g} с")
         if self.comic.bottom > 1 - self.zones.bottom:

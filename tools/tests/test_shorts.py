@@ -11,6 +11,7 @@ from detective.config import Config, load
 from detective.errors import DetectiveError
 from detective.graphics.studio import Graphics
 from detective.sound.score import load_score
+from detective.voicing.montage import Countdown, _rest
 from detective.voicing.script import parse
 from detective.voicing.studio import check_timer
 from detective.work import find_work
@@ -226,6 +227,20 @@ def test_second_timer_remark_not_after_the_nudge_in_the_same_scene_is_refused(tm
 def test_another_remark_inside_the_timer_is_refused(tmp_path: Path) -> None:
     script = SHORT.replace(f"*{TIMER_END}*", f"*Silence.*\n\n**BEN.** {NUDGE}\n\n*{TIMER_END}*")
     refused(short(tmp_path, script), "между ремарками таймера — другие ремарки")
+
+
+def test_two_lines_inside_the_timer_are_refused(tmp_path: Path) -> None:
+    """US-1.2: голос внутри таймера звучит один раз — только подгонялка, а не две реплики подряд."""
+    script = SHORT.replace(f"**BEN.** {NUDGE}", f"**BEN.** {NUDGE}\n\n**ANN.** Hurry up.")
+    refused(short(tmp_path, script), "голос внутри таймера — только подгонялка, а реплик 2")
+
+
+def test_nudge_that_fills_the_timer_to_its_end_is_refused() -> None:
+    """Раздел 3 ТЗ: нулевая пауза второй ремарки — отказ: подгонялка доходит до нуля, ответ встаёт на конец отсчёта."""
+    countdown = Countdown(TIMER, TIMER_END, 10.0)
+    assert _rest(countdown, 1.0, 10.5) == pytest.approx(0.5)
+    with pytest.raises(DetectiveError, match="подгонялка не помещается в таймер"):
+        _rest(countdown, 1.0, 11.0)
 
 
 def test_timer_without_an_answer_after_it_is_refused(tmp_path: Path) -> None:

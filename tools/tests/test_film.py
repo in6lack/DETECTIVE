@@ -232,13 +232,13 @@ def settings(film: Film, change: Callable[[dict[str, Any]], None]) -> None:
 
 
 def test_sound_is_opus(film: Film) -> None:
-    """BACKLOG 13: встроенный в ffmpeg кодер AAC щёлкал на голосе."""
+    """12.12.2026: встроенный в ffmpeg кодер AAC щёлкал на голосе."""
     for out in (film.graphics.film(None), film.graphics.draft(None)):
         assert codec_of(out) == "opus"
 
 
 def test_peak_above_the_allowed_is_refused_and_leaves_nothing(film: Film) -> None:
-    """BACKLOG 13: чистовик сцены 2 вышел с пиком +2,7 дБ, и film только напечатал его."""
+    """12.12.2026: чистовик сцены 2 вышел с пиком +2,7 дБ, и film только напечатал его."""
     settings(film, lambda g: g["film"]["loudness"].update(peak_max_db=-20))
     with pytest.raises(DetectiveError, match=r"пик -\d+\.\d дБ выше допустимого -20"):
         film.graphics.film(None)
@@ -248,7 +248,7 @@ def test_peak_above_the_allowed_is_refused_and_leaves_nothing(film: Film) -> Non
 
 @pytest.mark.parametrize("command", ["film", "draft"])
 def test_sound_the_encoder_spoiled_is_refused_and_leaves_nothing(film: Film, command: str) -> None:
-    """BACKLOG 13: щелчки кодера в сцене 2 прошли молча. Допуск меньше обычной ошибки — отказ на любом сжатии."""
+    """12.12.2026: щелчки кодера в сцене 2 прошли молча. Допуск меньше обычной ошибки — отказ на любом сжатии."""
     out = film.root / "out/c/film" / {"film": "episode.mp4", "draft": "draft.mp4"}[command]
     out.unlink(missing_ok=True)
     settings(film, lambda g: g["codec"].update(click=1e-6))
