@@ -1,4 +1,4 @@
-"""Команды канала: `detective voice|check|estimate|retake|choose|shots|picture|draft|accept|film|cover`."""
+"""Команды канала: `detective voice|check|estimate|retake|choose|shots|picture|draft|accept|film|subtitles|cover`."""
 
 from __future__ import annotations
 
@@ -51,6 +51,8 @@ def parser() -> argparse.ArgumentParser:
     way.add_argument("--takes", type=_count, help="сколько дублей; без него — сколько в config.yaml")
     way.add_argument("--from", dest="source", type=Path, help="внести дубль из файла: в папке картинки или полный путь")
     command.add_argument("--note", default="", help="откуда дубль со стороны: чем и по какому образцу нарисован")
+    command = commands.add_parser("subtitles", help="английские и русские субтитры серии по её чистовику")
+    command.add_argument("work", help=WORK)
     command = commands.add_parser("cover", help="обложка серии из cover.yaml дела")
     command.add_argument("work", help=WORK)
     command = commands.add_parser("accept", help="отметить план сверенным со сценарием")
@@ -111,6 +113,8 @@ def main(argv: list[str] | None = None) -> int:
                     graphics.picture(args.name, args.takes)
                 case "accept":
                     graphics.accept(args.plan)
+                case "subtitles":
+                    graphics.subtitles()
                 case "cover":
                     graphics.cover()
                 case "check":

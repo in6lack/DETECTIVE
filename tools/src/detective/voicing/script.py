@@ -3,6 +3,9 @@
 Абзац `**РОЛЬ.** текст` начинает реплику; `(aloud)` после роли — рассказчик говорит в сцене, а не за кадром. Абзац
 без роли продолжает реплику, *курсив* — ремарка, `## N. Название` — сцена. Всё до первой сцены — не сценарий. Прочее —
 отказ с номером строки: непонятое место иначе прочёл бы вслух голос.
+
+Русский текст серии (`SCRIPT-RU.md`, `docs/TZ/subtitles-ru.md`) читается по тем же правилам, с русскими ролями
+и `(вслух)`: по нему собираются русские субтитры.
 """
 
 from __future__ import annotations
@@ -13,12 +16,31 @@ from dataclasses import dataclass, field
 from detective.errors import DetectiveError
 
 SCENE = re.compile(r"## (\d+)\. (\S.*)")
-CUE = re.compile(r"\*\*([A-Z][A-Z ]*?)( \(aloud\))?\.\*\* (\S.*)", re.DOTALL)
 REMARK = re.compile(r"\*([^*]+)\*")
 MARKUP = re.compile(r"[*_#\[\]<>`|]")  # в реплике разметке не место: голос её прочёл бы
-UNMARKED = re.compile(r"[A-Z]{2,}[A-Z ]*[.:]")  # «BEN. …», «SFX: …» — роль или ремарка без звёздочек
 WORDS = re.compile(r"\w")
 RULE = "---"
+
+
+@dataclass(frozen=True)
+class Language:
+    """Язык сценария: какими буквами пишутся роли и как помечено, что рассказчик говорит в сцене."""
+
+    capitals: str  # класс заглавных букв роли, для регулярного выражения
+    aloud: str
+
+    @property
+    def cue(self) -> re.Pattern[str]:
+        return re.compile(rf"\*\*([{self.capitals}][{self.capitals} ]*?)( \({self.aloud}\))?\.\*\* (\S.*)", re.DOTALL)
+
+    @property
+    def unmarked(self) -> re.Pattern[str]:
+        """«BEN. …», «SFX: …» — роль или ремарка без звёздочек."""
+        return re.compile(rf"[{self.capitals}]{{2,}}[{self.capitals} ]*[.:]")
+
+
+ENGLISH = Language("A-Z", "aloud")
+RUSSIAN = Language("А-ЯЁ", "вслух")
 
 
 @dataclass(frozen=True)
@@ -41,8 +63,9 @@ class Scene:
     tail: tuple[str, ...] = ()  # ремарки после последней реплики
 
 
-def parse(text: str, name: str) -> list[Scene]:
+def parse(text: str, name: str, language: Language = ENGLISH) -> list[Scene]:
     """Сцены сценария. name — чем назвать файл в отказе."""
+    cue_of, unmarked = language.cue, language.unmarked
     scenes: list[Scene] = []
     remarks: list[str] = []
     cue = 0
@@ -68,7 +91,7 @@ def parse(text: str, name: str) -> list[Scene]:
         if found := REMARK.fullmatch(block):
             remarks.append(_joined(found[1]))
             continue
-        if found := CUE.fullmatch(block):
+        if found := cue_of.fullmatch(block):
             cue += 1
             role, aloud, said = found[1], bool(found[2]), _joined(found[3])
         elif scene.lines and not remarks:
@@ -77,7 +100,7 @@ def parse(text: str, name: str) -> list[Scene]:
             raise DetectiveError(f"{where}: непонятно, кто говорит: {block[:60]}")
         if not WORDS.search(said):
             raise DetectiveError(f"{where}: в реплике нет слов: {said[:60]}")
-        if UNMARKED.match(said):
+        if unmarked.match(said):
             raise DetectiveError(f"{where}: роль или ремарка без разметки: {said[:60]}")
         if MARKUP.search(said):
             raise DetectiveError(f"{where}: разметка внутри реплики: {said[:60]}")

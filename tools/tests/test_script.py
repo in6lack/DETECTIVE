@@ -11,7 +11,7 @@ from detective.errors import DetectiveError
 from detective.voicing.cast import Cast, Narration, Voice, check_cast, load_cast
 from detective.voicing.fragments import runs
 from detective.voicing.montage import spans
-from detective.voicing.script import Line, Scene, parse
+from detective.voicing.script import RUSSIAN, Line, Scene, parse
 from fakes import write
 
 REPO = Path(__file__).resolve().parents[2]
@@ -191,3 +191,51 @@ def test_cue_without_words_is_refused(cue: str) -> None:
     """Ревью Codex 11.12.2026: читать в ней нечего, и из файла времени пропадала и она, и ремарка перед ней."""
     with pytest.raises(DetectiveError, match="нет слов"):
         parse(f"## 1. One\n\n*A clock ticks.*\n\n{cue}\n", "S")
+
+
+RUSSIAN_SCRIPT = """# Название
+
+## 1. Первая
+
+*Туман.*
+
+**ЭНН.** Раз.
+
+Два.
+
+**БЕН (вслух).** Три
+дальше.
+
+**МИССИС ДАВ.** Четыре, «ёлка».
+"""
+
+
+def test_russian_script_is_read_with_russian_roles_and_aloud() -> None:
+    """`docs/TZ/subtitles-ru.md`, ФТ-2: русский текст серии — те же правила, свои роли и «вслух»."""
+    (scene,) = parse(RUSSIAN_SCRIPT, "SCRIPT-RU.md", RUSSIAN)
+    assert [(x.role, x.text, x.cue, x.aloud) for x in scene.lines] == [
+        ("ЭНН", "Раз.", 1, False),
+        ("ЭНН", "Два.", 1, False),
+        ("БЕН", "Три дальше.", 2, True),
+        ("МИССИС ДАВ", "Четыре, «ёлка».", 3, False),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "reason"),
+    [
+        ("Два.", "По-английски — *dahlia*.", "разметка"),
+        ("Два.", "БЕН. Два.", "без разметки"),
+        ("**ЭНН.** Раз.", "**ANN.** Раз.", "кто говорит"),
+        ("**БЕН (вслух).** Три", "**БЕН (aloud).** Три", "разметка"),
+    ],
+)
+def test_unclear_place_of_a_russian_script_is_refused(old: str, new: str, reason: str) -> None:
+    """Курсив внутри русской реплики — отказ: в субтитрах оформления нет (граничные случаи ТЗ)."""
+    with pytest.raises(DetectiveError, match=reason):
+        parse(RUSSIAN_SCRIPT.replace(old, new), "SCRIPT-RU.md", RUSSIAN)
+
+
+def test_english_script_does_not_take_russian_roles() -> None:
+    with pytest.raises(DetectiveError, match="кто говорит"):
+        parse(RUSSIAN_SCRIPT, "SCRIPT-EN.md")

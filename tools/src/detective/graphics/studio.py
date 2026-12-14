@@ -9,9 +9,11 @@ import shutil
 from collections.abc import Callable
 from pathlib import Path
 
-from detective.config import GraphicsConfig, PictureConfig, work_graphics
+from pydantic import ValidationError
+
+from detective.config import GraphicsConfig, PictureConfig, Strict, work_graphics
 from detective.errors import DetectiveError
-from detective.files import write
+from detective.files import digest, write
 from detective.graphics import diorama, video
 from detective.graphics.acceptance import Acceptance
 from detective.graphics.cover import CoverJob, read_cover
@@ -24,19 +26,33 @@ from detective.graphics.plans import FRAME_EPSILON, Plan, ScenePlans, heard, lon
 from detective.graphics.renderer import Renderer
 from detective.graphics.storyboard import Document, Inventory, Picture, Scene, Sheet, Storyboard, load_storyboard
 from detective.graphics.subtitles import Title, subrip, titles
+from detective.graphics.translation import translate
 from detective.lock import exclusive
 from detective.sound.layers import Layer, describe, layers
 from detective.sound.mixer import Mixed, Mixer
 from detective.sound.score import load_library
-from detective.voicing.studio import LOSSLESS, Say, Studio, clock
+from detective.voicing.script import RUSSIAN, parse
+from detective.voicing.studio import LOSSLESS, TIMELINE, Say, Studio, clock
 
+FILM = "episode.mp4"  # чистовик серии
 SUBTITLES = "episode.en.srt"  # английские субтитры серии, рядом с её чистовиком
+RUSSIAN_SUBTITLES = "episode.ru.srt"  # русские, docs/TZ/subtitles-ru.md
+SEAL = "episode.sound.json"  # отпечаток времени реплик, по которому сведён звук чистовика серии
+RUSSIAN_SCRIPT = "SCRIPT-RU.md"  # русский текст серии, абзац в абзац с озвученным
 COVER = "cover.jpg"  # обложка серии, рядом с её чистовиком
 SCENES = "scenes"  # собранные картинки загадки — состояния её сцены — в out/
 GPU_LOCK = Path("out/.gpu.lock")  # видеокарта одна на все дела
 GPU_BUSY = "видеокарта занята другой работой канала"
 PREVIEW_CHARS = 60  # сколько знаков слов показать у плана
 STILL, TEMPORARY = "*.jpg", ".*.tmp*"  # кадр черновика; файл, запись которого оборвалась
+
+
+class Seal(Strict):
+    """Отпечаток чистовика серии: по какому времени реплик сведён его звук и с какой секунды серии он начинается.
+    По нему субтитры собираются без пересборки ролика (`docs/TZ/subtitles-ru.md`, ФТ-5, ФТ-6)."""
+
+    timeline: str
+    offset_s: float
 
 
 class Graphics:
@@ -141,7 +157,8 @@ class Graphics:
 
     def film(self, number: int | None) -> Path:
         """Чистовик сцены или серии: ролики планов со звуком без потерь и громкостью для YouTube. Вместе с чистовиком
-        всей серии — её субтитры, по тому же времени реплик, что и звук ролика (ФТ-4); у сцены и у загадки их нет."""
+        всей серии — её английские субтитры и отпечаток времени реплик, по которому сведён звук (ФТ-4; ФТ-6
+        `docs/TZ/subtitles-ru.md`); у сцены и у загадки их нет. Русские собирает subtitles."""
         self._writing = True
         scenes, artist = self._plans(number)
         drawings = [artist.drawings(scene) for scene in scenes]
@@ -151,7 +168,7 @@ class Graphics:
             self._check_length(scenes)
         shown = self._titles(scenes) if number is None and not self._studio.work.short else None
         self._draw(scenes, drawings, artist, film=True)
-        out = self._film / ("episode.mp4" if number is None else f"scene-{number:02d}.mp4")
+        out = self._film / (FILM if number is None else f"scene-{number:02d}.mp4")
         clips = [drawing.clip for made in drawings for drawing in made]
         length = sum(scene.length for scene in scenes)
         mixed, sound = self._mix(scenes, sounds, number)
@@ -167,7 +184,43 @@ class Graphics:
             subtitles = self._film / SUBTITLES
             write(subtitles, subrip(shown))
             self._say(f"субтитры — титров {len(shown)}: {subtitles}")
+            self._seal(scenes)
         return out
+
+    def subtitles(self) -> list[Path]:
+        """Английские и русские субтитры серии по времени реплик, с которым собран её чистовик, — без пересборки ролика
+        (`docs/TZ/subtitles-ru.md`, US-1). Файлы пишутся, только когда собраны оба: отказ не оставляет ни одного."""
+        if self._studio.work.short:
+            raise DetectiveError("субтитры — только у серии")
+        sealed = _sealed(self._film / SEAL)
+        if sealed is None or not (self._film / FILM).is_file():
+            raise DetectiveError("у серии нет чистовика с отпечатком звука: сначала film")
+        told = self._studio.episode()
+        if digest(self._studio.out / TIMELINE) != sealed.timeline:
+            raise DetectiveError("чистовик собран по другому звуку: сначала film")
+        episode, config = read_episode(told), self._studio.config.release.subtitles
+        english = titles(episode, config.en, sealed.offset_s)
+        script = self._studio.folder / RUSSIAN_SCRIPT
+        russian = None
+        if script.is_file():
+            scenes = parse(script.read_text(encoding="utf-8"), RUSSIAN_SCRIPT, RUSSIAN)
+            russian = titles(
+                translate(episode, self._studio.scenes, scenes, RUSSIAN_SCRIPT), config.ru, sealed.offset_s
+            )
+        made = [self._film / SUBTITLES]
+        write(made[0], subrip(english))
+        self._say(f"английские субтитры — титров {len(english)}: {made[0]}")
+        if russian is None:
+            self._say(f"русского текста нет: {script}")
+            (self._film / RUSSIAN_SUBTITLES).unlink(missing_ok=True)  # без текста прежние русские титры ни к чему
+            return made
+        made.append(self._film / RUSSIAN_SUBTITLES)
+        write(made[1], subrip(russian))
+        self._say(f"русские субтитры — титров {len(russian)}: {made[1]}")
+        self._say("самые плотные русские титры, знаков в секунду:")
+        for title in sorted(russian, key=_density, reverse=True)[: config.dense]:
+            self._say(f"  {stamp(title.start_s)}  {_density(title):.0f}  {' / '.join(title.lines)}")
+        return made
 
     def cover(self) -> Path:
         """Обложка серии из выбранного дубля картинки, вопроса и пометки, названных в cover.yaml дела (US-2)."""
@@ -300,7 +353,22 @@ class Graphics:
         """Титры серии от начала ролика. Собираются до роликов планов: реплика, не влезающая в титры, остановит film
         сразу, а не после получаса рисования."""
         episode = read_episode(self._studio.episode())
-        return titles(episode, self._studio.config.release.subtitles, scenes[0].start / self._config.frame.fps)
+        return titles(episode, self._studio.config.release.subtitles.en, self._offset(scenes))
+
+    def _offset(self, scenes: list[ScenePlans]) -> float:
+        """С какой секунды серии начинается ролик."""
+        return scenes[0].start / self._config.frame.fps
+
+    def _seal(self, scenes: list[ScenePlans]) -> None:
+        """Отпечаток звука чистовика серии. Русские субтитры от другого звука разошлись бы с роликом — они убираются,
+        пока subtitles не соберёт их заново."""
+        seal = Seal(timeline=digest(self._studio.out / TIMELINE), offset_s=self._offset(scenes))
+        file, russian = self._film / SEAL, self._film / RUSSIAN_SUBTITLES
+        changed = _sealed(file) != seal
+        write(file, seal.model_dump_json().encode())
+        if changed and russian.is_file():
+            russian.unlink()
+            self._say("русские субтитры — от прежнего звука, убраны: собрать заново — subtitles")
 
     def _layers(self, scenes: list[ScenePlans]) -> list[Layer]:
         """Звуки сцен на своих местах; отказ, если sound.yaml не сходится со сценарием."""
@@ -415,3 +483,16 @@ def _keep(folder: Path, files: set[Path], kind: str) -> None:
         for stale in [*plan.glob(kind), *plan.glob(TEMPORARY)]:
             if stale not in files:
                 stale.unlink()
+
+
+def _sealed(file: Path) -> Seal | None:
+    """Отпечаток чистовика; None — его нет или он не читается: тогда чистовик не годится в основу субтитров."""
+    try:
+        return Seal.model_validate_json(file.read_bytes())
+    except (FileNotFoundError, ValidationError):
+        return None
+
+
+def _density(title: Title) -> float:
+    """Знаков в секунду: чем больше, тем труднее успеть прочесть."""
+    return len(" ".join(title.lines)) / (title.end_s - title.start_s)

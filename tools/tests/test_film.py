@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import subprocess
@@ -138,7 +139,7 @@ def test_episode_film_writes_subtitles_by_the_times_of_its_lines(film: Film) -> 
 def test_line_that_does_not_fit_the_titles_stops_the_film_before_drawing(film: Film) -> None:
     calls = film.renderer.calls
     found = yaml.safe_load((film.root / "tools/config.yaml").read_text(encoding="utf-8"))
-    found["release"]["subtitles"]["line_chars"] = 5
+    found["release"]["subtitles"]["en"]["line_chars"] = 5
     write(film.root / "tools/config.yaml", yaml.safe_dump(found, allow_unicode=True))
     with pytest.raises(DetectiveError, match="слово не помещается в титр"):
         film.graphics.film(None)
@@ -282,3 +283,134 @@ def test_sound_of_another_build_is_refused(film: Film) -> None:
     (film.root / "out/c/episode.flac").write_bytes(b"other")
     with pytest.raises(DetectiveError, match="сначала voice"):
         film.graphics.film(None)
+
+
+RUSSIAN = """# Подставное дело
+
+## 1. Первая
+
+**ЭНН.** Я Энн, и я говорю здесь довольно долго.
+
+**БЕН.** Я Бен, и я ей отвечаю.
+
+*Пауза.*
+
+**ЭНН.** Вот и всё, что есть.
+
+*Десять секунд. Часы.*
+
+## 2. Вторая
+
+**БЕН.** Вторая сцена начинается прямо сейчас и тянется долго, дольше, чем кто-либо здесь ждал.
+"""
+SEAL = "out/c/film/episode.sound.json"
+EN, RU = "out/c/film/episode.en.srt", "out/c/film/episode.ru.srt"
+
+
+def said_in(file: Path) -> str:
+    srt = file.read_text(encoding="utf-8")
+    return " ".join(re.sub(r"^\d+\n.+ --> .+\n", "", block).replace("\n", " ") for block in srt.split("\n\n")).strip()
+
+
+def russian(film: Film, text: str = RUSSIAN) -> None:
+    write(film.root / "cases/c/SCRIPT-RU.md", text)
+
+
+def test_episode_film_leaves_the_seal_of_its_sound_and_a_scene_does_not(film: Film) -> None:
+    """ФТ-6 `docs/TZ/subtitles-ru.md`: отпечаток — отпечаток timeline.json и начало ролика в серии."""
+    film.graphics.film(2)
+    assert not (film.root / SEAL).exists()
+    film.graphics.film(None)
+    sealed = json.loads((film.root / SEAL).read_text(encoding="utf-8"))
+    assert sealed["timeline"] == hashlib.sha256((film.root / "out/c/timeline.json").read_bytes()).hexdigest()
+    assert sealed["offset_s"] == 0
+
+
+def test_subtitles_without_a_sealed_film_are_refused(film: Film) -> None:
+    """US-1.6: чистовика нет, он собран до отпечатка или отпечаток не читается."""
+    russian(film)
+    with pytest.raises(DetectiveError, match="сначала film"):
+        film.graphics.subtitles()
+    film.graphics.film(None)
+    write(film.root / SEAL, "{broken")
+    with pytest.raises(DetectiveError, match="сначала film"):
+        film.graphics.subtitles()
+    assert not (film.root / RU).exists()
+    film.graphics.film(None)
+    film.graphics.subtitles()
+    assert (film.root / RU).is_file()
+
+
+def test_subtitles_write_both_files_by_the_film_and_do_not_touch_it(film: Film) -> None:
+    """US-1.1, US-1.5, КУ-5: оба файла — по отпечатку чистовика; ролик, его отпечаток и рисование не трогаются."""
+    out = film.graphics.film(None)
+    russian(film)
+    before = (out.read_bytes(), (film.root / SEAL).read_bytes(), film.renderer.calls)
+    (film.root / EN).unlink()
+
+    film.graphics.subtitles()
+    voiced = [e for s in told(film)["scenes"] for e in s["events"] if e["kind"] == "line"]  # type: ignore[attr-defined]
+    assert said_in(film.root / EN) == " ".join(line["text"] for line in voiced)
+    lines = [x for x in RUSSIAN.split("\n\n") if x.startswith("**")]
+    assert said_in(film.root / RU) == " ".join(re.sub(r"^\*\*.+?\*\* ", "", x).strip() for x in lines)
+    assert (out.read_bytes(), (film.root / SEAL).read_bytes(), film.renderer.calls) == before
+    assert any(line.startswith("русские субтитры — титров ") for line in film.said)
+    assert "самые плотные русские титры, знаков в секунду:" in film.said
+
+    russian(film, RUSSIAN.replace("Вот и всё, что есть.", "Вот и всё."))
+    film.graphics.subtitles()
+    assert "Вот и всё." in said_in(film.root / RU) and "что есть" not in said_in(film.root / RU)
+    assert film.renderer.calls == before[2]
+
+
+def test_russian_text_off_the_voiced_is_refused_and_writes_no_subtitles(film: Film) -> None:
+    """US-1.2: ни английских, ни русских — отказ не оставляет полдела."""
+    film.graphics.film(None)
+    (film.root / EN).unlink()
+    russian(film, RUSSIAN.replace("**БЕН.** Я Бен", "**ЭНН.** Я Бен"))
+    with pytest.raises(DetectiveError, match=r"сцена 1, SCRIPT-RU.md строка 7: .+ЭНН — это ANN, а здесь говорит BEN"):
+        film.graphics.subtitles()
+    assert not (film.root / EN).exists() and not (film.root / RU).exists()
+
+
+def test_subtitles_of_another_sound_are_refused_and_film_removes_the_russian_ones(film: Film) -> None:
+    """US-1.6: время реплик другое, чем у чистовика, — отказ; новый чистовик убирает русские титры прежнего звука."""
+    film.graphics.film(None)
+    russian(film)
+    film.graphics.subtitles()
+    timeline = film.root / "out/c/timeline.json"
+    timeline.write_text(json.dumps(json.loads(timeline.read_text(encoding="utf-8"))), encoding="utf-8")
+    with pytest.raises(DetectiveError, match="чистовик собран по другому звуку: сначала film"):
+        film.graphics.subtitles()
+
+    film.graphics.film(None)
+    assert not (film.root / RU).exists()
+    assert any("русские субтитры — от прежнего звука, убраны" in line for line in film.said)
+    film.graphics.subtitles()
+    assert (film.root / RU).is_file()
+
+
+def test_film_of_the_same_sound_keeps_the_russian_subtitles(film: Film) -> None:
+    film.graphics.film(None)
+    russian(film)
+    film.graphics.subtitles()
+    film.graphics.film(None)
+    assert (film.root / RU).is_file()
+
+
+def test_subtitles_of_a_sound_older_than_the_script_are_refused(film: Film) -> None:
+    film.graphics.film(None)
+    (film.root / "out/c/episode.flac").write_bytes(b"other")
+    with pytest.raises(DetectiveError, match="сначала voice"):
+        film.graphics.subtitles()
+
+
+def test_subtitles_without_russian_text_are_english_only(film: Film) -> None:
+    """Граничный случай: русского сценария нет — английские выходят, о русских — строка."""
+    film.graphics.film(None)
+    russian(film)
+    film.graphics.subtitles()
+    (film.root / "cases/c/SCRIPT-RU.md").unlink()
+    film.graphics.subtitles()
+    assert (film.root / EN).is_file() and not (film.root / RU).exists()
+    assert any(line.startswith("русского текста нет: ") for line in film.said)

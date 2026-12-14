@@ -343,6 +343,9 @@ def test_film_of_a_short_has_no_subtitles(puzzle: Puzzle) -> None:
     out = puzzle.graphics.film(None)
     assert out.is_file()
     assert not list(out.parent.glob("*.srt"))
+    assert not list(out.parent.glob("*.sound.json")), "и отпечатка для субтитров нет"
+    with pytest.raises(DetectiveError, match="субтитры — только у серии"):
+        puzzle.graphics.subtitles()
 
 
 def ready(puzzle: Puzzle) -> int:

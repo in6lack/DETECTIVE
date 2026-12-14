@@ -424,6 +424,15 @@ class SubtitleConfig(Strict):
         return self
 
 
+class SubtitlesConfig(Strict):
+    """Субтитры серии (`docs/TZ/subtitles-ru.md`): пределы английских и русских титров — отдельно, чтобы менять одни,
+    не задевая других."""
+
+    en: SubtitleConfig
+    ru: SubtitleConfig
+    dense: int = Field(gt=0)  # сколько самых плотных русских титров напечатать: их смотрят глазами
+
+
 class CoverConfig(Strict):
     """Обложка серии (`docs/ARCHIVE/TZ-release.md`, ФТ-6)."""
 
@@ -433,7 +442,7 @@ class CoverConfig(Strict):
 class ReleaseConfig(Strict):
     """Выход серии на YouTube: субтитры и обложка (`docs/ARCHIVE/TZ-release.md`)."""
 
-    subtitles: SubtitleConfig
+    subtitles: SubtitlesConfig
     cover: CoverConfig
 
 
