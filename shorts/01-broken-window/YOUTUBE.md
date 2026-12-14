@@ -1,6 +1,6 @@
 # «Разбитое окно» на YouTube Shorts
 
-Что стоит у ролика `out/shorts/01-broken-window/film/episode.mp4` (1:09, 1080×1920) в Shorts: владелец загрузил его 14.12.2026 отложенной публикацией. Плейлист — Kira's Snapshot (`channel/CHANNEL.md`). Название выбрал владелец 14.12.2026: вызов и таймер в одном вопросе, на языке загадок, как «Can You Solve It?» у серии (решение 9 `docs/CONCEPT.md`); разгадки оно не выдаёт.
+Что стоит у ролика `out/shorts/01-broken-window/film/episode.mp4` (1:09, 1080×1920) в Shorts: владелец загрузил его 14.12.2026 отложенной публикацией, ссылка — https://youtube.com/shorts/TgVf4BzXHfc. Плейлист — Kira's Snapshot (`channel/CHANNEL.md`). Название выбрал владелец 14.12.2026: вызов и таймер в одном вопросе, на языке загадок, как «Can You Solve It?» у серии (решение 9 `docs/CONCEPT.md`); разгадки оно не выдаёт.
 
 ## Название
 
