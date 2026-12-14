@@ -11,12 +11,16 @@
 
 ## Описание
 
+Утвердил владелец 14.12.2026. Первая фраза называет оба формата: в поиске и в превью канала видно только её начало. Короткие загадки описаны одним абзацем без названий рубрик, чтобы текст не переписывать к выходу каждой новой. Кира — «assistant», а не «partner»: так её видит мир сериала, и описание не выдаёт сквозной линии сезона (решение 11 `docs/CONCEPT.md`); «takes the photographs and keeps the files» — это её снимок и каталог.
+
 ```
-Noir detective stories you can solve yourself. One case, a handful of suspects, and every clue in plain sight.
+Noir detective mysteries you can solve yourself: full murder cases and one-minute riddles, with every clue in plain sight.
 
-Britain, 1933. Lazar Vidak is a private detective, a Serb in London and a stranger everywhere he works. Kira Svetlova takes the photographs. Wherever they are called, somebody is lying.
+Britain, 1933. Lazar Vidak is a private detective, a Serb in London and a stranger everywhere he works. His assistant, Kira Svetlova, takes the photographs and keeps the files. Wherever the two of them are called, somebody is lying.
 
-Each episode is a complete murder mystery, about twenty minutes long. You get every clue the detective gets. Then, just before the end, it's your turn: name the killer.
+Full episodes: one complete murder case, about twenty minutes long. You get every clue the detective gets. Then, just before the end, it's your turn: name the killer.
+
+Shorts: one-minute riddles from their casebook. One scene, a ten-second clock, and a single detail that gives the liar away. Can you spot it in time?
 
 Turn the lights down and start with any case.
 
