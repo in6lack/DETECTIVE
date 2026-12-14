@@ -1,0 +1,15 @@
+# Сцена 5, «The End»: сводка — боковой разрез с линиями взгляда (docs/ARCHIVE/TZ-sightlines.md). Вид вдоль улицы сбоку на миг
+# треска: взломщик в нише, миссис Холлис в окне, Алфи у газет; улица бледнеет до бумаги и уходит, и с той же стороны
+# проступает разрез из scene.yaml (summary); линии взгляда растут по очереди, карандаш обводит козырёк.
+
+- name: end
+  at: start
+  show:
+    view: scene
+    picture: street-night
+    caption: "Kira's Snapshot"
+    camera:
+      from: {at: [-14, 2.2, 3.5], look: [0, 2.2, 3.5], fov: 52}
+  cues:
+    - {at: {remark: "From the side, the street fades to paper: the window, the canopy, the doorway and the corner in section; two lines of sight — one stops at the canopy, the other passes under it. The rubric title above.", plus_s: 1.0}, paper: true}
+  must: [улица вдоль сбоку — взломщик в нише, миссис Холлис в окне, Алфи у газет, бумага и разрез с той же стороны, линия из окна обрывается у козырька, линия с угла доходит до головы, козырёк обведён, подписи Mrs Hollis и Alfie, надпись рубрики]

@@ -11,7 +11,7 @@ pauses:                        # сколько тишины озвучка ос
   "From the side, the street fades to paper: the window, the canopy, the doorway and the corner in section; two lines of sight — one stops at the canopy, the other passes under it. The rubric title above.": 3.5  # сводка: улица бледнеет до бумаги, проступает разрез — до призыва
 
 # Музыка — тема канала: под рассказом и на сводке; на вопросе её нет — в таймере только часы, как в «Разбитом окне».
-# Звук не переживает своей сцены, поэтому тема вступает со сцены 2. Треска ломика в фонотеке нет — его подберём к этапу звука.
+# Звук не переживает своей сцены, поэтому тема вступает со сцены 2. Треска ломика нет: обходимся без него (владелец, 14.12.2026).
 scenes:
   1:
     - {play: fog-street, at: start, level: -12}

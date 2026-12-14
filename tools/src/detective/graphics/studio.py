@@ -437,6 +437,11 @@ class Graphics:
                     word = find(scene.time, event.cue.at).start_s - event.cue.at.plus_s
                     until += f", через {(plan.start + event.start) / fps - word:.2f} с после слова"
                 self._say(f"        {stamp(begin + event.start / fps):>7}  {told} — {event.cue.at}{until}{red}")
+            cut = drawing.view.get("summary", {}).get("section")
+            for line in [] if cut is None else cut["sights"]:  # разрез сводки: линии взгляда по очереди
+                start, end = (begin + line[edge] / fps for edge in ("start", "end"))
+                ended = "проходит" if line["stop"] is None else f"обрывается у {line['stop']}"
+                self._say(f"        {stamp(start):>7}  линия взгляда {line['who']} — {ended}, до {stamp(end)}")
             if plan.summary is not None and plan.summary[1] > plan.summary[0]:
                 start, end = (begin + frame / fps for frame in plan.summary)
                 self._say(f"        {stamp(start):>7}  обводки сводки — до {stamp(end)}  КРАСНОЕ")

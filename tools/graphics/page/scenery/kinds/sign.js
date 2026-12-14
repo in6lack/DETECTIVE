@@ -24,6 +24,10 @@ export function build(thing, kit) {
   const g = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d'));
   g.fillStyle = BOARD;
   g.fillRect(0, 0, canvas.width, canvas.height);
+  if (thing.across) {
+    g.translate(canvas.width, 0); // вывеску той стороны страница отражает по z: надпись пишется зеркально, читается прямо
+    g.scale(-1, 1);
+  }
   g.fillStyle = LETTERS;
   g.font = `${Math.min(TEXTURE.px, height * 0.7)}px "${DISPLAY}"`;
   g.textAlign = 'center';

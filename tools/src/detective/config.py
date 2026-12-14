@@ -358,6 +358,17 @@ class SummaryConfig(Strict):
     tones: Annotated[tuple[Share, ...], Field(min_length=1)]  # доли туши полос цепочек по порядку trails сводки
     line_px: float = Field(gt=0)  # выноски и пунктир версии
     dash_px: tuple[PositiveFloat, PositiveFloat]  # пунктир версии: штрих и пробел
+    sight_s: float = Field(gt=0)  # разрез: одна линия взгляда растёт от глаз за столько (docs/ARCHIVE/TZ-sightlines.md)
+    sight_px: float = Field(gt=0)  # толщина линии взгляда
+    stop_px: float = Field(gt=0)  # поперечный штрих, на котором линия обрывается у преграды
+
+
+class PinsConfig(Strict):
+    """Метки мест на картинке загадки (`docs/ARCHIVE/TZ-pins.md`): подпись машинкой в рамке и выноска с точкой."""
+
+    text_px: float = Field(gt=0)  # кегль подписи
+    label_px: float = Field(gt=0)  # подпись шире — переносится на строки
+    line_px: float = Field(gt=0)  # выноска
 
 
 class ShortsConfig(Strict):
@@ -380,6 +391,7 @@ class ShortsConfig(Strict):
     zones: ZonesConfig
     circle: CircleConfig
     summary: SummaryConfig
+    pins: PinsConfig
 
     @model_validator(mode="after")
     def _vertical(self) -> ShortsConfig:
@@ -392,6 +404,8 @@ class ShortsConfig(Strict):
             raise ValueError(f"подписи комикса кончаются на {self.comic.bottom:g} кадра — в нижней зоне Shorts")
         if self.summary.text_px < self.text_min_px:
             raise ValueError(f"подписи сводки кеглем {self.summary.text_px:g} — мельче {self.text_min_px:g}")
+        if self.pins.text_px < self.text_min_px:
+            raise ValueError(f"метки мест кеглем {self.pins.text_px:g} — мельче {self.text_min_px:g}")
         frames = self.timer_s * self.frame.fps  # секундомер и звук часов идут кадрами: отсчёт обязан сойтись до кадра
         if abs(frames - round(frames)) > FRAME_TOLERANCE:
             raise ValueError(f"таймер {self.timer_s:g} с не сходится до кадра при {self.frame.fps} к/с")

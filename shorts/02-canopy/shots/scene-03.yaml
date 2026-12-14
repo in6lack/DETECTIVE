@@ -1,0 +1,13 @@
+# Сцена 3, «The Question». Снимок целиком, камера стоит; после вопроса — секундомер таймера, ровно timer_s.
+
+- name: question
+  at: start
+  show:
+    view: scene
+    picture: kira-photo
+    camera:
+      from: {at: [20, 12, 5.0], look: [1, 0, 2.9], fov: 50}
+  must: [снимок целиком, секундомер от 10 до 1]
+  never: [красное]
+  cues:
+    - {at: {remark: "The whole photograph. A timer: ten seconds."}, timer: true}

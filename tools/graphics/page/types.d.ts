@@ -59,6 +59,23 @@ export interface SceneView extends View {
   targets?: Record<string, Target>; // цели обводки плана по именам
   circle?: CircleLook; // и как их обводят
   summary?: Summary; // у плана сводки
+  pins?: PinsLook; // у картинки с метками мест: их вид, сами метки — в сцене
+}
+
+// Метка места на картинке загадки (docs/ARCHIVE/TZ-pins.md): подпись серединой в label, выноска к месту at, метры сцены.
+export interface Pin {
+  text: string;
+  at: [number, number, number];
+  label: [number, number, number];
+}
+
+// Вид меток мест: подписи и выноски — как у сводки.
+export interface PinsLook {
+  text_px: number;
+  label_px: number;
+  line_px: number;
+  ink: string;
+  paper: string;
 }
 
 // Сводка улик: схема из сцены (цепочки следов, версия подозреваемого, подписи), обводки улик ответа, вид подписей и
@@ -75,6 +92,39 @@ export interface Summary {
   dash_px: [number, number];
   ink: string;
   paper: string;
+  section?: Section; // сводка-разрез (docs/ARCHIVE/TZ-sightlines.md); нет — схема на земле
+  sight_px?: number; // у разреза: толщина линии взгляда
+  stop_px?: number; // штрих обрыва
+  grey?: number; // доля туши заливки сечений — средний тон комикса
+}
+
+// Разрез улицы из сцены: окно чертежа в метрах (z поперёк улицы, y вверх), куда смотрит камера вдоль x, сечения и
+// предметы за разрезом — прямоугольники [z0, y0, z1, y1], фигурки и линии взгляда.
+export interface Section {
+  frame: { z: [number, number]; y: [number, number] };
+  facing: number;
+  cuts: [number, number, number, number][];
+  beyond: [number, number, number, number][];
+  figures: SectionFigure[];
+  sights: SectionSight[];
+}
+
+// Фигурка в разрезе: силуэт её предмета сцены, где стоит поперёк улицы, низ и рост, м.
+export interface SectionFigure {
+  id: string;
+  z: number;
+  base: number;
+  height: number;
+}
+
+// Линия взгляда: от глаз eye до to — преграды stop или цели (stop null); растёт с кадра start до end.
+export interface SectionSight {
+  who: string;
+  eye: [number, number, number];
+  to: [number, number, number];
+  stop: string | null;
+  start: number;
+  end: number;
 }
 
 // Цепочка следов на схеме: путь по снегу, тон полосы (доля туши), подпись и точка выноски, метры сцены.
@@ -195,6 +245,7 @@ export interface Stage {
   snow: { lying: boolean; falling: boolean };
   warm: string;
   objects: Thing[];
+  pins?: Pin[]; // метки мест картинки; нет — картинка без них
 }
 
 export interface InventoryLine {

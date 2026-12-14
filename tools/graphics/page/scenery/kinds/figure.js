@@ -1,6 +1,6 @@
-// Фигурка: силуэт из шапки канала (series/drawings/parts.svg), выдавленный на толщину; стоит ногами в at и бросает
-// тень. Цвета — силуэта: чёрное и серое, у Лазара — красный галстук; красные части помечены (userData.red) — комикс
-// оставляет их красными.
+// Фигурка: силуэт из шапки канала (series/drawings/parts.svg), выдавленный на толщину; стоит ногами в at на высоте
+// base и бросает тень. Цвета — силуэта: чёрное и серое, у Лазара — красный галстук; красные части помечены
+// (userData.red) — комикс оставляет их красными.
 import * as THREE from 'three';
 import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
 
@@ -34,7 +34,7 @@ export function build(thing) {
   body.position.set(-((bounds.min.x + bounds.max.x) / 2) * scale, bounds.max.y * scale, -depth / 2);
   group.add(body);
   const [x, z] = /** @type {[number, number]} */ (thing.at);
-  group.position.set(x, 0, z);
+  group.position.set(x, /** @type {number} */ (thing.base ?? 0), z); // низ силуэта: земля или подоконник
   group.rotation.y = THREE.MathUtils.degToRad(/** @type {number} */ (thing.turn));
   return group;
 }

@@ -15,7 +15,7 @@ from detective.config import GraphicsConfig, ShortsConfig
 from detective.errors import DetectiveError
 from detective.graphics.episode import Episode, LineEvent, Place, PlaceError, SceneTime, Span, find, stamp
 from detective.graphics.move import Camera, collide
-from detective.graphics.scenery import boxes, unseen
+from detective.graphics.scenery import boxes, sight, unseen
 from detective.graphics.storyboard import (
     GROUPS,
     LINE,
@@ -74,8 +74,9 @@ class Plan:
     length: int
     events: tuple[Event, ...]
     settle: int = 0  # кадр от начала плана, на котором камера сцены кончает ход
-    # сводка: кадры, когда она обводит улики ответа (обводить нечего — пусто, с конца бумаги); None — не сводка
+    # сводка: кадры, когда она обводит улики ответа (обводить нечего — пусто, после линий взгляда); None — не сводка
     summary: tuple[int, int] | None = None
+    sights: tuple[tuple[int, int], ...] = ()  # разрез сводки: кадры, когда растёт каждая линия взгляда, по очереди
 
     @property
     def paper(self) -> Event | None:
@@ -120,6 +121,7 @@ def longest_still(scene: ScenePlans) -> tuple[int, int]:
         [(plan.start, plan.start) for plan in scene.plans]
         + [(plan.start + event.start, plan.start + event.end) for plan in scene.plans for event in plan.events]
         + [(plan.start + plan.summary[0], plan.start + plan.summary[1]) for plan in scene.plans if plan.summary]
+        + [(plan.start + begin, plan.start + end) for plan in scene.plans for begin, end in plan.sights]
         + [(scene.start + scene.length, scene.start + scene.length)]
     )
     longest, at, still_from = 0, scene.start, scene.start
@@ -223,10 +225,10 @@ class _Placing:
             if settle is None:
                 continue
             before = len(self.problems)
-            summary = self._summary(i, events, settle, length)
+            summary, sights = self._summary(i, events, settle, length)
             if len(self.problems) > before:
                 continue
-            plans.append(Plan(self._scene.number, i + 1, shot, start, length, events, settle, summary))
+            plans.append(Plan(self._scene.number, i + 1, shot, start, length, events, settle, summary, sights))
         return ScenePlans(self._scene, first, last - first, tuple(plans))
 
     def _check_names(self) -> None:
@@ -324,34 +326,54 @@ class _Placing:
             return None
         return frame - self._frame(start_s)
 
-    def _summary(self, i: int, events: tuple[Event, ...], settle: int, length: int) -> tuple[int, int] | None:
-        """Кадры обводок сводки: с конца бумаги на effects.circle_s; ход камеры, бумага и обводки кончаются не позже
-        чем за summary.read_s до конца плана — готовую схему успевают прочитать (US-4.2). None — не сводка или отказ:
-        он назван."""
+    def _summary(
+        self, i: int, events: tuple[Event, ...], settle: int, length: int
+    ) -> tuple[tuple[int, int] | None, tuple[tuple[int, int], ...]]:
+        """Кадры сводки: линии взгляда разреза — по очереди с конца бумаги, по summary.sight_s каждая, затем обводки на
+        effects.circle_s; ход камеры, бумага, линии и обводки кончаются не позже чем за summary.read_s до конца плана —
+        готовую схему успевают прочитать (US-4.2). Линии разреза обрываются там, где записано (ФТ-3 ТЗ разреза).
+        Не сводка или отказ — (None, ()): отказ назван."""
+        nothing: tuple[None, tuple[tuple[int, int], ...]] = (None, ())
         paper = next((event for event in events if event.cue.paper is not None), None)
         if paper is None:
-            return None
+            return nothing
         assert self._shorts is not None  # бумага бывает только у вида scene загадки
-        book, tones = self._board.scene, self._shorts.summary.tones
-        if book is not None and book.summary is not None and len(book.summary.trails) > len(tones):
-            self._problem(i, f"цепочек в сводке {len(book.summary.trails)}, а тонов в summary.tones {len(tones)}")
-            return None
+        book, summary = self._board.scene, self._shorts.summary
+        if book is not None and book.summary is not None and len(book.summary.trails) > len(summary.tones):
+            trails, tones = len(book.summary.trails), len(summary.tones)
+            self._problem(i, f"цепочек в сводке {trails}, а тонов в summary.tones {tones}")
+            return nothing
         if paper.start < settle:
             self._problem(
                 i,
                 f"бумага ложится с кадра {paper.start}, а камера встаёт на кадре {settle}: подписи сводки "
                 "стоят в сцене и во время хода уезжали бы",
             )
-            return None
+            return nothing
+        lines = () if book is None or book.summary is None else book.summary.sights
+        if lines:
+            assert book is not None
+            figure = (self._shorts.scene.figure.width, self._shorts.scene.figure.depth)
+            wrong = False
+            for line in lines:
+                try:
+                    sight(book, line, figure)
+                except DetectiveError as exc:
+                    self._problem(i, str(exc))
+                    wrong = True
+            if wrong:
+                return nothing
         fps = self._config.frame.fps
-        drawn = paper.end + round(self._config.effects.circle_s * fps) if summary_circles(self._board) else paper.end
-        circles = (paper.end, drawn)
-        still = length - round(self._shorts.summary.read_s * fps)
+        step = round(summary.sight_s * fps)
+        sights = tuple((paper.end + k * step, paper.end + (k + 1) * step) for k in range(len(lines)))
+        begin = paper.end + len(lines) * step
+        drawn = begin + round(self._config.effects.circle_s * fps) if summary_circles(self._board) else begin
+        still = length - round(summary.read_s * fps)
         if (done := max(settle, drawn)) > still:
-            read = self._shorts.summary.read_s
+            read = summary.read_s
             self._problem(i, f"сводка готова на кадре {done}, а схему читают {read:g} с: позже кадра {still} нельзя")
-            return None
-        return circles
+            return nothing
+        return (begin, drawn), sights
 
     def _settle(self, i: int, shot: Shot, start_s: float, length: int) -> int | None:
         """Кадр, на котором камера сцены кончает ход; None, если ход задан не так или камера налетает на сцену."""
@@ -538,6 +560,18 @@ def _summary_references(show: Scene, cues: tuple[Cue, ...], board: Storyboard) -
     for name in summary_circles(board):
         if (why := unseen(book, summary.state, name)) is not None:
             yield f"сводке не обвести: {why}"
+    if summary.section is not None and facing(show.camera) is None:
+        yield "разрез виден с той же стороны, что улица до бумаги, а камера сводки смотрит не вдоль улицы (оси x)"
+
+
+def facing(camera: Camera) -> int | None:
+    """Куда вдоль улицы смотрит камера, когда встала: +1 — к +x, −1 — к −x; None — скорее поперёк улицы, чем вдоль.
+    С той же стороны страница показывает разрез сводки."""
+    pose = camera.to or camera.start
+    dx, dz = pose.look[0] - pose.at[0], pose.look[2] - pose.at[2]
+    if abs(dx) <= abs(dz):
+        return None
+    return 1 if dx > 0 else -1
 
 
 def _inventory_references(show: Inventory, cues: tuple[Cue, ...], board: Storyboard) -> Iterator[str]:

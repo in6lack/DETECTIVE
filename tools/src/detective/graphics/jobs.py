@@ -18,8 +18,8 @@ from detective.errors import DetectiveError
 from detective.files import digest, fingerprint
 from detective.graphics.episode import SceneTime
 from detective.graphics.gallery import Gallery
-from detective.graphics.plans import Plan, ScenePlans, spoken, summary_circles
-from detective.graphics.scenery import Assembled, Figure, aim, schema
+from detective.graphics.plans import Plan, ScenePlans, facing, spoken, summary_circles
+from detective.graphics.scenery import Assembled, Figure, aim, schema, section
 from detective.graphics.storyboard import (
     Document,
     Hours,
@@ -251,7 +251,7 @@ class Artist:
             view["stopwatch"] = self._shorts.stopwatch.model_dump(mode="json")
         circled = {event.cue.circle for event in plan.events if event.cue.circle is not None}
         if plan.summary is not None:
-            view["summary"] = self._summary(plan.summary)
+            view["summary"] = self._summary(plan)
             circled |= set(summary_circles(self._board))
         if circled:
             assert self._board.scene is not None  # иначе раскадровка не прошла бы проверку
@@ -263,17 +263,42 @@ class Artist:
                 for name, target in aimed.items()
             }
             view["circle"] = self._shorts.circle.model_dump(mode="json", include={"pad", "min_px", "hidden", "depth_m"})
+        assert self._board.scene is not None  # вид scene бывает только у загадки со сценой
+        if self._board.scene.states[self._state(show)].pins:  # сами метки — в собранной сцене, здесь их вид
+            view["pins"] = self._shorts.pins.model_dump(mode="json") | {
+                "ink": self._shorts.comic.ink,
+                "paper": self._shorts.comic.paper,
+            }
         view["zones"] = self._shorts.zones.model_dump(mode="json")
         return view
 
-    def _summary(self, frames: tuple[int, int]) -> dict[str, Any]:
-        """Сводка: схема из сцены, обводки улик ответа на кадрах frames, вид подписей и линий."""
-        assert self._shorts is not None and self._board.scene is not None
+    def _summary(self, plan: Plan) -> dict[str, Any]:
+        """Сводка: схема из сцены, обводки улик ответа на кадрах сводки плана, вид подписей и линий; у разреза — ещё
+        сам разрез с той стороны, куда смотрит камера, кадры линий взгляда и их вид
+        (`docs/ARCHIVE/TZ-sightlines.md`)."""
+        assert self._shorts is not None and self._board.scene is not None and plan.summary is not None
         summary = self._shorts.summary
         comic = self._shorts.comic
-        start, end = frames
+        book = self._board.scene
+        start, end = plan.summary
         circles = summary_circles(self._board)
-        return schema(self._board.scene, summary.tones) | {
+        cut: dict[str, Any] = {}
+        if book.summary is not None and book.summary.section is not None:  # без разреза задание прежнее
+            show = plan.shot.show
+            assert isinstance(show, Scene)
+            side = facing(show.camera)
+            assert side is not None  # иначе раскадровка не прошла бы проверку
+            figure = (self._shorts.scene.figure.width, self._shorts.scene.figure.depth)
+            made = section(book, figure, side)
+            for line, (begin, until) in zip(made["sights"], plan.sights, strict=True):
+                line |= {"start": begin, "end": until}
+            cut = {
+                "section": made,
+                "sight_px": summary.sight_px,
+                "stop_px": summary.stop_px,
+                "grey": comic.grey,
+            }
+        look = {
             "circles": [{"kind": "circle", "value": name, "start": start, "end": end} for name in circles],
             "text_px": summary.text_px,
             "label_px": summary.label_px,
@@ -283,6 +308,7 @@ class Artist:
             "ink": comic.ink,
             "paper": comic.paper,
         }
+        return schema(book, summary.tones) | cut | look
 
     def _look(self, show: Scene, plan: Plan, time: SceneTime) -> dict[str, Any]:
         """Вид картинки загадки — панель комикса: контур, пятна и слова под планом."""
@@ -356,6 +382,9 @@ class Artist:
             if event.cue.paper is not None:  # бумага начинается и готова
                 seen.setdefault(event.start, event.start)
                 seen.setdefault(min(event.end, plan.length - 1), min(event.end, plan.length - 1))
+        for begin, until in plan.sights:  # линия взгляда начинает расти и готова
+            seen.setdefault(begin, begin)
+            seen.setdefault(min(until, plan.length - 1), min(until, plan.length - 1))
         if plan.summary is not None:  # обводки сводки: первый красный кадр и готовые
             seen.setdefault(plan.summary[0], plan.summary[0])
             seen.setdefault(min(plan.summary[1], plan.length - 1), min(plan.summary[1], plan.length - 1))

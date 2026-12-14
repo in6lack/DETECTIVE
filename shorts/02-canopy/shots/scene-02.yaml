@@ -1,0 +1,56 @@
+# Сцена 2, «The Case». Ломбард с фонарём, человек в нише, окно напротив, угол с газетами, снимок Киры на рассвете.
+
+- name: shop
+  at: start
+  show:
+    view: scene
+    picture: fenn-shop
+    camera:
+      from: {at: [3.5, 2.2, 5.8], look: [0, 1.8, 0], fov: 50}
+      to: {at: [2.5, 2.0, 5.0], look: [0, 1.8, 0], fov: 50}
+  must: [козырёк над дверью, горящий фонарь под его краем]
+  never: [красное, люди]
+
+- name: doorway
+  at: {remark: "A man in a short-peaked cap, deep in the doorway."}
+  show:
+    view: scene
+    picture: turned
+    camera:
+      from: {at: [-1.0, 1.6, 4.5], look: [0.1, 1.5, -0.4], fov: 45}
+      to: {at: [-0.6, 1.6, 3.5], look: [0.1, 1.5, -0.4], fov: 45}
+  must: [человек в кепке в глубине ниши, лицо в свете фонаря]
+  never: [красное]
+
+- name: window
+  at: {remark: "The window opposite."}
+  show:
+    view: scene
+    picture: hollis-window
+    camera:
+      from: {at: [2.0, 3.0, 2.4], look: [1.0, 5.6, 6.8], fov: 45}
+      to: {at: [1.6, 3.4, 3.0], look: [1.0, 5.6, 6.8], fov: 45}
+  must: [миссис Холлис в окне второго этажа напротив]
+  never: [красное]
+
+- name: corner
+  at: {remark: "The corner with the papers."}
+  show:
+    view: scene
+    picture: alfie-corner
+    camera:
+      from: {at: [0.8, 1.7, 2.5], look: [-2.6, 0.9, 5.8], fov: 45}
+      to: {at: [0.0, 1.6, 3.2], look: [-2.6, 0.9, 5.8], fov: 45}
+  must: [Алфи у пачек газет, газетная лавка]
+  never: [красное]
+
+- name: photo
+  at: {remark: "Kira's photograph at dawn, from along the street: the canopy and the doorway deep beneath it, the lamp at the canopy's edge, Mrs Hollis's window high opposite, the corner with the papers. Three places are marked: the window, the corner and the door."}
+  show:
+    view: scene
+    picture: kira-photo
+    camera:
+      from: {at: [21, 12.6, 5.2], look: [1, 0, 2.9], fov: 50}
+      to: {at: [20, 12, 5.0], look: [1, 0, 2.9], fov: 50}
+  must: [окно миссис Холлис, козырёк и ниша под ним, фонарь у края, угол с газетами]
+  never: [красное, люди]

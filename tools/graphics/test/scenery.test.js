@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import * as THREE from 'three';
 import { cameraAt } from '../page/scenery/move.js';
 import { steps } from '../page/scenery/kinds/prints.js';
-import { owned } from '../page/scenery/stage.js';
+import { bounds, owned, place } from '../page/scenery/stage.js';
 
 /** @import { Camera, Pose, Thing } from '../page/types.js' */
 /** @import { Kit } from '../page/scenery/common.js' */
@@ -72,12 +72,40 @@ test('следы: шаг за шагом по ломаной, ступни по 
 
 test('каждый вид предмета строится из того, что собрал Python, и одинаково при каждой сборке', async () => {
   const kinds = new Set(STAGE.objects.map((thing) => thing.kind));
-  assert.equal(kinds.size, 14, 'в образце все виды, кроме фигурки');
+  assert.equal(kinds.size, 15, 'в образце все виды, кроме фигурки');
   for (const thing of STAGE.objects) {
     const first = shape(await build(thing));
     assert.ok(first.length > 0, `${thing.id}: пустой предмет`);
     assert.deepEqual(shape(await build(thing)), first, `${thing.id}: вторая сборка не та же`);
   }
+});
+
+test('предмет той стороны улицы стоит там, где его видит Python: отражён по z в плоскости front', async () => {
+  const thing = /** @type {Thing} */ (STAGE.objects.find((one) => one.across));
+  const front = /** @type {number} */ (thing.front);
+  const built = place(await build(thing), thing);
+  built.updateMatrixWorld(true);
+  const drawn = new THREE.Box3().setFromObject(built);
+  const told = bounds([thing]);
+  assert.ok(drawn.min.z > front - 0.2 && drawn.max.z <= front + 1e-9, `окно выступает к улице: ${drawn.min.z}…${drawn.max.z}`);
+  for (const axis of /** @type {const} */ (['x', 'z'])) { // по высоте рисунок выше габаритов на снег уступов
+    assert.ok(Math.abs(drawn.min[axis] - told.min[axis]) < 1e-6 && Math.abs(drawn.max[axis] - told.max[axis]) < 1e-6, axis);
+  }
+});
+
+test('рисунок предмета не выходит за габариты, по которым Python проверяет камеру и обводку', async () => {
+  const outside = [];
+  for (const thing of STAGE.objects) {
+    const built = place(await build(thing), thing);
+    built.updateMatrixWorld(true);
+    const drawn = new THREE.Box3().setFromObject(built, true); // по вершинам: повёрнутая шапка не раздувает охват
+    const told = bounds([thing]);
+    for (const axis of /** @type {const} */ (['x', 'z'])) // по высоте рисунок выше габаритов на снег уступов
+      if (drawn.min[axis] < told.min[axis] - 1e-6 || drawn.max[axis] > told.max[axis] + 1e-6)
+        outside.push(`${thing.id}: по ${axis} ${drawn.min[axis]}…${drawn.max[axis]}, габариты ${told.min[axis]}…${told.max[axis]}`);
+    if (drawn.min.y < told.min.y - 1e-6) outside.push(`${thing.id}: ниже габаритов`);
+  }
+  assert.deepEqual(outside, []);
 });
 
 test('освобождение сцены отдаёт всё: геометрии, материалы, текстуры, свет', async () => {
@@ -417,6 +445,26 @@ test('слова комикса: проверка зон видит рамку �
   delete (/** @type {any} */ (globalThis).document);
 });
 
+test('пузырь фигурки, что стоит выше земли, тянется к её голове: от base, а не от тротуара', async () => {
+  const { setFrame } = await import('../page/kit.js');
+  setFrame(1080, 1920);
+  const { g: stub } = recorder();
+  /** @type {any} */ (globalThis).document = { createElement: () => ({ getContext: () => stub }) };
+  const { makeComic } = await import('../page/scenery/comic.js');
+  /** @type {import('../page/types.js').ComicLook} */
+  const look = {
+    margin_px: 34, border_px: 7, line_px: 3, crease: 45, soften_px: 3, black: 0.1, white: 0.45, grey: 0.45,
+    ink: '#0a0a0a', paper: '#efe9da', text_px: 40, box: 0.66, bottom: 0.64, head: 0.92, smallest: 20,
+    lines: [{ role: 'MRS HOLLIS', text: 'It was Tom!', start: 0, speaker: 'hollis' }],
+  };
+  const hollis = { id: 'hollis', kind: 'figure', parts: {}, at: [1, 7.8], base: 5.2, height: 1 };
+  /** @type {[number, number, number][]} */
+  const asked = [];
+  makeComic(look, [hollis]).boxes(1, (point) => (asked.push(point), [500, 900]));
+  assert.deepEqual(asked, [[1, 5.2 + 0.92, 7.8]]);
+  delete (/** @type {any} */ (globalThis).document);
+});
+
 test('надпись рубрики: рамка для проверки зон — по ширине текста и кеглю, по середине кадра', async () => {
   const { setFrame } = await import('../page/kit.js');
   setFrame(1080, 1920);
@@ -598,4 +646,196 @@ test('подпись на обводке: по эллипсу со штрихо�
   assert.ok(onOval([590, 490, 700, 510], ring), 'на штрихе справа');
   assert.ok(!onOval([outer[2] - 10, outer[3] - 10, outer[2] + 50, outer[3] + 50], ring), 'в углу охвата, мимо овала');
   assert.ok(!onOval([700, 700, 800, 800], ring));
+});
+
+/** @type {import('../page/types.js').PinsLook} */
+const PINS = { text_px: 36, label_px: 320, line_px: 3.5, ink: '#0a0a0a', paper: '#efe9da' };
+
+test('метки мест из собранной сцены — подписи с выноской к месту, тем же видом, что подписи сводки', async () => {
+  const { layoutPins } = await import('../page/scenery/summary.js');
+  /** @type {{ pins: import('../page/types.js').Pin[] }} */
+  const { pins } = read('./stage.json');
+  assert.deepEqual(pins, [{ text: 'The lamp', at: [2, 3, 2], label: [2, 3.6, 3] }], 'договор с Python: метки — в сцене');
+  const [label] = layoutPins(pins, PINS, MEASURE);
+  assert.deepEqual([label.what, label.rows, label.size, label.target], ['метка «The lamp»', ['The lamp'], 36, [2, 3, 2]]);
+  const long = layoutPins([{ text: "Mrs Hollis's window", at: [0, 0, 1], label: [0, 0, 2] }], PINS, MEASURE)[0];
+  assert.deepEqual(long.rows, ["Mrs Hollis's", 'window'], 'шире label_px — на строки');
+});
+
+test('метка рисуется там, где её рамку видит проверка, и идёт за точкой сцены вместе с выноской', async () => {
+  const { drawLabels, drawLeaders, labelBoxes, layoutPins } = await import('../page/scenery/summary.js');
+  const pins = layoutPins([{ text: 'The door', at: [1, 0, 0], label: [1, 2, 0] }], PINS, MEASURE);
+  const area = /** @type {[number, number, number, number]} */ ([0, 0, 1080, 1920]);
+  for (const shift of [0, 250]) {
+    /** @type {import('../page/types.js').Eye} */
+    const eye = (point) => [300 + shift + point[0] * 100, 900 - point[1] * 100, 5];
+    const { g, marks } = recorder();
+    drawLeaders(g, PINS, pins, eye, (p) => p, 1, area);
+    drawLabels(g, PINS, pins, eye, (p) => p, 1);
+    const box = labelBoxes(pins, eye, (p) => p)[0].box;
+    const rects = marks.filter((m) => m.what === 'rect');
+    assert.equal(rects.length, 1);
+    rects[0].box.forEach((v, i) => assert.ok(Math.abs(v - box[i]) < 1e-9, `рамка ${rects[0].box} ≠ ${box}`));
+    assert.deepEqual([(box[0] + box[2]) / 2, (box[1] + box[3]) / 2], [400 + shift, 700], 'серединой в точке подписи');
+    const dot = marks.find((m) => m.what === 'arc')?.box ?? [];
+    assert.deepEqual([(dot[0] + dot[2]) / 2, (dot[1] + dot[3]) / 2], [400 + shift, 900], 'точка выноски — на месте');
+  }
+});
+
+test('метка в зоне Shorts, за панелью, на другой метке, на словах, на секундомере или обводке — отказ с кадром', async () => {
+  const { misplaced } = await import('../page/scenery/summary.js');
+  /** @type {[number, number, number, number]} */
+  const room = [48, 288, 887, 1248];
+  /** @type {[number, number, number, number]} */
+  const area = [41, 41, 1039, 1879];
+  const when = ', кадр 7 (0.29 с от начала плана)';
+  /** @param {[number, number, number, number]} box */
+  const pin = (box, what = 'метка «The door»') => ({ what, box });
+  const good = pin([300, 600, 500, 650]);
+  /** @type {[number, number, number, number]} */
+  const stopwatch = [600, 370, 800, 570];
+  /** @type {{ what: string, box: [number, number, number, number] }[]} */
+  const near = [{ what: 'секундомер', box: stopwatch }, { what: 'подпись LAZAR', box: [100, 1100, 800, 1200] }];
+  const fine = misplaced([good, pin([300, 700, 500, 750], 'метка «Alfie’s corner»')], near, [], room, area, [1080, 1920], when);
+  assert.equal(fine, null);
+  const cases = [
+    [[pin([300, 200, 500, 250])], [], 'метка «The door», кадр 7 (0.29 с от начала плана): в зоне Shorts сверху'],
+    [[pin([300, 1880, 500, 1900])], [], 'в зоне Shorts снизу'],
+    [[pin([-10, 600, 100, 650])], [], 'за кадром слева'],
+    [[good, pin([450, 620, 600, 680], 'метка «Alfie’s corner»')], [], 'наезжает на метка «Alfie’s corner»'],
+    [[pin([500, 1150, 700, 1190])], [], 'наезжает на подпись LAZAR'],
+    [[pin([700, 500, 850, 560])], [], 'наезжает на секундомер'],
+    [[good], [{ what: 'обводку canopy', ring: /** @type {[number, number, number, number]} */ ([400, 625, 40, 20]) }], 'наезжает на обводку canopy'],
+  ];
+  for (const [placed, rings, expected] of cases) {
+    const wrong = misplaced(/** @type {any} */ (placed), near, /** @type {any} */ (rings), room, area, [1080, 1920], when);
+    assert.ok(wrong?.includes(String(expected)) && wrong.includes('кадр 7'), `${wrong} ≠ ${expected}`);
+  }
+  const inner = /** @type {[number, number, number, number]} */ ([350, 41, 1039, 1879]);
+  assert.match(String(misplaced([good], [], [], room, inner, [1080, 1920], when)), /выходит за панель/);
+});
+
+test('метка, чья точка за камерой, — отказ с кадром', async () => {
+  const { labelBoxes, layoutPins } = await import('../page/scenery/summary.js');
+  const pins = layoutPins([{ text: 'The door', at: [1, 0, 0], label: [1, 2, -3] }], PINS, MEASURE);
+  /** @type {import('../page/types.js').Eye} */
+  const eye = (point) => [point[0], point[1], point[2]];
+  assert.throws(() => labelBoxes(pins, eye, (p) => p, ', кадр 3'), /метка «The door», кадр 3: её точка за камерой/);
+});
+
+// ------------------------------------------------------------------------- сводка-разрез (docs/ARCHIVE/TZ-sightlines.md)
+
+/** @type {import('../page/types.js').Section} */
+const SECTION = {
+  frame: { z: [-1, 7], y: [-0.5, 7.5] },
+  facing: 1,
+  cuts: [[0, 2.5, 1.5, 2.6], [-4, 0, -0.2, 5]],
+  beyond: [[1.8, 1.8, 2, 2.2]],
+  figures: [],
+  sights: [
+    { who: 'high', eye: [1.5, 6.8, 6], to: [1.5, 2.6, 1.17], stop: 'canopy', start: 10, end: 20 },
+    { who: 'low', eye: [1.5, 1.4, 5], to: [1.5, 1.5, -0.1], stop: null, start: 20, end: 30 },
+  ],
+};
+/** @type {import('../page/types.js').Summary} */
+const SECTIONED = {
+  trails: [], claim: null, notes: [], circles: [], text_px: 36, label_px: 300, trail_px: 12, line_px: 3.5, dash_px: [20, 13],
+  ink: '#0a0a0a', paper: '#efe9da', section: SECTION, sight_px: 5, stop_px: 30, grey: 0.45,
+};
+
+test('разрез вписан в своё место одним масштабом, посередине; без перспективы и с той стороны, куда смотрит камера', async () => {
+  const { fitSection } = await import('../page/scenery/section.js');
+  /** @type {[number, number, number, number]} */
+  const room = [100, 400, 900, 1000];
+  const { eye, box, scale } = fitSection(SECTION, room);
+  assert.equal(scale, 600 / 8, 'по высоте: окно 8 × 8 м, места 800 × 600');
+  assert.deepEqual(box, [200, 400, 800, 1000], 'посередине места по ширине');
+  assert.deepEqual(eye([0, -0.5, -1]), [200, 1000, 1], 'левый нижний угол окна');
+  assert.deepEqual(eye([9, 7.5, 7]), [800, 400, 1], 'x сцены не важен, всё перед камерой');
+  const back = fitSection({ ...SECTION, facing: -1 }, room).eye;
+  assert.deepEqual(back([0, -0.5, -1]), [800, 1000, 1], 'камера к −x: z идёт влево');
+});
+
+test('место разреза — ниже рубрики и выше слов с полем, в безопасной части панели; места нет — отказ', async () => {
+  const { sectionRoom } = await import('../page/scenery/section.js');
+  /** @type {[number, number, number, number]} */
+  const room = [48, 288, 887, 1248];
+  /** @type {[number, number, number, number]} */
+  const area = [41, 41, 1039, 1879];
+  /** @type {[number, number, number, number][]} */
+  const words = [[60, 1045, 730, 1230]];
+  assert.deepEqual(sectionRoom(room, area, [200, 340, 880, 420], words, 34), [48, 454, 887, 1011]);
+  assert.deepEqual(sectionRoom(room, area, null, [], 34), room, 'без рубрики и слов — вся безопасная часть');
+  assert.throws(() => sectionRoom(room, area, [200, 340, 880, 1000], words, 34), /разрезу сводки нет места/);
+});
+
+test('линии взгляда растут по очереди от глаз и кончаются штрихом на преграде или точкой на цели', async () => {
+  const { drawSection, fitSection, sightAt } = await import('../page/scenery/section.js');
+  const fit = fitSection(SECTION, [0, 0, 800, 800]);
+  const [high, low] = SECTION.sights;
+  assert.deepEqual([sightAt(high, fit.eye, 9).k, sightAt(high, fit.eye, 15).k, sightAt(high, fit.eye, 20).k], [0, 0.5, 1]);
+  assert.equal(sightAt(low, fit.eye, 20).k, 0, 'вторая начинается, когда кончилась первая');
+  const ends = (/** @type {number} */ frame) => {
+    const { g, marks } = recorder();
+    drawSection(g, SECTIONED, fit, new Map(), 1, frame);
+    return marks.filter((m) => m.what === 'line' && m.box[2] - m.box[0] === SECTIONED.sight_px).map((m) => m.box);
+  };
+  const [half] = ends(15);
+  const [ex, ey] = sightAt(high, fit.eye, 15).from.map((v, i) => v + (sightAt(high, fit.eye, 15).to[i] - v) / 2);
+  assert.deepEqual([(half[0] + half[2]) / 2, (half[1] + half[3]) / 2], [ex, ey], 'на полпути — середина линии');
+  assert.equal(ends(20).length, 2, 'готовая линия с преградой — сама линия и штрих обрыва');
+  assert.equal(ends(30).length, 3, 'дошедшая до цели — без штриха');
+});
+
+test('штрих обрыва — поперёк линии, серединой в её конце, длиной stop_px', async () => {
+  const { stopTick } = await import('../page/scenery/section.js');
+  const [a, b] = stopTick([0, 0], [100, 0], 30);
+  assert.deepEqual([a, b], [[100, 15], [100, -15]]);
+  const [c, d] = stopTick([0, 0], [30, 40], 10);
+  assert.ok(Math.abs(Math.hypot(c[0] - d[0], c[1] - d[1]) - 10) < 1e-9 && Math.abs((c[0] - d[0]) * 30 + (c[1] - d[1]) * 40) < 1e-9);
+});
+
+test('подпись на линии взгляда, на её начале или на штрихе обрыва — отказ; рядом с линией — можно', async () => {
+  const { crosses, misplaced } = await import('../page/scenery/summary.js');
+  const { fitSection, sightMarks } = await import('../page/scenery/section.js');
+  assert.ok(crosses([40, -5, 60, 5], [0, 0], [100, 0], 1), 'поперёк');
+  assert.ok(!crosses([40, 10, 60, 20], [0, 0], [100, 0], 1), 'над линией');
+  assert.ok(crosses([40, 3, 60, 20], [0, 0], [100, 0], 4), 'толщина линии задевает');
+  assert.ok(!crosses([110, -5, 120, 5], [0, 0], [100, 0], 1), 'за концом отрезка');
+  const fit = fitSection(SECTION, [48, 288, 887, 1248]);
+  const strokes = sightMarks(SECTIONED, fit.eye);
+  assert.deepEqual(strokes.map((s) => s.what), [
+    'линию взгляда high', 'начало линии взгляда high', 'обрыв линии взгляда high',
+    'линию взгляда low', 'начало линии взгляда low', 'конец линии взгляда low',
+  ]);
+  const { from, to } = strokes[0];
+  const mid = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2];
+  /** @param {[number, number, number, number]} box */
+  const label = (box) => [{ what: 'подпись «Mrs Hollis»', box }];
+  const room = /** @type {[number, number, number, number]} */ ([48, 288, 887, 1248]);
+  const area = /** @type {[number, number, number, number]} */ ([41, 41, 1039, 1879]);
+  const on = misplaced(label([mid[0] - 40, mid[1] - 10, mid[0] + 40, mid[1] + 10]), [], [], room, area, [1080, 1920], ', кадр 9', strokes);
+  assert.equal(on, 'подпись «Mrs Hollis», кадр 9: наезжает на линию взгляда high');
+  const off = misplaced(label([60, 300, 120, 330]), [], [], room, area, [1080, 1920], ', кадр 9', strokes);
+  assert.equal(off, null);
+  const [tick] = [strokes[2]];
+  const end = misplaced(label([tick.to[0] - 2, tick.to[1] - 2, tick.to[0] + 2, tick.to[1] + 2]), [], [], room, area, [1080, 1920], '', strokes.slice(2, 3));
+  assert.match(String(end), /наезжает на обрыв линии взгляда high/);
+});
+
+test('сечения — заливкой без швов между частями, предметы за разрезом — контуром, всё в окне чертежа', async () => {
+  const { drawSection, fitSection } = await import('../page/scenery/section.js');
+  const fit = fitSection(SECTION, [0, 0, 800, 800]);
+  const { g, marks } = recorder();
+  drawSection(g, SECTIONED, fit, new Map(), 1, 0);
+  const rects = marks.filter((m) => m.what === 'rect');
+  const fills = marks.filter((m) => m.what === 'fill');
+  assert.equal(fills.length, SECTION.cuts.length);
+  assert.equal(rects.length, SECTION.cuts.length + SECTION.beyond.length);
+  const [first] = rects;
+  const [fill] = fills;
+  assert.ok(first.box[0] < fill.box[0] && first.box[2] > fill.box[2], 'контур сечения шире заливки: снаружи остаётся его половина');
+  const before = recorder();
+  drawSection(before.g, SECTIONED, fit, new Map(), 0, 50);
+  assert.equal(before.marks.length, 0, 'до бумаги разреза нет');
 });

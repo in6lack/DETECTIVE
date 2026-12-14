@@ -43,6 +43,7 @@ SCENE: dict[str, Any] = {
     ],
     "states": {"night": {"time": "night", "lit": ["lamp"], "show": ["kira"]}, "dawn": {"time": "dawn"}},
 }
+PINNED = {"pins": [{"text": "The door", "at": [1.5, 1, 0], "label": [1.5, 3, 1]}]}  # метка места у картинки
 FROM = {"at": [3, 3, 9], "look": [3, 1, 0], "fov": 50}
 TO = {"at": [3, 2.5, 7], "look": [3, 1, 0], "fov": 45}
 MOVE_S = 1.0  # ход камеры первого плана
@@ -311,10 +312,12 @@ def test_timer_that_misses_a_frame_is_refused() -> None:
         (lambda p: p.change_settings("camera", clear_m=0.4), True),
         (lambda p: p.change_settings("comic", grey=0.6), True),
         (lambda p: p.change_settings("frame", width=144, height=256), True),  # другой кадр — другие кадры
+        (lambda p: p.scene(SCENE | {"states": SCENE["states"] | {"night": SCENE["states"]["night"] | PINNED}}), True),
+        (lambda p: p.change_settings("pins", text_px=40), False),  # меток на картинке нет — их вид кадров не меняет
     ],
     ids=[
         *("scene", "silhouette", "other-silhouette", "kind", "other-kind"),
-        *("view", "three", "warm", "near", "grey", "frame"),
+        *("view", "three", "warm", "near", "grey", "frame", "pins", "pins-look"),
     ],
 )
 def test_marks_drop_when_what_draws_the_plan_changes(puzzle: Puzzle, change: Any, dropped: bool) -> None:
@@ -326,6 +329,29 @@ def test_marks_drop_when_what_draws_the_plan_changes(puzzle: Puzzle, change: Any
 
     change(puzzle)
     assert puzzle.unaccepted() == (["1.1", "2.1"] if dropped else [])
+
+
+def test_pins_of_a_picture_are_on_every_plan_with_it(puzzle: Puzzle) -> None:
+    """docs/ARCHIVE/TZ-pins.md, ФТ-1, ФТ-2, ФТ-7: метки — в собранной сцене картинки, их вид — в задании каждого
+    её плана; правка метки меняет отпечаток картинки, правка вида — отметки её планов. Без меток кадр прежний (ФТ-5)."""
+    puzzle.graphics.draft(None)
+    plain = [puzzle.job(scene)["shots"][0]["view"] for scene in (1, 2)]
+    assert all("pins" not in view for view in plain)
+    assert all("pins" not in json.loads((puzzle.root / view["scene"]).read_text("utf-8")) for view in plain)
+
+    puzzle.scene(SCENE | {"states": SCENE["states"] | {"night": SCENE["states"]["night"] | PINNED}})
+    puzzle.graphics.draft(None)
+    views = [puzzle.job(scene)["shots"][0]["view"] for scene in (1, 2)]
+    look = CONFIG.shorts.pins.model_dump() | {"ink": CONFIG.shorts.comic.ink, "paper": CONFIG.shorts.comic.paper}
+    assert [view["pins"] for view in views] == [look, look]
+    stage = json.loads((puzzle.root / views[0]["scene"]).read_text("utf-8"))
+    assert stage["pins"] == PINNED["pins"]
+    assert views[0]["scene"] != plain[0]["scene"], "метки — в отпечатке картинки"
+
+    puzzle.graphics.accept("1.1")
+    puzzle.graphics.accept("2.1")
+    puzzle.change_settings("pins", text_px=40)
+    assert puzzle.unaccepted() == ["1.1", "2.1"]
 
 
 def test_comic_puts_the_words_of_the_plan_on_its_panel(puzzle: Puzzle) -> None:
@@ -803,11 +829,12 @@ def test_summary_of_a_scene_is_checked(summary: dict[str, Any], why: str) -> Non
         load_scene_from(CIRCLED | {"summary": summary})
 
 
-def test_summary_labels_smaller_than_text_min_are_refused(tmp_path: Path) -> None:
+@pytest.mark.parametrize(("section", "why"), [("summary", "подписи сводки кеглем"), ("pins", "метки мест кеглем")])
+def test_labels_smaller_than_text_min_are_refused(tmp_path: Path, section: str, why: str) -> None:
     settings = yaml.safe_load((REPO / "tools/config.yaml").read_text(encoding="utf-8"))
-    settings["shorts"]["summary"]["text_px"] = settings["shorts"]["text_min_px"] - 1
+    settings["shorts"][section]["text_px"] = settings["shorts"]["text_min_px"] - 1
     write(tmp_path / "config.yaml", yaml.safe_dump(settings, allow_unicode=True))
-    with pytest.raises(DetectiveError, match="подписи сводки кеглем"):
+    with pytest.raises(DetectiveError, match=why):
         load(tmp_path / "config.yaml", Config)
 
 

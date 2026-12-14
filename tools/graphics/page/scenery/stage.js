@@ -85,7 +85,7 @@ export async function show(stage, view) {
   const [up, down, power] = time.ambient;
   world.add(new THREE.HemisphereLight(up, down, power));
   for (const [i, thing] of stage.objects.entries()) {
-    const built = await build(thing, kit);
+    const built = place(await build(thing, kit), thing);
     built.traverse((object) => (object.userData.thing = i + 1)); // номер предмета для прохода «кто где»; 0 — пусто
     world.add(built);
   }
@@ -306,6 +306,19 @@ function read(into) {
   gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, into);
 }
 
+/**
+ * Поставить построенный предмет на место: предмет той стороны улицы (across) построен фасадом к +z и отражается по z
+ * в плоскости своего front — там же, где его габариты считает Python.
+ * @param {THREE.Object3D} built
+ * @param {Thing} thing
+ */
+export function place(built, thing) {
+  if (!thing.across) return built;
+  built.scale.z = -1;
+  built.position.z = 2 * /** @type {number} */ (thing.front);
+  return built;
+}
+
 /** Освободить сцену: всё, что она заняла на видеокарте. */
 export function release() {
   flat?.dispose();
@@ -369,11 +382,13 @@ function makeRenderer() {
  */
 export function bounds(things) {
   const box = new THREE.Box3();
-  for (const thing of things)
+  for (const thing of things) {
+    const mirror = thing.across ? 2 * /** @type {number} */ (thing.front) : null; // отражённый по z в плоскости front
     for (const [x0, y0, z0, x1, y1, z1] of Object.values(thing.parts)) {
-      box.expandByPoint(new THREE.Vector3(x0, y0, z0));
-      box.expandByPoint(new THREE.Vector3(x1, y1, z1));
+      box.expandByPoint(new THREE.Vector3(x0, y0, mirror === null ? z0 : mirror - z0));
+      box.expandByPoint(new THREE.Vector3(x1, y1, mirror === null ? z1 : mirror - z1));
     }
+  }
   return box;
 }
 

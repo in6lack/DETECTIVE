@@ -1,0 +1,27 @@
+# Сцена 4, «The Answer». Камера поднимается к окну миссис Холлис — козырёк закрывает голову, видны полы пальто и
+# башмаки, карандаш обводит козырёк; потом спускается к углу Алфи — лицо под фонарём.
+
+- name: hollis-eyes
+  at: start
+  show:
+    view: scene
+    picture: turned
+    camera:
+      from: {at: [2.0, 2.0, 5.8], look: [0.1, 1.5, -0.4], fov: 50}
+      to: {at: [1.0, 6.03, 6.45], look: [0.6, -1.5, -0.4], fov: 88}
+      until: "From her window"
+  must: [из окна козырёк закрывает голову, видны только башмаки, козырёк обведён красным на словах]
+  cues:
+    - {at: "the canopy hides", circle: canopy}
+
+- name: alfie-eyes
+  at: {remark: "The camera comes down to Alfie's corner. Under the canopy, in the lamplight, the man's head in the doorway."}
+  show:
+    view: scene
+    picture: turned
+    camera:
+      from: {at: [1.0, 6.03, 6.45], look: [0.6, -1.5, -0.4], fov: 88}
+      to: {at: [-2.4, 1.4, 5.3], look: [0.3, 0.9, -0.4], fov: 50}
+      until: "in the lamplight"
+  must: [с угла Алфи лицо в нише под фонарём]
+  never: [красное]

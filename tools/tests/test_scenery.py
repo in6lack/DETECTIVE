@@ -142,6 +142,24 @@ def test_unknown_state_and_silhouette_are_refused(tmp_path: Path) -> None:
         assemble(book(), "night", tmp_path / "none.svg", SHORTS)
 
 
+def test_pins_of_a_state_go_into_the_scene_and_its_digest(tmp_path: Path) -> None:
+    """docs/ARCHIVE/TZ-pins.md, ФТ-1, ФТ-5, ФТ-7: метки состояния — в собранной сцене и её отпечатке; без меток
+    сцена та же."""
+    pin = {"text": "The door", "at": [1.5, 1, 0], "label": [1.5, 3, 1]}
+    night = {"time": "night", "lit": ["lamp"]}
+    plain = assemble(book(states={"night": night}), "night", parts(tmp_path), SHORTS)
+    pinned = assemble(book(states={"night": night | {"pins": [pin]}}), "night", parts(tmp_path), SHORTS)
+    assert "pins" not in scene(plain.data)
+    assert scene(pinned.data)["pins"] == [pin]
+    assert pinned.digest != plain.digest
+    moved = assemble(
+        book(states={"night": night | {"pins": [pin | {"text": "A door"}]}}), "night", parts(tmp_path), SHORTS
+    )
+    assert moved.digest != pinned.digest
+    with pytest.raises(ValidationError, match="text"):
+        book(states={"night": night | {"pins": [pin | {"text": ""}]}})
+
+
 def test_sample_assembles_to_what_the_page_builds() -> None:
     """Договор Python и страницы: из сцены-образца собирается ровно stage.json, из него строит test/scenery.test.js."""
     sample = load(SAMPLE / "scene.yaml", _Scene).root
@@ -311,3 +329,46 @@ def test_figure_parts_follow_its_turn() -> None:
     ((_, body),) = [(name, box) for name, box in boxes(turned, "night", FIGURE) if name == "pell"]
     half = 2 * FIGURE[0] / 2
     assert body == pytest.approx((3 - half, 0, 2 - half, 3 + half, 2, 2 + half))
+
+
+def test_facade_across_the_street_is_mirrored_in_its_front(tmp_path: Path) -> None:
+    """Дом той стороны улицы смотрит на −z: Python видит его там, где страница его рисует, отразив построенное по z в
+    плоскости front, а страница получает предмет фасадом к +z и флаг across."""
+    across = HOUSE | {"id": "far", "front": 8, "across": True}
+    pane = {"id": "far-pane", "kind": "window", "at": [1, 3], "size": [0.8, 1.2], "front": 8, "across": True}
+    far = Book.model_validate({"objects": [across, pane], "states": {"s": {"time": "night", "lit": ["far-pane"]}}})
+    things = dict(boxes(far, "s", FIGURE)[:1])
+    assert things["far"] == (0, 0, 8.2, 6, 5, 12), "тело дома — за фасадом, дальше от ломбарда"
+    walls = {box for name, box in boxes(far, "s", FIGURE) if name == "far"}
+    assert (0, 0, 8, 1, 5, 8.2) in walls, "стена — от фасада вглубь"
+    sill = max((box for name, box in boxes(far, "s", FIGURE) if name == "far-pane"), key=lambda box: box[5] - box[2])
+    assert sill[2] == pytest.approx(7.84) and sill[5] == 8, "подоконник выступает на улицу, к −z"
+    entry = {thing["id"]: thing for thing in scene(assemble(far, "s", parts(tmp_path), SHORTS).data)["objects"]}
+    assert entry["far"]["across"] is True and entry["far"]["parts"]["body"] == [0, 0, 4, 6, 5, 7.8]
+
+
+def test_door_across_the_street_has_its_depth_behind_its_leaf() -> None:
+    door = {"id": "far-door", "kind": "door", "x": [1, 2], "height": 2.4, "front": 8.35, "back": 8.4, "across": True}
+    far = Book.model_validate({"objects": [door], "states": {"s": {"time": "night"}}})
+    (back,) = [box for _, box in boxes(far, "s", FIGURE) if box[5] - box[2] < 0.01]
+    assert back[5] == pytest.approx(8.4), "глубина проёма — дальше полотна от улицы"
+    with pytest.raises(ValidationError, match="глубина проёма"):
+        Book.model_validate({"objects": [door | {"back": 8.3}], "states": {"s": {"time": "night"}}})
+
+
+def test_figure_stands_on_its_base() -> None:
+    raised = book({"id": "pell", "kind": "figure", "silhouette": "kira", "at": [3, 7.8], "height": 1, "base": 5.2})
+    ((_, body),) = [(name, box) for name, box in boxes(raised, "night", FIGURE) if name == "pell"]
+    assert (body[1], body[4]) == pytest.approx((5.2, 6.2))
+
+
+def test_lantern_hangs_from_its_point_and_burns_when_lit(tmp_path: Path) -> None:
+    lantern = {"id": "porch", "kind": "lantern", "at": [1.3, 1.8], "hang": 2.3, "drop": 0.12}
+    hung = book(lantern, states={"night": {"time": "night", "lit": ["porch"]}})
+    rod, head, roof = (box for name, box in boxes(hung, "night", FIGURE) if name == "porch")
+    assert (rod[1], rod[4]) == pytest.approx((2.18, 2.3)) and head[4] == pytest.approx(2.18)
+    assert roof[0] < head[0] and roof[3] > head[3], "шапка углами шире фонаря"
+    entry = {thing["id"]: thing for thing in scene(assemble(hung, "night", parts(tmp_path), SHORTS).data)["objects"]}
+    assert entry["porch"]["lit"] is True
+    with pytest.raises(ValidationError, match="ниже земли"):
+        book(lantern | {"hang": 0.4, "drop": 0.2})

@@ -1,0 +1,147 @@
+# Сцена загадки — улица у ломбарда Фенна в объёме (docs/TZ/shorts.md). Метры: x вдоль улицы, y вверх, z от фасада
+# ломбарда через улицу; фасад ломбарда — z = 0, тротуар — y = 0, фасады той стороны — z = 7 (across: смотрят на −z).
+# Улица — 7 м от фасада до фасада (владелец сузил с 8 м, 14.12.2026): уже нельзя — из окна миссис Холлис
+# край козырька закрыл бы и башмаки, а Лазар говорит «Only his boots show».
+# Размеры козырька, ниши, окна миссис Холлис и места Алфи — из «Геометрии» CASE.md. Предметы — из библиотеки
+# tools/graphics/page/scenery/kinds/, фигурки — силуэты series/drawings/parts.svg. Картинки (pictures.yaml) — состояния.
+
+objects:
+  # --- ломбард Фенна: дом с нишей двери, козырёк, фонарь под его краем, витрины по сторонам
+  - {id: fenn-house, kind: house, x: [-4.5, 4.5], height: 9.4, depth: 4, recess: 0.6, tone: 0.27,
+     openings: [{x: [-0.6, 0.6], y: [0, 2.2]}], cornice: {y: 9.4, height: 0.35, depth: 0.3, tone: 0.42}}
+  - {id: fenn-chimney, kind: box, box: [[-2.8, 9.75, -2], [-2.0, 11.0, -1.2]], tone: 0.22}
+  - {id: pilaster-1, kind: box, box: [[-4.35, 0, 0], [-4.05, 2.75, 0.12]], tone: 0.42}
+  - {id: pilaster-2, kind: box, box: [[-1.05, 0, 0], [-0.75, 2.75, 0.12]], tone: 0.42}
+  - {id: pilaster-3, kind: box, box: [[0.75, 0, 0], [1.05, 2.75, 0.12]], tone: 0.42}
+  - {id: pilaster-4, kind: box, box: [[4.05, 0, 0], [4.35, 2.75, 0.12]], tone: 0.42}
+  - {id: canopy, kind: box, box: [[-1.6, 2.3, 0], [1.6, 2.42, 1.9]], tone: 0.16}           # глухой козырёк: низ 2,3 м, вынос 2 м
+  - {id: canopy-edge, kind: box, box: [[-1.62, 2.3, 1.9], [1.62, 2.58, 2.02]], tone: 0.22}  # кромка по переднему краю
+  - {id: lantern, kind: lantern, at: [1.3, 1.8], hang: 2.3, drop: 0.12}                     # горит всю ночь
+  - {id: fenn-sign, kind: sign, x: [-4.0, 4.0], y: [2.75, 3.45], text: "FENN · PAWNBROKER"}
+  - {id: shop-left, kind: shopfront, x: [-3.9, -1.2], y: [0.6, 2.2], bars: [-2.55], tone: 0.22}
+  - {id: glass-left, kind: glass, x: [-3.9, -1.2], y: [0.6, 2.2], front: 0.04}
+  - {id: shop-right, kind: shopfront, x: [1.2, 3.9], y: [0.6, 2.2], bars: [2.55], tone: 0.22}
+  - {id: glass-right, kind: glass, x: [1.2, 3.9], y: [0.6, 2.2], front: 0.04}
+  - {id: fenn-door, kind: door, x: [-0.6, 0.6], height: 2.2, front: -0.55, back: -0.6}                 # в глубине ниши
+  - {id: fenn-door-open, kind: door, hidden: true, x: [-0.6, 0.6], height: 2.2, front: -0.55, back: -0.6, open: true}
+  - {id: fenn-window-1, kind: window, at: [-3.4, 4.3], size: [1.1, 1.5]}
+  - {id: fenn-window-2, kind: window, at: [-0.55, 4.3], size: [1.1, 1.5]}
+  - {id: fenn-window-3, kind: window, at: [2.3, 4.3], size: [1.1, 1.5]}
+  - {id: fenn-window-4, kind: window, at: [-3.4, 6.9], size: [1.1, 1.5]}
+  - {id: fenn-window-5, kind: window, at: [-0.55, 6.9], size: [1.1, 1.5]}
+  - {id: fenn-window-6, kind: window, at: [2.3, 6.9], size: [1.1, 1.5]}
+
+  # --- соседи ломбарда
+  - {id: left-house, kind: house, x: [-22, -4.5], height: 8, depth: 4, recess: 0.5, front: -0.3, tone: 0.2,
+     cornice: {y: 8, height: 0.3, depth: 0.25, tone: 0.36}}
+  - {id: left-window-1, kind: window, at: [-7.6, 4.0], size: [1.0, 1.4], front: -0.3}
+  - {id: left-window-2, kind: window, at: [-10.6, 4.0], size: [1.0, 1.4], front: -0.3}
+  - {id: left-window-3, kind: window, at: [-7.6, 6.1], size: [1.0, 1.4], front: -0.3}
+  - {id: left-window-4, kind: window, at: [-10.6, 6.1], size: [1.0, 1.4], front: -0.3}
+  - {id: right-house, kind: house, x: [4.5, 24], height: 11, depth: 4, recess: 0.5, front: -0.2, tone: 0.33,
+     cornice: {y: 11, height: 0.3, depth: 0.25, tone: 0.42}}
+  - {id: right-window-1, kind: window, at: [6.0, 4.4], size: [1.1, 1.5], front: -0.2}
+  - {id: right-window-2, kind: window, at: [9.0, 4.4], size: [1.1, 1.5], front: -0.2}
+  - {id: right-window-3, kind: window, at: [6.0, 7.2], size: [1.1, 1.5], front: -0.2}
+  - {id: right-window-4, kind: window, at: [9.0, 7.2], size: [1.1, 1.5], front: -0.2}
+
+  # --- улица: тротуар ломбарда, мостовая, тротуар той стороны; переулок за газетной лавкой
+  - {id: pavement, kind: pavement, x: [-30, 30], z: [-0.5, 2.5], depth: 0.15, tone: 0.5}
+  - {id: kerb, kind: kerb, x: [-30, 30], z: [2.5, 2.62], top: 0, bottom: -0.2, tone: 0.42}
+  - {id: road, kind: road, x: [-30, 30], z: [2.62, 5.18], top: -0.15, depth: 0.2, tone: 0.45}
+  - {id: kerb-far-left, kind: kerb, x: [-30, -9], z: [5.18, 5.3], top: 0, bottom: -0.2, tone: 0.42}
+  - {id: kerb-far-right, kind: kerb, x: [-5, 30], z: [5.18, 5.3], top: 0, bottom: -0.2, tone: 0.42}
+  - {id: pavement-far-left, kind: pavement, x: [-30, -9], z: [5.3, 7.5], depth: 0.15, tone: 0.5}
+  - {id: pavement-far-right, kind: pavement, x: [-5, 30], z: [5.3, 7.5], depth: 0.15, tone: 0.5}
+  - {id: lane, kind: road, x: [-9, -5], z: [5.18, 30], top: -0.15, depth: 0.2, tone: 0.45}
+
+  # --- та сторона: газетная лавка на углу переулка, дом миссис Холлис
+  - {id: news-house, kind: house, x: [-5, -1.5], height: 7.6, depth: 4, recess: 0.4, front: 7, across: true, tone: 0.22,
+     openings: [{x: [-2.7, -1.9], y: [0, 2.3]}], cornice: {y: 7.6, height: 0.3, depth: 0.25, tone: 0.36}}
+  - {id: news-shop, kind: shopfront, x: [-4.6, -2.9], y: [0.6, 2.3], tone: 0.22, front: 7, across: true}
+  - {id: news-glass, kind: glass, x: [-4.6, -2.9], y: [0.6, 2.3], front: 6.96, across: true}
+  - {id: news-door, kind: door, x: [-2.7, -1.9], height: 2.3, front: 7.35, back: 7.4, across: true}
+  - {id: news-sign, kind: sign, x: [-4.8, -1.7], y: [2.6, 3.2], front: 7, across: true, text: NEWSAGENT}
+  - {id: news-window-1, kind: window, at: [-4.2, 4.2], size: [1.0, 1.4], front: 7, across: true}
+  - {id: news-window-2, kind: window, at: [-2.6, 4.2], size: [1.0, 1.4], front: 7, across: true}
+  - {id: hollis-house, kind: house, x: [-1.5, 9], height: 10.5, depth: 4, recess: 0.4, front: 7, across: true,
+     tone: 0.33, openings: [{x: [4.4, 5.5], y: [0, 2.4]}], cornice: {y: 10.5, height: 0.3, depth: 0.25, tone: 0.42}}
+  - {id: hollis-door, kind: door, x: [4.4, 5.5], height: 2.4, front: 7.35, back: 7.4, across: true}
+  - {id: hollis-window, kind: window, at: [0.5, 5.2], size: [1.0, 1.5], front: 7, across: true}  # её окно: глаза на 6 м
+  - {id: house-window-1, kind: window, at: [-0.6, 1.1], size: [1.0, 1.5], front: 7, across: true}
+  - {id: house-window-2, kind: window, at: [2.0, 1.1], size: [1.0, 1.5], front: 7, across: true}
+  - {id: house-window-3, kind: window, at: [6.6, 1.1], size: [1.0, 1.5], front: 7, across: true}
+  - {id: house-window-4, kind: window, at: [3.0, 5.2], size: [1.0, 1.5], front: 7, across: true}
+  - {id: house-window-5, kind: window, at: [6.6, 5.2], size: [1.0, 1.5], front: 7, across: true}
+  - {id: house-window-6, kind: window, at: [0.5, 8.0], size: [1.0, 1.5], front: 7, across: true}
+  - {id: house-window-7, kind: window, at: [3.0, 8.0], size: [1.0, 1.5], front: 7, across: true}
+  - {id: house-window-8, kind: window, at: [6.6, 8.0], size: [1.0, 1.5], front: 7, across: true}
+  - {id: far-left-house, kind: house, x: [-30, -9], height: 9, depth: 4, recess: 0.5, front: 7, across: true, tone: 0.24,
+     cornice: {y: 9, height: 0.3, depth: 0.25, tone: 0.36}}
+  - {id: far-right-house, kind: house, x: [9, 30], height: 9.5, depth: 4, recess: 0.5, front: 7.2, across: true,
+     tone: 0.2, cornice: {y: 9.5, height: 0.3, depth: 0.25, tone: 0.36}}
+
+  # --- газеты: пачки, которые фургон сбросил у бордюра в пять
+  - {id: papers-1, kind: box, box: [[-3.1, 0, 5.45], [-2.75, 0.3, 5.75]], tone: 0.75}
+  - {id: papers-2, kind: box, box: [[-3.05, 0.3, 5.5], [-2.8, 0.55, 5.72]], tone: 0.7}
+  - {id: papers-3, kind: box, box: [[-3.6, 0, 5.5], [-3.25, 0.25, 5.8]], tone: 0.72}
+
+  # --- люди той ночи и утра
+  - {id: burglar, kind: figure, hidden: true, silhouette: burglar, at: [0.1, -0.4], height: 1.78}  # обернулся в глубине ниши
+  - {id: hollis, kind: figure, hidden: true, silhouette: hollis, at: [1.0, 6.8], base: 5.2, height: 1.02, turn: 180,
+     role: MRS HOLLIS}
+  - {id: alfie, kind: figure, hidden: true, silhouette: alfie, at: [-2.4, 5.6], height: 1.6, turn: 180, role: ALFIE}
+
+states:
+  night:                       # треск: дверь подалась, он в нише, она в окне, Алфи у газет
+    time: night
+    lit: [lantern, hollis-window]
+    show: [burglar, fenn-door-open, hollis, alfie]
+    hide: [fenn-door]
+    snow: {lying: false}
+  shop:                        # ломбард ночью: дверь цела, фонарь горит
+    time: night
+    lit: [lantern]
+    snow: {lying: false}
+  turned:                      # тот миг: дверь подалась, он обернулся в глубине ниши; свидетелей не видно — камера бывает их глазами
+    time: night
+    lit: [lantern]
+    show: [burglar, fenn-door-open]
+    hide: [fenn-door]
+    snow: {lying: false}
+  window:                      # миссис Холлис выглянула на треск; он уже вошёл
+    time: night
+    lit: [lantern, hollis-window]
+    show: [hollis, fenn-door-open]
+    hide: [fenn-door]
+    snow: {lying: false}
+  corner:                      # Алфи у пачек газет
+    time: night
+    lit: [lantern]
+    show: [alfie, fenn-door-open]
+    hide: [fenn-door]
+    snow: {lying: false}
+  photo:                       # снимок Киры на рассвете: дверь взломана, людей нет, фонарь ещё горит
+    time: dawn
+    lit: [lantern]
+    show: [fenn-door-open]
+    hide: [fenn-door]
+    snow: {lying: false}
+    pins:                      # метки мест (docs/ARCHIVE/TZ-pins.md): подпись — в точке label, выноска — к месту at
+      - {text: "Mrs Hollis's window", at: [0.5, 5.2, 7], label: [0.09, 6.18, 5.13]}
+      - {text: "Alfie's corner", at: [-2.9, 0.3, 5.6], label: [-3.83, 1.82, 5.35]}
+      - {text: The door, at: [0, 1.1, -0.55], label: [-0.28, 1.12, 1.85]}
+
+summary:                       # сводка — боковой разрез улицы с линиями взгляда (docs/ARCHIVE/TZ-sightlines.md), миг треска
+  state: night
+  section:
+    x: 0.1                     # плоскость поперёк улицы — через голову взломщика
+    z: [-1.2, 8.0]             # окно чертежа: от глубины ниши до дома напротив
+    y: [-0.4, 6.7]             # и от мостовой до макушки миссис Холлис: выше — пусто, а чертёж мельче
+    beyond: [lantern, hollis-window, papers-1, papers-2, papers-3]   # вне плоскости, но в чертеже целиком
+  sights:                      # по очереди, как в ремарке: обрыв система считает сама и сверяет со stops
+    - {who: hollis, eye: [1.0, 6.0, 6.8], whom: burglar, at: [0.1, 1.7, -0.4], stops: canopy}
+    - {who: alfie, eye: [-2.4, 1.4, 5.6], whom: burglar, at: [0.1, 1.7, -0.4]}
+  notes:                       # имена свидетелей (владелец, 14.12.2026); выноска — к глазам
+    - {text: Mrs Hollis, at: [1.0, 6.0, 6.8], label: [1.0, 6.3, 4.5]}   # левее неё, над её линией
+    - {text: Alfie, at: [-2.4, 1.4, 5.6], label: [-2.4, 2.5, 6.3]}

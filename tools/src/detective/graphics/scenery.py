@@ -30,15 +30,19 @@ SCENE = "scene.yaml"
 NAME = r"^[a-z0-9]+(-[a-z0-9]+)*$"
 SVG = "http://www.w3.org/2000/svg"
 COLORED = ("fill", "stroke", "stop-color", "flood-color", "lighting-color", "color")  # атрибуты с цветом
-LIGHTS = ("lamp", "window", "door")  # что горит, когда состояние его зажжёт
+LIGHTS = ("lamp", "lantern", "window", "door")  # что горит, когда состояние его зажжёт
 # Части предметов: страница строит их ровно по этим габаритам. Числа — пропорции библиотеки, не сцены.
 WINDOW_SILL, WINDOW_LINTEL, WINDOW_OUT, WINDOW_FRAME = 0.12, 0.14, 0.16, 0.1  # подоконник, перемычка, вынос, рама
 SHOP_RISER, SHOP_FRAME, SHOP_OUT = 0.1, 0.1, 0.16  # цоколь витрины от стены, рама, вынос подоконника
 SIGN_OUT = 0.14  # толщина вывески
 LEAF = 0.05  # толщина двери
 DOOR_BACK = 0.005  # толщина глубины проёма за дверью: плоскость, которая горит светом из лавки
+PANEL_OUT, PANEL_SIDE, PANEL_END = 0.03, 0.1, 0.2  # филёнки двери: выступ, отступ от краёв полотна, от низа и верха
 LAMP_POST, LAMP_HEAD, LAMP_HALF = 0.08, 0.5, 0.2  # радиус столба, высота фонаря на нём, его полуширина
+LANTERN_ROD, LANTERN_HEAD, LANTERN_HALF = 0.015, 0.32, 0.11  # подвес фонаря у двери: радиус тяги, высота, полуширина
+ROOF_WIDE, ROOF_LOW, ROOF_HIGH = 1.6, 0.225, 0.025  # шапка фонаря: радиус к полуширине, низ и верх от верха фонаря
 PRINT_DEPTH = 0.01  # след в снегу
+CRACK_OUT = 0.005  # трещины пробоины выступают перед стеклом (kinds/glass.js)
 CORNICE_OVERHANG = 0.15  # карниз шире дома с каждой стороны
 
 ET.register_namespace("", SVG)
@@ -60,6 +64,14 @@ class Thing(Strict):
 
     id: str = Field(pattern=NAME)
     hidden: bool = False  # виден только в состояниях, которые его показывают (show)
+
+
+class Facade(Thing):
+    """Предмет фасада. across — он на той стороне улицы и смотрит на −z: координаты пишутся как есть, в мире, а
+    строится он как обычный, фасадом к +z, и отражается по z в плоскости своего front."""
+
+    front: float = 0.0
+    across: bool = False
 
 
 class Block(Thing):
@@ -102,7 +114,7 @@ class Cornice(Strict):
     tone: Share
 
 
-class House(Thing):
+class House(Facade):
     """Дом: стена с проёмами и тело за ней. Проёмы — ниши глубиной recess, а не дыры в коробке: из двери падает свет,
     и тень от фасада вокруг неё настоящая."""
 
@@ -111,7 +123,6 @@ class House(Thing):
     height: Size
     depth: Size
     recess: Size
-    front: float = 0.0
     tone: Share
     openings: tuple[Opening, ...] = ()
     cornice: Cornice | None = None
@@ -132,22 +143,20 @@ class House(Thing):
         return self
 
 
-class Window(Thing):
+class Window(Facade):
     """Окно на фасаде: at — левый нижний угол стекла."""
 
     kind: Literal["window"]
     at: tuple[float, float]
     size: tuple[Size, Size]
-    front: float = 0.0
 
 
-class Shopfront(Thing):
+class Shopfront(Facade):
     """Витрина: цоколь, подоконник, рама и средники bars; за стеклом — темнота лавки. Само стекло — предмет glass."""
 
     kind: Literal["shopfront"]
     x: tuple[float, float]
     y: tuple[float, float]  # стекло: от верха цоколя до рамы
-    front: float = 0.0
     bars: tuple[float, ...] = ()
     tone: Share  # цоколь
 
@@ -168,11 +177,10 @@ class Hole(Strict):
     cracks: int = Field(ge=0)
 
 
-class Glass(Thing):
+class Glass(Facade):
     kind: Literal["glass"]
     x: tuple[float, float]
     y: tuple[float, float]
-    front: float = 0.0
     hole: Hole | None = None
 
     @model_validator(mode="after")
@@ -186,18 +194,18 @@ class Glass(Thing):
         return self
 
 
-class Sign(Thing):
+class Sign(Facade):
     """Вывеска с надписью шрифтом шапки."""
 
     kind: Literal["sign"]
     x: tuple[float, float]
     y: tuple[float, float]
-    front: float = 0.0
     text: str = Field(min_length=1)
 
 
-class Door(Thing):
-    """Дверь в проёме дома: front — где полотно; открытая — полотна нет, а горит она светом из глубины, с back."""
+class Door(Facade):
+    """Дверь в проёме дома: front — где полотно; открытая — полотна нет, а горит она светом из глубины, с back. back —
+    глубже полотна: за ним у двери этой стороны улицы, перед ним — у двери той (across)."""
 
     kind: Literal["door"]
     x: tuple[float, float]
@@ -209,7 +217,7 @@ class Door(Thing):
     @model_validator(mode="after")
     def _depth(self) -> Self:
         _range(self.x, f"{self.id}: x")
-        if self.back >= self.front:
+        if (self.back <= self.front) if self.across else (self.back >= self.front):
             raise ValueError(f"{self.id}: глубина проёма (back) не за полотном")
         return self
 
@@ -220,6 +228,21 @@ class Lamp(Thing):
     kind: Literal["lamp"]
     at: Flat
     height: Size
+
+
+class Lantern(Thing):
+    """Фонарь у двери: висит на тяге длиной drop с высоты hang — под козырьком или на кронштейне."""
+
+    kind: Literal["lantern"]
+    at: Flat
+    hang: Size
+    drop: float = Field(ge=0)
+
+    @model_validator(mode="after")
+    def _above(self) -> Self:
+        if self.hang - self.drop - LANTERN_HEAD <= 0:
+            raise ValueError(f"{self.id}: фонарь ниже земли")
+        return self
 
 
 class Pavement(Thing):
@@ -286,11 +309,13 @@ class Shards(Thing):
 
 class Figure(Thing):
     """Фигурка: силуэт из parts.svg, выдавленный на толщину из настроек; стоит ногами в at, лицом к зрителю, повёрнута
-    на turn градусов. role — роль сценария, чьи реплики комикс пишет в пузыре к этой фигурке."""
+    на turn градусов. base — высота низа силуэта: 0 — на земле, у той, что выглянула из окна, — подоконник. role —
+    роль сценария, чьи реплики комикс пишет в пузыре к этой фигурке."""
 
     kind: Literal["figure"]
     silhouette: str = Field(pattern=NAME)
     at: Flat
+    base: float = 0.0
     height: Size
     turn: float = 0.0
     role: str | None = None
@@ -306,6 +331,7 @@ type Object = Annotated[
     | Sign
     | Door
     | Lamp
+    | Lantern
     | Pavement
     | Kerb
     | Road
@@ -334,6 +360,15 @@ class Snow(Strict):
     falling: bool = False
 
 
+class Note(Strict):
+    """Подпись с выноской: подпись — серединой в точке label, выноска — к точке at. Короткая подпись сводки или метка
+    места на картинке загадки."""
+
+    text: str = Field(min_length=1)
+    at: Vec
+    label: Vec
+
+
 class State(Strict):
     """Картинка загадки: время, что горит, кто и что видно, погода."""
 
@@ -342,6 +377,7 @@ class State(Strict):
     show: tuple[str, ...] = ()  # скрытые предметы, которые здесь видны
     hide: tuple[str, ...] = ()  # видимые предметы, которых здесь нет
     snow: Snow = Snow()
+    pins: tuple[Note, ...] = ()  # метки мест: на каждом плане с этой картинкой, весь план (docs/ARCHIVE/TZ-pins.md)
 
 
 class Chain(Strict):
@@ -362,22 +398,38 @@ class Claim(Strict):
     label: Vec
 
 
-class Note(Strict):
-    """Короткая подпись сводки: выноска — к точке at, подпись — серединой в точке label."""
+class Section(Strict):
+    """Разрез улицы в сводке (`docs/ARCHIVE/TZ-sightlines.md`): плоскость поперёк улицы на x, окно чертежа по z и y и
+    предметы вне плоскости, которые чертёж показывает целиком (beyond). Фигурки чертёж показывает всегда — силуэтами."""
 
-    text: str = Field(min_length=1)
+    x: float
+    z: tuple[float, float]
+    y: tuple[float, float]
+    beyond: tuple[str, ...] = ()
+
+
+class Sight(Strict):
+    """Линия взгляда в разрезе: от глаз eye фигурки who к точке at фигурки whom; stops — предмет, у которого она
+    обрывается, None — проходит. Где она обрывается на деле, считает sight() по предметам сцены и сверяет со stops."""
+
+    who: str
+    eye: Vec
+    whom: str
     at: Vec
-    label: Vec
+    stops: str | None = None
 
 
 class Summary(Strict):
-    """Сводка улик — схема, которая проступает на последнем плане (US-4): состояние, подписи цепочек следов, версия
-    подозреваемого и короткие подписи. Подписаны все цепочки, видные в состоянии: схема не расходится со сценой."""
+    """Сводка улик — схема, которая проступает на последнем плане (US-4): состояние и короткие подписи, а ещё либо
+    схема на земле — подписи цепочек следов и версия подозреваемого; подписаны все цепочки, видные в состоянии, —
+    либо разрез улицы с линиями взгляда (`docs/ARCHIVE/TZ-sightlines.md`). Схема не расходится со сценой."""
 
     state: str
-    trails: dict[str, Chain]  # по порядку, в котором проходили: раньше — светлее
+    trails: dict[str, Chain] = Field(default_factory=dict)  # по порядку, в котором проходили: раньше — светлее
     claim: Claim | None = None
     notes: tuple[Note, ...] = ()
+    section: Section | None = None
+    sights: tuple[Sight, ...] = ()  # по очереди: в каком порядке их рисует сводка
 
 
 class Book(Strict):
@@ -434,8 +486,40 @@ class Book(Strict):
                 problems.append(f"сводка: цепочки {name} в состоянии {summary.state} не видно")
             elif chain.at > trail.length:
                 problems.append(f"сводка: выноска {name} на {chain.at:g} м — дальше пути длиной {trail.length:.2f} м")
-        if unnamed := [name for name in chains if name not in summary.trails]:
+        if summary.section is None and (unnamed := [name for name in chains if name not in summary.trails]):
             problems.append(f"сводка: цепочки без подписи — {', '.join(unnamed)}")
+        return problems + self._section(summary, things)
+
+    def _section(self, summary: Summary, things: dict[str, Object]) -> list[str]:
+        """Разрез: без схемы на земле и с линиями взгляда; всё, на что он ссылается, видно в состоянии сводки."""
+        section = summary.section
+        if section is None:
+            return ["сводка: линии взгляда — только у разреза (section)"] if summary.sights else []
+        problems = []
+        if summary.trails or summary.claim is not None:
+            problems.append("сводка: разрез и схема на земле (цепочки следов, версия) в одной сводке")
+        if not summary.sights:
+            problems.append("сводка: разрез без линий взгляда")
+        for axis, (low, high) in (("z", section.z), ("y", section.y)):
+            if not low < high:
+                problems.append(f"сводка: окно разреза по {axis} — {low:g} не меньше {high:g}")
+        seen = {thing.id for thing in self.visible(summary.state)}
+
+        def missing(name: str, what: str) -> str | None:
+            if name not in things:
+                return f"сводка: {what} — нет предмета {name}"
+            return None if name in seen else f"сводка: {what} — {name} в состоянии {summary.state} не видно"
+
+        problems += [why for name in section.beyond if (why := missing(name, "предмет за разрезом"))]
+        for sight in summary.sights:
+            line = f"линия {sight.who} → {sight.whom}"
+            for name in (sight.who, sight.whom):
+                if (why := missing(name, line)) is not None:
+                    problems.append(why)
+                elif not isinstance(things[name], Figure):
+                    problems.append(f"сводка: {line} — {name} не фигурка")
+            if sight.stops is not None and (why := missing(sight.stops, f"{line}, преграда")) is not None:
+                problems.append(why)
         return problems
 
     def visible(self, state: str) -> list[Object]:
@@ -462,7 +546,24 @@ def load_scene(folder: Path) -> Book | None:
 
 
 def parts(thing: Object, figure: tuple[float, float]) -> dict[str, Box]:
-    """Части предмета и их габариты. figure — ширина силуэта к росту и толщина фигурки, м."""
+    """Части предмета и их габариты в мире. figure — ширина силуэта к росту и толщина фигурки, м."""
+    shape = _shape(built(thing), figure)
+    if not (isinstance(thing, Facade) and thing.across):
+        return shape
+    f = thing.front
+    return {name: (x0, y0, 2 * f - z1, x1, y1, 2 * f - z0) for name, (x0, y0, z0, x1, y1, z1) in shape.items()}
+
+
+def built(thing: Object) -> Object:
+    """Предмет таким, каким его строит страница: фасадом к +z. У предмета той стороны улицы (across) страница отражает
+    построенное по z в плоскости front; здесь отражается то, что меряют от неё, — глубина проёма двери."""
+    if isinstance(thing, Door) and thing.across:
+        return thing.model_copy(update={"back": 2 * thing.front - thing.back})
+    return thing
+
+
+def _shape(thing: Object, figure: tuple[float, float]) -> dict[str, Box]:
+    """Части предмета, построенного фасадом к +z."""
     match thing:
         case Block():
             (x0, y0, z0), (x1, y1, z1) = thing.box
@@ -493,20 +594,36 @@ def parts(thing: Object, figure: tuple[float, float]) -> dict[str, Box]:
             return out
         case Glass():
             (x0, x1), (y0, y1), f = thing.x, thing.y, thing.front
-            return {"pane": (x0, y0, f, x1, y1, f + PRINT_DEPTH)}
+            pane = {"pane": (x0, y0, f, x1, y1, f + PRINT_DEPTH)}
+            if thing.hole is None:
+                return pane
+            return pane | {"cracks": (x0, y0, f + PRINT_DEPTH, x1, y1, f + PRINT_DEPTH + CRACK_OUT)}
         case Sign():
             (x0, x1), (y0, y1), f = thing.x, thing.y, thing.front
             return {"board": (x0, y0, f, x1, y1, f + SIGN_OUT)}
         case Door():
             (x0, x1), f, b = thing.x, thing.front, thing.back
             back = {"back": (x0, 0.0, b, x1, thing.height, b + DOOR_BACK)}  # глубина проёма: горит или темна
-            return back if thing.open else {"leaf": (x0, 0.0, f - LEAF, x1, thing.height, f)} | back
+            if thing.open:
+                return back
+            h, side = thing.height, PANEL_SIDE
+            panels = (x0 + side, PANEL_END, f, x1 - side, h - PANEL_END, f + PANEL_OUT)  # выступают перед полотном
+            return {"leaf": (x0, 0.0, f - LEAF, x1, h, f), "panels": panels} | back
         case Lamp():
             (x, z), h, r = thing.at, thing.height, LAMP_POST
             half = LAMP_HALF
             return {
                 "post": (x - r, 0.0, z - r, x + r, h - LAMP_HEAD, z + r),
                 "head": (x - half, h - LAMP_HEAD, z - half, x + half, h, z + half),
+                "roof": _roof(x, z, h, LAMP_HEAD, half),
+            }
+        case Lantern():
+            (x, z), r, half = thing.at, LANTERN_ROD, LANTERN_HALF
+            low = thing.hang - thing.drop
+            return {
+                "rod": (x - r, low, z - r, x + r, thing.hang, z + r),
+                "head": (x - half, low - LANTERN_HEAD, z - half, x + half, low, z + half),
+                "roof": _roof(x, z, low, LANTERN_HEAD, half),
             }
         case Pavement():
             (x0, x1), (z0, z1) = thing.x, thing.z
@@ -525,11 +642,17 @@ def parts(thing: Object, figure: tuple[float, float]) -> dict[str, Box]:
             ((x0, z0), (x1, z1)), s = thing.area, thing.size  # осколок выходит за площадку и встаёт над снегом
             return {"heap": (x0 - s, 0.0, z0 - s, x1 + s, s, z1 + s)}
         case Figure():
-            (x, z), h = thing.at, thing.height
+            (x, z), h, y = thing.at, thing.height, thing.base
             ratio, depth = figure
             half_x = h * ratio / 2
             half_z = depth / 2 if thing.turn == 0 else half_x
-            return {"body": (x - half_x, 0.0, z - half_z, x + half_x, h, z + half_z)}
+            return {"body": (x - half_x, y, z - half_z, x + half_x, y + h, z + half_z)}
+
+
+def _roof(x: float, z: float, top: float, tall: float, half: float) -> Box:
+    """Четырёхскатная шапка фонаря: углами по диагоналям, шире самого фонаря; top — верх фонаря, tall — его высота."""
+    reach = half * ROOF_WIDE * math.sqrt(0.5)
+    return (x - reach, top - tall * ROOF_LOW, z - reach, x + reach, top + tall * ROOF_HIGH, z + reach)
 
 
 def _house(house: House) -> dict[str, Box]:
@@ -597,9 +720,112 @@ def aim(book: Book, name: str, figure: tuple[float, float], circle: CircleConfig
 # ------------------------------------------------------------------------------------------------------------ сводка
 
 
+@dataclass(frozen=True)
+class Seen:
+    """Чем кончается линия взгляда: точка конца — на преграде или в цели — и преграда; None — дошла до цели."""
+
+    end: Vec
+    stop: str | None
+
+
+def sight(book: Book, line: Sight, figure: tuple[float, float]) -> Seen:
+    """Где обрывается линия взгляда (`docs/ARCHIVE/TZ-sightlines.md`, ФТ-3): первая часть видного в сводке предмета
+    на отрезке от глаз до цели, кроме фигурок самого свидетеля и того, на кого он смотрит. Глаза и цель — на своих
+    фигурках, а преграда — та, что записана в stops; иначе отказ с местом."""
+    assert book.summary is not None  # линии бывают только у сводки
+    things = {thing.id: thing for thing in book.visible(book.summary.state)}
+    what = f"сводка: линия {line.who} → {line.whom}"
+    for name, point in ((line.who, line.eye), (line.whom, line.at)):
+        if not any(_inside(point, box) for box in parts(things[name], figure).values()):
+            raise DetectiveError(f"{what}: точка {_point(point)} не на фигурке {name}")
+    first: tuple[float, str] | None = None
+    for thing in things.values():
+        if thing.id in (line.who, line.whom):
+            continue
+        for box in parts(thing, figure).values():
+            if (t := _entry(line.eye, line.at, box)) is not None and (first is None or t < first[0]):
+                first = (t, thing.id)
+    if first is None:
+        seen = Seen(line.at, None)
+    else:
+        t, stop = first
+        (ax, ay, az), (bx, by, bz) = line.eye, line.at
+        seen = Seen((ax + (bx - ax) * t, ay + (by - ay) * t, az + (bz - az) * t), stop)
+    if seen.stop != line.stops:
+        actual = "проходит" if seen.stop is None else f"обрывается у {seen.stop} в {_point(seen.end)}"
+        written = "проходит" if line.stops is None else f"обрывается у {line.stops}"
+        raise DetectiveError(f"{what} по предметам сцены {actual}, а в scene.yaml — {written}")
+    return seen
+
+
+def _inside(point: Vec, box: Box) -> bool:
+    return all(box[axis] <= point[axis] <= box[axis + 3] for axis in range(3))
+
+
+def _entry(start: Vec, end: Vec, box: Box) -> float | None:
+    """Доля отрезка от start до end, на которой он входит в коробку; None — не входит. Касание грани — не вход:
+    отрезок должен пройти сквозь коробку, а не по её краю."""
+    low, high = 0.0, 1.0
+    for axis in range(3):
+        a, b = start[axis], end[axis]
+        lo, hi = box[axis], box[axis + 3]
+        if a == b:
+            if not lo < a < hi:
+                return None
+            continue
+        t0, t1 = sorted(((lo - a) / (b - a), (hi - a) / (b - a)))
+        low, high = max(low, t0), min(high, t1)
+    return low if low < high else None
+
+
+def _point(point: Vec) -> str:
+    return "(" + ", ".join(f"{value:.2f}" for value in point) + ")"
+
+
+def section(book: Book, figure: tuple[float, float], facing: int) -> dict[str, Any]:
+    """Разрез улицы для страницы — из самой сцены (ФТ-2): сечения плоскостью частей видных предметов, кроме фигурок, —
+    прямоугольники (z0, y0, z1, y1); предметы за разрезом — прямоугольники их частей целиком; фигурки — где стоят и
+    какого роста; линии взгляда — от глаз до конца to и преграда stop. facing — куда смотрит камера плана вдоль x: z на
+    чертеже идёт вправо при +1 и влево при −1."""
+    summary = book.summary
+    assert summary is not None and summary.section is not None  # иначе сцена не прошла бы проверку
+    cut = summary.section
+    things = {thing.id: thing for thing in book.visible(summary.state)}
+
+    def flat(box: Box) -> list[float]:
+        return [box[2], box[1], box[5], box[4]]
+
+    cuts = [
+        flat(box)
+        for thing in things.values()
+        if not isinstance(thing, Figure)
+        for box in parts(thing, figure).values()
+        if box[0] < cut.x < box[3]
+    ]
+    beyond = [flat(box) for name in cut.beyond for box in parts(things[name], figure).values()]
+    figures = [
+        {"id": thing.id, "z": thing.at[1], "base": thing.base, "height": thing.height}
+        for thing in things.values()
+        if isinstance(thing, Figure)
+    ]
+    sights = []
+    for line in summary.sights:
+        seen = sight(book, line, figure)
+        sights.append({"who": line.who, "eye": list(line.eye), "to": list(seen.end), "stop": seen.stop})
+    return {
+        "frame": {"z": list(cut.z), "y": list(cut.y)},
+        "facing": facing,
+        "cuts": cuts,
+        "beyond": beyond,
+        "figures": figures,
+        "sights": sights,
+    }
+
+
 def schema(book: Book, tones: tuple[float, ...]) -> dict[str, Any]:
     """Схема сводки для страницы — из самой сцены (ФТ-13): цепочки следов с путём, тоном и подписью из who и time,
-    версия подозреваемого пунктиром, короткие подписи. tones — доли туши цепочек по их порядку в сводке."""
+    версия подозреваемого пунктиром, короткие подписи. tones — доли туши цепочек по их порядку в сводке. Разрез
+    сводки добавляет section()."""
     summary = book.summary
     assert summary is not None and len(tones) >= len(summary.trails)  # иначе раскадровка не прошла бы проверку
     things = {thing.id: thing for thing in book.objects}
@@ -684,14 +910,22 @@ def assemble(book: Book, state: str, silhouettes: Path, shorts: ShortsConfig) ->
     figure = (look.figure.width, look.figure.depth)
     objects: list[dict[str, Any]] = []
     for thing in book.visible(state):
-        entry = thing.model_dump(mode="json") | {"parts": {k: list(v) for k, v in parts(thing, figure).items()}}
+        page = built(thing)  # страница строит предмет фасадом к +z и сама отражает тот, что на той стороне
+        entry = page.model_dump(mode="json") | {"parts": {k: list(v) for k, v in _shape(page, figure).items()}}
         if thing.kind in LIGHTS:
             entry["lit"] = thing.id in chosen.lit
         if isinstance(thing, Figure):
             entry["svg"], entry["red"] = _silhouette(symbols, thing.silhouette, silhouettes.name, shorts)
             entry["depth"] = look.figure.depth
         objects.append(entry)
-    scene = {"time": chosen.time, "snow": chosen.snow.model_dump(), "warm": look.warm, "objects": objects}
+    scene: dict[str, Any] = {
+        "time": chosen.time,
+        "snow": chosen.snow.model_dump(),
+        "warm": look.warm,
+        "objects": objects,
+    }
+    if chosen.pins:  # без меток сцена та же, что до них: отпечаток и отметки сверки прежних планов не меняются
+        scene["pins"] = [pin.model_dump(mode="json") for pin in chosen.pins]
     data = json.dumps(scene, ensure_ascii=False, sort_keys=True).encode()
     kinds = tuple(sorted({entry["kind"] for entry in objects}))
     return Assembled(data, hashlib.sha256(data).hexdigest(), kinds)

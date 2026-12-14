@@ -137,7 +137,8 @@ export function makeInker(look, width, height) {
 /**
  * Проход комикса: рисунок панели (art) и слова поверх него (words) — между ними ложится то, что слова не закрывают
  * (обводка); toPanel — где точка кадра сцены на панели; boxes — где на кадре слова, что уже звучат: их проверяют на
- * зоны Shorts; inner — панель внутри рамки: схема сводки не выходит за неё. art с fade — бумага сводки.
+ * зоны Shorts; inner — панель внутри рамки: схема сводки не выходит за неё. art с fade — бумага сводки; blank — пустая
+ * панель для разреза сводки.
  * @param {ComicLook} look
  * @param {Thing[]} things предметы сцены: к фигуркам тянутся хвосты пузырей
  */
@@ -164,10 +165,25 @@ export function makeComic(look, things) {
     g.fillStyle = look.paper;
     g.fillRect(0, 0, W, H);
     g.drawImage(full, crop.x, crop.y, crop.w, crop.h, m, m, pw, ph);
+    frame(g);
+    g.restore();
+  };
+  /**
+   * Пустая панель — бумага и рамка: на разрезе сводки, когда улица ушла (docs/ARCHIVE/TZ-sightlines.md).
+   * @param {CanvasRenderingContext2D} g
+   */
+  const blank = (g) => {
+    g.save();
+    g.fillStyle = look.paper;
+    g.fillRect(0, 0, W, H);
+    frame(g);
+    g.restore();
+  };
+  /** @param {CanvasRenderingContext2D} g — рамка панели тушью */
+  const frame = (g) => {
     g.lineWidth = look.border_px;
     g.strokeStyle = look.ink;
     g.strokeRect(m + look.border_px / 2, m + look.border_px / 2, pw - look.border_px, ph - look.border_px);
-    g.restore();
   };
   /**
    * Где пузырь на кадре: над головой его фигурки.
@@ -178,7 +194,8 @@ export function makeComic(look, things) {
     const thing = things.find((one) => one.id === balloon.line.speaker);
     if (!thing) throw new Error(`нет фигурки ${balloon.line.speaker}: к ней пузырь реплики ${balloon.line.role}`);
     const [x, z] = /** @type {[number, number]} */ (thing.at);
-    return placeBalloon(balloon, toPanel(project([x, /** @type {number} */ (thing.height) * look.head, z])), look);
+    const head = /** @type {number} */ (thing.base ?? 0) + /** @type {number} */ (thing.height) * look.head; // от низа силуэта
+    return placeBalloon(balloon, toPanel(project([x, head, z])), look);
   };
   /**
    * Слова, что уже звучат: подписи и пузыри.
@@ -217,7 +234,7 @@ export function makeComic(look, things) {
   ];
   const edge = m + look.border_px;
   const inner = /** @type {[number, number, number, number]} */ ([edge, edge, W - edge, H - edge]); // панель без рамки
-  return { art, words, toPanel, boxes, inner };
+  return { art, blank, words, toPanel, boxes, inner };
 }
 
 /**
