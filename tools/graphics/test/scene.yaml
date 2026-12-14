@@ -1,7 +1,6 @@
 # Сцена-образец: по предмету каждого вида, кроме фигурки (её силуэт разбирает браузер). Python собирает из неё
 # stage.json (tools/tests/test_diorama.py сверяет), страница строит из stage.json предметы (test/diorama.test.js):
 # так проверяется договор между ними.
-look: diorama
 objects:
   - {id: base, kind: box, box: [[-1, 0, -1], [0, 0.5, 0]], tone: 0.3, shine: 0.2}
   - {id: chimney, kind: cylinder, at: [1, 0, -2], radius: 0.2, height: 1, tone: 0.2}

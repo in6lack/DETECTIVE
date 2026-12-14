@@ -382,7 +382,7 @@ class _Placing:
         entry, book, shorts = self._board.pictures.get(picture), self._board.scene, self._shorts
         if entry is None or entry.state is None or book is None or entry.state not in book.states or shorts is None:
             return True  # о картинке без состояния уже сказано в проверке ссылок
-        figure = (shorts.diorama.figure.width, shorts.diorama.figure.depth)
+        figure = (shorts.scene.figure.width, shorts.scene.figure.depth)
         things = boxes(book, entry.state, figure)
         if (bump := collide(camera, settle, length, things, shorts.camera.clear_m)) is not None:
             fps = self._config.frame.fps

@@ -381,7 +381,6 @@ class Summary(Strict):
 
 
 class Book(Strict):
-    look: Literal["diorama", "comic"]  # как рисуется загадка: диорамой или комиксом — выбор владельца для каждой
     objects: Annotated[tuple[Object, ...], Field(min_length=1)]
     marks: dict[str, Trail | Area] = Field(default_factory=dict)
     states: Annotated[dict[str, State], Field(min_length=1)]
@@ -677,9 +676,9 @@ def assemble(book: Book, state: str, silhouettes: Path, shorts: ShortsConfig) ->
     """Состояние state — в сцену для страницы: видимые предметы с габаритами частей, огни, силуэты. Отказ — с местом."""
     if state not in book.states:
         raise DetectiveError(f"нет состояния {state} в {SCENE}, есть: {', '.join(book.states)}")
-    chosen, look = book.states[state], shorts.diorama
+    chosen, look = book.states[state], shorts.scene
     red = shorts.red
-    if is_red(look.warm, red.delta_e, "shorts.diorama.warm"):
+    if is_red(look.warm, red.delta_e, "shorts.scene.warm"):
         raise DetectiveError(f"цвет огней {look.warm} — красное до слов выдаёт разгадку")
     symbols = _symbols(silhouettes)
     figure = (look.figure.width, look.figure.depth)

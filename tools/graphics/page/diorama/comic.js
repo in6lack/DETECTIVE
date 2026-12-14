@@ -1,10 +1,10 @@
-// Вид комикса на холсте страницы (docs/TZ/shorts.md, «Вид загадки: диорама или комикс»): кадр сцены — в панель на весь
+// Вид комикса на холсте страницы (docs/TZ/shorts.md, «Вид загадки: комикс»): кадр сцены — в панель на весь
 // кадр с полями бумаги и рамкой, нарисованный тушью: контур там, где кончается предмет или ломается грань, и плоские
 // пятна тона — темнее black сплошная тушь, светлее white чистая бумага, между ними ровная серая заливка grey. По
 // сплошной туши контур идёт бумагой: чёрное на чёрном иначе не видно. Красное, которое сцене можно (галстук Лазара), —
 // красным канала поверх пятен, в своём контуре.
 // Слова под планом — на панели: закадровый голос — в подписях внизу, реплика фигурки — в пузыре с хвостом к её голове.
-// В сводке пятна бледнеют до бумаги, а рёбра остаются тушью (makeInker, fade); у диорамы — та же тушь поверх макета.
+// В сводке пятна бледнеют до бумаги, а рёбра остаются тушью (makeInker, fade).
 import { H, RED, TYPED, W, clamp, fit, makeCanvas, measurer } from '../kit.js';
 import { wrap } from '../views/card.js';
 
@@ -226,7 +226,7 @@ export function makeComic(look, things) {
  * @param {string} inkColour
  * @param {string} paperColour
  */
-export function makeInked(look, inkColour, paperColour) {
+function makeInked(look, inkColour, paperColour) {
   const full = makeCanvas(W, H);
   const fg = /** @type {CanvasRenderingContext2D} */ (full.getContext('2d'));
   const inker = makeInker(look, W, H);

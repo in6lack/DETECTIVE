@@ -1,12 +1,11 @@
-// Картинка загадки — её сцена в объёме (docs/TZ/shorts.md): камера идёт по сцене; вид — диорама или комикс; поверх —
-// красная обводка улики ответа, секундомер таймера и надпись рубрики. В сводке макет бледнеет до бумаги, проступает
+// Картинка загадки — её сцена в объёме (docs/TZ/shorts.md): камера идёт по сцене, комикс рисует её панелью; поверх —
+// красная обводка улики ответа, секундомер таймера и надпись рубрики. В сводке панель бледнеет до бумаги, проступает
 // схема с подписями, и карандаш обводит улики ответа. До первого кадра вид проходит все кадры плана и отказывает, если
 // надпись, подпись схемы или обводка выходит за кадр или в зону Shorts (ФТ-7), подписи наезжают друг на друга или на
 // слова, или цель обводки закрыта другими предметами.
 import { layoutCaption, writeCaption } from '../caption.js';
 import { drawCircle, drawn, hiddenShare, onOval, outside, oval, reach, safe, stray } from '../diorama/circle.js';
-import { makeComic, makeInked } from '../diorama/comic.js';
-import { makeLook } from '../diorama/look.js';
+import { makeComic } from '../diorama/comic.js';
 import { cameraAt } from '../diorama/move.js';
 import { show } from '../diorama/stage.js';
 import { countdown, drawStopwatch, stopwatchBox } from '../diorama/stopwatch.js';
@@ -28,58 +27,30 @@ export async function open(view, fps) {
   const scene = /** @type {Stage} */ (await answer.json());
   const stage = await show(scene, view);
   const caption = view.caption === undefined ? null : layoutCaption(view.caption, view.smallest ?? 0);
-  const look = view.look;
   const summary = view.summary;
   const paper = view.events.find((e) => e.kind === 'paper');
   if (paper && !summary) throw new Error('у плана бумага сводки, а самой сводки в задании нет');
   /** @param {number} frame */
   const fade = (frame) => (paper ? paperShare(frame, paper) : 0);
-  /** @type {(g: CanvasRenderingContext2D, frame: number) => void} */
-  let paint;
-  /** @type {(g: CanvasRenderingContext2D, frame: number) => void} */
-  let words = () => {};
-  /** @type {(point: [number, number]) => [number, number]} */
-  let place = (point) => point; // точка кадра сцены — в точку кадра плана
-  /** @type {(frame: number) => { what: string, box: [number, number, number, number] }[]} */
-  let said = () => []; // где на кадре слова, что уже звучат
-  /** @type {[number, number, number, number]} */
-  let area = [0, 0, W, H]; // где рисунок плана
-  if (look.kind === 'comic') {
-    const comic = makeComic(look, scene.objects);
-    const passes = { lit: new Uint8ClampedArray(W * H * 4), ids: new Uint32Array(W * H), normals: new Uint8ClampedArray(W * H * 4) };
-    paint = (g, frame) => {
-      stage.passes(cameraAt(view.camera, frame), frame / fps, passes);
-      comic.art(g, passes, fade(frame));
-    };
-    words = (g, frame) => {
-      const pose = cameraAt(view.camera, frame);
-      comic.words(g, frame, (point) => stage.project(pose, point));
-    };
-    place = comic.toPanel;
-    area = comic.inner;
-    said = (frame) => {
-      const pose = cameraAt(view.camera, frame);
-      return comic.boxes(frame, (point) => stage.project(pose, point));
-    };
-  } else {
-    const diorama = makeLook(look);
-    // Бумага сводки у диорамы — рёбра тушью комикса по бумаге поверх макета.
-    const inked = summary ? makeInked(summary.inker, summary.ink, summary.paper) : null;
-    const passes = inked
-      ? { lit: new Uint8ClampedArray(W * H * 4), ids: new Uint32Array(W * H), normals: new Uint8ClampedArray(W * H * 4) }
-      : null;
-    paint = (g, frame) => {
-      const pose = cameraAt(view.camera, frame);
-      diorama(g, stage.render(pose, frame / fps), frame);
-      const k = fade(frame);
-      if (k <= 0 || !inked || !passes) return;
-      stage.passes(pose, frame / fps, passes);
-      g.save();
-      g.globalAlpha = k;
-      g.drawImage(inked(passes, 1), 0, 0);
-      g.restore();
-    };
-  }
+  const comic = makeComic(view.look, scene.objects);
+  const passes = { lit: new Uint8ClampedArray(W * H * 4), ids: new Uint32Array(W * H), normals: new Uint8ClampedArray(W * H * 4) };
+  /** @param {CanvasRenderingContext2D} g @param {number} frame */
+  const paint = (g, frame) => {
+    stage.passes(cameraAt(view.camera, frame), frame / fps, passes);
+    comic.art(g, passes, fade(frame));
+  };
+  /** @param {CanvasRenderingContext2D} g @param {number} frame */
+  const words = (g, frame) => {
+    const pose = cameraAt(view.camera, frame);
+    comic.words(g, frame, (point) => stage.project(pose, point));
+  };
+  const place = comic.toPanel; // точка кадра сцены — в точку кадра плана
+  const area = comic.inner; // где рисунок плана
+  /** @param {number} frame — где на кадре слова, что уже звучат */
+  const said = (frame) => {
+    const pose = cameraAt(view.camera, frame);
+    return comic.boxes(frame, (point) => stage.project(pose, point));
+  };
 
   const circles = [...view.events.filter((e) => e.kind === 'circle'), ...(summary?.circles ?? [])].map((event, i) =>
     aimed(view, event, CIRCLE_SEED + i),

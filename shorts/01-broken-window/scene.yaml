@@ -2,8 +2,6 @@
 # фасад — z = 0, снег на тротуаре — y = 0, бордюр — z = 3. Предметы — из библиотеки tools/graphics/page/diorama/kinds/,
 # фигурки — силуэты series/drawings/parts.svg. Картинки загадки (pictures.yaml) — состояния внизу.
 
-look: comic                    # рисуется комиксом (владелец, 13.12.2026, сравнив с диорамой)
-
 objects:
   # --- лавка Пелла: дом, проём двери, вывеска, витрина
   - {id: shop-house, kind: house, x: [0, 8.6], height: 10.6, depth: 4, recess: 1.0, tone: 0.27,

@@ -229,7 +229,7 @@ class Artist:
                 return self._hours(self._board.hours)
 
     def _scene(self, show: Scene, plan: Plan, time: SceneTime, pictures: list[str]) -> dict[str, Any]:
-        """Картинка загадки: собранная сцена, камера плана, вид — диорама или комикс, надпись рубрики."""
+        """Картинка загадки: собранная сцена, камера плана, панель комикса, надпись рубрики."""
         assert self._shorts is not None and self._scenes is not None  # вид scene бывает только у загадки
         file, made = self._scenes(show.picture, self._state(show))
         pictures.append(made.digest)
@@ -255,7 +255,7 @@ class Artist:
             circled |= set(summary_circles(self._board))
         if circled:
             assert self._board.scene is not None  # иначе раскадровка не прошла бы проверку
-            book, figure = self._board.scene, self._shorts.diorama.figure
+            book, figure = self._board.scene, self._shorts.scene.figure
             size = (figure.width, figure.depth)
             aimed = {name: aim(book, name, size, self._shorts.circle) for name in sorted(circled)}
             view["targets"] = {
@@ -267,14 +267,12 @@ class Artist:
         return view
 
     def _summary(self, frames: tuple[int, int]) -> dict[str, Any]:
-        """Сводка: схема из сцены, обводки улик ответа на кадрах frames, вид подписей и линий; бумага диорамы — тушью
-        комикса."""
+        """Сводка: схема из сцены, обводки улик ответа на кадрах frames, вид подписей и линий."""
         assert self._shorts is not None and self._board.scene is not None
         summary = self._shorts.summary
         comic = self._shorts.comic
         start, end = frames
         circles = summary_circles(self._board)
-        inker = {"line_px", "crease", "soften_px", "black", "white", "grey"}
         return schema(self._board.scene, summary.tones) | {
             "circles": [{"kind": "circle", "value": name, "start": start, "end": end} for name in circles],
             "text_px": summary.text_px,
@@ -284,23 +282,11 @@ class Artist:
             "dash_px": list(summary.dash_px),
             "ink": comic.ink,
             "paper": comic.paper,
-            "inker": comic.model_dump(mode="json", include=inker),
         }
 
     def _look(self, show: Scene, plan: Plan, time: SceneTime) -> dict[str, Any]:
-        """Вид картинки загадки: диорама — размытие и тон канала; комикс — контур, пятна и слова под планом."""
+        """Вид картинки загадки — панель комикса: контур, пятна и слова под планом."""
         assert self._shorts is not None and self._board.scene is not None
-        if self._board.scene.look == "diorama":
-            look = self._shorts.diorama
-            return {
-                "kind": "diorama",
-                "blur": look.blur_px if show.blur is None else show.blur,
-                "focus": look.focus if show.focus is None else show.focus,
-                "band": list(look.band),
-                "mono": look.mono,
-                "vignette": look.vignette,
-                "grain": look.grain,
-            }
         visible = self._board.scene.visible(self._state(show))
         # В сводке фигурки мелки, а место над ними — схеме: все слова идут подписями внизу.
         speakers = {
@@ -313,7 +299,7 @@ class Artist:
             for role, text, start in spoken(time, plan, self._config.frame.fps)
         ]
         comic = self._shorts.comic.model_dump(mode="json")
-        return {"kind": "comic", **comic, "smallest": self._config.text.min_px, "lines": lines}
+        return {**comic, "smallest": self._config.text.min_px, "lines": lines}
 
     def _built(self, show: Scene) -> Assembled:
         assert self._scenes is not None
@@ -325,7 +311,7 @@ class Artist:
         return state
 
     def _scene_sight(self, plan: Plan, modules: set[Path]) -> dict[str, Any]:
-        """Что ещё меняет кадры плана диорамы (ФТ-16): модули вида и предметов, three.js, вид диорамы, размер кадра,
+        """Что ещё меняет кадры плана загадки (ФТ-16): модули вида и предметов, three.js, огни и силуэты, размер кадра,
         длина плана и кадры событий. У планов серии этого в отпечатке нет — их отметки целы (ФТ-9)."""
         assert self._shorts is not None
         frame = self._config.frame
@@ -333,7 +319,7 @@ class Artist:
             "frame": [frame.width, frame.height],
             "modules": [[self._path(file), self._digest(file)] for file in sorted(modules)],
             "three": self._three(),
-            "diorama": self._shorts.diorama.model_dump(mode="json"),  # огни и силуэты — и в комиксе
+            "scene": self._shorts.scene.model_dump(mode="json"),  # огни и силуэты
             "length": plan.length,
             "frames": [[event.start, event.end] for event in plan.events],
         }
@@ -373,7 +359,7 @@ class Artist:
         if plan.summary is not None:  # обводки сводки: первый красный кадр и готовые
             seen.setdefault(plan.summary[0], plan.summary[0])
             seen.setdefault(min(plan.summary[1], plan.length - 1), min(plan.summary[1], plan.length - 1))
-        if view["kind"] == "scene" and view["look"]["kind"] == "comic":
+        if view["kind"] == "scene":
             for line in view["look"]["lines"]:  # подпись или пузырь появляются с первым словом
                 seen.setdefault(line["start"], line["start"])
         tail = max(plan.length - round(shorts.draft_last_s * fps), max(seen) + 1)

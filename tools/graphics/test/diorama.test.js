@@ -1,4 +1,4 @@
-// Диорама загадки без видеокарты: ход камеры — по общей с Python таблице, «миниатюра», следы, повторяемость предметов
+// Диорама загадки без видеокарты: ход камеры — по общей с Python таблице, следы, повторяемость предметов
 // и освобождение сцены. Предметы строятся из stage.json — сцены, которую собрал Python (tools/tests/test_diorama.py
 // сверяет её с test/scene.yaml): так проверяется договор между ними.
 import assert from 'node:assert/strict';
@@ -6,7 +6,6 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import * as THREE from 'three';
 import { cameraAt } from '../page/diorama/move.js';
-import { softness } from '../page/diorama/look.js';
 import { steps } from '../page/diorama/kinds/prints.js';
 import { owned } from '../page/diorama/stage.js';
 
@@ -56,20 +55,6 @@ test('камера идёт по общей с move.py таблице и пос�
     const got = cameraAt(camera, frame);
     const flat = (/** @type {Pose} */ p) => [...p.at, ...p.look, p.fov];
     flat(got).forEach((value, i) => assert.ok(Math.abs(value - flat(pose)[i]) < CLOSE, `кадр ${frame}: ${flat(got)}`));
-  }
-});
-
-test('«миниатюра»: резко у фокуса и в полосе band[0], полностью размыто дальше band[1], между — плавно', () => {
-  const view = { focus: 0.55, band: /** @type {[number, number]} */ ([0.14, 0.42]) };
-  assert.equal(softness(view, 0.55), 0);
-  assert.equal(softness(view, 0.55 + 0.14), 0);
-  assert.equal(softness(view, 0.55 - 0.42), 1);
-  assert.equal(softness(view, 1), 1);
-  let before = 0;
-  for (let y = 0.55; y <= 1; y += 0.01) {
-    const now = softness(view, y);
-    assert.ok(now >= before, `размытие растёт от фокуса: ${y}`);
-    before = now;
   }
 });
 
@@ -406,7 +391,7 @@ test('слова комикса: проверка зон видит рамку �
   const { makeComic } = await import('../page/diorama/comic.js');
   /** @type {import('../page/types.js').ComicLook} */
   const look = {
-    kind: 'comic', margin_px: 34, border_px: 7, line_px: 3, crease: 45, soften_px: 3, black: 0.1, white: 0.45, grey: 0.45,
+    margin_px: 34, border_px: 7, line_px: 3, crease: 45, soften_px: 3, black: 0.1, white: 0.45, grey: 0.45,
     ink: '#0a0a0a', paper: '#efe9da', text_px: 40, box: 0.66, bottom: 0.64, head: 0.92, smallest: 20,
     lines: [
       { role: 'LAZAR', text: 'Here are the footprints of the constable.', start: 0, speaker: null },
@@ -502,7 +487,6 @@ const SUMMARY = {
   dash_px: [20, 13],
   ink: '#0a0a0a',
   paper: '#efe9da',
-  inker: { line_px: 3, crease: 45, soften_px: 2, black: 0.1, white: 0.45, grey: 0.45 },
 };
 const MEASURE = (/** @type {string} */ text, /** @type {number} */ size) => (text.length * size) / 2;
 

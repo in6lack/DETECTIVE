@@ -11,7 +11,7 @@ import pytest
 import yaml
 from pydantic import ValidationError
 
-from detective.config import Config, ShortsConfig, load
+from detective.config import Config, load
 from detective.errors import DetectiveError
 from detective.graphics.colors import distance, is_red
 from detective.graphics.diorama import SCENE, Book, House, Opening, _house, _Scene, aim, assemble, boxes, load_scene
@@ -20,7 +20,7 @@ from fakes import REPO, write
 
 CONFIG = load(REPO / "tools/config.yaml", Config)
 SHORTS = CONFIG.shorts.model_copy(update={"red": CONFIG.shorts.red.model_copy(update={"allowed": ("lazar",)})})
-FIGURE = (SHORTS.diorama.figure.width, SHORTS.diorama.figure.depth)
+FIGURE = (SHORTS.scene.figure.width, SHORTS.scene.figure.depth)
 CLEAR = SHORTS.camera.clear_m
 SAMPLE = REPO / "tools/graphics/test"  # сцена-образец и то, что из неё собирается для страницы
 SAMPLE_WARM = "#ffd9a0"  # огни образца: stage.json собран с ними, а не с тем, что сейчас в настройках
@@ -49,7 +49,7 @@ def book(*extra: dict[str, Any], states: dict[str, Any] | None = None, **more: A
         *extra,
     ]
     chosen = states or {"night": {"time": "night", "lit": ["lamp"]}, "day": {"time": "dawn", "show": ["kira"]}}
-    return Book.model_validate({"look": "diorama", "objects": objects, "states": chosen, **more})
+    return Book.model_validate({"objects": objects, "states": chosen, **more})
 
 
 def parts(tmp_path: Path, text: str = PARTS) -> Path:
@@ -75,14 +75,14 @@ def test_state_shows_its_objects_and_lights(tmp_path: Path) -> None:
     assert (night["objects"][1]["lit"], day["objects"][1]["lit"]) == (True, False)
     assert "lit" not in night["objects"][0], "дом не огонь"
     assert (night["time"], day["time"]) == ("night", "dawn")
-    assert night["warm"] == SHORTS.diorama.warm
+    assert night["warm"] == SHORTS.scene.warm
 
 
 def test_figure_gets_its_silhouette_and_depth(tmp_path: Path) -> None:
     made = assemble(book(), "day", parts(tmp_path), SHORTS)
     kira = scene(made.data)["objects"][2]
     assert kira["svg"].startswith("<svg") and 'height="38"' in kira["svg"]
-    assert kira["depth"] == SHORTS.diorama.figure.depth
+    assert kira["depth"] == SHORTS.scene.figure.depth
     assert kira["red"] == [], "у Киры красного нет"
     assert made.kinds == ("figure", "house", "lamp")
 
@@ -116,7 +116,6 @@ def test_scene_that_cannot_be_drawn_is_refused(change: dict[str, Any], why: str)
     steps = {"id": "steps", "kind": "prints", "path": [[0, 1], [3, 1]], "step": 0.6, "side": 0.1}
     steps |= {"size": [0.28, 0.1], "who": "Pell", "time": "dawn"}
     data: dict[str, Any] = {
-        "look": "diorama",
         "objects": [house, steps, ghost, {"id": "lamp", "kind": "lamp", "at": [0, 2], "height": 4}],
         "states": {"s": {"time": "night"}},
     }
@@ -128,9 +127,9 @@ def test_scene_that_cannot_be_drawn_is_refused(change: dict[str, Any], why: str)
 
 def test_scene_is_read_from_the_folder_of_the_short(tmp_path: Path) -> None:
     assert load_scene(tmp_path) is None
-    write(tmp_path / SCENE, yaml.safe_dump({"look": "comic", "objects": [HOUSE], "states": {"s": {"time": "dawn"}}}))
+    write(tmp_path / SCENE, yaml.safe_dump({"objects": [HOUSE], "states": {"s": {"time": "dawn"}}}))
     loaded = load_scene(tmp_path)
-    assert loaded is not None and [thing.id for thing in loaded.objects] == ["house"] and loaded.look == "comic"
+    assert loaded is not None and [thing.id for thing in loaded.objects] == ["house"]
 
 
 def test_unknown_state_and_silhouette_are_refused(tmp_path: Path) -> None:
@@ -146,7 +145,7 @@ def test_unknown_state_and_silhouette_are_refused(tmp_path: Path) -> None:
 def test_sample_assembles_to_what_the_page_builds() -> None:
     """Договор Python и страницы: из сцены-образца собирается ровно stage.json, из него строит test/diorama.test.js."""
     sample = load(SAMPLE / "scene.yaml", _Scene).root
-    shorts = SHORTS.model_copy(update={"diorama": SHORTS.diorama.model_copy(update={"warm": SAMPLE_WARM})})
+    shorts = SHORTS.model_copy(update={"scene": SHORTS.scene.model_copy(update={"warm": SAMPLE_WARM})})
     made = assemble(sample, "night", REPO / CONFIG.shorts.parts, shorts)
     assert scene(made.data) == json.loads((SAMPLE / "stage.json").read_text(encoding="utf-8"))
 
@@ -155,7 +154,7 @@ def test_sample_assembles_to_what_the_page_builds() -> None:
 
 
 def test_red_light_is_refused(tmp_path: Path) -> None:
-    red = SHORTS.model_copy(update={"diorama": SHORTS.diorama.model_copy(update={"warm": "#c01020"})})
+    red = SHORTS.model_copy(update={"scene": SHORTS.scene.model_copy(update={"warm": "#c01020"})})
     with pytest.raises(DetectiveError, match="цвет огней #c01020 — красное до слов"):
         assemble(book(), "night", parts(tmp_path), red)
 
@@ -264,7 +263,7 @@ def test_camera_does_not_go_where_it_must_not(moving: Camera, bump: str | None) 
 @pytest.mark.parametrize(("x", "bump"), [(1.5, None), (0.7, "камера ближе 0.3 м к deep")])
 def test_camera_may_go_into_an_opening_but_not_through_the_wall(x: float, bump: str | None) -> None:
     deep = HOUSE | {"id": "deep", "recess": 1.0}
-    book = Book.model_validate({"look": "diorama", "objects": [deep], "states": {"s": {"time": "night"}}})
+    book = Book.model_validate({"objects": [deep], "states": {"s": {"time": "night"}}})
     things = boxes(book, "s", FIGURE)
     found = collide(camera([x, 1.2, 4], [x, 1.2, -0.5], look=[x, 1.2, -3]), 30, 60, things, CLEAR)
     assert (found.what.split(":")[0] if found else None) == bump
@@ -276,7 +275,7 @@ def test_open_door_has_its_lit_back_where_the_page_draws_it() -> None:
     deep = HOUSE | {"id": "deep", "recess": 1.0}
     door = {"id": "door", "kind": "door", "x": [1, 2], "height": 2.4, "front": 0, "back": -0.8, "open": True}
     states = {"night": {"time": "night", "lit": ["door"]}}
-    shop = Book.model_validate({"look": "diorama", "objects": [deep, door], "states": states})
+    shop = Book.model_validate({"objects": [deep, door], "states": states})
     things = boxes(shop, "night", FIGURE)
     (back,) = [box for name, box in things if name == "door"]
     assert (back[0], back[2], back[3], back[4]) == (1, -0.8, 2, 2.4)
@@ -312,12 +311,3 @@ def test_figure_parts_follow_its_turn() -> None:
     ((_, body),) = [(name, box) for name, box in boxes(turned, "night", FIGURE) if name == "pell"]
     half = 2 * FIGURE[0] / 2
     assert body == pytest.approx((3 - half, 0, 2 - half, 3 + half, 2, 2 + half))
-
-
-def test_settings_of_the_diorama_are_validated(tmp_path: Path) -> None:
-    settings = yaml.safe_load((REPO / "tools/config.yaml").read_text(encoding="utf-8"))
-    settings["shorts"]["diorama"]["band"] = [0.5, 0.2]
-    write(tmp_path / "config.yaml", yaml.safe_dump(settings, allow_unicode=True))
-    with pytest.raises(DetectiveError, match="полоса резкости"):
-        load(tmp_path / "config.yaml", Config)
-    assert isinstance(SHORTS, ShortsConfig)

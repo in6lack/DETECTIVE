@@ -45,13 +45,13 @@ export interface Camera {
   settle: number;
 }
 
-// Картинка загадки: собранная сцена (путь от корня проекта), камера, размытие верха и низа, тон канала, надпись.
+// Картинка загадки: собранная сцена (путь от корня проекта), камера, панель комикса, надпись.
 export interface SceneView extends View {
   kind: 'scene';
   scene: string;
   camera: Camera;
   near: number; // ближняя плоскость камеры, м
-  look: DioramaLook | ComicLook;
+  look: ComicLook;
   caption?: string; // надпись рубрики поверх плана
   smallest?: number; // и кегль, мельче которого она не бывает
   stopwatch?: Stopwatch; // у плана с таймером загадки
@@ -62,7 +62,7 @@ export interface SceneView extends View {
 }
 
 // Сводка улик: схема из сцены (цепочки следов, версия подозреваемого, подписи), обводки улик ответа, вид подписей и
-// линий; inker — как тушь рисует бумагу диорамы.
+// линий.
 export interface Summary {
   trails: SummaryTrail[];
   claim: SummaryClaim | null;
@@ -75,7 +75,6 @@ export interface Summary {
   dash_px: [number, number];
   ink: string;
   paper: string;
-  inker: Pick<ComicLook, 'line_px' | 'crease' | 'soften_px' | 'black' | 'white' | 'grey'>;
 }
 
 // Цепочка следов на схеме: путь по снегу, тон полосы (доля туши), подпись и точка выноски, метры сцены.
@@ -141,17 +140,6 @@ export interface Stopwatch {
   grey: string;
 }
 
-// Диорама: «миниатюра» — размытые верх и низ кадра, — тон канала, виньетка и зерно.
-export interface DioramaLook {
-  kind: 'diorama';
-  blur: number; // размытие верха и низа кадра, точек кадра
-  focus: number; // где по высоте кадра резко, доля от верха
-  band: [number, number]; // от focus: где размытие начинается и где оно полное
-  mono: number;
-  vignette: number;
-  grain: number;
-}
-
 // Реплика под планом: роль, слова, кадр первого слова от начала плана; speaker — фигурка, к которой хвост пузыря.
 export interface Spoken {
   role: string;
@@ -169,7 +157,6 @@ export interface Passes {
 }
 
 export interface ComicLook {
-  kind: 'comic';
   margin_px: number;
   border_px: number;
   line_px: number; // толщина контура, точек кадра

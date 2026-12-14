@@ -269,23 +269,11 @@ class FigureConfig(Strict):
     depth: float = Field(gt=0)
 
 
-class DioramaConfig(Strict):
-    """Вид диорамы: огни, размытие верха и низа кадра, тон канала."""
+class SceneConfig(Strict):
+    """Сцена загадки в объёме: цвет огней и фигурки из силуэтов."""
 
     warm: str  # цвет огней: фонарь, окна, дверь
-    blur_px: float = Field(ge=0)  # размытие верха и низа по умолчанию, точек кадра
-    focus: float = Field(ge=0, le=1)  # где по высоте кадра резко, по умолчанию; 0 — верх
-    band: tuple[float, float]  # от focus: где размытие начинается и где оно полное, доли высоты кадра
-    mono: float = Field(ge=0, le=1)  # насколько обесцвечено
-    vignette: float = Field(ge=0, le=1)
-    grain: float = Field(ge=0, le=1)
     figure: FigureConfig
-
-    @model_validator(mode="after")
-    def _band(self) -> DioramaConfig:
-        if not 0 <= self.band[0] < self.band[1]:
-            raise ValueError(f"полоса резкости {self.band}: начало размытия не раньше полного")
-        return self
 
 
 class ComicConfig(Strict):
@@ -385,7 +373,7 @@ class ShortsConfig(Strict):
     text_min_px: float = Field(gt=0)  # надпись рубрики и вопрос не мельче, в точках кадра
     parts: str  # силуэты фигурок, от корня проекта
     red: RedConfig
-    diorama: DioramaConfig
+    scene: SceneConfig
     comic: ComicConfig
     stopwatch: StopwatchConfig
     camera: CameraConfig

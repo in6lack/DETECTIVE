@@ -1,6 +1,6 @@
 // Сцена диорамы на видеокарте: свой canvas WebGL, один на страницу. Строит собранную сцену из библиотеки предметов,
-// ставит свет суток и рисует кадр камерой плана; «миниатюру» и тон канала накладывает потом look.js. Между планами
-// сцена освобождается: геометрии, материалы, текстуры, свет с картами теней.
+// ставит свет суток и рисует проходы кадра для комикса камерой плана. Между планами сцена освобождается: геометрии,
+// материалы, текстуры, свет с картами теней.
 import * as THREE from 'three';
 import { H, W, makeCanvas } from '../kit.js';
 import { KEPT, FLAKE } from './comic.js';
@@ -94,17 +94,6 @@ export async function show(stage, view) {
   weather = stage.snow.falling ? snowfall(world, bounds(stage.objects)) : undefined;
   renderer.toneMappingExposure = time.exposure;
   return {
-    /**
-     * Кадр: сцена камерой pose на секунде seconds плана.
-     * @param {Pose} pose
-     * @param {number} seconds
-     */
-    render(pose, seconds) {
-      if (!renderer || !world) throw new Error('сцена уже освобождена');
-      weather?.(seconds);
-      renderer.render(world, lens(pose, view.near));
-      return renderer.domElement;
-    },
     /**
      * Проходы кадра для комикса — свет, предметы плоскими цветами, нормали — в буферы passes, строками снизу вверх,
      * как их отдаёт видеокарта.

@@ -35,7 +35,6 @@ PARTS = f"""<svg {NS}>
 </svg>"""
 HOUSE = {"id": "house", "kind": "house", "x": [0, 6], "height": 5, "depth": 4, "recess": 0.2, "tone": 0.4}
 SCENE: dict[str, Any] = {
-    "look": "diorama",
     "objects": [
         HOUSE | {"openings": [{"x": [1, 2], "y": [0, 2.4]}]},
         {"id": "lamp", "kind": "lamp", "at": [-0.5, 2.5], "height": 4},
@@ -92,14 +91,6 @@ class Puzzle:
         settings = yaml.safe_load((self.root / "tools/config.yaml").read_text(encoding="utf-8"))
         settings["shorts"][section] |= values
         self.settings(settings)
-
-    def choose(self, look: str) -> None:
-        """Вид картинки загадки: диорама или комикс."""
-        self.scene(SCENE | {"look": look})
-
-    def choose_summary(self, look: str) -> None:
-        """Вид загадки со сводкой."""
-        self.scene(SUMMED | {"look": look})
 
     def scene(self, scene: dict[str, Any]) -> None:
         write(self.project.folder / "scene.yaml", yaml.safe_dump(scene, allow_unicode=True))
@@ -198,17 +189,14 @@ def test_draft_of_a_short_is_vertical_and_its_picture_is_the_assembled_scene(puz
     assert scene["objects"][1]["lit"] is True and scene["objects"][2]["svg"].startswith("<svg")
     assert view["camera"] == {"from": FROM, "to": TO, "settle": round(MOVE_S * FPS)}
     assert view["near"] == CONFIG.shorts.camera.clear_m / 2
-    look = CONFIG.shorts.diorama
-    assert view["look"]["kind"] == "diorama"
-    assert (view["look"]["blur"], view["look"]["focus"]) == (look.blur_px, look.focus)
-    assert view["look"]["band"] == list(look.band)
     assert (view["caption"], view["smallest"]) == ("Kira's Snapshot", 20)
     assert "caption" not in second["shots"][0]["view"]
     assert second["shots"][0]["view"]["camera"] == {"from": FROM, "to": None, "settle": 0}
 
 
 def test_draft_shows_the_move_of_the_camera_and_the_last_frame_of_the_plan(puzzle: Puzzle) -> None:
-    """ФТ-10: ход камеры — кадром через draft_move_s до его конца; последний кадр плана — на последние draft_last_s."""
+    """ФТ-10: ход камеры — кадром через draft_move_s до его конца, появление слов; последний кадр плана — на последние
+    draft_last_s."""
     puzzle.graphics.draft(None)
     moving, standing = puzzle.job(1)["shots"][0], puzzle.job(2)["shots"][0]
     step, settle = max(1, round(CONFIG.shorts.draft_move_s * FPS)), round(MOVE_S * FPS)
@@ -219,8 +207,11 @@ def test_draft_shows_the_move_of_the_camera_and_the_last_frame_of_the_plan(puzzl
     digits = range(timer["start"], timer["end"], FPS)  # каждая цифра секундомера
     assert timer["end"] < length - 1
     gone = timer["end"]  # и кадр, где секундомера уже нет: «1» не стоит дольше, чем тикают часы
-    assert frames == [*sorted({0, *range(step, settle, step), settle, *digits, gone}), length - 1]
-    assert [still["frame"] for still in standing["stills"]] == [0, standing["view"]["length"] - 1]
+    words = {line["start"] for line in moving["view"]["look"]["lines"]}  # подпись или пузырь появляются
+    assert frames == [*sorted({0, *range(step, settle, step), settle, *digits, gone, *words}), length - 1]
+    said = {line["start"] for line in standing["view"]["look"]["lines"]}
+    expected = sorted({0, *said, standing["view"]["length"] - 1})
+    assert [still["frame"] for still in standing["stills"]] == expected
 
 
 def test_stopwatch_counts_the_timer_exactly_from_its_first_remark(puzzle: Puzzle) -> None:
@@ -316,15 +307,14 @@ def test_timer_that_misses_a_frame_is_refused() -> None:
         (lambda p: write(p.root / PAGE / "diorama/kinds/glass.js", "// другое стекло"), False),
         (lambda p: write(p.root / PAGE / "views/scene.js", "// другой вид"), True),
         (lambda p: write(p.root / THREE, '{"version": "0.188.0"}'), True),
-        (lambda p: p.change_settings("diorama", grain=0.05), True),
+        (lambda p: p.change_settings("scene", warm="#ffe0b0"), True),
         (lambda p: p.change_settings("camera", clear_m=0.4), True),
-        (lambda p: p.choose("comic"), True),
-        (lambda p: p.change_settings("comic", grey=0.6), False),  # у диорамы заливки комикса нет
+        (lambda p: p.change_settings("comic", grey=0.6), True),
         (lambda p: p.change_settings("frame", width=144, height=256), True),  # другой кадр — другие кадры
     ],
     ids=[
         *("scene", "silhouette", "other-silhouette", "kind", "other-kind"),
-        *("view", "three", "look", "near", "comic", "grey", "frame"),
+        *("view", "three", "warm", "near", "grey", "frame"),
     ],
 )
 def test_marks_drop_when_what_draws_the_plan_changes(puzzle: Puzzle, change: Any, dropped: bool) -> None:
@@ -339,22 +329,21 @@ def test_marks_drop_when_what_draws_the_plan_changes(puzzle: Puzzle, change: Any
 
 
 def test_comic_puts_the_words_of_the_plan_on_its_panel(puzzle: Puzzle) -> None:
-    """Вид комикса: те же сцена и камера; слова под планом — подписями, реплика роли, чья фигурка видна, — пузырём к
+    """Комикс: слова под планом — подписями, реплика роли, чья фигурка видна, — пузырём к
     ней; черновик показывает кадр, где появляется каждая."""
-    puzzle.choose("comic")
     puzzle.graphics.draft(None)
     shot = puzzle.job(1)["shots"][0]
     look = shot["view"]["look"]
     comic = CONFIG.shorts.comic.model_dump(mode="json")
 
-    assert look["kind"] == "comic" and {key: look[key] for key in comic} == comic
+    assert {key: look[key] for key in comic} == comic
     assert look["smallest"] == 20
     roles = [(line["role"], line["speaker"]) for line in look["lines"]]
     assert roles == [("ANN", None), ("BEN", "kira"), ("BEN", "kira")], "у Бена есть фигурка, у Анны нет"
     assert 0 <= look["lines"][0]["start"] < look["lines"][1]["start"]
     assert [line["text"] for line in look["lines"]] == [ANN, QUESTION, NUDGE]
     assert look["lines"][1]["start"] in [still["frame"] for still in shot["stills"]]
-    assert "blur" not in look and shot["view"]["camera"]["settle"] == round(MOVE_S * FPS)
+    assert shot["view"]["camera"]["settle"] == round(MOVE_S * FPS)
 
 
 def test_comic_tones_are_checked() -> None:
@@ -674,7 +663,7 @@ def test_summary_is_the_schema_of_the_scene_and_circles_what_the_answer_circled(
     assert {paper["end"], drawn} <= stills  # бумага легла, обводки готовы
     assert drawn <= view["length"] - round(SUMMARY_S["read_s"] * FPS)
 
-    puzzle.choose_summary("comic")
+    puzzle.scene(SUMMED)
     puzzle.graphics.draft(3)
     lines = puzzle.job(3)["shots"][0]["view"]["look"]["lines"]
     assert [line["speaker"] for line in lines] == [None], "в сводке Бен говорит подписью, а не пузырём"
@@ -830,7 +819,7 @@ def test_red_light_or_red_figure_stops_the_draft(puzzle: Puzzle) -> None:
     with pytest.raises(DetectiveError, match=r"parts\.svg#kira: <rect> fill=#c01020 — красное"):
         puzzle.graphics.draft(None)
     write(puzzle.root / CONFIG.shorts.parts, PARTS)
-    puzzle.change_settings("diorama", warm="#d01818")
+    puzzle.change_settings("scene", warm="#d01818")
     with pytest.raises(DetectiveError, match="цвет огней #d01818"):
         puzzle.graphics.draft(None)
 

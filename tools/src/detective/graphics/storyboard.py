@@ -60,8 +60,6 @@ class Scene(Strict):
     view: Literal["scene"]
     picture: str
     camera: Camera
-    blur: float | None = Field(default=None, ge=0)  # размытие верха и низа, точек кадра; без него — из настроек
-    focus: Share | None = None  # где по высоте кадра резко; без него — из настроек
     caption: str | None = Field(default=None, min_length=1)  # надпись рубрики поверх плана
 
 
