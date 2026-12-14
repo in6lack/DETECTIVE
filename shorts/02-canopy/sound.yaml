@@ -1,0 +1,25 @@
+# Звук загадки: паузы по ремаркам, таймер, шумы и музыка сцен (docs/TZ/shorts.md). Громкость level — к голосу,
+# в дБ. Часы таймера, карандаш обводок и карандаш сводки звучат сами, здесь их нет.
+
+timer:                         # таймер после вопроса: от начала первой ремарки ровно shorts.timer_s из tools/config.yaml
+  start: "The whole photograph. A timer: ten seconds."   # её пауза — timer_s − nudge_s: подгонялка за 4 с до конца
+  end: "Time is up."           # после подгонялки; её паузу досчитывает voice — остаток до конца таймера
+
+pauses:                        # сколько тишины озвучка оставляет на ремарке, с; пересборка voice знаков не тратит
+  "Night, still dark. A narrow street; a pawnshop door under a wide canopy. The doorframe cracks. In a first-floor window opposite, a woman. On the corner, by bundles of newspapers, a boy.": 1  # треск двери до первых слов
+  "The whole photograph. A timer: ten seconds.": 6
+  "From the side, the street fades to paper: the window, the canopy, the doorway and the corner in section; two lines of sight — one stops at the canopy, the other passes under it. The rubric title above.": 3.5  # сводка: улица бледнеет до бумаги, проступает разрез — до призыва
+
+# Музыка — тема канала: под рассказом и на сводке; на вопросе её нет — в таймере только часы, как в «Разбитом окне».
+# Звук не переживает своей сцены, поэтому тема вступает со сцены 2. Треска ломика в фонотеке нет — его подберём к этапу звука.
+scenes:
+  1:
+    - {play: fog-street, at: start, level: -12}
+  2:
+    - {play: fog-street, at: start, begin: fade, level: -12}
+    - {play: theme, at: start, begin: fade, level: -6, under: -16}  # затухает в паузе перед вопросом
+  4:
+    - {play: fog-street, at: start, begin: fade, level: -12}
+  5:
+    - {play: fog-street, at: start, begin: fade, level: -14}
+    - {play: theme, at: {remark: "From the side, the street fades to paper: the window, the canopy, the doorway and the corner in section; two lines of sight — one stops at the canopy, the other passes under it. The rubric title above."}, begin: fade, level: -1, under: -16}
