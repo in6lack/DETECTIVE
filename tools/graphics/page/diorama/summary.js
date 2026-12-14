@@ -3,6 +3,7 @@
 // подозреваемого со стрелкой и подписи машинкой в рамках: цепочек (чьи и когда), версии и короткие. Подпись стоит
 // серединой в своей точке сцены, выноска тянется от рамки к точке улики. Всё проецируется в кадр на каждом кадре.
 import { TYPED, clamp, passed, smooth } from '../kit.js';
+import { tone } from '../colour.js';
 import { wrap } from '../views/card.js';
 
 /** @import { Event, Eye, Summary } from '../types.js' */
@@ -12,6 +13,7 @@ const LABEL = { pad: 0.4, lead: 1.15, stroke: 4 };
 const DOT = 2; // точка на конце выноски: радиус к толщине линии
 const ARROW = { long: 6, wide: 3.5 }; // стрелка версии: длина и полуширина к толщине линии
 const NEAR = 1e-3; // точка ближе к камере, м, — за ней: её не проецируют
+const CUT = 2 * NEAR; // путь, уходящий за камеру, обрезается чуть перед ней: конец ещё проецируется
 
 /**
  * Насколько легла бумага на кадре: 0 до события, 1 с его конца, плавно между.
@@ -80,6 +82,114 @@ export function overlap(a, b) {
 }
 
 /**
+ * Части ломаной сцены перед камерой — ломаными кадра. Отрезок, уходящий за камеру, обрезается там, где уходит: глубина
+ * вдоль отрезка в сцене меняется линейно; части по разные стороны выброшенного не соединяются.
+ * @param {[number, number, number][]} points
+ * @param {Eye} eye
+ * @param {(point: [number, number]) => [number, number]} place
+ * @returns {[number, number][][]}
+ */
+export function frontRuns(points, eye, place) {
+  const depth = points.map((point) => eye(point)[2]);
+  /** @param {[number, number, number]} point */
+  const flat = (point) => {
+    const [x, y] = eye(point);
+    return place([x, y]);
+  };
+  /** @param {number} a перед камерой @param {number} b за ней */
+  const edge = (a, b) => {
+    const t = Math.max(0, (depth[a] - CUT) / (depth[a] - depth[b]));
+    const [p, q] = [points[a], points[b]];
+    return flat(/** @type {[number, number, number]} */ (p.map((v, i) => v + (q[i] - v) * t)));
+  };
+  /** @type {[number, number][][]} */
+  const runs = [];
+  /** @type {[number, number][]} */
+  let run = [];
+  points.forEach((point, i) => {
+    const front = depth[i] > NEAR;
+    if (i > 0 && front !== depth[i - 1] > NEAR) {
+      if (front) run = [edge(i, i - 1)];
+      else {
+        run.push(edge(i - 1, i));
+        runs.push(run);
+        run = [];
+      }
+    }
+    if (front) run.push(flat(point));
+  });
+  runs.push(run);
+  return runs.filter((part) => part.length >= 2);
+}
+
+/**
+ * Острие стрелки версии на кадре: треугольник у конца пути; null — конец пути за камерой.
+ * @param {Summary} summary
+ * @param {Eye} eye
+ * @param {(point: [number, number]) => [number, number]} place
+ * @returns {[number, number][] | null}
+ */
+export function arrowHead(summary, eye, place) {
+  const path = summary.claim?.path;
+  if (!path || eye(path[path.length - 1])[2] <= NEAR) return null;
+  const last = frontRuns(path, eye, place).at(-1);
+  if (!last) return null;
+  const [a, b] = last.slice(-2);
+  const angle = Math.atan2(b[1] - a[1], b[0] - a[0]);
+  const [long, wide] = [ARROW.long * summary.line_px, ARROW.wide * summary.line_px];
+  const [c, s] = [Math.cos(angle), Math.sin(angle)];
+  return [
+    [b[0] + c * long, b[1] + s * long],
+    [b[0] - s * wide, b[1] + c * wide],
+    [b[0] + s * wide, b[1] - c * wide],
+  ];
+}
+
+/**
+ * Выноска подписи: от рамки к точке улики; null — у подписи нет улики или точка за камерой.
+ * @param {Label} label
+ * @param {Eye} eye
+ * @param {(point: [number, number]) => [number, number]} place
+ * @returns {{ from: [number, number], to: [number, number] } | null}
+ */
+export function leader(label, eye, place) {
+  if (!label.target) return null;
+  const [tx, ty, far] = eye(label.target);
+  const [lx, ly, lfar] = eye(label.label);
+  if (far <= NEAR || lfar <= NEAR) return null;
+  const to = place([tx, ty]);
+  const box = labelBox(label, place([lx, ly]));
+  return { from: [clamp(to[0], box[0], box[2]), clamp(to[1], box[1], box[3])], to };
+}
+
+/**
+ * Знаки схемы, которые подпись не закрывает: острие стрелки версии и точки выносок на уликах — рамками на кадре.
+ * @param {Summary} summary
+ * @param {Label[]} labels
+ * @param {Eye} eye
+ * @param {(point: [number, number]) => [number, number]} place
+ * @returns {{ what: string, box: [number, number, number, number] }[]}
+ */
+export function schemaMarks(summary, labels, eye, place) {
+  /** @type {{ what: string, box: [number, number, number, number] }[]} */
+  const marks = [];
+  const head = arrowHead(summary, eye, place);
+  if (head && summary.claim) {
+    const [xs, ys] = [head.map((p) => p[0]), head.map((p) => p[1])];
+    const box = /** @type {[number, number, number, number]} */ ([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]);
+    marks.push({ what: `стрелку версии «${summary.claim.text}»`, box });
+  }
+  const dot = summary.line_px * DOT;
+  for (const label of labels) {
+    const line = leader(label, eye, place);
+    if (!line) continue;
+    const [x, y] = line.to;
+    marks.push({ what: `точку выноски: ${label.what}`, box: [x - dot, y - dot, x + dot, y + dot] });
+  }
+  return marks;
+}
+
+/**
  * Схема под обводками: полосы цепочек, пунктир версии, выноски. k — насколько легла бумага.
  * @param {CanvasRenderingContext2D} g
  * @param {Summary} summary
@@ -91,12 +201,6 @@ export function overlap(a, b) {
  */
 export function drawSchema(g, summary, labels, eye, place, k, area) {
   if (k <= 0) return;
-  /** @param {[number, number, number][]} points */
-  const seen = (points) =>
-    points
-      .map(eye)
-      .filter((p) => p[2] > NEAR)
-      .map((p) => place([p[0], p[1]]));
   g.save();
   g.beginPath();
   g.rect(area[0], area[1], area[2] - area[0], area[3] - area[1]);
@@ -108,29 +212,24 @@ export function drawSchema(g, summary, labels, eye, place, k, area) {
   g.lineWidth = summary.trail_px;
   for (const trail of summary.trails) {
     g.strokeStyle = tone(summary.ink, summary.paper, trail.tone);
-    stroke(g, seen(trail.path));
+    for (const run of frontRuns(trail.path, eye, place)) stroke(g, run);
   }
   g.globalCompositeOperation = 'source-over';
   g.strokeStyle = g.fillStyle = summary.ink;
   g.lineWidth = summary.line_px;
   if (summary.claim) {
-    const path = seen(summary.claim.path);
     g.setLineDash(summary.dash_px);
-    stroke(g, path);
+    for (const run of frontRuns(summary.claim.path, eye, place)) stroke(g, run);
     g.setLineDash([]);
-    if (path.length >= 2) arrow(g, path[path.length - 2], path[path.length - 1], summary.line_px);
+    const head = arrowHead(summary, eye, place);
+    if (head) fill(g, head);
   }
   for (const label of labels) {
-    if (!label.target) continue;
-    const [tx, ty, far] = eye(label.target);
-    const [lx, ly, lfar] = eye(label.label);
-    if (far <= NEAR || lfar <= NEAR) continue;
-    const to = place([tx, ty]);
-    const box = labelBox(label, place([lx, ly]));
-    const from = /** @type {[number, number]} */ ([clamp(to[0], box[0], box[2]), clamp(to[1], box[1], box[3])]);
-    stroke(g, [from, to]);
+    const line = leader(label, eye, place);
+    if (!line) continue;
+    stroke(g, [line.from, line.to]);
     g.beginPath();
-    g.arc(to[0], to[1], summary.line_px * DOT, 0, Math.PI * 2);
+    g.arc(line.to[0], line.to[1], summary.line_px * DOT, 0, Math.PI * 2);
     g.fill();
   }
   g.restore();
@@ -184,39 +283,14 @@ function stroke(g, points) {
 }
 
 /**
- * Стрелка на конце версии: от a к b, остриём за b.
+ * Залитый многоугольник по точкам кадра.
  * @param {CanvasRenderingContext2D} g
- * @param {[number, number]} a
- * @param {[number, number]} b
- * @param {number} width толщина линии
+ * @param {[number, number][]} points
  */
-function arrow(g, a, b, width) {
-  const angle = Math.atan2(b[1] - a[1], b[0] - a[0]);
-  const [long, wide] = [ARROW.long * width, ARROW.wide * width];
-  const [c, s] = [Math.cos(angle), Math.sin(angle)];
+function fill(g, points) {
   g.beginPath();
-  g.moveTo(b[0] + c * long, b[1] + s * long);
-  g.lineTo(b[0] - s * wide, b[1] + c * wide);
-  g.lineTo(b[0] + s * wide, b[1] - c * wide);
+  g.moveTo(...points[0]);
+  for (const point of points.slice(1)) g.lineTo(...point);
   g.closePath();
   g.fill();
 }
-
-/**
- * Тон полосы: доля туши share между бумагой и тушью.
- * @param {string} ink
- * @param {string} paper
- * @param {number} share
- */
-export function tone(ink, paper, share) {
-  const [a, b] = [hex(ink), hex(paper)];
-  const mixed = b.map((c, i) => Math.round(c + (a[i] - c) * share));
-  return `rgb(${mixed.join(', ')})`;
-}
-
-/** @param {string} colour */
-function hex(colour) {
-  const n = Number.parseInt(colour.slice(1), 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-}
-

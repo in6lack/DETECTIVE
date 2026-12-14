@@ -269,10 +269,13 @@ class Graphics:
             raise DetectiveError(f"сцены {number} нет, в сценарии их {len(known)}")
         wanted = known if number is None else [number]
         short = self._studio.work.short
-        board = load_storyboard(self._studio.root, self._studio.folder, wanted, short)
+        # Загадка проверяется вся, какую бы сцену ни рисовали: сводке нужен ответ всех сцен, и где она стоит, видно
+        # только по всей загадке (US-4) — план сводки с --scene тот же, что в черновике всей загадки.
+        board = load_storyboard(self._studio.root, self._studio.folder, known if short else wanted, short)
         shorts = self._studio.config.shorts if short else None
         timer = self._studio.score.timer
-        scenes = place(episode, board, self._config, shorts, None if timer is None else timer.start)
+        placed = place(episode, board, self._config, shorts, None if timer is None else timer.start)
+        scenes = [scene for scene in placed if scene.time.number in wanted]
         self._book = board.scene
         return scenes, Artist(
             self._studio.root,
@@ -431,6 +434,9 @@ class Graphics:
                     word = find(scene.time, event.cue.at).start_s - event.cue.at.plus_s
                     until += f", через {(plan.start + event.start) / fps - word:.2f} с после слова"
                 self._say(f"        {stamp(begin + event.start / fps):>7}  {told} — {event.cue.at}{until}{red}")
+            if plan.summary is not None and plan.summary[1] > plan.summary[0]:
+                start, end = (begin + frame / fps for frame in plan.summary)
+                self._say(f"        {stamp(start):>7}  обводки сводки — до {stamp(end)}  КРАСНОЕ")
         self._remarks(scene, drawings)
 
     def _remarks(self, scene: ScenePlans, drawings: list[Drawing]) -> None:

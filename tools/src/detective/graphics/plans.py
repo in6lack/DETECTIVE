@@ -72,7 +72,8 @@ class Plan:
     length: int
     events: tuple[Event, ...]
     settle: int = 0  # кадр от начала плана, на котором камера диорамы кончает ход
-    summary: tuple[int, int] | None = None  # сводка: кадры, когда она обводит улики ответа; None — не сводка
+    # сводка: кадры, когда она обводит улики ответа (обводить нечего — пусто, с конца бумаги); None — не сводка
+    summary: tuple[int, int] | None = None
 
     @property
     def paper(self) -> Event | None:
@@ -116,6 +117,7 @@ def longest_still(scene: ScenePlans) -> tuple[int, int]:
     changes = sorted(
         [(plan.start, plan.start) for plan in scene.plans]
         + [(plan.start + event.start, plan.start + event.end) for plan in scene.plans for event in plan.events]
+        + [(plan.start + plan.summary[0], plan.start + plan.summary[1]) for plan in scene.plans if plan.summary]
         + [(scene.start + scene.length, scene.start + scene.length)]
     )
     longest, at, still_from = 0, scene.start, scene.start
@@ -128,7 +130,7 @@ def longest_still(scene: ScenePlans) -> tuple[int, int]:
 
 def summary_circles(board: Storyboard) -> tuple[str, ...]:
     """Что обводит сводка загадки: всё, что обводил ответ во всех её сценах, по порядку и без повторов (US-4.2)."""
-    shots = (shot for _, scene in sorted(board.puzzle.items()) for shot in scene)
+    shots = (shot for _, scene in sorted(board.boards.items()) for shot in scene)
     return tuple(dict.fromkeys(cue.circle for shot in shots for cue in shot.cues if cue.circle))
 
 
@@ -310,9 +312,16 @@ class _Placing:
         if book is not None and book.summary is not None and len(book.summary.trails) > len(tones):
             self._problem(i, f"цепочек в сводке {len(book.summary.trails)}, а тонов в summary.tones {len(tones)}")
             return None
+        if paper.start < settle:
+            self._problem(
+                i,
+                f"бумага ложится с кадра {paper.start}, а камера встаёт на кадре {settle}: подписи сводки "
+                "стоят в сцене и во время хода уезжали бы",
+            )
+            return None
         fps = self._config.frame.fps
-        circles = (paper.end, paper.end + round(self._config.effects.circle_s * fps))
-        drawn = circles[1] if summary_circles(self._board) else paper.end
+        drawn = paper.end + round(self._config.effects.circle_s * fps) if summary_circles(self._board) else paper.end
+        circles = (paper.end, drawn)
         still = length - round(self._shorts.summary.read_s * fps)
         if (done := max(settle, drawn)) > still:
             read = self._shorts.summary.read_s
@@ -408,15 +417,17 @@ class _Placing:
 
 def _summary_last(scenes: list[ScenePlans], board: Storyboard, last: int) -> Iterator[str]:
     """Сводка — один план на всю загадку, последний в её последней сцене last: после неё ни плана, ни обводки
-    (US-4). Сколько их, считается по всем сценам загадки, а не только по тем, что рисуют."""
+    (US-4)."""
     papers = [
         f"{number}.{i + 1}"
-        for number, shots in sorted(board.puzzle.items())
+        for number, shots in sorted(board.boards.items())
         for i, shot in enumerate(shots)
         if any(cue.paper is not None for cue in shot.cues)
     ]
     if len(papers) > 1:
         yield f"сводка у загадки одна, а планов с бумагой {len(papers)}: {', '.join(papers)}"
+    if not papers and board.scene is not None and board.scene.summary is not None:
+        yield "в scene.yaml сводка, а плана с бумагой у загадки нет: сводка — её концовка"
     for scene in scenes:
         for plan in scene.plans:
             if plan.paper is not None and (scene.time.number != last or plan is not scene.plans[-1]):

@@ -548,3 +548,52 @@ test('рубрика на бумаге сводки темнеет до туши
   writeCaption(paper.g, made, { ink: '#0a0a0a', k: 1 });
   assert.deepEqual([paper.set.fillStyle, paper.set.shadowColor], ['rgb(10, 10, 10)', 'rgba(0,0,0,0)']);
 });
+
+test('путь схемы, уходящий за камеру, обрезается там, где уходит, а не соединяется хордой', async () => {
+  const { frontRuns } = await import('../page/diorama/summary.js');
+  /** @type {import('../page/types.js').Eye} */
+  const eye = (point) => [point[0] * 100, point[1] * 100, point[2]]; // глубина — z точки
+  const runs = frontRuns([[0, 0, 2], [1, 0, -2], [2, 0, 2]], eye, (p) => p);
+  assert.equal(runs.length, 2, 'две части: до камеры и после');
+  assert.ok(runs[0][1][0] < 50 && runs[0][1][0] > 49, 'первая кончается у камеры, на середине отрезка');
+  assert.ok(runs[1][0][0] > 150 && runs[1][0][0] < 151, 'вторая начинается у камеры');
+  assert.deepEqual(frontRuns([[0, 0, -1], [1, 0, -1]], eye, (p) => p), [], 'весь путь за камерой — ничего');
+  assert.deepEqual(frontRuns([[0, 0, 2], [1, 0, 2]], eye, (p) => p), [[[0, 0], [100, 0]]]);
+});
+
+test('знаки схемы для проверки подписей: острие стрелки у конца версии и точки выносок на уликах', async () => {
+  const { arrowHead, labelBoxes, layoutLabels, overlap, schemaMarks } = await import('../page/diorama/summary.js');
+  const labels = layoutLabels(SUMMARY, MEASURE);
+  /** @type {import('../page/types.js').Eye} */
+  const eye = (point) => [100 + point[0] * 100, 300 + point[2] * 100 - point[1] * 50, 5];
+  const marks = schemaMarks(SUMMARY, labels, eye, (p) => p);
+  const head = arrowHead(SUMMARY, eye, (p) => p);
+  assert.ok(head);
+  assert.deepEqual(marks.map((m) => m.what), [
+    'стрелку версии «Pell: a man climbed out»',
+    'точку выноски: подпись цепочки steps',
+    'точку выноски: подпись «No awning»',
+  ]);
+  const end = eye([2, 0, 3]);
+  const arrow = marks[0].box;
+  assert.ok(arrow[0] <= end[0] && end[0] <= arrow[2] && arrow[1] <= end[1] && end[1] <= arrow[3], 'острие — у конца пути');
+  assert.ok(!overlap(labelBoxes(labels, eye, (p) => p)[1].box, arrow), 'подпись версии в метре от конца — мимо стрелки');
+  /** @type {import('../page/types.js').Summary} */
+  const close = { ...SUMMARY, claim: { text: 'Pell: a man climbed out', path: [[2, 2, 0], [2, 0, 3]], label: [2, 0, 3.5] } };
+  const near = labelBoxes(layoutLabels(close, MEASURE), eye, (p) => p);
+  assert.ok(overlap(near[1].box, arrow), 'подпись в полуметре закрывает стрелку — это видно проверке');
+  /** @type {import('../page/types.js').Eye} */
+  const away = (point) => [point[0], point[1], point[2] === 3 ? -1 : 5];
+  assert.equal(arrowHead(SUMMARY, away, (p) => p), null, 'конец версии за камерой — стрелки нет');
+});
+
+test('подпись на обводке: по эллипсу со штрихом, а не по описанному прямоугольнику', async () => {
+  const { onOval, reach } = await import('../page/diorama/circle.js');
+  /** @type {[number, number, number, number]} */
+  const ring = [500, 500, 100, 60];
+  const outer = reach(ring);
+  assert.ok(onOval([480, 480, 520, 520], ring), 'внутри овала — на улике');
+  assert.ok(onOval([590, 490, 700, 510], ring), 'на штрихе справа');
+  assert.ok(!onOval([outer[2] - 10, outer[3] - 10, outer[2] + 50, outer[3] + 50], ring), 'в углу охвата, мимо овала');
+  assert.ok(!onOval([700, 700, 800, 800], ring));
+});

@@ -512,8 +512,6 @@ class Storyboard:
     hours: HoursBook | None = None
     short: bool = False  # короткая загадка: картинки — состояния её сцены, а не дубли генератора
     scene: Book | None = None  # сцена загадки
-    # Все сцены загадки, какие бы ни рисовали: сводке нужно всё, что обводил ответ, и знать, что она одна (US-4)
-    puzzle: dict[int, tuple[Shot, ...]] = field(default_factory=dict)
 
 
 def load_storyboard(root: Path, case: Path, scenes: list[int], short: bool = False) -> Storyboard:
@@ -535,15 +533,7 @@ def load_storyboard(root: Path, case: Path, scenes: list[int], short: bool = Fal
         hours=load(hours, HoursBook) if hours.is_file() else None,
         short=short,
         scene=load_scene(case) if short else None,
-        puzzle={_number(file): load(file, Board).root for file in sorted((case / "shots").glob("scene-*.yaml"))}
-        if short
-        else {},
     )
-
-
-def _number(file: Path) -> int:
-    """Номер сцены по имени файла её раскадровки."""
-    return int(file.stem.removeprefix("scene-"))
 
 
 def board_file(case: Path, scene: int) -> Path:

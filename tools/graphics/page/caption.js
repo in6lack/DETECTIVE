@@ -1,6 +1,6 @@
 // Надпись рубрики загадки поверх плана: шрифт шапки канала, по середине кадра сверху. На бумаге сводки буквы темнеют
 // до туши, а тень уходит: кремовое по бумаге не видно.
-import { tone } from './diorama/summary.js';
+import { tone } from './colour.js';
 import { DISPLAY, H, W, fit, measurer } from './kit.js';
 
 const CAPTION = { px: 112, width: 0.64, top: 0.2 }; // кегль, наибольшая ширина и середина — доли кадра

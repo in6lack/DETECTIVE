@@ -37,6 +37,17 @@ export function reach([x, y, rx, ry]) {
 }
 
 /**
+ * Ложится ли прямоугольник на овал вместе со штрихом или на то, что он обводит.
+ * @param {Rect} box
+ * @param {[number, number, number, number]} ring середина и полуоси
+ */
+export function onOval(box, [x, y, rx, ry]) {
+  const [ax, ay] = [rx * STROKE.swell + STROKE.out, ry * STROKE.swell + STROKE.out];
+  const [nx, ny] = [Math.min(Math.max(x, box[0]), box[2]), Math.min(Math.max(y, box[1]), box[3])];
+  return ((nx - x) / ax) ** 2 + ((ny - y) / ay) ** 2 < 1;
+}
+
+/**
  * Где на кадре ничего не закрывает интерфейс Shorts.
  * @param {Zones} zones
  * @param {number} width

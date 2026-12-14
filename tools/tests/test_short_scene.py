@@ -19,6 +19,7 @@ from detective.errors import DetectiveError
 from detective.graphics import video
 from detective.graphics.diorama import Book, _Scene, aim
 from detective.graphics.episode import Place, find
+from detective.graphics.plans import longest_still
 from detective.graphics.studio import Graphics
 from fakes import ANN, LAST, NUDGE, QUESTION, REPO, TIMER, Project, short, write
 from film import ABOUT, FakeGenerator, FakeRenderer, Film
@@ -585,6 +586,19 @@ def test_paper_of_the_summary_is_not_an_evidence_late_from_its_words(puzzle: Puz
     assert any("paper" in line for line in puzzle.said) and not any("от слов" in line for line in puzzle.said)
 
 
+def test_summary_circles_are_changes_of_the_frame_and_shots_prints_them(puzzle: Puzzle) -> None:
+    """КУ-3: карандаш сводки меняет кадр — неподвижный кадр начинается с конца её обводок, а не с конца бумаги;
+    shots показывает, когда сводка обводит."""
+    summarised(puzzle, SUMMED, PAPER_CUE)
+    (scene,), _ = puzzle.graphics._plans(3)
+    (plan,) = scene.plans
+    assert plan.summary is not None and plan.summary[1] > plan.summary[0]
+    assert longest_still(scene)[1] == plan.start + plan.summary[1]
+    puzzle.said.clear()
+    puzzle.graphics.shots(3)
+    assert any("обводки сводки" in line and "КРАСНОЕ" in line for line in puzzle.said)
+
+
 TWO_TRAILS = SUMMED | {
     "objects": [*SUMMED["objects"], STEPS | {"id": "steps-two", "hidden": False}],
     "summary": SUMMARY | {"trails": SUMMARY["trails"] | {"steps-two": {"at": 0.5, "label": [3, 0, 4]}}},
@@ -630,6 +644,52 @@ def test_summary_is_the_last_plan_and_there_is_one(puzzle: Puzzle) -> None:
     puzzle.board(3, {"show": {"view": "scene", "picture": "photo", "camera": {"from": FROM}}})
     with pytest.raises(DetectiveError, match=r"план 2\.1: сводка — последний план загадки, в её последней сцене 3"):
         puzzle.graphics.shots(2)
+
+
+def test_summary_without_its_paper_is_refused(puzzle: Puzzle) -> None:
+    """Сводка — концовка загадки: сводка в scene.yaml без плана с бумагой — отказ, а не план без схемы."""
+    summarised(puzzle, SUMMED)
+    with pytest.raises(DetectiveError, match=r"в scene\.yaml сводка, а плана с бумагой у загадки нет"):
+        puzzle.graphics.shots(None)
+
+
+def test_paper_laid_before_the_camera_stops_is_refused(puzzle: Puzzle) -> None:
+    """Подписи стоят в сцене: бумага, легшая во время подъёма камеры, повела бы их по кадру — отказ с кадрами."""
+    summarised(puzzle, SUMMED, PAPER_CUE)
+    camera = {"from": FROM, "to": TO, "until": {"remark": PAPER, "plus_s": 0.2}}
+    puzzle.board(3, {"show": {"view": "scene", "picture": "photo", "camera": camera}, "cues": [PAPER_CUE]})
+    with pytest.raises(DetectiveError, match=r"бумага ложится с кадра \d+, а камера встаёт на кадре \d+"):
+        puzzle.graphics.shots(3)
+    paper = {"at": {"remark": PAPER, "plus_s": 0.2}, "paper": True}
+    puzzle.board(3, {"show": {"view": "scene", "picture": "photo", "camera": camera}, "cues": [paper]})
+    puzzle.graphics.shots(3)
+
+
+def test_one_scene_of_a_puzzle_is_refused_as_the_whole_puzzle(puzzle: Puzzle) -> None:
+    """Загадка проверяется вся, какую бы сцену ни рисовали: сводка не в последней сцене и обводка ответа, что не
+    сходится с текстом, — отказ и при рисовании другой сцены, а не цель сводки, которой у ответа нет."""
+    summarised(puzzle)
+    answer(puzzle, {"at": {"quote": LAST}, "paper": True})
+    puzzle.scene(SUMMED)
+    with pytest.raises(DetectiveError, match=r"план 2\.1: сводка — последний план загадки"):
+        puzzle.graphics.shots(3)
+    summarised(puzzle, SUMMED, PAPER_CUE)
+    answer(puzzle, circle("turn"), {"at": {"quote": "no such words"}, "circle": "strip"})
+    puzzle.scene(SUMMED)
+    with pytest.raises(DetectiveError, match="no such words"):
+        puzzle.graphics.shots(3)
+
+
+def test_summary_counts_the_scenes_of_the_script_and_not_the_files_in_shots(puzzle: Puzzle) -> None:
+    """Сцены загадки — те, что в сценарии: раскадровка выброшенной сцены и посторонний файл в shots/ сводке не
+    мешают, а сцене сценария без раскадровки отказ называет её и при рисовании одной сцены."""
+    summarised(puzzle, SUMMED, PAPER_CUE)
+    puzzle.board(4, {"show": {"view": "scene", "picture": "photo"}, "cues": [{"at": "start", "paper": True}]})
+    write(puzzle.project.folder / "shots/scene-03-old.yaml", "[]")
+    puzzle.graphics.shots(3)
+    (puzzle.project.folder / "shots/scene-01.yaml").unlink()
+    with pytest.raises(DetectiveError, match="нет раскадровки сцен 1"):
+        puzzle.graphics.shots(3)
 
 
 @pytest.mark.parametrize(

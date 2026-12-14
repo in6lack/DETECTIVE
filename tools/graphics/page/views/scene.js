@@ -4,13 +4,13 @@
 // надпись, подпись схемы или обводка выходит за кадр или в зону Shorts (ФТ-7), подписи наезжают друг на друга или на
 // слова, или цель обводки закрыта другими предметами.
 import { layoutCaption, writeCaption } from '../caption.js';
-import { drawCircle, drawn, hiddenShare, outside, oval, reach, safe } from '../diorama/circle.js';
+import { drawCircle, drawn, hiddenShare, onOval, outside, oval, reach, safe } from '../diorama/circle.js';
 import { makeComic, makeInked } from '../diorama/comic.js';
 import { makeLook } from '../diorama/look.js';
 import { cameraAt } from '../diorama/move.js';
 import { show } from '../diorama/stage.js';
 import { countdown, drawStopwatch, stopwatchBox } from '../diorama/stopwatch.js';
-import { drawLabels, drawSchema, labelBoxes, layoutLabels, overlap, paperShare } from '../diorama/summary.js';
+import { drawLabels, drawSchema, labelBoxes, layoutLabels, overlap, paperShare, schemaMarks } from '../diorama/summary.js';
 import { H, TYPED, W, measurer } from '../kit.js';
 
 /** @import { CircleLook, Draw, Event, Pose, SceneView, Stage, Target } from '../types.js' */
@@ -65,12 +65,14 @@ export async function open(view, fps) {
     const diorama = makeLook(look);
     // Бумага сводки у диорамы — рёбра тушью комикса по бумаге поверх макета.
     const inked = summary ? makeInked(summary.inker, summary.ink, summary.paper) : null;
-    const passes = { lit: new Uint8ClampedArray(W * H * 4), ids: new Uint32Array(W * H), normals: new Uint8ClampedArray(W * H * 4) };
+    const passes = inked
+      ? { lit: new Uint8ClampedArray(W * H * 4), ids: new Uint32Array(W * H), normals: new Uint8ClampedArray(W * H * 4) }
+      : null;
     paint = (g, frame) => {
       const pose = cameraAt(view.camera, frame);
       diorama(g, stage.render(pose, frame / fps), frame);
       const k = fade(frame);
-      if (k <= 0 || !inked) return;
+      if (k <= 0 || !inked || !passes) return;
       stage.passes(pose, frame / fps, passes);
       g.save();
       g.globalAlpha = k;
@@ -114,16 +116,24 @@ export async function open(view, fps) {
       if (off) throw new Error(`${what}, кадр ${frame} (${(frame / fps).toFixed(2)} с от начала плана): ${off}`);
     }
 
-  // Подписи схемы — с бумаги до конца плана: в безопасной части кадра и ни на что не наезжают.
+  // Подписи схемы — с бумаги до конца плана: в безопасной части кадра и на панели, не наезжают ни на надписи, ни на
+  // знаки самой схемы, ни на обводки, начатые к этому кадру.
   for (let frame = paper?.start ?? view.length; frame < view.length; frame++) {
-    const placed = labelBoxes(labels, stage.eye(cameraAt(view.camera, frame)), place);
-    const near = [...fixed, ...said(frame)];
+    const pose = cameraAt(view.camera, frame);
+    const eye = stage.eye(pose);
+    const placed = labelBoxes(labels, eye, place);
+    const near = [...fixed, ...said(frame), ...(summary ? schemaMarks(summary, labels, eye, place) : [])];
+    const rings = circles.filter(({ event }) => event.start <= frame).map((c) => ({ what: `обводку ${c.name}`, ring: ring(pose, c.target, c.rule) }));
     for (const [i, { what, box }] of placed.entries()) {
       const where = `${what}, кадр ${frame} (${(frame / fps).toFixed(2)} с от начала плана)`;
       const off = outside(box, room, W, H);
       if (off) throw new Error(`${where}: ${off}`);
+      if (box[0] < area[0] || box[1] < area[1] || box[2] > area[2] || box[3] > area[3])
+        throw new Error(`${where}: выходит за панель`);
       const hit = [...placed.slice(i + 1), ...near].find((other) => overlap(box, other.box));
       if (hit) throw new Error(`${where}: наезжает на ${hit.what}`);
+      const circled = rings.find((other) => onOval(box, other.ring));
+      if (circled) throw new Error(`${where}: наезжает на ${circled.what}`);
     }
   }
 
