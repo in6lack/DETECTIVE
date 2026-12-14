@@ -12,6 +12,7 @@ from typing import Any
 import pytest
 import yaml
 
+import fakes
 from detective import loudness
 from detective.config import Config, load, work_graphics
 from detective.errors import DetectiveError
@@ -92,6 +93,10 @@ class Puzzle:
     def choose(self, look: str) -> None:
         """Вид картинки загадки: диорама или комикс."""
         self.scene(SCENE | {"look": look})
+
+    def choose_summary(self, look: str) -> None:
+        """Вид загадки со сводкой."""
+        self.scene(SUMMED | {"look": look})
 
     def scene(self, scene: dict[str, Any]) -> None:
         write(self.project.folder / "scene.yaml", yaml.safe_dump(scene, allow_unicode=True))
@@ -505,6 +510,147 @@ def test_circle_that_cannot_be_seen_or_comes_early_or_late_is_refused(
 
 def load_scene_from(scene: dict[str, Any]) -> Book:
     return _Scene.model_validate(scene).root
+
+
+# -------------------------------------------------------------------------------------------------------- сводка
+
+PAPER = "From above, the street fades to paper."
+CTA = "Spotted it first? Tell me."
+SUMMARY: dict[str, Any] = {
+    "state": "night",
+    "trails": {"steps": {"at": 1.0, "label": [2, 0, 4]}},
+    "claim": {"who": "Pell", "text": "a man climbed out", "path": [[1.5, 1, 0], [1.5, 0, 3]], "label": [1.5, 0, 4]},
+    "notes": [{"text": "Glass on top of the snow", "at": [1, 0, 0.5], "label": [4, 3, 0]}],
+}
+SUMMED = CIRCLED | {"summary": SUMMARY}
+PAPER_CUE = {"at": {"remark": PAPER}, "paper": True}
+SUMMARY_S = {"paper_s": 0.5, "read_s": 1.0}  # быстрее, чтобы хватило подставной реплики
+
+
+def summarised(puzzle: Puzzle, scene: dict[str, Any] = SUMMED, *cues: dict[str, Any], picture: str = "photo") -> None:
+    """Загадка со сценой 3 — сводкой: ремарка бумаги с паузой и призыв Бена; ответ сцены 2 обводит turn и strip."""
+    puzzle.project.script(fakes.SHORT + f"\n## 3. The End\n\n*{PAPER}*\n\n**BEN.** {CTA}\n")
+    puzzle.project.score({"pauses": {TIMER: 6, PAPER: 2.5}, "timer": fakes.CLOCK})
+    puzzle.change_settings("summary", **SUMMARY_S)
+    answer(puzzle, circle("turn"), circle("strip", plus_s=0.2))
+    puzzle.scene(scene)
+    puzzle.board(3, {"show": {"view": "scene", "picture": picture, "camera": {"from": FROM}}, "cues": list(cues)})
+    puzzle.project.studio.voice(None)
+
+
+def test_summary_is_the_schema_of_the_scene_and_circles_what_the_answer_circled(puzzle: Puzzle) -> None:
+    """US-4.1, US-4.2, ФТ-13: схема — из scene.yaml (подписи цепочек — из who и time), обводки — всё, что обводил
+    ответ, с конца бумаги; слова сводки — подписями; черновик показывает бумагу и обводки. Сводка одной сцены
+    рисуется так же, как в черновике всей загадки: она знает ответ всех сцен."""
+    summarised(puzzle, SUMMED, PAPER_CUE)
+    puzzle.graphics.draft(3)
+    shot = puzzle.job(3)["shots"][0]
+    view, summary = shot["view"], shot["view"]["summary"]
+    (paper,) = [event for event in view["events"] if event["kind"] == "paper"]
+    assert paper["end"] - paper["start"] == round(SUMMARY_S["paper_s"] * FPS)
+    (trail,) = summary["trails"]
+    assert trail["text"] == "Constable\ndawn" and trail["tone"] == CONFIG.shorts.summary.tones[0]
+    assert trail["path"] == [[0, 0, 2], [4, 0, 2], [4, 0, 0.5]] and trail["at"] == pytest.approx([1.0, 0.0, 2.0])
+    claim = {"text": "Pell: a man climbed out", "path": [[1.5, 1, 0], [1.5, 0, 3]], "label": [1.5, 0, 4]}
+    assert summary["claim"] == claim
+    assert summary["notes"] == [{"text": "Glass on top of the snow", "at": [1, 0, 0.5], "label": [4, 3, 0]}]
+    drawn = paper["end"] + round(CONFIG.graphics.effects.circle_s * FPS)
+    assert summary["circles"] == [
+        {"kind": "circle", "value": name, "start": paper["end"], "end": drawn} for name in ("turn", "strip")
+    ]
+    assert set(view["targets"]) == {"turn", "strip"} and "circle" in view
+    assert summary["text_px"] == CONFIG.shorts.summary.text_px and summary["ink"] == CONFIG.shorts.comic.ink
+    stills = {still["frame"] for still in shot["stills"]}
+    assert {paper["end"], drawn} <= stills  # бумага легла, обводки готовы
+    assert drawn <= view["length"] - round(SUMMARY_S["read_s"] * FPS)
+
+    puzzle.choose_summary("comic")
+    puzzle.graphics.draft(3)
+    lines = puzzle.job(3)["shots"][0]["view"]["look"]["lines"]
+    assert [line["speaker"] for line in lines] == [None], "в сводке Бен говорит подписью, а не пузырём"
+    alone = puzzle.job(3)["shots"][0]["view"]
+    puzzle.renderer.drawn.clear()
+    puzzle.graphics.draft(None)
+    assert "3.1" not in puzzle.renderer.drawn and puzzle.job(3)["shots"][0]["view"] == alone
+
+
+def test_paper_of_the_summary_is_not_an_evidence_late_from_its_words(puzzle: Puzzle) -> None:
+    """КУ-3 — про улики: бумагу сводки ставят, когда встала камера, и shots не зовёт её далёкой от слов."""
+    summarised(puzzle, SUMMED, {"at": {"remark": PAPER, "plus_s": 0.8}, "paper": True})
+    puzzle.said.clear()
+    puzzle.graphics.shots(3)
+    assert any("paper" in line for line in puzzle.said) and not any("от слов" in line for line in puzzle.said)
+
+
+TWO_TRAILS = SUMMED | {
+    "objects": [*SUMMED["objects"], STEPS | {"id": "steps-two", "hidden": False}],
+    "summary": SUMMARY | {"trails": SUMMARY["trails"] | {"steps-two": {"at": 0.5, "label": [3, 0, 4]}}},
+}
+
+
+@pytest.mark.parametrize(
+    ("scene", "cues", "picture", "settings", "why"),
+    [
+        (CIRCLED, [PAPER_CUE], "photo", {}, "бумага — у сводки, а её нет в scene.yaml"),
+        (SUMMED, [PAPER_CUE, circle("strip")], "photo", {}, "обводки сводки рисует она сама"),
+        (SUMMED, [PAPER_CUE, PAPER_CUE], "photo", {}, "бумага сводки ложится один раз"),
+        (SUMMED, [PAPER_CUE], "morning", {}, "картинка сводки — состояние night, а у morning — dawn"),
+        (SUMMED, [PAPER_CUE], "photo", {"read_s": 60}, "схему читают 60 с"),
+        (TWO_TRAILS, [PAPER_CUE], "photo", {"tones": [0.2]}, "цепочек в сводке 2, а тонов в summary.tones 1"),
+        (
+            SUMMED | {"summary": {"state": "dawn", "trails": {}}},
+            [PAPER_CUE],
+            "morning",
+            {},
+            "сводке не обвести: место turn — на следах steps, а в картинке dawn их нет",
+        ),
+    ],
+    ids=["no-summary", "own-circle", "two-papers", "wrong-state", "no-time-to-read", "few-tones", "hidden-answer"],
+)
+def test_summary_that_breaks_its_rules_is_refused(
+    puzzle: Puzzle, scene: dict[str, Any], cues: list[Any], picture: str, settings: dict[str, Any], why: str
+) -> None:
+    summarised(puzzle, scene, *cues, picture=picture)
+    if settings:
+        puzzle.change_settings("summary", **settings)
+    with pytest.raises(DetectiveError, match=why):
+        puzzle.graphics.shots(3)
+
+
+def test_summary_is_the_last_plan_and_there_is_one(puzzle: Puzzle) -> None:
+    """US-4: сводка — последний план последней сцены, одна на загадку: это видно и при рисовании одной сцены."""
+    summarised(puzzle, SUMMED, PAPER_CUE)
+    answer(puzzle, {"at": {"quote": LAST}, "paper": True})
+    puzzle.scene(SUMMED)
+    with pytest.raises(DetectiveError, match=r"сводка у загадки одна, а планов с бумагой 2: 2\.1, 3\.1"):
+        puzzle.graphics.shots(3)
+    puzzle.board(3, {"show": {"view": "scene", "picture": "photo", "camera": {"from": FROM}}})
+    with pytest.raises(DetectiveError, match=r"план 2\.1: сводка — последний план загадки, в её последней сцене 3"):
+        puzzle.graphics.shots(2)
+
+
+@pytest.mark.parametrize(
+    ("summary", "why"),
+    [
+        (SUMMARY | {"state": "noon"}, "сводка: нет состояния noon"),
+        (SUMMARY | {"trails": {"house": {"at": 0, "label": [0, 0, 0]}}}, "сводка: нет цепочки следов house"),
+        (SUMMARY | {"trails": {"steps": {"at": 9.0, "label": [0, 0, 0]}}}, "дальше пути длиной 5.50 м"),
+        (SUMMARY | {"trails": {}}, "сводка: цепочки без подписи — steps"),
+        (SUMMARY | {"state": "dawn"}, "сводка: цепочки steps в состоянии dawn не видно"),
+    ],
+    ids=["state", "not-prints", "beyond-path", "unnamed", "unseen"],
+)
+def test_summary_of_a_scene_is_checked(summary: dict[str, Any], why: str) -> None:
+    with pytest.raises(ValueError, match=why):
+        load_scene_from(CIRCLED | {"summary": summary})
+
+
+def test_summary_labels_smaller_than_text_min_are_refused(tmp_path: Path) -> None:
+    settings = yaml.safe_load((REPO / "tools/config.yaml").read_text(encoding="utf-8"))
+    settings["shorts"]["summary"]["text_px"] = settings["shorts"]["text_min_px"] - 1
+    write(tmp_path / "config.yaml", yaml.safe_dump(settings, allow_unicode=True))
+    with pytest.raises(DetectiveError, match="подписи сводки кеглем"):
+        load(tmp_path / "config.yaml", Config)
 
 
 # --------------------------------------------------------------------------------------------------------- отказы

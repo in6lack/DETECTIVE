@@ -343,11 +343,48 @@ class State(Strict):
     snow: Snow = Snow()
 
 
+class Chain(Strict):
+    """Подпись цепочки следов в сводке: текст — из who и time цепочки; выноска — к точке at метров по её пути,
+    подпись — серединой в точке label."""
+
+    at: float = Field(ge=0)
+    label: Vec
+
+
+class Claim(Strict):
+    """Версия подозреваемого в сводке: ломаная path пунктиром со стрелкой на конце; подпись «who: text» — серединой
+    в точке label."""
+
+    who: str = Field(min_length=1)
+    text: str = Field(min_length=1)
+    path: Annotated[tuple[Vec, ...], Field(min_length=2)]
+    label: Vec
+
+
+class Note(Strict):
+    """Короткая подпись сводки: выноска — к точке at, подпись — серединой в точке label."""
+
+    text: str = Field(min_length=1)
+    at: Vec
+    label: Vec
+
+
+class Summary(Strict):
+    """Сводка улик — схема, которая проступает на последнем плане (US-4): состояние, подписи цепочек следов, версия
+    подозреваемого и короткие подписи. Подписаны все цепочки, видные в состоянии: схема не расходится со сценой."""
+
+    state: str
+    trails: dict[str, Chain]  # по порядку, в котором проходили: раньше — светлее
+    claim: Claim | None = None
+    notes: tuple[Note, ...] = ()
+
+
 class Book(Strict):
     look: Literal["diorama", "comic"]  # как рисуется загадка: диорамой или комиксом — выбор владельца для каждой
     objects: Annotated[tuple[Object, ...], Field(min_length=1)]
     marks: dict[str, Trail | Area] = Field(default_factory=dict)
     states: Annotated[dict[str, State], Field(min_length=1)]
+    summary: Summary | None = None
 
     @model_validator(mode="after")
     def _references(self) -> Self:
@@ -378,9 +415,28 @@ class Book(Strict):
                 for axis, letter in enumerate("xyz"):
                     if mark.box[0][axis] > mark.box[1][axis]:
                         problems.append(f"место {name}: {letter} задом наперёд")
+        if self.summary is not None:
+            problems += self._summary(self.summary, things)
         if problems:
             raise ValueError("; ".join(problems))
         return self
+
+    def _summary(self, summary: Summary, things: dict[str, Object]) -> list[str]:
+        if summary.state not in self.states:
+            return [f"сводка: нет состояния {summary.state}"]
+        problems = []
+        chains = [thing.id for thing in self.visible(summary.state) if isinstance(thing, Prints)]
+        for name, chain in summary.trails.items():
+            trail = things.get(name)
+            if not isinstance(trail, Prints):
+                problems.append(f"сводка: нет цепочки следов {name}")
+            elif name not in chains:
+                problems.append(f"сводка: цепочки {name} в состоянии {summary.state} не видно")
+            elif chain.at > trail.length:
+                problems.append(f"сводка: выноска {name} на {chain.at:g} м — дальше пути длиной {trail.length:.2f} м")
+        if unnamed := [name for name in chains if name not in summary.trails]:
+            problems.append(f"сводка: цепочки без подписи — {', '.join(unnamed)}")
+        return problems
 
     def visible(self, state: str) -> list[Object]:
         """Предметы, видные в состоянии."""
@@ -535,6 +591,39 @@ def aim(book: Book, name: str, figure: tuple[float, float], circle: CircleConfig
         return Target(_trail(thing.path, (0.0, thing.length), circle.step_m), (name,))
     points = [point for box in parts(thing, figure).values() for point in _lattice(box, circle)]
     return Target(tuple(points), (name,))
+
+
+# ------------------------------------------------------------------------------------------------------------ сводка
+
+
+def schema(book: Book, tones: tuple[float, ...]) -> dict[str, Any]:
+    """Схема сводки для страницы — из самой сцены (ФТ-13): цепочки следов с путём, тоном и подписью из who и time,
+    версия подозреваемого пунктиром, короткие подписи. tones — доли туши цепочек по их порядку в сводке."""
+    summary = book.summary
+    assert summary is not None and len(tones) >= len(summary.trails)  # иначе раскадровка не прошла бы проверку
+    things = {thing.id: thing for thing in book.objects}
+    trails = []
+    for (name, chain), tone in zip(summary.trails.items(), tones, strict=False):
+        trail = things[name]
+        assert isinstance(trail, Prints)
+        trails.append(
+            {
+                "id": name,
+                "text": f"{trail.who[:1].upper()}{trail.who[1:]}\n{trail.time}",  # чьи — строкой, когда — под ними
+                "path": [[x, 0.0, z] for x, z in trail.path],
+                "at": list(_trail(trail.path, (chain.at, chain.at), 1.0)[0]),  # точка пути на chain.at метрах
+                "label": list(chain.label),
+                "tone": tone,
+            }
+        )
+    claim = summary.claim
+    return {
+        "trails": trails,
+        "claim": None
+        if claim is None
+        else {"text": f"{claim.who}: {claim.text}", "path": [list(p) for p in claim.path], "label": list(claim.label)},
+        "notes": [{"text": note.text, "at": list(note.at), "label": list(note.label)} for note in summary.notes],
+    }
 
 
 def _box(corners: tuple[Vec, Vec]) -> Box:

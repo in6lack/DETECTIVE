@@ -373,8 +373,8 @@ class Graphics:
         late = "" if longest <= limits.max_still_s else f" — дольше {limits.max_still_s:g} с"
         self._say(f"  самый долгий кадр без перемен — {longest:.1f} с на {stamp(at / fps)}{late}")
         for plan in scene.plans:
-            for event in plan.events:
-                if abs(event.cue.at.plus_s) > limits.max_shift_s:
+            for event in plan.events:  # бумага сводки — не улика: её время — когда встала камера, а не слово
+                if event.cue.paper is None and abs(event.cue.at.plus_s) > limits.max_shift_s:
                     self._say(f"  план {plan.label}: событие {event.cue.at} дальше {limits.max_shift_s:g} с от слов")
 
 

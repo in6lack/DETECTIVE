@@ -4,6 +4,7 @@
 // сплошной туши контур идёт бумагой: чёрное на чёрном иначе не видно. Красное, которое сцене можно (галстук Лазара), —
 // красным канала поверх пятен, в своём контуре.
 // Слова под планом — на панели: закадровый голос — в подписях внизу, реплика фигурки — в пузыре с хвостом к её голове.
+// В сводке пятна бледнеют до бумаги, а рёбра остаются тушью (makeInker, fade); у диорамы — та же тушь поверх макета.
 import { H, RED, TYPED, W, clamp, fit, makeCanvas, measurer } from '../kit.js';
 import { wrap } from '../views/card.js';
 
@@ -94,8 +95,9 @@ export function spots(light, look, into) {
 }
 
 /**
- * Кадр сцены в тушь: доля туши и доля красного каждой точки во весь кадр. Контур по сплошной туши — бумагой.
- * @param {ComicLook} look
+ * Кадр сцены в тушь: доля туши и доля красного каждой точки во весь кадр. Контур по сплошной туши — бумагой. Бумага
+ * сводки fade (0–1) бледнит пятна до бумаги, а контур по ним из бумаги становится тушью: рёбра остаются.
+ * @param {Pick<ComicLook, 'line_px' | 'crease' | 'soften_px' | 'black' | 'white' | 'grey'>} look
  * @param {number} width
  * @param {number} height
  */
@@ -106,8 +108,9 @@ export function makeInker(look, width, height) {
    * @param {Uint8ClampedArray} lit кадр со светом, RGBA
    * @param {Uint32Array} ids
    * @param {Uint8ClampedArray} faces нормали, RGBA
+   * @param {number} [fade] бумага сводки: 0 — комикс как есть, 1 — одни рёбра тушью по бумаге
    */
-  return (lit, ids, faces) => {
+  return (lit, ids, faces, fade = 0) => {
     for (let i = 0, p = 0; i < size; i++, p += 4) light[i] = (LUMA[0] * lit[p] + LUMA[1] * lit[p + 1] + LUMA[2] * lit[p + 2]) / 255;
     blur(light, width, height, look.soften_px, spare); // границы пятен — плавной кривой, а не по дрожи света
     spots(light, look, ink);
@@ -117,7 +120,9 @@ export function makeInker(look, width, height) {
       const kept = ids[i] === KEPT;
       const under = kept ? 0 : ink[i]; // под красным — бумага: красное ложится на неё
       const stroke = under === 1 ? 0 : 1; // по сплошной туши — бумагой
-      ink[i] = under + (stroke - under) * line[i];
+      const pale = under * (1 - fade);
+      const edge = stroke + (1 - stroke) * fade;
+      ink[i] = pale + (edge - pale) * line[i];
       red[i] = kept ? 1 - line[i] : 0;
       reds ||= kept;
     }
@@ -131,7 +136,7 @@ export function makeInker(look, width, height) {
 /**
  * Проход комикса: рисунок панели (art) и слова поверх него (words) — между ними ложится то, что слова не закрывают
  * (обводка); toPanel — где точка кадра сцены на панели; boxes — где на кадре слова, что уже звучат: их проверяют на
- * зоны Shorts.
+ * зоны Shorts; inner — панель внутри рамки: схема сводки не выходит за неё. art с fade — бумага сводки.
  * @param {ComicLook} look
  * @param {Thing[]} things предметы сцены: к фигуркам тянутся хвосты пузырей
  */
@@ -139,42 +144,21 @@ export function makeComic(look, things) {
   const m = look.margin_px;
   const [pw, ph] = [W - 2 * m, H - 2 * m];
   const crop = cropTo(pw / ph); // какая часть кадра сцены идёт в панель
-  const [ink, paper] = [rgb(look.ink), rgb(look.paper)];
   const measure = measurer(TYPED);
   const captions = stackCaptions(look, measure, pw);
   const balloons = look.lines.filter((line) => line.speaker !== null).map((line) => layoutBalloon(line, look, measure, pw));
   /** @param {[number, number]} point кадра сцены */
   const toPanel = ([x, y]) => /** @type {[number, number]} */ ([m + ((x - crop.x) * pw) / crop.w, m + ((y - crop.y) * ph) / crop.h]);
 
-  const full = makeCanvas(W, H);
-  const fg = /** @type {CanvasRenderingContext2D} */ (full.getContext('2d'));
-  const inker = makeInker(look, W, H);
-  const out = fg.createImageData(W, H);
-  const pixels = new Uint32Array(out.data.buffer);
-  const tones = palette(ink, paper);
-  const toneBytes = new Uint8Array(tones.buffer);
-  const red = rgb(RED);
-  const bytes = out.data;
+  const ink = makeInked(look, look.ink, look.paper);
   /**
    * Панель: кадр сцены тушью, поля бумаги и рамка.
    * @param {CanvasRenderingContext2D} g
    * @param {Passes} passes проходы кадра сцены во весь кадр
+   * @param {number} [fade] бумага сводки
    */
-  const art = (g, passes) => {
-    const share = inker(passes.lit, passes.ids, passes.normals);
-    for (let y = 0; y < H; y++) {
-      const [to, from] = [y * W, (H - 1 - y) * W]; // проходы — снизу вверх
-      for (let x = 0; x < W; x++) {
-        const k = (share.ink[from + x] * 255 + 0.5) | 0;
-        const r = share.red[from + x];
-        if (r === 0) pixels[to + x] = tones[k];
-        else {
-          for (let c = 0; c < 3; c++) bytes[4 * (to + x) + c] = toneBytes[4 * k + c] + (red[c] - toneBytes[4 * k + c]) * r;
-          bytes[4 * (to + x) + 3] = 255;
-        }
-      }
-    }
-    fg.putImageData(out, 0, 0);
+  const art = (g, passes, fade = 0) => {
+    const full = ink(passes, fade);
     g.save();
     g.fillStyle = look.paper;
     g.fillRect(0, 0, W, H);
@@ -224,7 +208,48 @@ export function makeComic(look, things) {
         return { what: `пузырь ${b.line.role} «${b.line.text}»`, box: grow([cx - b.rx, cy - b.ry, cx + b.rx, cy + b.ry], BALLOON.stroke / 2) };
       }),
   ];
-  return { art, words, toPanel, boxes };
+  const edge = m + look.border_px;
+  const inner = /** @type {[number, number, number, number]} */ ([edge, edge, W - edge, H - edge]); // панель без рамки
+  return { art, words, toPanel, boxes, inner };
+}
+
+/**
+ * Кадр сцены тушью во весь кадр, на своём холсте: доля туши — от бумаги paper к туши ink, красное — красным канала.
+ * @param {Pick<ComicLook, 'line_px' | 'crease' | 'soften_px' | 'black' | 'white' | 'grey'>} look
+ * @param {string} inkColour
+ * @param {string} paperColour
+ */
+export function makeInked(look, inkColour, paperColour) {
+  const full = makeCanvas(W, H);
+  const fg = /** @type {CanvasRenderingContext2D} */ (full.getContext('2d'));
+  const inker = makeInker(look, W, H);
+  const out = fg.createImageData(W, H);
+  const pixels = new Uint32Array(out.data.buffer);
+  const tones = palette(rgb(inkColour), rgb(paperColour));
+  const toneBytes = new Uint8Array(tones.buffer);
+  const red = rgb(RED);
+  const bytes = out.data;
+  /**
+   * @param {Passes} passes проходы кадра сцены во весь кадр
+   * @param {number} fade бумага сводки
+   */
+  return (passes, fade) => {
+    const share = inker(passes.lit, passes.ids, passes.normals, fade);
+    for (let y = 0; y < H; y++) {
+      const [to, from] = [y * W, (H - 1 - y) * W]; // проходы — снизу вверх
+      for (let x = 0; x < W; x++) {
+        const k = (share.ink[from + x] * 255 + 0.5) | 0;
+        const r = share.red[from + x];
+        if (r === 0) pixels[to + x] = tones[k];
+        else {
+          for (let c = 0; c < 3; c++) bytes[4 * (to + x) + c] = toneBytes[4 * k + c] + (red[c] - toneBytes[4 * k + c]) * r;
+          bytes[4 * (to + x) + 3] = 255;
+        }
+      }
+    }
+    fg.putImageData(out, 0, 0);
+    return full;
+  };
 }
 
 /**

@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Annotated, Any, Self
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
+from pydantic import BaseModel, ConfigDict, Field, PositiveFloat, ValidationError, model_validator
 
 from detective.errors import DetectiveError
 
@@ -358,6 +358,19 @@ class CircleConfig(Strict):
     depth_m: float = Field(gt=0)  # точка закрыта, если чужая поверхность ближе неё больше чем на столько
 
 
+class SummaryConfig(Strict):
+    """Сводка улик загадки (`docs/TZ/shorts.md`, «Вид summary»): бумага, время на чтение и вид схемы."""
+
+    paper_s: float = Field(gt=0)  # за столько макет бледнеет до бумаги и проступает схема
+    read_s: float = Field(gt=0)  # готовая схема стоит неподвижно не меньше стольких секунд до конца плана
+    text_px: float = Field(gt=0)  # кегль подписей схемы
+    label_px: float = Field(gt=0)  # подпись шире — переносится на строки
+    trail_px: float = Field(gt=0)  # полоса тона под цепочкой следов
+    tones: Annotated[tuple[Share, ...], Field(min_length=1)]  # доли туши полос цепочек по порядку trails сводки
+    line_px: float = Field(gt=0)  # выноски и пунктир версии
+    dash_px: tuple[PositiveFloat, PositiveFloat]  # пунктир версии: штрих и пробел
+
+
 class ShortsConfig(Strict):
     """Короткие загадки (`docs/TZ/shorts.md`)."""
 
@@ -377,6 +390,7 @@ class ShortsConfig(Strict):
     camera: CameraConfig
     zones: ZonesConfig
     circle: CircleConfig
+    summary: SummaryConfig
 
     @model_validator(mode="after")
     def _vertical(self) -> ShortsConfig:
@@ -386,6 +400,8 @@ class ShortsConfig(Strict):
             raise ValueError(f"подгонялка за {self.nudge_s:g} с до конца — не внутри таймера {self.timer_s:g} с")
         if self.comic.bottom > 1 - self.zones.bottom:
             raise ValueError(f"подписи комикса кончаются на {self.comic.bottom:g} кадра — в нижней зоне Shorts")
+        if self.summary.text_px < self.text_min_px:
+            raise ValueError(f"подписи сводки кеглем {self.summary.text_px:g} — мельче {self.text_min_px:g}")
         frames = self.timer_s * self.frame.fps  # секундомер и звук часов идут кадрами: отсчёт обязан сойтись до кадра
         if abs(frames - round(frames)) > FRAME_TOLERANCE:
             raise ValueError(f"таймер {self.timer_s:g} с не сходится до кадра при {self.frame.fps} к/с")

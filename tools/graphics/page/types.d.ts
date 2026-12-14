@@ -1,7 +1,7 @@
 // Задание: что и на каких кадрах рисовать. Его пишет tools/src/detective/graphics/jobs.py.
 
 export interface Event {
-  kind: 'write' | 'circle' | 'tick' | 'flash' | 'pin' | 'note' | 'thread' | 'snap' | 'turn' | 'clock' | 'walk' | 'timer';
+  kind: 'write' | 'circle' | 'tick' | 'flash' | 'pin' | 'note' | 'thread' | 'snap' | 'turn' | 'clock' | 'walk' | 'timer' | 'paper';
   value: number | string | [number, number] | boolean;
   start: number; // кадры от начала плана
   end: number;
@@ -58,6 +58,48 @@ export interface SceneView extends View {
   zones: Zones; // что закрывает интерфейс Shorts
   targets?: Record<string, Target>; // цели обводки плана по именам
   circle?: CircleLook; // и как их обводят
+  summary?: Summary; // у плана сводки
+}
+
+// Сводка улик: схема из сцены (цепочки следов, версия подозреваемого, подписи), обводки улик ответа, вид подписей и
+// линий; inker — как тушь рисует бумагу диорамы.
+export interface Summary {
+  trails: SummaryTrail[];
+  claim: SummaryClaim | null;
+  notes: SummaryNote[];
+  circles: Event[];
+  text_px: number;
+  label_px: number;
+  trail_px: number;
+  line_px: number;
+  dash_px: [number, number];
+  ink: string;
+  paper: string;
+  inker: Pick<ComicLook, 'line_px' | 'crease' | 'soften_px' | 'black' | 'white' | 'grey'>;
+}
+
+// Цепочка следов на схеме: путь по снегу, тон полосы (доля туши), подпись и точка выноски, метры сцены.
+export interface SummaryTrail {
+  id: string;
+  text: string;
+  path: [number, number, number][];
+  at: [number, number, number];
+  label: [number, number, number];
+  tone: number;
+}
+
+// Версия подозреваемого: ломаная пунктиром со стрелкой и подпись.
+export interface SummaryClaim {
+  text: string;
+  path: [number, number, number][];
+  label: [number, number, number];
+}
+
+// Короткая подпись: выноска к точке at, подпись серединой в label.
+export interface SummaryNote {
+  text: string;
+  at: [number, number, number];
+  label: [number, number, number];
 }
 
 // Что закрывает интерфейс Shorts: доли кадра от каждого края.

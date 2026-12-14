@@ -1,15 +1,17 @@
 // Картинка загадки — её сцена в объёме (docs/TZ/shorts.md): камера идёт по сцене; вид — диорама или комикс; поверх —
-// красная обводка улики ответа, секундомер таймера и надпись рубрики. До первого кадра вид проходит все кадры плана и
-// отказывает, если надпись или обводка выходит за кадр или в зону Shorts (ФТ-7) или цель обводки закрыта другими
-// предметами.
+// красная обводка улики ответа, секундомер таймера и надпись рубрики. В сводке макет бледнеет до бумаги, проступает
+// схема с подписями, и карандаш обводит улики ответа. До первого кадра вид проходит все кадры плана и отказывает, если
+// надпись, подпись схемы или обводка выходит за кадр или в зону Shorts (ФТ-7), подписи наезжают друг на друга или на
+// слова, или цель обводки закрыта другими предметами.
 import { layoutCaption, writeCaption } from '../caption.js';
 import { drawCircle, drawn, hiddenShare, outside, oval, reach, safe } from '../diorama/circle.js';
-import { makeComic } from '../diorama/comic.js';
+import { makeComic, makeInked } from '../diorama/comic.js';
 import { makeLook } from '../diorama/look.js';
 import { cameraAt } from '../diorama/move.js';
 import { show } from '../diorama/stage.js';
 import { countdown, drawStopwatch, stopwatchBox } from '../diorama/stopwatch.js';
-import { H, W } from '../kit.js';
+import { drawLabels, drawSchema, labelBoxes, layoutLabels, overlap, paperShare } from '../diorama/summary.js';
+import { H, TYPED, W, measurer } from '../kit.js';
 
 /** @import { CircleLook, Draw, Event, Pose, SceneView, Stage, Target } from '../types.js' */
 
@@ -27,6 +29,11 @@ export async function open(view, fps) {
   const stage = await show(scene, view);
   const caption = view.caption === undefined ? null : layoutCaption(view.caption, view.smallest ?? 0);
   const look = view.look;
+  const summary = view.summary;
+  const paper = view.events.find((e) => e.kind === 'paper');
+  if (paper && !summary) throw new Error('у плана бумага сводки, а самой сводки в задании нет');
+  /** @param {number} frame */
+  const fade = (frame) => (paper ? paperShare(frame, paper) : 0);
   /** @type {(g: CanvasRenderingContext2D, frame: number) => void} */
   let paint;
   /** @type {(g: CanvasRenderingContext2D, frame: number) => void} */
@@ -35,28 +42,47 @@ export async function open(view, fps) {
   let place = (point) => point; // точка кадра сцены — в точку кадра плана
   /** @type {(frame: number) => { what: string, box: [number, number, number, number] }[]} */
   let said = () => []; // где на кадре слова, что уже звучат
+  /** @type {[number, number, number, number]} */
+  let area = [0, 0, W, H]; // где рисунок плана
   if (look.kind === 'comic') {
     const comic = makeComic(look, scene.objects);
     const passes = { lit: new Uint8ClampedArray(W * H * 4), ids: new Uint32Array(W * H), normals: new Uint8ClampedArray(W * H * 4) };
     paint = (g, frame) => {
       stage.passes(cameraAt(view.camera, frame), frame / fps, passes);
-      comic.art(g, passes);
+      comic.art(g, passes, fade(frame));
     };
     words = (g, frame) => {
       const pose = cameraAt(view.camera, frame);
       comic.words(g, frame, (point) => stage.project(pose, point));
     };
     place = comic.toPanel;
+    area = comic.inner;
     said = (frame) => {
       const pose = cameraAt(view.camera, frame);
       return comic.boxes(frame, (point) => stage.project(pose, point));
     };
   } else {
     const diorama = makeLook(look);
-    paint = (g, frame) => diorama(g, stage.render(cameraAt(view.camera, frame), frame / fps), frame);
+    // Бумага сводки у диорамы — рёбра тушью комикса по бумаге поверх макета.
+    const inked = summary ? makeInked(summary.inker, summary.ink, summary.paper) : null;
+    const passes = { lit: new Uint8ClampedArray(W * H * 4), ids: new Uint32Array(W * H), normals: new Uint8ClampedArray(W * H * 4) };
+    paint = (g, frame) => {
+      const pose = cameraAt(view.camera, frame);
+      diorama(g, stage.render(pose, frame / fps), frame);
+      const k = fade(frame);
+      if (k <= 0 || !inked) return;
+      stage.passes(pose, frame / fps, passes);
+      g.save();
+      g.globalAlpha = k;
+      g.drawImage(inked(passes, 1), 0, 0);
+      g.restore();
+    };
   }
 
-  const circles = view.events.filter((e) => e.kind === 'circle').map((event, i) => aimed(view, event, CIRCLE_SEED + i));
+  const circles = [...view.events.filter((e) => e.kind === 'circle'), ...(summary?.circles ?? [])].map((event, i) =>
+    aimed(view, event, CIRCLE_SEED + i),
+  );
+  const labels = summary ? layoutLabels(summary, measurer(TYPED)) : [];
   /**
    * Овал цели на кадре плана камерой pose.
    * @param {Pose} pose
@@ -88,6 +114,19 @@ export async function open(view, fps) {
       if (off) throw new Error(`${what}, кадр ${frame} (${(frame / fps).toFixed(2)} с от начала плана): ${off}`);
     }
 
+  // Подписи схемы — с бумаги до конца плана: в безопасной части кадра и ни на что не наезжают.
+  for (let frame = paper?.start ?? view.length; frame < view.length; frame++) {
+    const placed = labelBoxes(labels, stage.eye(cameraAt(view.camera, frame)), place);
+    const near = [...fixed, ...said(frame)];
+    for (const [i, { what, box }] of placed.entries()) {
+      const where = `${what}, кадр ${frame} (${(frame / fps).toFixed(2)} с от начала плана)`;
+      const off = outside(box, room, W, H);
+      if (off) throw new Error(`${where}: ${off}`);
+      const hit = [...placed.slice(i + 1), ...near].find((other) => overlap(box, other.box));
+      if (hit) throw new Error(`${where}: наезжает на ${hit.what}`);
+    }
+  }
+
   // На каждом кадре от начала обводки до конца плана овал со штрихом — в кадре и вне зон
   // Shorts, цель закрыта другими предметами не больше доли hidden. Кадры с той же камерой проверяются один раз.
   const numbers = new Map(scene.objects.map((thing, i) => [thing.id, i + 1]));
@@ -115,14 +154,17 @@ export async function open(view, fps) {
   return (g, frame) => {
     paint(g, frame);
     const pose = cameraAt(view.camera, frame);
+    const k = fade(frame);
+    if (summary) drawSchema(g, summary, labels, stage.eye(pose), place, k, area);
     for (const { event, target, rule, seed } of circles) {
-      const k = drawn(frame, event);
-      if (k > 0) drawCircle(g, ring(pose, target, rule), k, seed);
+      const share = drawn(frame, event);
+      if (share > 0) drawCircle(g, ring(pose, target, rule), share, seed);
     }
+    if (summary) drawLabels(g, summary, labels, stage.eye(pose), place, k);
     words(g, frame);
     const state = timer ? countdown(frame, timer, fps) : null;
     if (state && stopwatch) drawStopwatch(g, stopwatch, [W, H], state);
-    if (caption) writeCaption(g, caption);
+    if (caption) writeCaption(g, caption, summary ? { ink: summary.ink, k } : undefined);
   };
 }
 

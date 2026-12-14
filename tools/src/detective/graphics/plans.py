@@ -37,7 +37,7 @@ from detective.graphics.storyboard import (
 
 ALLOWED: dict[str, tuple[ActionKind, ...]] = {
     "picture": ("flash",),
-    "scene": ("timer", "circle"),
+    "scene": ("timer", "circle", "paper"),
     "inventory": ("write", "circle", "tick"),
     "sheet": ("pin", "write", "note", "thread", "snap", "turn", "circle", "clock"),
     "document": ("circle", "tick", "note"),
@@ -72,6 +72,12 @@ class Plan:
     length: int
     events: tuple[Event, ...]
     settle: int = 0  # кадр от начала плана, на котором камера диорамы кончает ход
+    summary: tuple[int, int] | None = None  # сводка: кадры, когда она обводит улики ответа; None — не сводка
+
+    @property
+    def paper(self) -> Event | None:
+        """Событие бумаги сводки или None."""
+        return next((event for event in self.events if event.cue.paper is not None), None)
 
     @property
     def label(self) -> str:
@@ -120,6 +126,12 @@ def longest_still(scene: ScenePlans) -> tuple[int, int]:
     return longest, at
 
 
+def summary_circles(board: Storyboard) -> tuple[str, ...]:
+    """Что обводит сводка загадки: всё, что обводил ответ во всех её сценах, по порядку и без повторов (US-4.2)."""
+    shots = (shot for _, scene in sorted(board.puzzle.items()) for shot in scene)
+    return tuple(dict.fromkeys(cue.circle for shot in shots for cue in shot.cues if cue.circle))
+
+
 def place(
     episode: Episode,
     board: Storyboard,
@@ -141,6 +153,7 @@ def place(
         here = timer is not None and any(e.kind == "remark" and e.text == timer for e in scenes[number].events)
         if here and shown != 1:
             problems.append(f"сцена {number}: таймер загадки показывают ровно одним событием timer, а их {shown}")
+    problems += _summary_last(out, board, max(scenes))
     if problems:
         raise DetectiveError("раскадровка не сходится:\n  " + "\n  ".join(problems))
     return out
@@ -186,7 +199,11 @@ class _Placing:
             settle = self._settle(i, shot, start_s, length)
             if settle is None:
                 continue
-            plans.append(Plan(self._scene.number, i + 1, shot, start, length, events, settle))
+            before = len(self.problems)
+            summary = self._summary(i, events, settle, length)
+            if len(self.problems) > before:
+                continue
+            plans.append(Plan(self._scene.number, i + 1, shot, start, length, events, settle, summary))
         return ScenePlans(self._scene, first, last - first, tuple(plans))
 
     def _check_names(self) -> None:
@@ -281,6 +298,28 @@ class _Placing:
             return None
         return frame - self._frame(start_s)
 
+    def _summary(self, i: int, events: tuple[Event, ...], settle: int, length: int) -> tuple[int, int] | None:
+        """Кадры обводок сводки: с конца бумаги на effects.circle_s; ход камеры, бумага и обводки кончаются не позже
+        чем за summary.read_s до конца плана — готовую схему успевают прочитать (US-4.2). None — не сводка или отказ:
+        он назван."""
+        paper = next((event for event in events if event.cue.paper is not None), None)
+        if paper is None:
+            return None
+        assert self._shorts is not None  # бумага бывает только у вида scene загадки
+        book, tones = self._board.scene, self._shorts.summary.tones
+        if book is not None and book.summary is not None and len(book.summary.trails) > len(tones):
+            self._problem(i, f"цепочек в сводке {len(book.summary.trails)}, а тонов в summary.tones {len(tones)}")
+            return None
+        fps = self._config.frame.fps
+        circles = (paper.end, paper.end + round(self._config.effects.circle_s * fps))
+        drawn = circles[1] if summary_circles(self._board) else paper.end
+        still = length - round(self._shorts.summary.read_s * fps)
+        if (done := max(settle, drawn)) > still:
+            read = self._shorts.summary.read_s
+            self._problem(i, f"сводка готова на кадре {done}, а схему читают {read:g} с: позже кадра {still} нельзя")
+            return None
+        return circles
+
     def _settle(self, i: int, shot: Shot, start_s: float, length: int) -> int | None:
         """Кадр, на котором камера диорамы кончает ход; None, если ход задан не так или камера налетает на сцену."""
         show = shot.show
@@ -335,6 +374,9 @@ class _Placing:
         match cue.action[0]:
             case "circle":
                 return effects.circle_s
+            case "paper":
+                assert self._shorts is not None  # вид scene бывает только у загадки
+                return self._shorts.summary.paper_s
             case "tick":
                 return effects.tick_s
             case "flash":
@@ -364,6 +406,23 @@ class _Placing:
         self.problems.append(f"план {self._scene.number}.{i + 1} {self._shots[i].name}: {text}")
 
 
+def _summary_last(scenes: list[ScenePlans], board: Storyboard, last: int) -> Iterator[str]:
+    """Сводка — один план на всю загадку, последний в её последней сцене last: после неё ни плана, ни обводки
+    (US-4). Сколько их, считается по всем сценам загадки, а не только по тем, что рисуют."""
+    papers = [
+        f"{number}.{i + 1}"
+        for number, shots in sorted(board.puzzle.items())
+        for i, shot in enumerate(shots)
+        if any(cue.paper is not None for cue in shot.cues)
+    ]
+    if len(papers) > 1:
+        yield f"сводка у загадки одна, а планов с бумагой {len(papers)}: {', '.join(papers)}"
+    for scene in scenes:
+        for plan in scene.plans:
+            if plan.paper is not None and (scene.time.number != last or plan is not scene.plans[-1]):
+                yield f"план {plan.label}: сводка — последний план загадки, в её последней сцене {last}"
+
+
 def _references(shot: Shot, board: Storyboard) -> Iterator[str]:
     """Ссылки плана, которые никуда не ведут."""
     show = shot.show
@@ -380,6 +439,8 @@ def _references(shot: Shot, board: Storyboard) -> Iterator[str]:
             yield "вид scene — только у загадки: у дела иллюстрации (picture)"
         yield from _picture_references(show.picture, board)
         yield from _scene_circles(show, shot.cues, board)
+        if any(cue.paper is not None for cue in shot.cues):
+            yield from _summary_references(show, shot.cues, board)
     if isinstance(show, Inventory):
         yield from _inventory_references(show, shot.cues, board)
     if isinstance(show, Sheet):
@@ -423,6 +484,25 @@ def _scene_circles(show: Scene, cues: tuple[Cue, ...], board: Storyboard) -> Ite
     for cue in cues:
         if cue.circle is not None and (why := unseen(book, entry.state, cue.circle)) is not None:
             yield f"обвести нельзя: {why}"
+
+
+def _summary_references(show: Scene, cues: tuple[Cue, ...], board: Storyboard) -> Iterator[str]:
+    """План сводки: бумага одна, картинка — состояние сводки, обводки сводка рисует сама — всё, что обводил ответ, и
+    всё это видно в её состоянии."""
+    book, entry = board.scene, board.pictures.get(show.picture)
+    if book is None or book.summary is None:
+        yield "бумага — у сводки, а её нет в scene.yaml: summary"
+        return
+    summary = book.summary
+    if sum(cue.paper is not None for cue in cues) > 1:
+        yield "бумага сводки ложится один раз"
+    if any(cue.circle is not None for cue in cues):
+        yield "обводки сводки рисует она сама — всё, что обводил ответ; событий circle в её плане нет"
+    if entry is not None and entry.state is not None and entry.state != summary.state:
+        yield f"картинка сводки — состояние {summary.state}, а у {show.picture} — {entry.state}"
+    for name in summary_circles(board):
+        if (why := unseen(book, summary.state, name)) is not None:
+            yield f"сводке не обвести: {why}"
 
 
 def _inventory_references(show: Inventory, cues: tuple[Cue, ...], board: Storyboard) -> Iterator[str]:

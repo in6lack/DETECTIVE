@@ -6,3 +6,4 @@ timer:                         # таймер после вопроса: от н
 
 pauses:                        # сколько тишины озвучка оставляет на ремарке, с; пересборка voice знаков не тратит
   "The whole photograph. A timer: ten seconds.": 6
+  "From above, the street fades to paper: the footprints, Pell's story and the clues on one plan. The rubric title above.": 3.5  # сводка: камера поднимается, затем ложится бумага — до призыва

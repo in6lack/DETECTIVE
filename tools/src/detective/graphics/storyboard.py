@@ -33,7 +33,7 @@ CATALOGUE = Path("tools/graphics/page/evidence/catalogue.json")  # улики, �
 type Share = Annotated[float, Field(ge=0, le=1)]  # доля кадра
 type Zoom = Annotated[float, Field(ge=1)]  # меньше единицы картинка не закрыла бы кадр
 type ActionKind = Literal[
-    "write", "circle", "tick", "flash", "pin", "note", "thread", "snap", "turn", "clock", "walk", "timer"
+    "write", "circle", "tick", "flash", "pin", "note", "thread", "snap", "turn", "clock", "walk", "timer", "paper"
 ]
 # События, что идут, пока звучит место: строка и заметка пишутся, часы идут, точка движется; с to — до конца другого.
 WHILE_SOUNDING: tuple[ActionKind, ...] = ("write", "note", "clock", "walk")
@@ -142,7 +142,7 @@ type Value = int | str | tuple[float, float] | bool
 class Cue(Strict):
     """Что случается внутри плана: пишется строка описи или заметка, красный карандаш обводит место, ставится галочка,
     вспышка; на листе Киры ещё ложится карточка, тянется и рвётся нить, переворачивается прозвище, идут часы; на плане
-    дома идёт точка."""
+    дома идёт точка; у загадки — секундомер и бумага сводки."""
 
     at: Place
     to: Place | None = None  # до конца какого места длится событие, что идёт, пока звучит место (WHILE_SOUNDING)
@@ -158,6 +158,7 @@ class Cue(Strict):
     turn: str | None = None
     clock: Literal[True] | None = None  # часы идут, пока звучит место
     timer: Literal[True] | None = None  # таймер загадки: секундомер с первой ремарки таймера ровно shorts.timer_s
+    paper: Literal[True] | None = None  # сводка загадки: макет бледнеет до бумаги, проступает схема
 
     @model_validator(mode="after")
     def _one(self) -> Self:
@@ -182,6 +183,7 @@ class Cue(Strict):
         yield from (("write", self.write), ("circle", self.circle), ("tick", self.tick), ("flash", self.flash))
         yield from (("pin", self.pin), ("note", self.note), ("thread", self.thread), ("snap", self.snap))
         yield from (("turn", self.turn), ("clock", self.clock), ("walk", self.walk), ("timer", self.timer))
+        yield ("paper", self.paper)
 
 
 class Shot(Strict):
@@ -510,6 +512,8 @@ class Storyboard:
     hours: HoursBook | None = None
     short: bool = False  # короткая загадка: картинки — состояния её сцены, а не дубли генератора
     scene: Book | None = None  # сцена загадки
+    # Все сцены загадки, какие бы ни рисовали: сводке нужно всё, что обводил ответ, и знать, что она одна (US-4)
+    puzzle: dict[int, tuple[Shot, ...]] = field(default_factory=dict)
 
 
 def load_storyboard(root: Path, case: Path, scenes: list[int], short: bool = False) -> Storyboard:
@@ -531,7 +535,15 @@ def load_storyboard(root: Path, case: Path, scenes: list[int], short: bool = Fal
         hours=load(hours, HoursBook) if hours.is_file() else None,
         short=short,
         scene=load_scene(case) if short else None,
+        puzzle={_number(file): load(file, Board).root for file in sorted((case / "shots").glob("scene-*.yaml"))}
+        if short
+        else {},
     )
+
+
+def _number(file: Path) -> int:
+    """Номер сцены по имени файла её раскадровки."""
+    return int(file.stem.removeprefix("scene-"))
 
 
 def board_file(case: Path, scene: int) -> Path:

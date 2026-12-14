@@ -422,3 +422,129 @@ test('надпись рубрики: рамка для проверки зон �
   const half = (15 * made.size) / 4;
   assert.deepEqual(made.box, [540 - half, 384 - made.size / 2, 540 + half, 384 + made.size / 2]);
 });
+
+// ------------------------------------------------------------------------------------------------------------ сводка
+
+/** Холст, который записывает вызовы по порядку: имя и аргументы, и что ставили в свойства. */
+function journal() {
+  /** @type {{ call: string, args: unknown[] }[]} */
+  const calls = [];
+  /** @type {Record<string, unknown>} */
+  const set = {};
+  const g = new Proxy(set, {
+    get: (target, key) =>
+      typeof key === 'string' && key in target ? target[key] : (/** @type {unknown[]} */ ...args) => calls.push({ call: String(key), args }),
+    set: (target, key, value) => {
+      target[String(key)] = value;
+      calls.push({ call: `=${String(key)}`, args: [value] });
+      return true;
+    },
+  });
+  return { g: /** @type {CanvasRenderingContext2D} */ (/** @type {unknown} */ (g)), calls, set };
+}
+
+test('бумага сводки: пятна бледнеют до бумаги, рёбра остаются тушью; без бумаги кадр прежний', async () => {
+  const { makeInker } = await import('../page/diorama/comic.js');
+  const size = 24;
+  const look = { line_px: 3, crease: 45, soften_px: 2, black: 0.1, white: 0.45, grey: 0.45 };
+  const inker = makeInker(look, size, size);
+  /** @param {(i: number) => number} byte */
+  const rgba = (byte) => Uint8ClampedArray.from({ length: size * size * 4 }, (_, i) => byte(i));
+  const faces = rgba((i) => (i % 4 === 2 || i % 4 === 3 ? 255 : 128));
+  const dark = rgba((i) => (i % 4 === 3 ? 255 : 10));
+  const ids = new Uint32Array(size * size).fill(7);
+  for (let i = 0; i < ids.length; i++) if (i % size >= 12) ids[i] = 8;
+  const at = (/** @type {number} */ x, /** @type {number} */ y) => y * size + x;
+
+  const comic = [...inker(dark, ids, faces).ink];
+  assert.deepEqual([...inker(dark, ids, faces, 0).ink], comic, 'бумага 0 — комикс как был');
+  const half = inker(dark, ids, faces, 0.5).ink;
+  assert.ok(Math.abs(half[at(2, 5)] - 0.5) < 1e-6, 'на полпути сплошная тушь — наполовину');
+  const paper = inker(dark, ids, faces, 1).ink;
+  assert.equal(paper[at(2, 5)], 0, 'легла бумага — вдали от рёбер бумага');
+  assert.ok(paper[at(11, 5)] > 0.5, 'ребро — тушью, а не бумагой, как было по туше');
+});
+
+test('бумага ложится плавно: до события ничего, с его конца целиком', async () => {
+  const { paperShare } = await import('../page/diorama/summary.js');
+  const event = /** @type {import('../page/types.js').Event} */ ({ kind: 'paper', value: true, start: 10, end: 20 });
+  assert.deepEqual([0, 10, 15, 20, 40].map((frame) => paperShare(frame, event)), [0, 0, 0.5, 1, 1]);
+});
+
+/** @type {import('../page/types.js').Summary} */
+const SUMMARY = {
+  trails: [{ id: 'steps', text: 'Constable\n1 a.m.', path: [[0, 0, 2], [4, 0, 2]], at: [1, 0, 2], label: [1, 0, 4], tone: 0.2 }],
+  claim: { text: 'Pell: a man climbed out', path: [[2, 2, 0], [2, 0, 3]], label: [2, 0, 4] },
+  notes: [{ text: 'No awning', at: [3, 3, 0], label: [3, 5, 0] }],
+  circles: [],
+  text_px: 40,
+  label_px: 300,
+  trail_px: 12,
+  line_px: 3,
+  dash_px: [20, 13],
+  ink: '#0a0a0a',
+  paper: '#efe9da',
+  inker: { line_px: 3, crease: 45, soften_px: 2, black: 0.1, white: 0.45, grey: 0.45 },
+};
+const MEASURE = (/** @type {string} */ text, /** @type {number} */ size) => (text.length * size) / 2;
+
+test('подписи сводки: строки по переводу строки и по ширине label_px, рамка — серединой в точке подписи', async () => {
+  const { labelBox, labelBoxes, layoutLabels, overlap } = await import('../page/diorama/summary.js');
+  const labels = layoutLabels(SUMMARY, MEASURE);
+  assert.deepEqual(labels.map((l) => l.rows), [['Constable', '1 a.m.'], ['Pell: a man', 'climbed out'], ['No awning']]);
+  assert.deepEqual(labels.map((l) => l.target), [[1, 0, 2], null, [3, 3, 0]], 'у версии выноски нет: её стрелка — к подписи');
+  const pad = 40 * 0.4;
+  assert.equal(labels[0].width, MEASURE('Constable', 40) + 2 * pad);
+  assert.ok(labels.every((l) => l.width <= SUMMARY.label_px), 'не шире label_px');
+  const box = labelBox(labels[2], [500, 600]);
+  assert.deepEqual([(box[0] + box[2]) / 2, (box[1] + box[3]) / 2], [500, 600]);
+  assert.equal(box[2] - box[0], labels[2].width + 4, 'со штрихом рамки');
+  /** @type {import('../page/types.js').Eye} */
+  const eye = (point) => [point[0] * 100, point[1] * 100, point[2] === 4 ? -1 : 5];
+  assert.throws(() => labelBoxes(labels, eye, (p) => p), /подпись цепочки steps: её точка за камерой/);
+  assert.ok(overlap([0, 0, 10, 10], [5, 5, 20, 20]) && !overlap([0, 0, 10, 10], [10, 0, 20, 10]));
+});
+
+test('подписи сводки рисуются там, где их рамку видит проверка зон', async () => {
+  const { drawLabels, labelBoxes, layoutLabels } = await import('../page/diorama/summary.js');
+  const labels = layoutLabels(SUMMARY, MEASURE);
+  /** @type {import('../page/types.js').Eye} */
+  const eye = (point) => [100 + point[0] * 100, 300 + point[2] * 100 - point[1] * 50, 5];
+  const { g, marks } = recorder();
+  drawLabels(g, SUMMARY, labels, eye, (p) => p, 1);
+  const rects = marks.filter((m) => m.what === 'rect').map((m) => m.box);
+  assert.deepEqual(rects, labelBoxes(labels, eye, (p) => p).map((b) => b.box));
+  const { g: none, marks: nothing } = recorder();
+  drawLabels(none, SUMMARY, labels, eye, (p) => p, 0);
+  assert.equal(nothing.length, 0, 'до бумаги подписей нет');
+});
+
+test('схема сводки — внутри панели: рисунок обрезан её рамкой, до бумаги не рисуется', async () => {
+  const { drawSchema, layoutLabels } = await import('../page/diorama/summary.js');
+  const labels = layoutLabels(SUMMARY, MEASURE);
+  /** @type {import('../page/types.js').Eye} */
+  const eye = (point) => [point[0] * 100, point[2] * 100, 5];
+  const area = /** @type {[number, number, number, number]} */ ([41, 41, 1039, 1879]);
+  const { g, calls } = journal();
+  drawSchema(g, SUMMARY, labels, eye, (p) => p, 0.5, area);
+  const names = calls.map((c) => c.call);
+  assert.deepEqual(calls.find((c) => c.call === 'rect')?.args, [41, 41, 998, 1838]);
+  assert.ok(names.indexOf('clip') < names.indexOf('stroke'), 'сначала рамка панели, потом линии');
+  assert.ok(calls.some((c) => c.call === 'setLineDash' && JSON.stringify(c.args[0]) === '[20,13]'), 'версия — пунктиром');
+  const { g: none, calls: nothing } = journal();
+  drawSchema(none, SUMMARY, labels, eye, (p) => p, 0, area);
+  assert.equal(nothing.length, 0);
+});
+
+test('рубрика на бумаге сводки темнеет до туши и теряет тень; без бумаги — кремовая с тенью', async () => {
+  const { setFrame } = await import('../page/kit.js');
+  setFrame(1080, 1920);
+  const { layoutCaption, writeCaption } = await import('../page/caption.js');
+  const made = layoutCaption("Kira's Snapshot", 36, MEASURE);
+  const plain = journal();
+  writeCaption(plain.g, made);
+  assert.deepEqual([plain.set.fillStyle, plain.set.shadowColor], ['#efe9da', 'rgba(0,0,0,0.85)']);
+  const paper = journal();
+  writeCaption(paper.g, made, { ink: '#0a0a0a', k: 1 });
+  assert.deepEqual([paper.set.fillStyle, paper.set.shadowColor], ['rgb(10, 10, 10)', 'rgba(0,0,0,0)']);
+});

@@ -58,6 +58,6 @@ Short puzzle, "Kira's Snapshot". English script. Russian original: `SCRIPT-RU.md
 
 ## 5. The End
 
-*Lazar and Kira under a street lamp, the rubric title above.*
+*From above, the street fades to paper: the footprints, Pell's story and the clues on one plan. The rubric title above.*
 
 **LAZAR.** Spotted it first? Tell me in the comments.

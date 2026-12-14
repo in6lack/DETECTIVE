@@ -16,10 +16,10 @@ from typing import Any
 from detective.config import GraphicsConfig, ShortsConfig
 from detective.errors import DetectiveError
 from detective.files import digest, fingerprint
-from detective.graphics.diorama import Assembled, Figure, aim
+from detective.graphics.diorama import Assembled, Figure, aim, schema
 from detective.graphics.episode import SceneTime
 from detective.graphics.gallery import Gallery
-from detective.graphics.plans import Plan, ScenePlans, spoken
+from detective.graphics.plans import Plan, ScenePlans, spoken, summary_circles
 from detective.graphics.storyboard import (
     Document,
     Hours,
@@ -249,11 +249,15 @@ class Artist:
             view |= {"caption": show.caption, "smallest": self._config.text.min_px}
         if any(event.cue.timer is not None for event in plan.events):
             view["stopwatch"] = self._shorts.stopwatch.model_dump(mode="json")
-        if circled := sorted({event.cue.circle for event in plan.events if event.cue.circle is not None}):
+        circled = {event.cue.circle for event in plan.events if event.cue.circle is not None}
+        if plan.summary is not None:
+            view["summary"] = self._summary(plan.summary)
+            circled |= set(summary_circles(self._board))
+        if circled:
             assert self._board.scene is not None  # иначе раскадровка не прошла бы проверку
             book, figure = self._board.scene, self._shorts.diorama.figure
             size = (figure.width, figure.depth)
-            aimed = {name: aim(book, name, size, self._shorts.circle) for name in circled}
+            aimed = {name: aim(book, name, size, self._shorts.circle) for name in sorted(circled)}
             view["targets"] = {
                 name: {"points": [list(point) for point in target.points], "own": list(target.own)}
                 for name, target in aimed.items()
@@ -261,6 +265,27 @@ class Artist:
             view["circle"] = self._shorts.circle.model_dump(mode="json", include={"pad", "min_px", "hidden", "depth_m"})
         view["zones"] = self._shorts.zones.model_dump(mode="json")
         return view
+
+    def _summary(self, frames: tuple[int, int]) -> dict[str, Any]:
+        """Сводка: схема из сцены, обводки улик ответа на кадрах frames, вид подписей и линий; бумага диорамы — тушью
+        комикса."""
+        assert self._shorts is not None and self._board.scene is not None
+        summary = self._shorts.summary
+        comic = self._shorts.comic
+        start, end = frames
+        circles = summary_circles(self._board)
+        inker = {"line_px", "crease", "soften_px", "black", "white", "grey"}
+        return schema(self._board.scene, summary.tones) | {
+            "circles": [{"kind": "circle", "value": name, "start": start, "end": end} for name in circles],
+            "text_px": summary.text_px,
+            "label_px": summary.label_px,
+            "trail_px": summary.trail_px,
+            "line_px": summary.line_px,
+            "dash_px": list(summary.dash_px),
+            "ink": comic.ink,
+            "paper": comic.paper,
+            "inker": comic.model_dump(mode="json", include=inker),
+        }
 
     def _look(self, show: Scene, plan: Plan, time: SceneTime) -> dict[str, Any]:
         """Вид картинки загадки: диорама — размытие и тон канала; комикс — контур, пятна и слова под планом."""
@@ -277,7 +302,12 @@ class Artist:
                 "grain": look.grain,
             }
         visible = self._board.scene.visible(self._state(show))
-        speakers = {thing.role: thing.id for thing in visible if isinstance(thing, Figure) and thing.role is not None}
+        # В сводке фигурки мелки, а место над ними — схеме: все слова идут подписями внизу.
+        speakers = {
+            thing.role: thing.id
+            for thing in visible
+            if isinstance(thing, Figure) and thing.role is not None and plan.summary is None
+        }
         lines = [
             {"role": role, "text": text, "start": start, "speaker": speakers.get(role)}
             for role, text, start in spoken(time, plan, self._config.frame.fps)
@@ -333,6 +363,12 @@ class Artist:
                 seen[event.start] = event.start
                 if event.end < plan.length:
                     seen.setdefault(event.end, event.end)
+            if event.cue.paper is not None:  # бумага начинается и готова
+                seen.setdefault(event.start, event.start)
+                seen.setdefault(min(event.end, plan.length - 1), min(event.end, plan.length - 1))
+        if plan.summary is not None:  # обводки сводки: первый красный кадр и готовые
+            seen.setdefault(plan.summary[0], plan.summary[0])
+            seen.setdefault(min(plan.summary[1], plan.length - 1), min(plan.summary[1], plan.length - 1))
         if view["kind"] == "scene" and view["look"]["kind"] == "comic":
             for line in view["look"]["lines"]:  # подпись или пузырь появляются с первым словом
                 seen.setdefault(line["start"], line["start"])
