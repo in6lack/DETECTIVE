@@ -1,6 +1,6 @@
 # Jimmy Rook's Last Night
 
-Episode one, English script. Working title. Russian original: `SCRIPT-RU.md`.
+Episode one, English script. This is what is voiced. The Russian text of the episode, paragraph for paragraph: `SCRIPT-RU.md`.
 
 **How to read it.** LAZAR is the voice-over. LAZAR (aloud) is Lazar speaking in the scene. *Italics* are what we see and hear.
 
