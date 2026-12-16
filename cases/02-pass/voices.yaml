@@ -1,0 +1,12 @@
+# Голоса ролей второй серии из библиотеки ElevenLabs. Подбор агента, выбор владельца, 16.12.2026.
+# Имя роли — как перед репликой в SCRIPT-EN.md. Лазар и Кира — в series/voices.yaml.
+# gain_db — на сколько громче записи: эти голоса записаны в библиотеке тихо. Замер ролей печатает voice; знаков не тратит.
+voices:
+  LORD: {voice: y0SYydk17lMbUIUvSf3N, name: AK, gain_db: 5}
+  BRIDE: {voice: WMKg7TxPpPWCryaXE42r, name: Cruella}
+  SISTER: {voice: LxN8dyndjhJGesWKq1RH, name: Savannah}
+  SKIER: {voice: kOVqQImaJYcrUxZmjqgl, name: Harry}
+  WIDOW: {voice: YMn3eabQ9ed5ysJ8Btcg, name: Taylor, gain_db: 13}
+  CLERK: {voice: 5QLE0oVq6XTzbjGTJ34H, name: Tom}
+  WIFE: {voice: lUCNYQh2kqW2wiie85Qk, name: Charmion}
+  MAID: {voice: LOE6OtKY65AfLLoge1Eb, name: Wilshi Eckerslyke}
