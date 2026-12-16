@@ -100,28 +100,34 @@ class Gallery:
 
     def sheet(self) -> Path:
         """Все дубли на одном листе, под номерами; клетка — в пропорциях дубля, иной размер вписан в неё."""
-        takes, config, font = self.takes(), self._config.pictures.sheet, self._config.draft.label_font
-        rows = -(-len(takes) // config.columns)
-        pad = config.label_px // 3
-        width = config.width
-        height = round(width * self._config.pictures.height / self._config.pictures.width / 2) * 2
-        cell = f"scale={width}:{height}:force_original_aspect_ratio=decrease,pad={width}:{height}:-1:-1"
-        tiles = [
-            f"[{i}:v]{cell},setsar=1,drawtext=font='{font}':text={take}:fontsize={config.label_px}:"
-            f"x={2 * pad}:y={2 * pad}:fontcolor=white:box=1:boxcolor=black@0.6:boxborderw={pad}[t{i}]"
-            for i, take in enumerate(takes)
-        ]
-        joined = "".join(f"[t{i}]" for i in range(len(takes)))
-        grid = f"{joined}concat=n={len(takes)}:v=1:a=0,tile={min(len(takes), config.columns)}x{rows}[sheet]"
-        out = self._folder / SHEET
-        draft = self._folder / f".{SHEET}.tmp.jpg"
-        inputs = [arg for take in takes for arg in ("-i", str(self.file(take)))]
-        graph = ";".join([*tiles, grid])
-        output = ["-map", "[sheet]", "-frames:v", "1", "-y", str(draft)]
-        ffmpeg([*inputs, "-filter_complex", graph, *output], self._config.draft.timeout_s)
-        draft.replace(out)
-        return out
+        takes, shape = self.takes(), self._config.pictures
+        files = {str(take): self.file(take) for take in takes}
+        return tile(files, shape.height / shape.width, self._folder / SHEET, self._config)
 
     def _next(self) -> int:
         stems = (file.stem for file in self._folder.iterdir() if file.suffix in (".png", ".json"))
         return max((int(stem) for stem in stems if stem.isdigit()), default=0) + 1
+
+
+def tile(files: dict[str, Path], tall: float, out: Path, config: GraphicsConfig, *, below: bool = False) -> Path:
+    """Картинки клетками на одном листе out, с подписями; tall — высота клетки в долях её ширины, below — подпись
+    внизу клетки, а не вверху."""
+    sheet = config.pictures.sheet
+    rows = -(-len(files) // sheet.columns)
+    pad = sheet.label_px // 3
+    width, height = sheet.width, round(sheet.width * tall / 2) * 2
+    cell = f"scale={width}:{height}:force_original_aspect_ratio=decrease,pad={width}:{height}:-1:-1"
+    label_y = f"h-th-{2 * pad}" if below else f"{2 * pad}"
+    tiles = [
+        f"[{i}:v]{cell},setsar=1,drawtext=font='{config.draft.label_font}':text={label}:fontsize={sheet.label_px}:"
+        f"x={2 * pad}:y={label_y}:fontcolor=white:box=1:boxcolor=black@0.6:boxborderw={pad}[t{i}]"
+        for i, label in enumerate(files)
+    ]
+    joined = "".join(f"[t{i}]" for i in range(len(files)))
+    grid = f"{joined}concat=n={len(files)}:v=1:a=0,tile={min(len(files), sheet.columns)}x{rows}[sheet]"
+    draft = out.with_name(f".{out.name}.tmp.jpg")
+    inputs = [arg for file in files.values() for arg in ("-i", str(file))]
+    output = ["-map", "[sheet]", "-frames:v", "1", "-y", str(draft)]
+    ffmpeg([*inputs, "-filter_complex", ";".join([*tiles, grid]), *output], config.draft.timeout_s)
+    draft.replace(out)
+    return out

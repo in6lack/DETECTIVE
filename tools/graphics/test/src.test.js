@@ -6,6 +6,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { execFileSync } from 'node:child_process';
 import { openClip } from '../src/clip.js';
+import { watchGl } from '../src/guard.js';
 import { fromDataUrl, isSoftware, pending, save } from '../src/jobs.js';
 import { resolve } from '../src/server.js';
 
@@ -92,6 +93,31 @@ test('оборванный и отвергнутый ролики не оста�
   await refused.write(still());
   await assert.rejects(refused.finish(), /ffmpeg: .*no-such-codec/);
   assert.deepEqual(fs.readdirSync(folder), []);
+});
+
+test('битый кадр — отказ, а не ролик короче плана', async () => {
+  const folder = temporary();
+  const clip = openClip(path.join(folder, 'clip.mp4'), 30, ENCODE);
+  await clip.write(still());
+  await clip.write(Buffer.from([0xff, 0xd8, 0xff, 0xd9]));
+  await clip.write(still());
+  await assert.rejects(clip.finish(), /кадров 1, а нарисовано 3/);
+  assert.deepEqual(fs.readdirSync(folder), []);
+});
+
+test('потеря видеокарты видна, какой бы холст её ни потерял', () => {
+  const contexts = [{ isContextLost: () => false }, { isContextLost: () => false }];
+  const proto = { getContext: (/** @type {string} */ kind) => (kind === '2d' ? {} : contexts.shift()) };
+  /** @type {{ lostGl?: () => boolean }} */
+  const on = {};
+  watchGl(proto, on);
+  assert.equal(on.lostGl?.(), false);
+  proto.getContext('2d');
+  const [first, second] = [proto.getContext('webgl2'), proto.getContext('webgl2')];
+  assert.ok(first && second);
+  assert.equal(on.lostGl?.(), false);
+  /** @type {any} */ (second).isContextLost = () => true;
+  assert.equal(on.lostGl?.(), true);
 });
 
 test('кадр берётся из ответа страницы, а без кадра — отказ', () => {

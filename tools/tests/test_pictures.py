@@ -223,7 +223,7 @@ def test_take_from_outside_for_an_unknown_picture_is_refused(film: Film) -> None
 
 
 def generator(root: Path, monkeypatch: pytest.MonkeyPatch, body: str) -> StableDiffusion:
-    """Генератор с подставной программой; $out в ней — куда рисовать."""
+    """Генератор с подставной программой, чьи суммы вписаны в настройки; $out в ней — куда рисовать."""
     for file in CONFIG.files.all:
         write(root / CONFIG.folder / file.name, "")
     program = root / CONFIG.folder / CONFIG.files.program.name
@@ -231,7 +231,15 @@ def generator(root: Path, monkeypatch: pytest.MonkeyPatch, body: str) -> StableD
     write(program, f"#!/bin/sh\n{last}\n{body}\n")
     program.chmod(0o755)
     programs(root, monkeypatch, wslpath='echo "$2"')
-    return StableDiffusion(root, CONFIG)
+    return StableDiffusion(root, sealed(root))
+
+
+def sealed(root: Path) -> PictureConfig:
+    """Настройки с суммами тех файлов, что лежат в папке генератора."""
+    files = CONFIG.files.model_dump()
+    for file in files.values():
+        file["sha256"] = digest(root / CONFIG.folder / file["name"])
+    return PictureConfig.model_validate(CONFIG.model_dump() | {"files": files})
 
 
 def test_generator_is_told_what_to_draw_and_where(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -257,10 +265,30 @@ def test_complaint_of_the_generator_is_the_reason_of_the_refusal(
 
 def test_generator_out_of_time_is_refused(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     slow = generator(tmp_path, monkeypatch, "exec sleep 5")
-    hasty = StableDiffusion(tmp_path, CONFIG.model_copy(update={"timeout_s": 0.2}))
+    hasty = StableDiffusion(tmp_path, sealed(tmp_path).model_copy(update={"timeout_s": 0.2}))
     assert slow is not hasty
     with pytest.raises(DetectiveError, match="не уложился"):
         hasty.draw("a dark street", 7, tmp_path / "1.png")
+
+
+def test_model_that_is_not_the_one_in_the_settings_is_refused(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Запись дубля называет суммы из настроек: чужая модель сделала бы её ложной."""
+    made, out = generator(tmp_path, monkeypatch, 'echo x > "$out"'), tmp_path / "1.png"
+    made.draw("a dark street", 7, out)
+    write(tmp_path / CONFIG.folder / CONFIG.files.model.name, "another model")
+    with pytest.raises(DetectiveError, match=rf"не те, что в config.yaml:\n  {CONFIG.files.model.name} — .*$"):
+        made.draw("a dark street", 7, out)
+
+
+def test_sums_of_the_models_are_counted_once(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    made, out = generator(tmp_path, monkeypatch, 'echo x > "$out"'), tmp_path / "1.png"
+    made.draw("a dark street", 7, out)
+
+    def again(_: Path) -> str:
+        raise AssertionError("файлы прежние, а сумма считается заново")
+
+    monkeypatch.setattr("detective.graphics.generator.digest", again)
+    made.draw("a dark street", 8, out)
 
 
 def test_missing_files_are_named_with_their_addresses(tmp_path: Path) -> None:

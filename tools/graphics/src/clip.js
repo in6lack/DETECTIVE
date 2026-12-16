@@ -1,7 +1,8 @@
 // Ролик плана: кадры страницы уходят в ffmpeg. Файл появляется, только когда записан целиком.
-import { spawn } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { promisify } from 'node:util';
 import { temporary } from './jobs.js';
 
 /**
@@ -13,7 +14,7 @@ export function openClip(file, fps, encode) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const tmp = temporary(file);
   const input = ['-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(fps), '-i', '-'];
-  const ffmpeg = spawn('ffmpeg', ['-v', 'error', ...input, ...encode, '-y', tmp], { stdio: ['pipe', 'ignore', 'pipe'] });
+  const ffmpeg = spawn('ffmpeg', ['-v', 'error', '-xerror', ...input, ...encode, '-y', tmp], { stdio: ['pipe', 'ignore', 'pipe'] });
   let complaint = '';
   ffmpeg.stderr.on('data', (data) => {
     complaint += data;
@@ -28,11 +29,13 @@ export function openClip(file, fps, encode) {
     });
     ffmpeg.on('close', (code) => done(code ?? -1));
   });
+  let written = 0;
   const remove = () => fs.rmSync(tmp, { force: true });
 
   return {
     /** @param {Buffer} frame кадр JPEG */
     async write(frame) {
+      written++;
       if (!ffmpeg.stdin.write(frame)) {
         await Promise.race([new Promise((done) => ffmpeg.stdin.once('drain', done)), closed]);
       }
@@ -44,6 +47,12 @@ export function openClip(file, fps, encode) {
       if (code !== 0) {
         remove();
         throw new Error(`ffmpeg: ${complaint.trim() || `код ${code}`}`);
+      }
+      // На битом кадре ffmpeg обрывает ролик (-xerror), но кончает без ошибки; без -xerror — повторяет прежний кадр.
+      const recorded = await frames(tmp);
+      if (recorded !== written) {
+        remove();
+        throw new Error(`в ролике кадров ${recorded}, а нарисовано ${written}`);
       }
       fs.renameSync(tmp, file);
     },
@@ -57,4 +66,10 @@ export function openClip(file, fps, encode) {
       remove();
     },
   };
+}
+
+/** Сколько кадров записано в ролик. @param {string} file */
+async function frames(file) {
+  const ask = ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=nb_frames', '-of', 'csv=p=0', file];
+  return Number((await promisify(execFile)('ffprobe', ask)).stdout);
 }

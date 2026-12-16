@@ -22,6 +22,7 @@ from detective.graphics import video
 from detective.graphics.episode import Place, find
 from detective.graphics.plans import longest_still
 from detective.graphics.scenery import Book, _Scene, aim
+from detective.graphics.storyboard import LIMITS
 from detective.graphics.studio import Graphics
 from fakes import ANN, LAST, NUDGE, QUESTION, REPO, TIMER, Project, short, write
 from film import ABOUT, FakeGenerator, FakeRenderer, Film
@@ -74,6 +75,7 @@ class Puzzle:
             write(root / PAGE / file, f"// {file}")
         write(root / PAGE / "scenery/kinds/glass.js", "// стекло: в сцене загадки его нет")
         write(root / PAGE / "evidence/catalogue.json", "{}")
+        write(root / LIMITS, (REPO / LIMITS).read_text(encoding="utf-8"))
         write(root / THREE, '{"version": "0.187.0"}')
         write(root / "series/look.yaml", "{style: Ink., people: {lazar: a detective}}")
         write(root / CONFIG.shorts.parts, PARTS)
@@ -608,7 +610,7 @@ def test_circle_points_follow_the_trail_the_strip_and_the_faces_of_a_thing() -> 
         (circle("nothing"), "photo", "обвести нельзя: нет предмета или места nothing"),
         (circle("kira"), "morning", "обвести нельзя: предмет kira в картинке dawn скрыт"),
         (circle("turn"), "morning", "обвести нельзя: место turn — на следах steps, а в картинке dawn их нет"),
-        (circle("strip", plus_s=-0.1), "photo", r"обводка strip раньше своих слов \(-0\.1 с\)"),
+        (circle("strip", plus_s=-0.1), "photo", r"раньше своих слов \(-0\.1 с\): красное"),
         (circle("strip", plus_s=0.6), "photo", r"обводка strip через 0\.6\d с после слов — дальше 0\.5 с"),
     ],
     ids=["unknown", "hidden-thing", "hidden-trail", "early", "late"],

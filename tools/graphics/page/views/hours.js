@@ -1,6 +1,7 @@
 // Хронология: кто и когда выходил, полосами по шкале времени. Полоса закрашена, пока человек на месте; в дыре —
 // подпись, с какой минуты по какую. Пишет её та рука, чей это список.
 import { aim, look } from '../camera.js';
+import { column } from '../column.js';
 import { GRAPHITE, H, HANDS, INK, W, clamp, fit, makeCanvas, measurer, passed, smooth } from '../kit.js';
 import { loadPaper, oldFilm, paper, pencilCircle, pencilLine } from '../paper.js';
 
@@ -11,7 +12,7 @@ import { loadPaper, oldFilm, paper, pencilCircle, pencilLine } from '../paper.js
 const SHEET = { x: 110, y: 50, width: 1700, height: 980, color: 'rgba(246,239,222,0.82)', shadow: 'rgba(40,28,15,0.4)', blur: 40 };
 const HEADING = { x: 190, y: 150, size: 64 };
 export const AXIS = { left: 560, right: 1720, y: 270, size: 40, rule: 'rgba(59,55,50,0.28)' };
-export const ROWS = { top: 400, bottom: 900, step: 125, x: 190, width: 330, size: 54, bar: 40, time: 38, below: 50 };
+export const ROWS = { top: 400, bottom: 900, step: 125, least: 100, x: 190, width: 330, size: 54, bar: 40, time: 38, below: 50 };
 const ROOM = { x: 30, y: 26 }; // поля того, что обводят
 const RING = { x: 0.56, y: 0.54 }; // полуоси красного овала в долях обведённого: углы срезает, страницу не покидает
 const GAP_ROOM = { x: 18, y: 10 }; // поля дыры с её подписью, когда её обводят: овалы соседних полос не сходятся
@@ -61,13 +62,9 @@ export async function open(view, fps) {
   };
 }
 
-/**
- * Середины полос: сверху вниз, а когда их много — теснее.
- * @param {number} count
- */
+/** Середины полос. @param {number} count */
 export function rowsAt(count) {
-  const step = count > 1 ? Math.min(ROWS.step, (ROWS.bottom - ROWS.top) / (count - 1)) : 0;
-  return Array.from({ length: count }, (_, i) => ROWS.top + i * step);
+  return column(count, ROWS);
 }
 
 /**

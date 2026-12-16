@@ -195,6 +195,22 @@ def test_stills_no_plan_needs_are_removed(film: Film) -> None:
     assert all((film.root / file).is_file() for shot in film.job(1) for file in stills(shot))
 
 
+def test_stray_file_among_the_stills_does_not_stop_the_draft(film: Film) -> None:
+    """Windows кладёт в папки с картинками Thumbs.db."""
+    film.graphics.draft(1)
+    stray = film.root / "out/c/film/scene-01/Thumbs.db"
+    write(stray, "x")
+    film.graphics.draft(1)
+    assert not stray.exists()
+
+
+def test_other_fonts_redraw_every_plan(film: Film) -> None:
+    """Файл шрифта называет код страницы, а не импорт: по модулям его не видно."""
+    film.graphics.draft(None)
+    write(film.root / "tools/graphics/node_modules/@fontsource/caveat/package.json", '{"version": "6.0.0"}')
+    assert film.redrawn() == ["1.1", "1.2", "2.1"]
+
+
 def test_module_is_followed_to_everything_it_takes(tmp_path: Path) -> None:
     write(tmp_path / "views/a.js", "import { x } from '../kit.js';\nimport {\n  y,\n} from './b.js';")
     write(tmp_path / "views/b.js", "const u = new URL('../paper.jpg', import.meta.url); import(`./views/${k}.js`);")

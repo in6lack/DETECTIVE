@@ -5,6 +5,7 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { openChrome } from './chrome.js';
 import { openClip } from './clip.js';
+import { watchGl } from './guard.js';
 import { fromDataUrl, isSoftware, pending, save } from './jobs.js';
 import { serve } from './server.js';
 
@@ -61,7 +62,9 @@ async function draw(page, job, root) {
  * @param {number} number
  */
 async function frame(page, number) {
-  return fromDataUrl((await page.evaluate((n) => window.film?.still(n), number)) ?? '');
+  const { still, lost } = await page.evaluate((n) => ({ still: window.film?.still(n), lost: window.lostGl?.() }), number);
+  if (lost !== false) throw new Error(`видеокарта отпала на кадре ${number}: запустите команду ещё раз`);
+  return fromDataUrl(still ?? '');
 }
 
 /**
@@ -100,6 +103,7 @@ async function main() {
       const complaints = [];
       page.on('pageerror', (error) => complaints.push(String(error)));
       page.on('requestfailed', (request) => complaints.push(`не загрузилось ${request.url()}`));
+      await page.evaluateOnNewDocument(`(${watchGl})()`);
       await page.goto(server.url + PAGE);
       await page
         .waitForFunction(() => window.film !== undefined, { timeout: frameMs })

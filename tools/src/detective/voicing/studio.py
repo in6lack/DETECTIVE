@@ -205,7 +205,8 @@ class Studio:
         rate = self._audio.rate
         self._audio.write(self.out / EPISODE, pcm)
         self._audio.write(self.out / LOSSLESS, pcm)
-        told = timeline(EPISODE, len(pcm) / rate, self.scenes, sounds, starts, rate) | {BUILD: self._build()}
+        length, pauses = len(pcm) / rate, self.score.pauses
+        told = timeline(EPISODE, length, self.scenes, sounds, starts, rate, pauses) | {BUILD: self._build()}
         write(self.out / TIMELINE, json.dumps(told, ensure_ascii=False, indent=1).encode())
         return starts
 

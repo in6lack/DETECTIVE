@@ -8,14 +8,15 @@ import { MOST_FACES, ovals } from '../page/drawing.js';
 import { SLICE, aim } from '../page/camera.js';
 import { fit, passed, random } from '../page/kit.js';
 import { wrap } from '../page/views/card.js';
-import { LEDGER_PAGE, NOTEBOOK, ledgerRows, placeColumns, placeLedger } from '../page/views/document.js';
+import { LEDGER_PAGE, NOTEBOOK, ledgerRows, placeColumns, placeLedger, printed } from '../page/views/document.js';
 import { current, layout, strokes } from '../page/views/inventory.js';
 import { darkness, framing, light } from '../page/views/picture.js';
+import { around } from '../page/views/faces.js';
 import { layoutCover } from '../page/views/cover.js';
 import { CARD, sight } from '../page/cards.js';
 import { AREA, GRID, along, gridAt, layout as house, screen, walls, whereabouts } from '../page/views/house.js';
 import { AXIS, ROWS, inWindow, present, rowsAt, stagger, timeX } from '../page/views/hours.js';
-import { LINES, TAGS, clockHand, fall, ringAt, rows, tagAt } from '../page/views/sheet.js';
+import { CLOCK, LINES, RING, TAGS, clockHand, fall, lineRoom, ringAt, rows, tagAt } from '../page/views/sheet.js';
 import { noise } from '../page/weather.js';
 
 /** @import { Event, InventoryLine, Spot } from '../page/types.js' */
@@ -64,6 +65,15 @@ test('овалы лиц — в точках картинки', () => {
   const face = { at: [0.5, 0.25], size: [0.1, 0.2] };
   assert.deepEqual(ovals([face, face], 200, 100), [100, 25, 20, 20, 100, 25, 20, 20]);
   assert.throws(() => ovals(Array(MOST_FACES + 1).fill(face), 200, 100), /затушевать можно 12/);
+});
+
+test('лицо на листе — посередине куска, видно с запасом и без искажения', () => {
+  for (const size of /** @type {[number, number][]} */ ([[0.02, 0.05], [0.1, 0.05]])) {
+    const part = around({ at: [0.5, 0.25], size }, 1920, 1088, 960 / 1080);
+    assert.ok(Math.abs(part.width / part.height - 960 / 1080) < 1e-9);
+    assert.ok(Math.abs(part.x + part.width / 2 - 960) < 1e-6 && Math.abs(part.y + part.height / 2 - 272) < 1e-6);
+    assert.ok(part.width > 2 * 1.5 * size[0] * 1920 && part.height > 2 * 1.5 * size[1] * 1088);
+  }
 });
 
 test('вспышка вспыхивает на своём кадре и гаснет к концу', () => {
@@ -137,12 +147,40 @@ const box = ([x, y], width, height) => ({ left: x - width / 2, right: x + width 
 /** @param {ReturnType<typeof box>} a @param {ReturnType<typeof box>} b */
 const overlap = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 
-test('пять карточек вокруг жертвы, прозвища и строки листа не налезают друг на друга и не выходят за кадр', () => {
-  const cards = [-1, 0, 1, 2, 3, 4].map((slot) => box(ringAt(slot, 5), CARD.width, CARD.height));
-  const tags = [0, 1, 2, 3].map((slot) => box([tagAt(slot, 4), TAGS.y], TAGS.width, TAGS.height));
-  const all = [...cards, ...tags];
-  all.forEach((a, i) => all.slice(i + 1).forEach((b) => assert.ok(!overlap(a, b), `${i}: ${JSON.stringify(a)} ${JSON.stringify(b)}`)));
-  for (const b of all) assert.ok(b.left >= LINES.x + LINES.width && b.right <= 1920 && b.top >= 0 && b.bottom <= 1080);
+test('карточки вокруг жертвы, прозвища и строки листа не налезают друг на друга и не выходят за кадр', () => {
+  for (let count = 1; count <= RING.most; count++) {
+    const cards = Array.from({ length: count + 1 }, (_, i) => box(ringAt(i - 1, count), CARD.width, CARD.height));
+    const tags = [0, 1, 2, 3].map((slot) => box([tagAt(slot, 4), TAGS.y], TAGS.width, TAGS.height));
+    const all = [...cards, ...tags];
+    all.forEach((a, i) => all.slice(i + 1).forEach((b) => assert.ok(!overlap(a, b), `${count}, ${i}: ${JSON.stringify(a)} ${JSON.stringify(b)}`)));
+    for (const b of all) assert.ok(b.left >= LINES.x + LINES.width && b.right <= 1920 && b.top >= 0 && b.bottom <= 1080, `${count}`);
+  }
+});
+
+test('карточки лежат от верха по часовой стрелке при любом их числе', () => {
+  for (const count of [5, 7, 8]) {
+    const turns = Array.from({ length: count }, (_, slot) => {
+      const [x, y] = ringAt(slot, count);
+      return (Math.atan2(x - RING.x, RING.y - y) + 2 * Math.PI + 1e-9) % (2 * Math.PI);
+    });
+    assert.ok(turns[0] < 1e-6 && turns.every((turn, i) => i === 0 || turn > turns[i - 1]), `${count}: ${turns}`);
+  }
+});
+
+test('строка рядом с часами паузы кончается до их корпуса, остальные — во всю ширину', () => {
+  assert.deepEqual(rows(4).map((y) => lineRoom(y, false)), Array(4).fill(LINES.width));
+  const [first, , , fourth] = rows(4).map((y) => lineRoom(y, true));
+  assert.ok(LINES.x + first < CLOCK.x - CLOCK.r && fourth === LINES.width);
+});
+
+test('строк больше, чем помещается, — отказ, а не каша', () => {
+  assert.throws(() => rows(40), /строк 40, а помещается 16/);
+  for (const place of [layout, rowsAt]) assert.throws(() => place(40), /строк 40/);
+  assert.throws(() => ledgerRows(80), /строк 40/);
+  const measure = (/** @type {string} */ text, /** @type {number} */ size) => text.length * size * 0.5;
+  const row = { head: null, text: 'a b', right: null, column: null, name: null, scrawl: false };
+  assert.equal(printed({ rows: Array(8).fill(row), smallest: 36 }, measure).length, 8);
+  assert.throws(() => printed({ rows: Array(11).fill(row), smallest: 36 }, measure), /не помещается/);
 });
 
 test('порванная нить опадает вниз с обеих сторон', () => {
@@ -195,7 +233,7 @@ test('этажи ложатся рядом в своё место кадра, с
   for (const [x, y] of [g0, g1, f0, f1]) assert.ok(x >= AREA.x - 1e-6 && x <= AREA.x + AREA.width + 1e-6 && y >= AREA.y && y <= AREA.y + AREA.height + 1e-6);
   assert.ok(g1[0] < f0[0], 'первый этаж правее нижнего');
   assert.equal(g0[1], f0[1]);
-  assert.ok(AREA.x + AREA.width < gridAt(0)[0] - CARD.width / 2);
+  assert.ok(AREA.x + AREA.width < gridAt(0, GRID.roomy)[0] - CARD.width / 2);
   assert.throws(() => screen(plan, 'attic', [0, 0]), /этажа attic на плане нет/);
 });
 
@@ -205,10 +243,12 @@ test('план без карточек стоит посередине кадр�
   assert.ok(Math.abs((left + right) / 2 - 960) < 1e-6);
 });
 
-test('шесть карточек рядом с планом не налезают друг на друга и не выходят за кадр', () => {
-  const cards = Array.from({ length: GRID.most }, (_, slot) => box(gridAt(slot), CARD.width, CARD.height));
-  cards.forEach((a, i) => cards.slice(i + 1).forEach((b) => assert.ok(!overlap(a, b))));
-  for (const b of cards) assert.ok(b.left >= 0 && b.right <= 1920 && b.top >= 0 && b.bottom <= 1080);
+test('карточки рядом с планом не налезают друг на друга и не выходят за кадр, сколько бы их ни было', () => {
+  for (let count = 1; count <= GRID.most; count++) {
+    const cards = Array.from({ length: count }, (_, slot) => box(gridAt(slot, count), CARD.width, CARD.height));
+    cards.forEach((a, i) => cards.slice(i + 1).forEach((b) => assert.ok(!overlap(a, b))));
+    for (const b of cards) assert.ok(b.left >= 0 && b.right <= 1920 && b.top >= 0 && b.bottom <= 1080);
+  }
 });
 
 /** @type {(floor: string, x: number, y: number) => Spot} */

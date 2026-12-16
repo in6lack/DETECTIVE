@@ -15,7 +15,7 @@ import yaml
 
 from detective.errors import DetectiveError
 from detective.sound import synth
-from fakes import LAST, PAUSES, RATE, Project, write
+from fakes import LAST, PAUSES, RATE, SCRIPT, Project, write
 from film import Film
 
 type Pcm = np.ndarray[tuple[int], np.dtype[np.float32]]
@@ -150,6 +150,36 @@ def test_longer_pause_of_a_remark_moves_the_lines_and_costs_nothing(tmp_path: Pa
     assert project.seconds("episode.mp3") == pytest.approx(before + shift, abs=0.1)
 
 
+@pytest.mark.parametrize(
+    ("pauses", "lengths"),
+    [
+        ({"Titles.": 6, "A long table.": 2}, (6, 2)),
+        ({"Titles.": 6}, (6, 0)),  # у второй своей паузы нет: её картина начинается с первых слов
+        ({"A long table.": 2}, (0, 2)),
+        ({}, None),  # делить нечем: тишина у них общая
+    ],
+)
+def test_remarks_in_a_row_share_the_silence_by_their_own_pauses(
+    tmp_path: Path, pauses: dict[str, float], lengths: tuple[float, float] | None
+) -> None:
+    """Заставка и следующая за ней картина — не одно и то же время: план второй начинается, где кончилась первая."""
+    project = Project(tmp_path)
+    project.script(SCRIPT.replace("*A pause.*", "*Titles.*\n\n*A long table.*"))
+    project.score({"pauses": {CLOCK: 10, **pauses}})
+    project.studio.voice(None)
+    told = json.loads((tmp_path / "out/c/timeline.json").read_text(encoding="utf-8"))
+    events = told["scenes"][0]["events"]
+    at = next(i for i, event in enumerate(events) if event["text"] == "Titles.")
+    before, titles, table, after = events[at - 1 : at + 3]
+    assert (titles["start_s"], table["end_s"]) == (before["end_s"], after["start_s"])
+    if lengths is None:
+        assert (titles["start_s"], titles["end_s"]) == (table["start_s"], table["end_s"])
+        return
+    assert titles["end_s"] == table["start_s"]
+    assert titles["end_s"] - titles["start_s"] == pytest.approx(lengths[0], abs=0.01)
+    assert table["end_s"] - table["start_s"] == pytest.approx(lengths[1], abs=0.25)
+
+
 def test_pause_of_a_remark_the_script_does_not_have_is_refused(tmp_path: Path) -> None:
     project = Project(tmp_path)
     write(tmp_path / "cases/c/sound.yaml", json.dumps({"pauses": {"Ten seconds. The clok.": 10}}))
@@ -266,6 +296,32 @@ def test_file_that_is_not_the_listed_one_is_refused(film: Film) -> None:
     score(film, {1: [{"play": "hum", "at": "start", "level": -10}]})
     with pytest.raises(DetectiveError, match="сумма не та"):
         film.graphics.draft(1)
+
+
+def test_sound_from_beyond_the_end_of_its_file_is_refused(film: Film) -> None:
+    """Раньше звука просто не было, и никто об этом не говорил."""
+    library(film, hum=(tone(1, 1000), False))
+    score(film, {1: [{"play": "hum", "at": "start", "level": -10, "from_s": 2}]})
+    with pytest.raises(DetectiveError, match=r"сцена 1: hum играет с 2 с, а файл длится 1\.0 с"):
+        film.graphics.draft(1)
+
+
+def test_film_with_music_too_loud_under_the_speech_is_refused_before_drawing(film: Film) -> None:
+    """US-5.1: каждый слой по правилу, а вместе они громче: меряется сведение."""
+    library(film, one=(tone(30, 440), True), two=(tone(30, 440), True))
+    long = {"at": "start", "to": {"remark": CLOCK, "edge": "end"}, "level": -6, "under": -15}
+    score(film, {1: [{"play": "one", **long}, {"play": "two", **long}]})
+    film.graphics.draft(1)
+    assert any("меньше 15" in line for line in film.said)
+    write(film.root / "out/c/pictures/room/1.png", "png")
+    film.pictures(room={"about": "x", "take": 1, "faces": "none"})
+    film.graphics.draft(1)
+    for plan in ("1.ann", "1.room"):
+        film.graphics.accept(plan)
+    calls = film.renderer.calls
+    with pytest.raises(DetectiveError, match=r"музыка под речью тише голоса на \d+\.\d дБ, нужно хотя бы 15"):
+        film.graphics.film(1)
+    assert film.renderer.calls == calls
 
 
 @pytest.mark.parametrize(

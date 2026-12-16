@@ -26,6 +26,7 @@ def film(tmp_path: Path) -> Film:
         write(tmp_path / f"out/c/pictures/room/{take}.png", f"png {take}")
     write(tmp_path / "tools/graphics/page/evidence/shapes.js", "// стекло")
     film.pictures(room=ROOM)
+    film.graphics.faces([])
     film.graphics.draft(None)
     film.graphics.accept("1.2")
     film.graphics.accept("2.list")
@@ -114,8 +115,38 @@ def test_plan_without_fresh_stills_is_not_accepted(film: Film) -> None:
     with pytest.raises(DetectiveError, match=r"у плана 1\.2 room нет свежих кадров: сначала draft"):
         film.graphics.accept("1.2")
     film.graphics.draft(None)
+    film.graphics.faces([])
     film.graphics.accept("1.room")
     assert unaccepted(film) == ["ann"]
+
+
+@pytest.mark.parametrize("change", [{"take": 2}, {"faces": [{**FACE, "at": [0.6, 0.2]}]}])
+def test_plan_whose_faces_nobody_saw_close_is_not_accepted(film: Film, change: dict[str, Any]) -> None:
+    """Новый дубль с прежними овалами или сдвинутый овал: на плане промах не виден, а лицо осталось бы открытым."""
+    film.pictures(room={**ROOM, **change})
+    film.graphics.draft(None)
+    with pytest.raises(DetectiveError, match=r"у плана 1\.2 room лица не проверены крупно, room: сначала faces"):
+        film.graphics.accept("1.2")
+    film.graphics.faces(["room"])
+    film.graphics.accept("1.2")
+
+
+def test_two_at_once_keep_both_marks(film: Film) -> None:
+    """Вторая команда прочла отметки до того, как первая записала свою."""
+    film.pictures(room={**ROOM, "faces": "none"})
+    film.graphics.draft(None)
+    first, second = film.graphics, film.graphics
+    first.accept("1.ann")
+    second.accept("1.room")
+    assert unaccepted(film) == []
+
+
+def test_number_of_a_plan_goes_before_a_name_that_looks_like_it(film: Film) -> None:
+    film.board(1, [{**BOARDS[1][0], "name": "2"}, BOARDS[1][1]])
+    film.graphics.draft(None)
+    film.said.clear()
+    film.graphics.accept("1.2")
+    assert film.said[0] == "сверен план 1.2 room"
 
 
 def test_card_is_not_accepted(film: Film) -> None:

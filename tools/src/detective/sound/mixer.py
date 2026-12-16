@@ -99,7 +99,12 @@ class Mixer:
         if layer.play in self._library.root:
             pcm, loudness = self._file(layer.play, layer.record)
             source = pcm[round(layer.from_s * self._rate) :]
-            if layer.loop and len(source):
+            if not len(source):
+                long_s = len(pcm) / self._rate
+                raise DetectiveError(
+                    f"сцена {layer.scene}: {layer.play} играет с {layer.from_s:g} с, а файл длится {long_s:.1f} с"
+                )
+            if layer.loop:
                 source = np.tile(source, -(-(end - layer.start) // len(source)))
             sound = source[: end - layer.start].astype(np.float64)
         else:

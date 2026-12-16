@@ -16,11 +16,13 @@ from detective.graphics.episode import Episode, Place, PlaceError, Span, find, r
 from detective.graphics.look import Look
 from detective.graphics.plans import Plan, place
 from detective.graphics.storyboard import (
+    LIMITS,
     Board,
     Cue,
     EvidenceEntry,
     EvidenceSpot,
     InventoryLine,
+    Limits,
     PictureEntry,
     Storyboard,
     load_storyboard,
@@ -79,6 +81,7 @@ def board(*shots: dict[str, Any], scene: int = 1, hall: dict[str, Any] | None = 
             ),
         },
         look=Look(style="Ink.", people={"lazar": "a detective"}, places={"attic": "an attic"}, things={}),
+        limits=load(REPO / LIMITS, Limits),
     )
 
 
@@ -225,6 +228,31 @@ def test_plans_out_of_order_repeated_or_too_short_are_refused() -> None:
     assert "план 1.2 b: начинается на 0:04.5 — позже, чем следующий за ним на 0:01.5" in later
     assert "короче 1 с" in refusal(shot("a", "start"), shot("b", "dark"), shot("c", "dark"))
     assert "такое имя" in refusal(shot("a", "start"), shot("a", "Nobody came"))
+
+
+def test_plan_exactly_as_long_as_the_shortest_allowed_is_taken() -> None:
+    """План ровно в секунду выходил «короче 1 с»: 4,1 − 3,1 в двоичных дробях — 0,9999999999999996."""
+    assert 4.1 - 3.1 < 1 == CONFIG.shots.min_s
+    middle = shot("b", {"quote": "Nobody came", "plus_s": 0.6})  # 3,1 с
+    last = shot("c", {"quote": "Who is there", "plus_s": -0.4})  # 4,1 с
+    assert plans(told(TALK), shot("a", "start"), middle, last)[1].length == FPS
+
+
+@pytest.mark.parametrize("cue", [{"circle": "book"}, {"tick": "money"}])
+def test_red_does_not_come_before_its_words(cue: dict[str, Any]) -> None:
+    """Обводка раньше слов выдаёт разгадку; галочка тушью — не красная, ей раньше можно."""
+    show = {"view": "inventory", "full": "table"}
+    early = shot("a", "start", {"at": {"quote": "Nobody came", "plus_s": -0.2}, **cue}, show=show)
+    if "circle" in cue:
+        assert "раньше своих слов (-0.2 с): красное выдаёт разгадку" in refusal(early)
+    else:
+        assert len(plans(told(TALK), early)[0].events) == 1
+
+
+def test_more_faces_than_the_page_can_smudge_are_refused() -> None:
+    made = board(shot("a", "start"), hall={"take": 1, "faces": [{"at": [0.5, 0.5], "size": [0.1, 0.1]}] * 13})
+    with pytest.raises(DetectiveError, match="на картинке hall лиц 13, а затушевать можно 12"):
+        place(told(TALK), made, CONFIG)
 
 
 def test_event_is_settled_by_what_is_set() -> None:

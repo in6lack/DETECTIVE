@@ -203,6 +203,19 @@ def test_thread_snapped_in_a_plan_is_not_pulled_again_in_it() -> None:
     )
 
 
+def test_cards_that_do_not_fit_the_sheet_are_refused_before_drawing() -> None:
+    """Раскадровка отказывает сама, а не отрисовщик посреди черновика. Во второй серии вокруг жертвы — семеро."""
+    entry = CardEntry(name="X", picture="hall")
+
+    def book(around: int) -> SheetBook:
+        return BOOK.model_copy(update={"cards": BOOK.cards | {f"x{n}": entry for n in range(around - 2)}})
+
+    show = shot("a", "start", show=SHEET)
+    place(told(TALK), replace(sheet_board(show), sheet=book(8)), CONFIG)
+    with pytest.raises(DetectiveError, match=r"карточек вокруг vic в sheet\.yaml 9, а на листе помещается 8"):
+        place(told(TALK), replace(sheet_board(show), sheet=book(9)), CONFIG)
+
+
 def test_case_without_a_sheet_is_refused() -> None:
     with pytest.raises(DetectiveError, match=r"у дела нет sheet\.yaml"):
         place(told(TALK), board(shot("a", "start", show=SHEET)), CONFIG)

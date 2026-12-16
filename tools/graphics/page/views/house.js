@@ -3,6 +3,7 @@
 import { aim, look } from '../camera.js';
 import { cardFace, laid, signed } from '../cards.js';
 import { GRAPHITE, H, HAND, INK, W, clamp, fit, lerp, makeCanvas, measurer, passed, smooth } from '../kit.js';
+import limits from '../limits.json' with { type: 'json' };
 import { handwriting, loadPaper, oldFilm, paper, pencilCircle, pencilLine } from '../paper.js';
 
 /** @import { Dot, Draw, HouseView, Point, Rect, Spot } from '../types.js' */
@@ -15,7 +16,8 @@ export const AREA = { x: 50, y: 24, width: 1200, height: 1032 }; // где ле�
 const TITLE = { size: 48, room: 80 }; // подпись этажа над ним
 const GAP = 90; // между этажами, в точках кадра
 const PAD = 1.5; // поля вокруг нарисованного, в футах
-export const GRID = { x: 1440, y: 278, dx: 300, dy: 265, columns: 2, most: 6 }; // карточки справа: середина первой и шаг
+// Карточки справа: середина первой и шаг; больше roomy — рядов четыре, и они теснее.
+export const GRID = { x: 1440, y: 278, dx: 300, dy: 265, columns: 2, roomy: 6, tight: { y: 150, dy: 247 }, most: limits.grid };
 const LABEL = 40; // подписи комнат
 export const DOT = { r: 13, size: 38, gap: 12 };
 const STAIRS_FT = 4; // переход на другой этаж по времени — как столько футов пути
@@ -51,7 +53,7 @@ export async function open(view, fps) {
     for (const card of view.cards) {
       const pinned = view.events.find((e) => e.kind === 'pin' && e.value === card.name);
       const k = pinned ? passed(frame, pinned.start, pinned.end) : 1;
-      laid(g, /** @type {HTMLCanvasElement} */ (faces.get(card.name)), gridAt(card.slot), k, card.slot + 60);
+      laid(g, /** @type {HTMLCanvasElement} */ (faces.get(card.name)), gridAt(card.slot, view.slots), k, card.slot + 60);
     }
     for (const dot of view.dots) {
       const where = whereabouts(dot, view, frame);
@@ -289,10 +291,12 @@ export function along(path, k, entering) {
 /**
  * Середина карточки рядом с планом: сетка по столбцам слева направо, затем вниз.
  * @param {number} slot
+ * @param {number} count сколько карточек у дела
  * @returns {[number, number]}
  */
-export function gridAt(slot) {
-  return [GRID.x + (slot % GRID.columns) * GRID.dx, GRID.y + Math.floor(slot / GRID.columns) * GRID.dy];
+export function gridAt(slot, count) {
+  const { y, dy } = count > GRID.roomy ? GRID.tight : GRID;
+  return [GRID.x + (slot % GRID.columns) * GRID.dx, y + Math.floor(slot / GRID.columns) * dy];
 }
 
 /**

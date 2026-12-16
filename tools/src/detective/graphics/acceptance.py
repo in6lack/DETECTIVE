@@ -27,7 +27,7 @@ class Marks(RootModel[dict[int, dict[str, str]]]):
 class Acceptance:
     def __init__(self, case: Path) -> None:
         self._file = case / ACCEPTED
-        self._marks = load(self._file, Marks).root if self._file.is_file() else {}
+        self._marks = self._read()
 
     def has(self, drawing: Drawing, words: str) -> bool:
         plan = drawing.plan
@@ -35,8 +35,12 @@ class Acceptance:
 
     def mark(self, drawing: Drawing, words: str) -> None:
         plan = drawing.plan
+        self._marks = self._read()  # пока эта команда ждала своей очереди, другая могла отметить свой план
         self._marks.setdefault(plan.scene, {})[plan.shot.name] = _key(drawing, words)
         write(self._file, (HEAD + yaml.safe_dump(self._marks, allow_unicode=True)).encode())
+
+    def _read(self) -> dict[int, dict[str, str]]:
+        return load(self._file, Marks).root if self._file.is_file() else {}
 
 
 def _key(drawing: Drawing, words: str) -> str:

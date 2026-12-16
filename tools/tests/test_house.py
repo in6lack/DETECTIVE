@@ -117,6 +117,14 @@ def test_reference_to_nothing_or_walk_from_elsewhere_is_refused(
     assert why in refusal(house_board(shot("a", "start", *cues, show=show)))
 
 
+def test_cards_that_do_not_fit_by_the_plan_are_refused_only_when_they_lie_there() -> None:
+    many = BOOK.model_copy(update={"cards": BOOK.cards | {f"x{n}": BOOK.cards["ann"] for n in range(6)}})
+    bare = replace(house_board(shot("a", "start", show=HOUSE_SHOW)), sheet=many)
+    place(spoken(TALK), bare, CONFIG)
+    laid = replace(house_board(shot("a", "start", show={**HOUSE_SHOW, "cards": ["vic"]})), sheet=many)
+    assert "карточек в sheet.yaml 9, а рядом с планом дома помещается 8" in refusal(laid)
+
+
 def test_dot_does_not_start_a_new_route_while_still_walking() -> None:
     cues = [{"at": "It was", "walk": "ann-in"}, {"at": "It was", "walk": "ann-up"}]
     show = {**HOUSE_SHOW, "dots": {"ann": "street"}}
@@ -169,7 +177,7 @@ def test_house_out_of_form_is_refused(change: dict[str, Any], why: str) -> None:
 @pytest.mark.parametrize(
     ("change", "why"),
     [
-        ({"start": "22:00"}, "не раньше конца"),
+        ({"start": "22:00"}, "начинается и кончается в 22:00"),
         ({"start": "9:00"}, "pattern"),
         ({"window": ["21:50", "21:40"]}, "окно 21:50–21:40"),
         ({"rows": {"ann": {"name": "A", "out": [["21:40", "21:30"]]}}}, "полоса ann"),
@@ -216,6 +224,43 @@ def test_hours_view_counts_minutes_from_the_start_and_writes_time_by_hand(tmp_pa
     ann, ben = view["rows"]
     assert (ann["name"], ann["title"], ben["out"]) == ("ann", "Mrs Ann", [])
     assert ann["out"] == [{"from": 18, "to": 25, "text": "9.18–9.25"}, {"from": 40, "to": 52, "text": "9.40–9.52"}]
+
+
+NIGHT = HoursBook.model_validate(
+    {
+        "hand": "hale",
+        "start": "23:00",
+        "end": "01:00",
+        "tick_min": 30,
+        "window": ["23:50", "00:20"],
+        "rows": {"ann": {"name": "Ann", "out": [["23:10", "23:40"], ["23:55", "00:10"]]}, "ben": {"name": "Ben"}},
+    }
+)
+
+
+def test_hours_go_on_past_midnight(tmp_path: Path) -> None:
+    """Ночь второй серии: шкала, окно и выходы переходят через полночь."""
+    assert NIGHT.inside_window() == [("ann", ("23:55", "00:10"))]
+    made = replace(house_board(shot("a", "start", show={"view": "hours"})), hours=NIGHT)
+    scene = place(spoken(TALK), made, CONFIG)[0]
+    (drawing,) = Artist(tmp_path, tmp_path / "out", made, CONFIG, tick_s=TICK_S).drawings(scene)
+    view = drawing.view
+    assert view["minutes"] == 120
+    assert [(tick["at"], tick["text"]) for tick in view["ticks"]] == [
+        (0, "11.00"),
+        (30, "11.30"),
+        (60, "12.00"),
+        (90, "12.30"),
+        (120, "1.00"),
+    ]
+    assert view["window"] == {"from": 50, "to": 80, "text": "11.50–12.20"}
+    assert [(out["from"], out["to"]) for out in view["rows"][0]["out"]] == [(10, 40), (55, 70)]
+
+
+@pytest.mark.parametrize("out", [["22:50", "23:10"], ["00:50", "01:10"], ["00:10", "23:50"]])
+def test_hours_outside_a_scale_past_midnight_are_refused(out: list[str]) -> None:
+    with pytest.raises(ValidationError, match="вне шкалы"):
+        HoursBook.model_validate(NIGHT.model_dump() | {"rows": {"ann": {"name": "A", "out": [out]}}})
 
 
 @pytest.mark.parametrize(

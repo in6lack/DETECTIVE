@@ -19,6 +19,7 @@ from detective.graphics.acceptance import Acceptance
 from detective.graphics.cover import CoverJob, read_cover
 from detective.graphics.draft import assemble, reel
 from detective.graphics.episode import find, read_episode, stamp
+from detective.graphics.faces import FacesJob, portraits
 from detective.graphics.gallery import Gallery
 from detective.graphics.generator import Generator
 from detective.graphics.jobs import CLIP, KEY_CHARS, Artist, Drawing
@@ -113,6 +114,39 @@ class Graphics:
         self._say(f"лист дублей: {sheet}")
         return sheet
 
+    def faces(self, names: list[str]) -> list[Path]:
+        """Листы лиц выбранных дублей: каждый овал крупно, до угля и после. Без имён — у всех картинок с овалами;
+        рисуются только те, чей дубль или овалы сменились."""
+        board = self._board_with(*names)
+        jobs = []
+        for name in names or sorted(board.pictures):
+            entry = board.pictures[name]
+            file = None if entry.take is None else Gallery(self._studio.out, name, self._config).file(entry.take)
+            why = None
+            if file is None or not file.is_file():
+                why = "не выбран дубль — впишите take" if file is None else f"нет дубля {entry.take}: {file}"
+            elif not isinstance(entry.faces, tuple):
+                why = "не отмечены лица — впишите овалы в faces"
+            if why is None:
+                assert file is not None and isinstance(entry.faces, tuple)
+                ovals = [face.model_dump(mode="json") for face in entry.faces]
+                jobs.append(FacesJob(self._studio.root, file, ovals, self._config))
+            elif names:
+                raise DetectiveError(f"у картинки {name} {why}")
+        if not jobs:
+            raise DetectiveError("ни у одной картинки нет выбранного дубля с овалами лиц")
+        if stale := [made for made in jobs if not made.sheet.is_file()]:
+            for made in stale:
+                write(made.file, json.dumps(made.job(), ensure_ascii=False, indent=1).encode())
+            with exclusive(self._studio.root / GPU_LOCK, GPU_BUSY):
+                self._make_renderer(self._config).draw([made.file for made in stale])
+            for made in stale:
+                made.assemble()
+        for made in jobs:
+            count = len(made.view["faces"])
+            self._say(f"{made.name} — лиц {count}{'' if made in stale else ', лист прежний'}: {made.sheet}")
+        return [made.sheet for made in jobs]
+
     def accept(self, name: str) -> None:
         """Отметить план сверенным: name — сцена и номер или имя плана, «4.3» или «4.hall»."""
         number, _, wanted = name.partition(".")
@@ -120,15 +154,21 @@ class Graphics:
             raise DetectiveError(f"{name} — не план: нужны сцена и номер или имя, 4.3 или 4.hall")
         (scene,), artist = self._plans(int(number))
         drawings = artist.drawings(scene)
-        found = [d for d in drawings if wanted in (str(d.plan.number), d.plan.shot.name)]
+        # Имя бывает и числом: «4.2» — сначала второй план, как его зовёт черновик, и только потом план по имени «2».
+        found = [d for d in drawings if wanted == str(d.plan.number)]
+        found = found or [d for d in drawings if wanted == d.plan.shot.name]
         if not found:
             raise DetectiveError(f"плана {wanted} в сцене {number} нет, есть: {', '.join(map(_title, drawings))}")
-        (drawing,) = found
+        drawing = found[0]
         plan, words = drawing.plan, heard(scene, drawing.plan, self._config.frame.fps)
         if not drawing.complete:
             raise DetectiveError(f"план {_title(drawing)} ещё не нарисован: сверять нечего")
         if not all(file.is_file() for file in drawing.files):
             raise DetectiveError(f"у плана {_title(drawing)} нет свежих кадров: сначала draft")
+        if unseen := self._unseen(drawing):
+            raise DetectiveError(
+                f"у плана {_title(drawing)} лица не проверены крупно, {', '.join(unseen)}: сначала faces"
+            )
         self._acceptance.mark(drawing, words)
         self._say(f"сверен план {_title(drawing)}")
         self._say(f"  звучит: {words or '—'}")
@@ -142,10 +182,9 @@ class Graphics:
         self._writing = True
         scenes, artist = self._plans(number)
         drawings = [artist.drawings(scene) for scene in scenes]
-        sounds = self._layers(scenes)
+        mixed, sound = self._mix(scenes, self._layers(scenes), number)
         self._draw(scenes, drawings, artist)
         out = self._film / ("draft.mp4" if number is None else f"draft-scene-{number:02d}.mp4")
-        mixed, sound = self._mix(scenes, sounds, number)
         assemble(reel(scenes, drawings, self._config.frame.fps), sound, out, self._config)
         cards = sum(not drawing.complete for scene in drawings for drawing in scene)
         accepted = sum(
@@ -167,17 +206,16 @@ class Graphics:
         if self._studio.work.short and number is None:
             self._check_length(scenes)
         shown = self._titles(scenes) if number is None and not self._studio.work.short else None
+        mixed, sound = self._mix(scenes, sounds, number)
+        self._check_music(mixed)
         self._draw(scenes, drawings, artist, film=True)
         out = self._film / (FILM if number is None else f"scene-{number:02d}.mp4")
         clips = [drawing.clip for made in drawings for drawing in made]
         length = sum(scene.length for scene in scenes)
-        mixed, sound = self._mix(scenes, sounds, number)
-        made = video.assemble(clips, sound, length, out, self._config, strict=self._studio.work.short)
-        level = self._config.film.loudness
-        off = "" if abs(made.lufs - level.target_lufs) <= level.tolerance_lu else f" — мимо цели {level.target_lufs:g}"
+        made = video.assemble(clips, sound, length, out, self._config)
         self._say(
             f"чистовик — планов {len(clips)}, {clock(length / self._config.frame.fps)}, "
-            f"громкость {made.lufs:.1f} LUFS{off}, пик {made.peak_db:.1f} дБ: {out}"
+            f"громкость {made.lufs:.1f} LUFS, пик {made.peak_db:.1f} дБ: {out}"
         )
         self._report_mix(mixed)
         if shown is not None:
@@ -253,13 +291,20 @@ class Graphics:
 
     # ------------------------------------------------------------------------------------------------ внутреннее
 
-    def _board_with(self, name: str) -> Storyboard:
-        """Раскадровка с иллюстрацией name. У загадки иллюстраций генератора нет: её картинки рисует код."""
+    def _unseen(self, drawing: Drawing) -> list[str]:
+        """Картинки плана с овалами, для которых нет листа лиц: овалы не проверены или остались от другого дубля."""
+        root = self._studio.root
+        jobs = [FacesJob(root, root / image, faces, self._config) for image, faces in portraits(drawing.view)]
+        return sorted({job.name for job in jobs if not job.sheet.is_file()})
+
+    def _board_with(self, *names: str) -> Storyboard:
+        """Раскадровка с иллюстрациями names. У загадки иллюстраций генератора нет: её картинки рисует код."""
         if self._studio.work.short:
-            raise DetectiveError("картинки загадки рисует код, а не генератор: picture — только для дела")
+            raise DetectiveError("картинки загадки рисует код, а не генератор: picture и faces — только для дела")
         board = load_storyboard(self._studio.root, self._studio.folder, [])
-        if name not in board.pictures:
-            raise DetectiveError(f"нет картинки {name}, есть: {', '.join(sorted(board.pictures)) or 'ни одной'}")
+        for name in names:
+            if name not in board.pictures:
+                raise DetectiveError(f"нет картинки {name}, есть: {', '.join(sorted(board.pictures)) or 'ни одной'}")
         return board
 
     def _plans(self, number: int | None) -> tuple[list[ScenePlans], Artist]:
@@ -318,6 +363,16 @@ class Graphics:
         length = sum(scene.length for scene in scenes)
         if length > math.floor(limit * fps + FRAME_EPSILON):
             raise DetectiveError(f"загадка длится {length / fps:.2f} с — дольше предела Shorts {limit:g} с")
+
+    def _check_music(self, mixed: Mixed) -> None:
+        """Музыка под речью не тише голоса на положенное — слов не разобрать (US-5.1). Меряется сведение целиком: два
+        слоя музыки, каждый по правилу, вместе бывают громче."""
+        least = self._studio.config.sound.min_under_db
+        if mixed.under_db is not None and mixed.under_db < least:
+            raise DetectiveError(
+                f"музыка под речью тише голоса на {mixed.under_db:.1f} дБ, нужно хотя бы {least:g}: убавьте under или "
+                "level в sound.yaml"
+            )
 
     def _check_ready(self, scenes: list[ScenePlans], drawings: list[list[Drawing]], sounds: list[Layer]) -> None:
         """В чистовик идут только нарисованные и сверенные планы (ФТ-11) и только со всеми звуками."""
@@ -491,8 +546,12 @@ def _keep(folder: Path, files: set[Path], kind: str) -> None:
     оборванного. Кадры черновика и ролики чистовика лежат в одних папках, и каждая команда чистит только своё."""
     wanted = {file.parent for file in files}
     for stale in folder.iterdir():
-        if stale not in wanted:
+        if stale in wanted:
+            continue
+        if stale.is_dir():
             shutil.rmtree(stale)
+        else:
+            stale.unlink()  # Windows кладёт сюда свои Thumbs.db
     for plan in wanted:
         for stale in [*plan.glob(kind), *plan.glob(TEMPORARY)]:
             if stale not in files:

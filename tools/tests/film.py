@@ -11,8 +11,9 @@ import pytest
 import yaml
 
 from detective.errors import DetectiveError
+from detective.graphics.storyboard import LIMITS
 from detective.graphics.studio import Graphics
-from fakes import NEXT, SCRIPT, Project, write
+from fakes import NEXT, REPO, SCRIPT, Project, write
 
 ABOUT = "Тёмная комната"
 LONG = "Second scene begins right now, and it goes on for quite a while, longer than anybody here expected."
@@ -107,6 +108,7 @@ class Film(Project):
         for file in ("tools/graphics/page/page.js", "tools/graphics/page/views/inventory.js"):
             write(root / file, f"// {file}")
         write(root / "tools/graphics/page/evidence/catalogue.json", '{"glass": {}}')
+        write(root / LIMITS, (REPO / LIMITS).read_text(encoding="utf-8"))
         write(root / "series/look.yaml", "{style: Ink., people: {lazar: a detective}}")
         self.pictures(room={"about": ABOUT})
         self.case("inventory.yaml", {1: {"text": "Glass", "evidence": "glass"}})

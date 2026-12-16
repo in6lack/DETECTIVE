@@ -250,7 +250,8 @@ class _Placing:
         if end_s < start_s:
             self._problem(i, f"начинается на {stamp(start_s)} — позже, чем следующий за ним на {stamp(end_s)}")
             return False
-        if end_s - start_s < shortest:
+        # План длится целое число кадров: ровно min_s — не короче, чем бы ни кончилось вычитание секунд.
+        if self._frame(end_s) - self._frame(start_s) < self._frame(shortest):
             self._problem(i, f"длится {end_s - start_s:.1f} с — короче {shortest:g} с зритель не успеет увидеть")
             return False
         return True
@@ -269,6 +270,9 @@ class _Placing:
             if span is None:
                 continue
             start = self._frame(span.start_s - start_s)
+            if cue.action[0] in RED and cue.at.plus_s < 0:
+                self._problem(i, f"событие {cue.at} раньше своих слов ({cue.at.plus_s:g} с): красное выдаёт разгадку")
+                continue
             if cue.circle is not None and isinstance(shot.show, Scene):
                 if (first := self._first_red(i, cue, span, start_s)) is None:
                     continue
@@ -315,9 +319,6 @@ class _Placing:
         fps, late = self._config.frame.fps, self._shorts.circle.late_s
         if cue.at.quote is None:
             self._problem(i, f"обводку {cue.circle} ставят на слова, а не на ремарку: ремарка раньше слов об улике")
-            return None
-        if cue.at.plus_s < 0:
-            self._problem(i, f"обводка {cue.circle} раньше своих слов ({cue.at.plus_s:g} с): красное выдаёт разгадку")
             return None
         frame = math.ceil(span.start_s * fps - FRAME_EPSILON)
         delay = frame / fps - (span.start_s - cue.at.plus_s)
@@ -528,6 +529,8 @@ def _picture_references(name: str, board: Storyboard) -> Iterator[str]:
         return
     if entry.draw is not None and (unknown := look.unknown(entry.draw)):
         yield f"у картинки {name} нет примет: {', '.join(unknown)}"
+    if isinstance(entry.faces, tuple) and len(entry.faces) > board.limits.faces:
+        yield f"на картинке {name} лиц {len(entry.faces)}, а затушевать можно {board.limits.faces}"
     # Кто на картинке без описания, неизвестно, поэтому о лицах говорят и тут.
     if entry.take is not None and entry.faces is None and (entry.draw is None or look.people_on(entry.draw)):
         yield f"на картинке {name} люди, а лица не отмечены: в faces нужны овалы или none"
@@ -613,6 +616,8 @@ def _sheet_references(show: Sheet, cues: tuple[Cue, ...], board: Storyboard) -> 
     if book is None:
         yield "у дела нет sheet.yaml: карточек и заметок листа"
         return
+    if (around := len(book.cards) - 1) > board.limits.ring:
+        yield f"карточек вокруг {book.centre} в sheet.yaml {around}, а на листе помещается {board.limits.ring}"
     state = _SheetState(show, book, board)
     yield from state.problems
     for cue in cues:
@@ -797,6 +802,8 @@ def _house_cards(laid: tuple[str, ...], pins: list[str], board: Storyboard) -> I
     if book is None:
         yield "у дела нет sheet.yaml: карточек"
         return
+    if len(book.cards) > board.limits.grid:
+        yield f"карточек в sheet.yaml {len(book.cards)}, а рядом с планом дома помещается {board.limits.grid}"
     seen: set[str] = set()
     for name in [*laid, *pins]:
         if name in seen:

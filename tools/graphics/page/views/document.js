@@ -1,6 +1,7 @@
 // Документ дела во весь кадр: книга-разворот в линейку, страница печатной книги или страница блокнота в два столбца.
 // Строки по имени можно обвести, отметить и взять крупно; в блокнот их ещё и дописывают.
 import { aim, look } from '../camera.js';
+import { column as stacked } from '../column.js';
 import { GRAPHITE, H, HANDS, INK, W, fit, lerp, makeCanvas, measurer, passed, random, smooth } from '../kit.js';
 import { handwriting, inkTick, loadPaper, oldFilm, paper, pencilCircle } from '../paper.js';
 import { wrap } from './card.js';
@@ -11,9 +12,9 @@ import { wrap } from './card.js';
 /** @typedef {{ row: DocumentRow, box: Box, lines: string[], size: number }} Placed */
 
 // Разворот: страницы, линейка, столбец сумм.
-export const LEDGER_PAGE = { top: 170, bottom: 1000, left: 150, gutter: 70, step: 82, size: 66, sum: 230, rule: 'rgba(70,70,80,0.28)' };
+export const LEDGER_PAGE = { top: 170, bottom: 1000, left: 150, gutter: 70, step: 82, least: 66, size: 66, sum: 230, rule: 'rgba(70,70,80,0.28)' };
 // Страница карманной книги посреди кадра: её края, столбец текста, кегль и межстрочье, колонтитул.
-export const PRINT_PAGE = { page: { x: 470, y: 30, width: 980, height: 1020 }, top: 230, left: 540, width: 840, size: 46, leading: 1.36, gap: 30, heading: 34, spacing: 10 };
+export const PRINT_PAGE = { page: { x: 470, y: 30, width: 980, height: 1020 }, top: 230, bottom: 1010, left: 540, width: 840, size: 46, leading: 1.36, gap: 30, heading: 34, spacing: 10 };
 // Страница блокнота: её края, левый край каждого столбца, линия заголовков, шаг строк, кегль, разделитель, линейка.
 export const NOTEBOOK = {
   page: { x: 430, y: 30, width: 1060, height: 1020 },
@@ -21,6 +22,7 @@ export const NOTEBOOK = {
   top: 250,
   bottom: 960,
   step: 140,
+  least: 84,
   size: 84,
   room: 400,
   rule: 'rgba(70,90,130,0.22)',
@@ -85,10 +87,10 @@ export async function open(view, fps) {
  */
 export function ledgerRows(count) {
   const left = Math.ceil(count / 2);
-  const step = Math.min(LEDGER_PAGE.step, (LEDGER_PAGE.bottom - LEDGER_PAGE.top) / Math.max(1, left - 1));
+  const ys = stacked(left, LEDGER_PAGE);
   return Array.from({ length: count }, (_, i) => {
     const page = Number(i >= left);
-    return { page, y: LEDGER_PAGE.top + (i - page * left) * step };
+    return { page, y: ys[i - page * left] };
   });
 }
 
@@ -217,15 +219,14 @@ function scrawl(g, x, y, room, size, seed) {
  * @returns {Placed[]}
  */
 export function placeColumns(view, measure) {
-  const count = [0, 1].map((c) => view.rows.filter((row) => row.column === c).length);
+  const ys = [0, 1].map((c) => stacked(view.rows.filter((row) => row.column === c).length, NOTEBOOK));
   const seen = [0, 0];
   return view.rows.map((row) => {
     const c = row.column ?? 0;
     const at = seen[c]++;
-    const step = Math.min(NOTEBOOK.step, (NOTEBOOK.bottom - NOTEBOOK.top) / Math.max(1, count[c] - 1));
     const text = row.head ?? row.text ?? '';
     const size = fit(text, NOTEBOOK.room, NOTEBOOK.size, view.smallest, measure);
-    const [x, y] = [NOTEBOOK.left[c], NOTEBOOK.top + at * step];
+    const [x, y] = [NOTEBOOK.left[c], ys[c][at]];
     const box = { x: x - ROW_ROOM, y: y - size * 0.85, width: measure(text, size) + 2 * ROW_ROOM, height: size * 1.25 };
     return { row, box, lines: [text], size };
   });
@@ -275,18 +276,21 @@ function column(g, { row, box, lines, size }, font, measure, k) {
   g.restore();
 }
 
-/** @type {(view: DocumentView, measure: Measure) => Placed[]} */
-function printed(view, measure) {
+/** @type {(view: Pick<DocumentView, 'rows' | 'smallest'>, measure: Measure) => Placed[]} */
+export function printed(view, measure) {
   let y = PRINT_PAGE.top;
   const size = Math.max(view.smallest, PRINT_PAGE.size);
   const step = size * PRINT_PAGE.leading;
-  return view.rows.map((row) => {
+  const placed = view.rows.map((row) => {
     const text = [row.head, row.text].filter(Boolean).join('  ');
     const lines = wrap(text, PRINT_PAGE.width, (part) => measure(part, size));
     const box = { x: PRINT_PAGE.left - ROW_ROOM, y: y - size, width: PRINT_PAGE.width + 2 * ROW_ROOM, height: lines.length * step + ROW_ROOM };
     y += lines.length * step + PRINT_PAGE.gap;
     return { row, box, lines, size };
   });
+  const last = y - PRINT_PAGE.gap - step; // линия последней строки
+  if (last > PRINT_PAGE.bottom) throw new Error(`текст печатной страницы не помещается: последняя строка на ${last.toFixed(0)}, а низ — ${PRINT_PAGE.bottom}`);
+  return placed;
 }
 
 /**

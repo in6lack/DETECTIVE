@@ -263,6 +263,7 @@ export interface InventoryView extends View {
   lines: InventoryLine[];
   written: number; // сколько первых строк уже на листе
   full: string | null;
+  smallest: number; // кегль, мельче которого надписей не бывает
 }
 
 // Карточка человека на листе Киры: slot — место по кругу, −1 — середина.
@@ -382,6 +383,14 @@ export interface TitleView extends View {
   title: string;
   above: string | null;
   below: string | null;
+  smallest: number;
+}
+
+// Лист лиц: рисует команда faces; кадр 0 — вся картинка, кадр N — лицо N.
+export interface FacesView extends View {
+  kind: 'faces';
+  image: string; // путь от корня проекта
+  faces: Face[];
 }
 
 // Обложка серии: один кадр, его рисует команда cover (docs/ARCHIVE/TZ-release.md).
@@ -412,7 +421,8 @@ export type AnyView =
   | HoursView
   | TitleView
   | CardView
-  | CoverView;
+  | CoverView
+  | FacesView;
 
 export interface Still {
   frame: number;
@@ -465,5 +475,6 @@ export interface Film {
 declare global {
   interface Window {
     film?: Film;
+    lostGl?: () => boolean; // ставит отрисовщик: src/guard.js
   }
 }

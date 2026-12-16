@@ -28,7 +28,9 @@ HOURS = "hours.yaml"
 WINDOW = "window"  # окно хронологии, которое можно обвести
 LINE = "line "  # строка описи на листе: «line 3»
 GROUPS = ("lines", "cards", "nicknames")  # части листа, которые можно взять крупно целиком
+DAY_MIN = 24 * 60
 CATALOGUE = Path("tools/graphics/page/evidence/catalogue.json")  # улики, которые умеет рисовать код
+LIMITS = Path("tools/graphics/page/limits.json")  # сколько чего помещается в кадр: раскладка — дело страницы
 
 type Share = Annotated[float, Field(ge=0, le=1)]  # доля кадра
 type Zoom = Annotated[float, Field(ge=1)]  # меньше единицы картинка не закрыла бы кадр
@@ -428,7 +430,8 @@ class HoursRow(Strict):
 
 
 class HoursBook(Strict):
-    """Хронология: чьей рукой, заголовок, шкала от start до end с отметками через tick_min минут, окно, полосы."""
+    """Хронология: чьей рукой, заголовок, шкала от start до end с отметками через tick_min минут, окно, полосы.
+    Шкала переходит через полночь, если конец не позже начала: 21:00–00:30."""
 
     hand: Hand
     heading: str | None = None
@@ -440,29 +443,37 @@ class HoursBook(Strict):
 
     @model_validator(mode="after")
     def _in_order(self) -> Self:
-        start, end = minutes(self.start), minutes(self.end)
-        if start >= end:
-            raise ValueError(f"шкала начинается в {self.start} — не раньше конца {self.end}")
+        if self.start == self.end:
+            raise ValueError(f"шкала начинается и кончается в {self.start}")
         if WINDOW in self.rows:
             raise ValueError(f"имя {WINDOW} занято окном")
         spans = {f"окно {self.window[0]}–{self.window[1]}": [self.window]} if self.window else {}
         spans |= {f"полоса {name}": list(row.out) for name, row in self.rows.items()}
         for what, times in spans.items():
-            edges = [minutes(clock) for span in times for clock in span]
-            if edges != sorted(set(edges)) or not all(start <= edge <= end for edge in edges):
+            edges = [self.at(clock) for span in times for clock in span]
+            if edges != sorted(set(edges)) or (edges and edges[-1] > self.length):
                 raise ValueError(f"{what}: время не по порядку или вне шкалы {self.start}–{self.end}")
         return self
+
+    @property
+    def length(self) -> int:
+        """Минут на шкале."""
+        return self.at(self.end)
+
+    def at(self, clock: str) -> int:
+        """Минут от начала шкалы: после полуночи счёт идёт дальше."""
+        return (minutes(clock) - minutes(self.start)) % DAY_MIN
 
     def inside_window(self) -> list[tuple[str, tuple[Clock, Clock]]]:
         """Выходы, что заходят в окно, — их обводит окно: у каждого своя дыра."""
         if self.window is None:
             return []
-        begin, until = (minutes(clock) for clock in self.window)
+        begin, until = (self.at(clock) for clock in self.window)
         return [
             (name, out)
             for name, row in self.rows.items()
             for out in row.out
-            if minutes(out[0]) < until and minutes(out[1]) > begin
+            if self.at(out[0]) < until and self.at(out[1]) > begin
         ]
 
 
@@ -495,6 +506,14 @@ class Catalogue(RootModel[dict[str, EvidenceEntry]]):
     pass
 
 
+class Limits(Strict):
+    """Сколько чего помещается в кадр."""
+
+    ring: int  # карточек вокруг середины листа
+    grid: int  # карточек рядом с планом дома
+    faces: int  # затушёванных лиц на одной картинке
+
+
 @dataclass(frozen=True)
 class Storyboard:
     """Всё, что раскадровке известно о деле или загадке; boards — по номеру сцены."""
@@ -504,6 +523,7 @@ class Storyboard:
     inventory: dict[int, InventoryLine]
     evidence: dict[str, EvidenceEntry]
     look: Look
+    limits: Limits
     sheet: SheetBook | None = None
     documents: dict[str, DocumentEntry] = field(default_factory=dict)
     house: HouseBook | None = None
@@ -525,6 +545,7 @@ def load_storyboard(root: Path, case: Path, scenes: list[int], short: bool = Fal
         inventory=load(inventory, InventoryLines).root if inventory.is_file() else {},
         evidence=load(root / CATALOGUE, Catalogue).root,
         look=load_look(root / "series", case),
+        limits=load(root / LIMITS, Limits),
         sheet=load(sheet, SheetBook) if sheet.is_file() else None,
         documents=load(documents, Documents).root if documents.is_file() else {},
         house=load(house, HouseBook) if house.is_file() else None,

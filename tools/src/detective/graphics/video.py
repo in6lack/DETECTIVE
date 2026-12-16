@@ -5,7 +5,7 @@
 громкости, поэтому громкость не поднять одним усилением: звук проходит компрессор, усиливается до цели и упирается в
 ограничитель пиков. Сколько усилить, говорит замер: первый — после компрессора, второй — уточняет то, что срезал
 ограничитель. Сжатый звук сверяется с поданным кодеру, а пик готового файла — с допустимым: чистовик со сбоем кодера
-не выходит (архив PROGRESS, 12.12.2026). У строгого чистовика (загадки) и громкость вне допуска — отказ; всё
+не выходит (архив PROGRESS, 12.12.2026); не выходит он и с громкостью вне допуска. Всё
 проверяется на временном файле, и при отказе прежний готовый файл остаётся.
 """
 
@@ -32,11 +32,8 @@ def encoding(config: GraphicsConfig) -> list[str]:
     return ["-vf", COLOR, "-c:v", "libx264", "-preset", film.preset, "-crf", str(film.crf), *TAGS]
 
 
-def assemble(
-    clips: list[Path], sound: Path, length: int, out: Path, config: GraphicsConfig, *, strict: bool = False
-) -> Loudness:
-    """Склеить ролики планов со звуком в файл out; sound — сведение на те же length кадров. Вернуть громкость файла.
-    strict — громкость вне допуска не выпускает файл, а не только печатается."""
+def assemble(clips: list[Path], sound: Path, length: int, out: Path, config: GraphicsConfig) -> Loudness:
+    """Склеить ролики планов со звуком в файл out; sound — сведение на те же length кадров. Вернуть громкость файла."""
     film = config.film
     listing = out.with_suffix(".ffconcat")
     lines = ["ffconcat version 1.0", *(f"file '{_quoted(clip)}'" for clip in clips)]
@@ -61,7 +58,7 @@ def assemble(
         made = measure(["-i", str(tmp)], "anull", film.timeout_s)
         if made.peak_db > level.peak_max_db:
             raise DetectiveError(f"пик {made.peak_db:.1f} дБ выше допустимого {level.peak_max_db:g}: чистовик не вышел")
-        if strict and abs(made.lufs - level.target_lufs) > level.tolerance_lu:
+        if abs(made.lufs - level.target_lufs) > level.tolerance_lu:
             aim = f"{level.target_lufs:g} ±{level.tolerance_lu:g}"
             raise DetectiveError(f"громкость {made.lufs:.1f} LUFS мимо цели {aim}: чистовик не вышел")
         tmp.replace(out)

@@ -2,22 +2,29 @@
 // Где что лежит, задают места из задания, поэтому от плана к плану вещь не сдвигается.
 import { aim, look } from '../camera.js';
 import { CARD, FACE, blank, cardFace, laid, pin, portrait, signed } from '../cards.js';
+import { column } from '../column.js';
 import { loadDrawing } from '../drawing.js';
 import { GRAPHITE, HAND, INK, PRINT, clamp, easeOut, fit, makeCanvas, measurer, passed, smooth } from '../kit.js';
+import limits from '../limits.json' with { type: 'json' };
 import { handwriting, loadPaper, oldFilm, paper, pencilCircle, pencilLine } from '../paper.js';
 
 /** @import { Draw, Event, SheetCard, SheetLine, SheetNickname, SheetView } from '../types.js' */
 /** @import { Box } from '../camera.js' */
 /** @import { Measure } from '../kit.js' */
 
-export const LINES = { x: 80, top: 130, bottom: 1010, width: 860, size: 44, step: 80 };
-export const RING = { x: 1445, y: 440, rx: 333, ry: 295, most: 6 }; // середина и полуоси круга карточек
+export const LINES = { x: 80, top: 130, bottom: 1010, width: 860, size: 44, step: 80, least: 56 };
+// Карточки вокруг жертвы: до oval — по овалу с полуосями rx и ry, больше по нему не разойдётся — по краям квадрата 3 × 3
+// с шагом dx, dy.
+export const RING = { x: 1445, y: 440, rx: 333, ry: 295, oval: 6, dx: 300, dy: 275, most: limits.ring };
 export const TAGS = { y: 962, left: 1000, right: 1900, width: 200, height: 160, size: 44, photo: 104 };
 // Часы паузы — карманный секундомер: латунный корпус, кремовый циферблат с цифрами I–X, стрелка «бреге». Стоят над
 // строками описи левее карточек; jump_s — за сколько стрелка перепрыгивает к следующему делению.
-const CLOCK = { x: 880, y: 158, r: 100, fade: 8, jump_s: 0.1, numerals: 10 };
+export const CLOCK = { x: 880, y: 158, r: 100, crown: 45, room: 24, fade: 8, jump_s: 0.1, numerals: 10 };
 const BRASS = { body: '#a8874f', light: '#d6bd86', dark: '#5e4524' };
 const ROMAN = ['X', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
+// Места по краям квадрата в его шагах от середины, от верха по часовой стрелке, как и по овалу.
+const EIGHT = [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]];
+const SEVEN = [[0, -1], [1, -1], [1, 0], [0.5, 1], [-0.5, 1], [-1, 0], [-1, -1]];
 const DROP = 0.9; // на сколько радиан опадает порванная нить
 const RING_ROOM = { x: 40, y: 40 }; // поля вокруг круга карточек, когда он крупно
 const LINE_ROOM = { x: 20, y: 0.3 }; // поля строки: по бокам в точках, сверху и снизу — в долях кегля
@@ -38,10 +45,12 @@ export async function open(view, fps) {
   /** @type {Map<string, { back: HTMLCanvasElement, front: HTMLCanvasElement | null }>} */
   const tags = new Map();
   for (const tag of view.nicknames) tags.set(tag.name, await tagFaces(tag, measure, view.smallest));
+  const ys = rows(view.slots.rows);
+  const timed = view.events.some((event) => event.kind === 'clock');
   const lines = [...view.lines, ...view.notes].map((line) => ({
     ...line,
-    y: rows(view.slots.rows)[line.row],
-    size: fit(line.text, LINES.width, LINES.size, view.smallest, measure),
+    y: ys[line.row],
+    size: fit(line.text, lineRoom(ys[line.row], timed), LINES.size, view.smallest, measure),
   }));
   const boxes = places(view, lines, measure);
   const camera = view.close === null ? null : boxes.get(view.close) ?? null;
@@ -73,13 +82,20 @@ export async function open(view, fps) {
   };
 }
 
-/**
- * Линии строк столбца: сверху вниз, а когда их много — теснее.
- * @param {number} count
- */
+/** Линии строк столбца. @param {number} count */
 export function rows(count) {
-  const step = count > 1 ? Math.min(LINES.step, (LINES.bottom - LINES.top) / (count - 1)) : 0;
-  return Array.from({ length: count }, (_, i) => LINES.top + i * step);
+  return column(count, LINES);
+}
+
+/**
+ * Ширина строки с линией y: рядом с часами паузы — до их корпуса.
+ * @param {number} y
+ * @param {boolean} timed есть ли в плане часы
+ */
+export function lineRoom(y, timed) {
+  const [top, bottom] = [CLOCK.y - CLOCK.r - CLOCK.crown, CLOCK.y + CLOCK.r];
+  const beside = timed && y > top && y - LINES.size < bottom;
+  return beside ? CLOCK.x - CLOCK.r - CLOCK.room - LINES.x : LINES.width;
 }
 
 /**
@@ -90,6 +106,10 @@ export function rows(count) {
  */
 export function ringAt(slot, count) {
   if (slot < 0) return [RING.x, RING.y];
+  if (count > RING.oval) {
+    const [column, row] = (count === 7 ? SEVEN : EIGHT)[slot];
+    return [RING.x + column * RING.dx, RING.y + row * RING.dy];
+  }
   const angle = -Math.PI / 2 + (2 * Math.PI * slot) / count;
   return [RING.x + RING.rx * Math.cos(angle), RING.y + RING.ry * Math.sin(angle)];
 }

@@ -1,13 +1,15 @@
 // Опись Киры: строки от руки и рядом улика — или одна улика во весь кадр, с карандашом и галочками.
+import { column } from '../column.js';
 import { loadDrawing } from '../drawing.js';
 import { drawEvidence, loadEvidence, spotsOf } from '../evidence/evidence.js';
-import { H, HAND, INK, W, easeOut, lerp, makeCanvas, passed, smooth } from '../kit.js';
+import { H, HAND, INK, W, easeOut, fit, lerp, makeCanvas, measurer, passed, smooth } from '../kit.js';
 import { handwriting, inkTick, loadPaper, oldFilm, paper, pencilCircle } from '../paper.js';
 
 /** @import { Draw, InventoryLine, InventoryView } from '../types.js' */
 /** @typedef {HTMLImageElement | HTMLCanvasElement} Drawing */
 
-const LIST = { x: 92, y: 250, bottom: 960, step: 118, size: 41 };
+// width — строка заходит под левый край улики: рисунок там уже растворился в бумаге.
+const LIST = { x: 92, width: 900, top: 250, bottom: 960, step: 118, least: 54, size: 41 };
 const ART = { x: 1405, y: 550, scale: 0.9, rx: 540, ry: 445 }; // улика рядом со строками: середина и края рисунка
 const CLIP = { width: 1100, height: 760 }; // кусок иллюстрации рядом со строками
 const FULL = { rx: 900, ry: 515, zoom: 0.07, seed: 12 };
@@ -26,33 +28,35 @@ export async function open(view, fps) {
   for (const line of view.lines) {
     if (line.image) images.set(line.number, await loadDrawing(line.image, line.faces));
   }
+  const measure = measurer(HAND);
+  const sizes = view.full === null ? view.lines.map((line) => fit(written(line), LIST.width, LIST.size, view.smallest, measure)) : [];
   return (g, frame) => {
     paper(g);
-    if (view.full === null) page(g, view, images, frame);
+    if (view.full === null) page(g, view, images, sizes, frame);
     else whole(g, view, view.full, frame);
     oldFilm(g, frame, fps);
   };
 }
 
-/** @type {(g: CanvasRenderingContext2D, view: InventoryView, images: Map<number, Drawing>, frame: number) => void} */
-function page(g, view, images, frame) {
+/** Строка описи, как её пишут. @param {InventoryLine} line */
+function written({ number, text }) {
+  return `${number}.  ${text}`;
+}
+
+/** @type {(g: CanvasRenderingContext2D, view: InventoryView, images: Map<number, Drawing>, sizes: number[], frame: number) => void} */
+function page(g, view, images, sizes, frame) {
   const rows = layout(view.lines.length);
   const pens = strokes(view);
   const at = current(pens, frame);
   if (at >= 0) beside(g, view, view.lines[at], images, pens[at].start, frame);
   view.lines.forEach((line, i) => {
-    const written = passed(frame, pens[i].start, pens[i].end);
-    handwriting(g, `${line.number}.  ${line.text}`, LIST.x, rows[i], LIST.size, written);
+    handwriting(g, written(line), LIST.x, rows[i], sizes[i], passed(frame, pens[i].start, pens[i].end));
   });
 }
 
-/**
- * Где лежат строки: сверху вниз, а когда их много — теснее.
- * @param {number} count
- */
+/** Где лежат строки. @param {number} count */
 export function layout(count) {
-  const step = count > 1 ? Math.min(LIST.step, (LIST.bottom - LIST.y) / (count - 1)) : 0;
-  return Array.from({ length: count }, (_, i) => LIST.y + i * step);
+  return column(count, LIST);
 }
 
 /**

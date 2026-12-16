@@ -317,5 +317,6 @@ def _rest(countdown: Countdown, since: float | None, now: float) -> float:
 
 
 def _own_pause(remarks: tuple[str, ...], pauses: Mapping[str, float]) -> float | None:
-    """Пауза, заданная самой ремарке."""
-    return max((pauses[r] for r in remarks if r in pauses), default=None)
+    """Пауза, заданная самим ремаркам: у стоящих подряд они идут друг за другом, как и в файле времени."""
+    own = [pauses[remark] for remark in remarks if remark in pauses]
+    return sum(own) if own else None

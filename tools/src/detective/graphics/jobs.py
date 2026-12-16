@@ -21,6 +21,7 @@ from detective.graphics.gallery import Gallery
 from detective.graphics.plans import Plan, ScenePlans, facing, spoken, summary_circles
 from detective.graphics.scenery import Assembled, Figure, aim, schema, section
 from detective.graphics.storyboard import (
+    DAY_MIN,
     Document,
     Hours,
     HoursBook,
@@ -40,12 +41,14 @@ from detective.graphics.video import encoding
 PAGE = Path("tools/graphics/page")
 EVIDENCE = PAGE / "evidence"  # рисунки улик
 KINDS = PAGE / "scenery/kinds"  # библиотека предметов сцены: модуль на вид предмета
+FONTS = Path("tools/graphics/node_modules/@fontsource")  # шрифты страницы: файл называет код, а не импорт
 THREE = Path("tools/graphics/node_modules/three/package.json")  # three.js, которым страница рисует сцену загадки
 KEY_CHARS = 16  # столько знаков отпечатка в имени папки
 FRAME_DIGITS = 5
 CLIP = "clip-"  # ролик плана в папке его кадров: clip-<отпечаток сжатия>.mp4
 MOMENTARY = ("flash",)  # событие, после которого кадр возвращается к прежнему
 LOCAL = re.compile(r"""['"](\.{1,2}/[^'"]+)['"]""")  # файл рядом: импорт модуля или картинка страницы
+SMALLEST = ("inventory", "title")  # виды, чей наименьший кегль сверки не касается: первая серия сверена без него
 CARD_HEADING = "иллюстрация"  # карточка в черновике бывает только вместо иллюстрации
 
 
@@ -160,11 +163,14 @@ class Artist:
                 for kind, value in [event.cue.action]
             ],
         }
+        if view["kind"] in SMALLEST:
+            view["smallest"] = self._config.text.min_px
         drawn = {
             "view": view,
             "frame": self._config.frame.model_dump(),
             "pictures": digests,
             "modules": [[self._path(file), self._digest(file)] for file in sorted(modules)],
+            "fonts": versions(self._root / FONTS),
         }
         if isinstance(show, Scene):
             drawn["three"] = self._three()
@@ -480,13 +486,13 @@ class Artist:
 
     def _hours(self, hours: HoursBook) -> dict[str, Any]:
         """Хронология: минуты от начала шкалы и подписи времени так, как их пишут: «9.30»."""
-        start, end = minutes(hours.start), minutes(hours.end)
+        start = minutes(hours.start)
 
         def span(clocks: tuple[str, str]) -> dict[str, Any]:
             begin, until = clocks
             return {
-                "from": minutes(begin) - start,
-                "to": minutes(until) - start,
+                "from": hours.at(begin),
+                "to": hours.at(until),
                 "text": f"{told(begin)}–{told(until)}",
             }
 
@@ -494,10 +500,10 @@ class Artist:
             "kind": "hours",
             "hand": hours.hand,
             "heading": hours.heading,
-            "minutes": end - start,
+            "minutes": hours.length,
             "ticks": [
-                {"at": at - start, "text": told(f"{at // 60:02d}:{at % 60:02d}")}
-                for at in range(start, end + 1, hours.tick_min)
+                {"at": at, "text": told(f"{(start + at) % DAY_MIN // 60:02d}:{(start + at) % 60:02d}")}
+                for at in range(0, hours.length + 1, hours.tick_min)
             ],
             "window": None if hours.window is None else span(hours.window),
             "rows": [
@@ -580,6 +586,12 @@ def changes(plan: Plan) -> Iterator[tuple[int, int]]:
         else:
             seen[event.start] = last
     yield from sorted(seen.items())
+
+
+def versions(fonts: Path) -> list[list[str]]:
+    """Версии пакетов шрифтов: другая версия рисует надписи иначе."""
+    packages = sorted(fonts.glob("*/package.json"))
+    return [[file.parent.name, json.loads(file.read_text(encoding="utf-8"))["version"]] for file in packages]
 
 
 def parts(entry: Path) -> set[Path]:
