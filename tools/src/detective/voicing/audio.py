@@ -71,6 +71,14 @@ def loudness(pcm: Pcm) -> float:
     return float(20 * np.log10(np.sqrt(np.mean(np.square(pcm, dtype=np.float64))) + FLOOR)) if len(pcm) else -np.inf
 
 
+def level(pcm: Pcm, rate: int, config: CutConfig) -> float:
+    """Громкость речи в дБ: тишина между словами не в счёт."""
+    window = max(1, round(config.window_s * rate))
+    frames = [pcm[start : start + window] for start in range(0, len(pcm), window)]
+    heard = [frame for frame in frames if loudness(frame) >= config.quiet_db]
+    return loudness(np.concatenate(heard)) if heard else -np.inf
+
+
 def quiet_cut(pcm: Pcm, rate: int, at_s: float, config: CutConfig, word_s: float | None = None) -> Cut | None:
     """Где резать у границы at_s: в самом тихом месте паузы, ближайшей к ней. Граница сервиса неточна, но пауза всегда
     рядом — не дальше before_s до неё и after_s после; пауза дальше стоит уже за словом. word_s — где по меткам

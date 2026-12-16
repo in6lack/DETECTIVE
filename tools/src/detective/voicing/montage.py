@@ -58,11 +58,12 @@ class Span:
 
 @dataclass(frozen=True)
 class Piece:
-    """Кусок записи: с какого отсчёта, сколько тишины перед ним, какой темп."""
+    """Кусок записи: с какого отсчёта, сколько тишины перед ним, какой темп, на сколько громче записи."""
 
     at: int
     silence_s: float
     tempo: float
+    gain_db: float
 
 
 class Reel:
@@ -147,7 +148,7 @@ class Montage:
         return reel.pcm, starts
 
     def _span(self, span: Span, take: Take, pcm: Pcm) -> tuple[Pcm, list[Cut], list[SpokenLine]]:
-        """Звук абзацев: темп ролей и паузы рассказа внесены, тишина по краям убрана; и время слов в этом звуке."""
+        """Звук абзацев: темп и громкость ролей и паузы рассказа внесены, тишина по краям убрана; и время слов в нём."""
         fragment, narration = span.fragment, span.fragment.narration
         lines = fragment.lines
         cuts: list[Cut] = []
@@ -162,15 +163,15 @@ class Montage:
 
         start = line_cut(span.first) if span.first else 0
         end = line_cut(span.last + 1) if span.last + 1 < len(lines) else len(pcm)
-        pieces = [Piece(start, 0.0, self._cast.tempo(lines[span.first]))]
+        pieces = [Piece(start, 0.0, self._cast.tempo(lines[span.first]), self._cast.gain(lines[span.first]))]
         for index in range(span.first + 1, span.last + 1):
-            tempo = self._cast.tempo(lines[index])
-            if narration is not None or tempo != pieces[-1].tempo:
-                pieces.append(Piece(line_cut(index), narration.paragraph_s if narration else 0.0, tempo))
+            tempo, gain = self._cast.tempo(lines[index]), self._cast.gain(lines[index])
+            if narration is not None or (tempo, gain) != (pieces[-1].tempo, pieces[-1].gain_db):
+                pieces.append(Piece(line_cut(index), narration.paragraph_s if narration else 0.0, tempo, gain))
                 marks.append(Mark(index, 0, pieces[-1].at))
             elif pause := self._pause(fragment, take, pcm, index):
                 marks.append(Mark(index, 0, pause.at))  # резать незачем, но тишина точнее границы сервиса
-        for before, after in zip(pieces, [*pieces[1:], Piece(end, 0.0, 1.0)], strict=True):
+        for before, after in zip(pieces, [*pieces[1:], Piece(end, 0.0, 1.0, 0.0)], strict=True):
             if after.at <= before.at:  # границы абзацев сошлись в одной тишине: абзац между ними пропал бы
                 raise self._no_silence(fragment, take, span.first)
         if narration is not None and narration.sentence_s:
@@ -179,12 +180,13 @@ class Montage:
                 if start < cut.at < end and cut.at not in taken:
                     taken.add(cut.at)
                     cuts.append(cut)
-                    pieces.append(Piece(cut.at, narration.sentence_s, narration.tempo))
+                    pieces.append(Piece(cut.at, narration.sentence_s, narration.tempo, self._cast.gain(lines[index])))
                     marks.append(Mark(index, char, cut.at))
             pieces.sort(key=lambda piece: piece.at)
         reel = Reel()
         stretches: list[Stretch] = []
         ends = [piece.at for piece in pieces[1:]] + [end]
+        pcm = self._leveled(fragment, take, pcm, list(zip(pieces, ends, strict=True)))
         for piece, until in zip(pieces, ends, strict=True):
             reel.add(self._audio.silence(piece.silence_s))
             piece_pcm = self._audio.tempo(pcm[piece.at : until], piece.tempo)
@@ -196,25 +198,50 @@ class Montage:
         spoken = timing.lines(fragment, span.first, take.chars[span.first : span.last + 1], stretches, sound, first)
         return reel.pcm[first:last], cuts, spoken
 
+    def _leveled(self, fragment: Fragment, take: Take, pcm: Pcm, pieces: list[tuple[Piece, int]]) -> Pcm:
+        """Запись, где у каждого куска — громкость его роли. Края реплик и слов ищутся уже в ней: у тихо записанного
+        голоса конец слова иначе сошёл бы за тишину."""
+        if not any(piece.gain_db for piece, _ in pieces):
+            return pcm
+        out = pcm.copy()
+        for piece, until in pieces:
+            if not piece.gain_db:
+                continue
+            out[piece.at : until] *= 10 ** (piece.gain_db / 20)
+            if (peak := float(np.abs(out[piece.at : until]).max(initial=0.0))) > 1:
+                roles = sorted({line.role for line in fragment.lines if self._cast.gain(line) == piece.gain_db})
+                raise DetectiveError(
+                    f"отрывок {fragment.scene}.{fragment.number}, дубль {take.number}: {', '.join(roles)} громче "
+                    f"предела на {20 * np.log10(peak):.1f} дБ — убавьте gain_db в voices.yaml"
+                )
+        return out
+
     def _sentences(self, span: Span, take: Take, pcm: Pcm) -> list[tuple[int, int, Cut]]:
         """Разрезы между фразами абзацев: номер абзаца, первый знак фразы, разрез. Где рассказчик сказал две фразы
         слитно, паузы не будет."""
         found = []
         for index in range(span.first, span.last + 1):
-            text = self._cast.turn(span.fragment.lines[index]).text
-            for match in NEXT_SENTENCE.finditer(text):
-                cut = self._pause(span.fragment, take, pcm, index, match.end())
+            line = span.fragment.lines[index]
+            silent = len(self._cast.turn(line).text) - len(line.text)  # ремарка актёру: точка в ней — не конец фразы
+            for match in NEXT_SENTENCE.finditer(line.text):
+                char = silent + match.end()
+                cut = self._pause(span.fragment, take, pcm, index, char)
                 if cut is not None:
-                    found.append((index, match.end(), cut))
+                    found.append((index, char, cut))
         return found
 
     def _pause(self, fragment: Fragment, take: Take, pcm: Pcm, index: int, char: int = 0) -> Cut | None:
-        """Тишина перед абзацем или, если дан знак, — перед фразой внутри него."""
+        """Тишина перед абзацем или, если дан знак, — перед фразой внутри него. Порог — для громкости, с которой роли
+        по обе стороны прозвучат: тихое слово тихо записанного голоса — не тишина."""
         at = take.chars[index][char] if char else take.starts[index]
         before = index if char else index - 1
         text = self._cast.turn(fragment.lines[before]).text[: char or None]
         *_, word = WORD.finditer(text)
-        return quiet_cut(pcm, self._audio.rate, at, self._config.cut, take.chars[before][word.start()])
+        gain = max(self._cast.gain(line) for line in fragment.lines[before : index + 1])
+        config = self._config.cut
+        if gain:
+            config = config.model_copy(update={"quiet_db": config.quiet_db - gain})
+        return quiet_cut(pcm, self._audio.rate, at, config, take.chars[before][word.start()])
 
     @staticmethod
     def _no_silence(fragment: Fragment, take: Take, index: int) -> DetectiveError:

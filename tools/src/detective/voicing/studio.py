@@ -9,12 +9,14 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
+import numpy as np
+
 from detective.config import Config, ShortsConfig, load
 from detective.errors import DetectiveError
 from detective.files import digest, fingerprint, write
 from detective.sound.score import Score, load_score
-from detective.voicing.audio import Audio
-from detective.voicing.cast import check_cast, load_cast
+from detective.voicing.audio import Audio, Pcm, level
+from detective.voicing.cast import Cast, check_cast, load_cast
 from detective.voicing.check import Mismatch, verify
 from detective.voicing.comparison import names_of
 from detective.voicing.fragments import Fragment, Run, runs
@@ -209,8 +211,8 @@ class Studio:
         """Из чего собрана серия: отпечатки источников и самого звука."""
         voicing = self.config.voicing
         source = {
-            "scenes": [asdict(scene) for scene in self.scenes],
-            "cast": self.cast.model_dump(),
+            "scenes": [source_of(scene) for scene in self.scenes],
+            "cast": cast_of(self.cast),
             "settings": [
                 voicing.audio.rate,
                 voicing.audio.bitrate,
@@ -239,8 +241,19 @@ class Studio:
                 f"  {scene.number}.{placed.fragment.number}  {clock(placed.start_s)}  дубль {placed.take}  "
                 f"{'рассказ' if placed.fragment.narration else 'диалог'}  {first.role}: {first.text[:PREVIEW_CHARS]}"
             )
+        told = ", ".join(f"{role} {db:.0f}" for role, db in self._levels(sound).items())
+        self._say(f"  громкость ролей, дБ: {told}")
         if sound.cuts:
             self._say(f"  разрезов {len(sound.cuts)}, самый громкий {max(c.db for c in sound.cuts):.0f} дБ")
+
+    def _levels(self, sound: SceneSound) -> dict[str, float]:
+        """Громкость речи каждой роли сцены, от тихой к громкой: по ней ставят gain_db в voices.yaml."""
+        rate, said = self._audio.rate, dict[str, list[Pcm]]()
+        for line in sound.lines:
+            said.setdefault(line.line.role, []).append(sound.pcm[round(line.start_s * rate) : round(line.end_s * rate)])
+        cut = self.config.voicing.cut
+        levels = {role: level(np.concatenate(parts), rate, cut) for role, parts in said.items()}
+        return dict(sorted(levels.items(), key=lambda told: told[1]))
 
     def _tell(self, scene: Scene, mismatch: Mismatch, start_s: float) -> None:
         spoken, line = mismatch.spoken, mismatch.spoken.line
@@ -293,6 +306,25 @@ class Studio:
         if self._service is None:
             self._service = self._make_service(self.config)
         return self._service
+
+
+def source_of(scene: Scene) -> dict[str, Any]:
+    """Сцена для отпечатка серии. Пометок, как сказать, в ней нет: они уходят в сервис и уже вошли в имена папок
+    дублей, а лишнее поле отняло бы отпечаток у серий, собранных до пометок."""
+    told = asdict(scene)
+    for line in told["lines"]:
+        del line["direction"]
+    return told
+
+
+def cast_of(cast: Cast) -> dict[str, Any]:
+    """Голоса для отпечатка серии. Громкость — только у ролей, которым она задана: серии, собранные до неё, остаются
+    своими."""
+    told = cast.model_dump()
+    for voice in told["voices"].values():
+        if not voice["gain_db"]:
+            del voice["gain_db"]
+    return told
 
 
 def check_pauses(scenes: list[Scene], pauses: dict[str, float]) -> None:

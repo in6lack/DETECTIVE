@@ -1,8 +1,9 @@
 """Разбор сценария серии (`cases/<дело>/SCRIPT-EN.md`, ФТ-1).
 
-Абзац `**РОЛЬ.** текст` начинает реплику; `(aloud)` после роли — рассказчик говорит в сцене, а не за кадром. Абзац
-без роли продолжает реплику, *курсив* — ремарка, `## N. Название` — сцена. Всё до первой сцены — не сценарий. Прочее —
-отказ с номером строки: непонятое место иначе прочёл бы вслух голос.
+Абзац `**РОЛЬ.** текст` начинает реплику; `(aloud)` после роли — рассказчик говорит в сцене, а не за кадром. Скобки
+в начале реплики, `**РОЛЬ.** (with a sigh) текст`, — пометка, как её сказать: она относится ко всей реплике и в её текст
+не входит. Абзац без роли продолжает реплику, *курсив* — ремарка, `## N. Название` — сцена. Всё до первой сцены — не
+сценарий. Прочее — отказ с номером строки: непонятое место иначе прочёл бы вслух голос.
 
 Русский текст серии (`SCRIPT-RU.md`, `docs/ARCHIVE/TZ-subtitles-ru.md`) читается по тем же правилам, с русскими ролями
 и `(вслух)`: по нему собираются русские субтитры.
@@ -18,6 +19,7 @@ from detective.errors import DetectiveError
 SCENE = re.compile(r"## (\d+)\. (\S.*)")
 REMARK = re.compile(r"\*([^*]+)\*")
 MARKUP = re.compile(r"[*_#\[\]<>`|]")  # в реплике разметке не место: голос её прочёл бы
+NOTE = re.compile(r"\(([^()]*)\) *(.*)")  # пометка в начале реплики и сам текст
 WORDS = re.compile(r"\w")
 RULE = "---"
 
@@ -53,6 +55,7 @@ class Line:
     remarks: tuple[str, ...] = ()  # ремарки перед абзацем
     at: int = 0  # строка файла
     aloud: bool = False  # рассказчик говорит в сцене
+    direction: str | None = None  # как сказать: пометка в скобках перед репликой
 
 
 @dataclass
@@ -70,6 +73,7 @@ def parse(text: str, name: str, language: Language = ENGLISH) -> list[Scene]:
     remarks: list[str] = []
     cue = 0
     aloud = False
+    direction: str | None = None
     for at, block in paragraphs(text):
         where = f"{name}, строка {at}"
         if block.startswith("#"):
@@ -94,6 +98,13 @@ def parse(text: str, name: str, language: Language = ENGLISH) -> list[Scene]:
         if found := cue_of.fullmatch(block):
             cue += 1
             role, aloud, said = found[1], bool(found[2]), _joined(found[3])
+            direction = None
+            if note := NOTE.fullmatch(said):
+                direction, said = note[1].strip(), note[2]
+                if not WORDS.search(direction):
+                    raise DetectiveError(f"{where}: пустая пометка перед репликой: {block[:60]}")
+                if MARKUP.search(direction):
+                    raise DetectiveError(f"{where}: разметка внутри пометки: {direction[:60]}")
         elif scene.lines and not remarks:
             role, said = scene.lines[-1].role, _joined(block)
         else:
@@ -104,7 +115,9 @@ def parse(text: str, name: str, language: Language = ENGLISH) -> list[Scene]:
             raise DetectiveError(f"{where}: роль или ремарка без разметки: {said[:60]}")
         if MARKUP.search(said):
             raise DetectiveError(f"{where}: разметка внутри реплики: {said[:60]}")
-        scene.lines.append(Line(role, said, cue, tuple(remarks), at, aloud))
+        if said.startswith("("):  # скобки внутри фразы — её слова, а в начале абзаца — непонятая пометка
+            raise DetectiveError(f"{where}: пометка — одна, целиком в скобках и только в начале реплики: {said[:60]}")
+        scene.lines.append(Line(role, said, cue, tuple(remarks), at, aloud, direction))
         remarks = []
     _close(scenes, remarks)
     if not scenes:

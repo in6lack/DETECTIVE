@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import numpy as np
@@ -10,9 +11,11 @@ import pytest
 from detective.errors import DetectiveError
 from detective.lock import exclusive
 from detective.voicing.audio import loudness
+from detective.voicing.cast import Cast, Voice
+from detective.voicing.script import parse
 from detective.voicing.service import Failure, ServiceError
-from detective.voicing.studio import Studio
-from fakes import ANN, BEN, CHAR_S, GAP_S, LAST, NEXT, RATE, SCRIPT, SENTENCE_S, Project
+from detective.voicing.studio import Studio, cast_of, source_of
+from fakes import ANN, BEN, CHAR_S, GAP_S, LAST, NEXT, RATE, SCRIPT, SENTENCE_S, Project, write
 
 SLACK = 0.15  # кодек и окна поиска тишины
 NARRATOR = (
@@ -37,6 +40,12 @@ STORY_SCRIPT = f"""## 1. Story
 @pytest.fixture
 def project(tmp_path: Path) -> Project:
     return Project(tmp_path)
+
+
+def lines_of(project: Project) -> list[tuple[str, float, float]]:
+    """Реплики файла времени: роль, начало и конец."""
+    told = json.loads((project.out / "timeline.json").read_text(encoding="utf-8"))
+    return [(e["role"], e["start_s"], e["end_s"]) for s in told["scenes"] for e in s["events"] if e["kind"] == "line"]
 
 
 def spoken(*texts: str) -> float:
@@ -85,6 +94,92 @@ def test_only_the_role_with_a_tempo_is_slowed_and_nothing_is_lost(project: Proje
     assert any("разрезов 1" in line for line in project.said)
 
 
+def test_only_the_role_with_a_gain_is_louder_and_nothing_is_bought(project: Project) -> None:
+    """Голос тихо записан в библиотеке: громкость роли — в voices.yaml, рядом с темпом."""
+    project.studio.voice(None)
+    before, spans = project.sound("episode.flac"), lines_of(project)
+    project.voices("{voice: a, name: A, gain_db: 6}")
+    with pytest.raises(DetectiveError, match="сначала voice"):  # готовая серия — ещё с прежней громкостью
+        project.studio.episode()
+
+    project.studio.voice(None)
+
+    after = project.sound("episode.flac")
+    assert len(project.service.calls) == 3 and len(after) == len(before)
+    assert lines_of(project) == spans, "время реплик то же"
+    for role, start, end in spans:
+        part = slice(round((start + 0.1) * RATE), round((end - 0.1) * RATE))
+        raised = loudness(after[part]) - loudness(before[part])
+        assert raised == pytest.approx(6 if role == "ANN" else 0, abs=0.1), role
+
+
+def test_quiet_end_of_a_quiet_voice_is_still_its_word(project: Project) -> None:
+    """Края реплики ищутся в звуке уже нужной громкости: тихий хвост слова — не тишина."""
+    project.studio.voice(2)
+    audio = project.studio.takes.chosen(project.service.calls[0][0])
+    assert audio is not None
+    pcm = project.studio._audio.read(audio.audio).copy()
+    pcm[-round(0.3 * RATE) :] *= 10 ** (-42 / 20)  # около −55 дБ, тише порога тишины
+    project.studio._audio.write(audio.audio, pcm)
+    project.studio.voice(None)
+    quiet = lines_of(project)[-1]
+    write(project.folder / "voices.yaml", "voices: {BEN: {voice: b, name: B, gain_db: 10}}")
+
+    project.studio.voice(None)
+
+    raised = lines_of(project)[-1]
+    assert raised[2] - quiet[2] == pytest.approx(0.3, abs=0.06)
+
+
+def test_quiet_last_word_is_not_given_to_the_next_role(project: Project) -> None:
+    """Ревью Codex 16.12.2026: тихое слово после паузы тише порога, и пауза перед ним — самое тихое место у границы;
+    разрез там отдал бы слово громкости следующей роли."""
+    project.studio.voice(1)
+    take = project.studio.takes.chosen(project.service.calls[0][0])
+    assert take is not None
+    pcm = project.studio._audio.read(take.audio).copy()
+    end = round(spoken(ANN) * RATE)
+    word, pause, gap = round(0.25 * RATE), round(0.06 * RATE), round(GAP_S * RATE)
+    pcm[end - word : end] *= 10 ** (-42 / 20)  # около −55 дБ
+    pcm[end - word - pause : end - word] = 0
+    pcm[end : end + gap] = np.random.default_rng(1).normal(0, 10 ** (-70 / 20), gap)  # шум записи
+    project.studio._audio.write(take.audio, pcm)
+    project.voices("{voice: a, name: A, gain_db: 8}")
+
+    project.studio.voice(None)
+
+    [(role, start, stop), *_] = lines_of(project)
+    assert role == "ANN" and stop - start == pytest.approx(spoken(ANN), abs=0.06)
+
+
+def test_every_narrator_of_a_fragment_keeps_its_gain(project: Project) -> None:
+    """Ревью Codex 16.12.2026: после паузы между фразами второй рассказчик получал громкость первого."""
+    project.script(f"## 1. Story\n\n**ANN.** {STORY[0]}\n\n**BEN.** {STORY[0]}\n")
+    project.voices(NARRATOR % (0.5, 1.0, 0.7))
+    ben = (NARRATOR % (0.5, 1.0, 0.7)).replace("voice: a, name: A", "voice: b, name: B, gain_db: 6")
+    write(project.folder / "voices.yaml", f"voices: {{BEN: {ben}}}")
+
+    project.studio.voice(None)
+
+    pcm, (_, (_, start, end)) = project.sound("episode.flac"), lines_of(project)
+    first, last = (pcm[round(a * RATE) : round((a + 0.2) * RATE)] for a in (start + 0.05, end - 0.25))
+    assert loudness(first) == pytest.approx(loudness(last), abs=0.5)
+
+
+def test_gain_that_breaks_the_sound_is_refused(project: Project) -> None:
+    project.voices("{voice: a, name: A, gain_db: 18}")
+    with pytest.raises(DetectiveError, match=r"1\.1.*ANN.*gain_db"):
+        project.studio.voice(1)
+
+
+def test_report_tells_how_loud_every_role_is(project: Project) -> None:
+    project.studio.voice(1)
+    [told] = [line for line in project.said if "громкость ролей" in line]
+    levels = dict(part.rsplit(" ", 1) for part in told.split(": ")[1].split(", "))
+    assert set(levels) == {"ANN", "BEN"}
+    assert all(float(db) == pytest.approx(-13.5, abs=1) for db in levels.values())  # тон в 0.3 от предела
+
+
 def test_boundary_without_silence_is_refused_with_its_place(project: Project) -> None:
     project.voices("{voice: a, name: A, tempo: 0.8}")
     project.service.late_s = 0.6
@@ -127,6 +222,63 @@ def test_narration_without_the_time_of_letters_is_refused(project: Project) -> N
     project.service.aligned = False
     with pytest.raises(DetectiveError, match="не отдал время знаков"):
         project.studio.voice(1)
+
+
+def test_direction_is_sent_but_neither_shown_nor_timed(project: Project) -> None:
+    """Пометка реплики уходит в сервис; в файл времени, откуда берут субтитры, — только слова."""
+    project.script(SCRIPT.replace(f"**BEN.** {BEN}", f"**BEN.** (with a sigh) {BEN}"))
+
+    project.studio.voice(None)
+
+    assert project.sent[0] == [ANN, f"[with a sigh] {BEN}"]
+    told = project.studio.episode()
+    line = told["scenes"][0]["events"][1]
+    assert line["text"] == BEN and " ".join(word["text"] for word in line["words"]) == BEN
+    assert "sigh" not in (project.out / "timeline.json").read_text(encoding="utf-8")
+
+
+def test_changed_direction_revoices_only_its_fragment(project: Project) -> None:
+    project.studio.voice(None)
+    project.service.calls.clear()
+    project.script(SCRIPT.replace(f"**ANN.** {LAST}", f"**ANN.** (tired) {LAST}"))
+    with pytest.raises(DetectiveError, match="сначала voice"):  # серия — ещё без пометки
+        project.studio.episode()
+
+    project.studio.voice(None)
+
+    assert project.sent == [[f"[tired] {LAST}"]]
+    assert project.studio.episode()
+
+
+def test_sentence_inside_a_direction_is_not_a_pause_of_the_story(project: Project) -> None:
+    """Ревью Codex 16.12.2026: точка в пометке рассказа — не конец сказанной фразы. Рассказчик сам делает паузу после
+    первого слова; паузы между фразами к ней не добавляется."""
+    project.voices(NARRATOR % (0.5, 1.0, 0.7))
+    cuts = []
+    for note in ("Firmly, then softer", "Firmly. Then softer"):
+        project.script(STORY_SCRIPT.replace(f"**ANN.** {STORY[0]}", f"**ANN.** ({note}) Oh! we must go now."))
+        project.studio.voice(1)
+        cuts.append((project.seconds("scene-01.mp3"), [line for line in project.said if "разрезов" in line][-1]))
+    assert cuts[0] == cuts[1]
+
+
+def test_episode_without_notes_keeps_its_old_fingerprint() -> None:
+    """Серия, собранная до пометок, остаётся своей: в отпечатке сценария — ровно прежние поля реплики. Пометка
+    меняет отпечаток именем папки дубля."""
+    [scene] = parse("## 1. One\n\n*Fog.*\n\n**ANN (aloud).** (tired) Yes.\n\n*End.*", "s")
+    assert source_of(scene) == {
+        "number": 1,
+        "title": "One",
+        "lines": [{"role": "ANN", "text": "Yes.", "cue": 1, "remarks": ("Fog.",), "at": 5, "aloud": True}],
+        "tail": ("End.",),
+    }
+
+
+def test_voice_without_a_gain_keeps_its_old_fingerprint() -> None:
+    voices = {"ANN": Voice(voice="a", name="A"), "BEN": Voice(voice="b", name="B", gain_db=3)}
+    told = cast_of(Cast(model="m", voices=voices))
+    assert told["voices"]["ANN"] == {"voice": "a", "name": "A", "tempo": 1.0, "narration": None}
+    assert told["voices"]["BEN"]["gain_db"] == 3
 
 
 def test_role_without_a_voice_costs_nothing(project: Project) -> None:

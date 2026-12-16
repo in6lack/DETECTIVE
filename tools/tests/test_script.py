@@ -16,6 +16,7 @@ from fakes import write
 
 REPO = Path(__file__).resolve().parents[2]
 LONDON = REPO / "cases" / "01-london"
+PASS = REPO / "cases" / "02-pass"
 LIMIT = 2000
 NARRATION = Narration(direction="low voice", tempo=0.88, sentence_s=0.35, paragraph_s=0.8, turn_s=0.4)
 CAST = Cast(model="m", voices={role: Voice(voice=role, name=role) for role in ("ANN", "BEN", "MRS DOVE")})
@@ -154,6 +155,85 @@ def test_narration_and_dialogue_are_recorded_apart_and_put_back_in_order() -> No
 def test_direction_is_written_without_brackets() -> None:
     with pytest.raises(ValidationError):
         Narration(direction="[low voice]", tempo=1, sentence_s=0, paragraph_s=0, turn_s=0)
+
+
+DIRECTED = """## 1. Dinner
+
+**ANN.** (mocking) No, Mr Tully.
+
+And keep out of my sight.
+
+**BEN (aloud).** (with a sigh,
+quietly) Very well.
+
+**ANN.** Good.
+"""
+
+
+def test_note_before_a_cue_is_a_direction_and_not_a_text() -> None:
+    """Пометка относится ко всей реплике, до следующей."""
+    [scene] = parse(DIRECTED, "s")
+    assert [(x.text, x.direction, x.aloud) for x in scene.lines] == [
+        ("No, Mr Tully.", "mocking", False),
+        ("And keep out of my sight.", "mocking", False),
+        ("Very well.", "with a sigh, quietly", True),
+        ("Good.", None, False),
+    ]
+
+
+def test_note_of_a_russian_script_is_not_a_text_either() -> None:
+    [scene] = parse("## 1. Ужин\n\n**БЕН (вслух).** (с издёвкой) Нет, мистер Тулли.", "SCRIPT-RU.md", RUSSIAN)
+    assert [(x.text, x.direction) for x in scene.lines] == [("Нет, мистер Тулли.", "с издёвкой")]
+
+
+@pytest.mark.parametrize(
+    ("cue", "reason"),
+    [
+        ("**ANN.** (mocking No.", "целиком в скобках"),
+        ("**ANN.** (mocking) (loud) No.", "одна"),
+        ("**ANN.** No.\n\n(mocking) Never.", "только в начале реплики"),
+        ("**ANN.** () No.", "пустая пометка"),
+        ("**ANN.** (mocking)", "нет слов"),
+        ("**ANN.** (*mocking*) No.", "разметка"),
+        ("**ANN.** ([mocking]) No.", "разметка"),
+        ("**ANN.** (mocking) BEN. No.", "без разметки"),
+    ],
+)
+def test_unclear_note_is_refused(cue: str, reason: str) -> None:
+    with pytest.raises(DetectiveError, match=f"s, строка .*{reason}"):
+        parse(f"## 1. One\n\n{cue}\n", "s")
+
+
+def test_brackets_inside_a_phrase_are_its_words() -> None:
+    [scene] = parse("## 1. One\n\n**ANN.** (mocking) Who broke it (and when)?", "s")
+    assert [(x.text, x.direction) for x in scene.lines] == [("Who broke it (and when)?", "mocking")]
+
+
+def test_direction_goes_to_the_service_in_square_brackets() -> None:
+    """У рассказа своя манера: пометка реплики добавляется к ней."""
+    cast = Cast(model="m", voices={**CAST.voices, "BEN": Voice(voice="BEN", name="B", narration=NARRATION)})
+    lines = [
+        Line("ANN", "No.", 1, direction="mocking"),
+        Line("BEN", "No.", 2, direction="drily"),
+        Line("BEN", "No.", 3, direction="drily", aloud=True),
+        Line("BEN", "No.", 4),
+        Line("ANN", "No.", 5),
+    ]
+    assert [cast.turn(line).text for line in lines] == [
+        "[mocking] No.",
+        "[low voice, drily] No.",
+        "[drily] No.",
+        "[low voice] No.",
+        "No.",
+    ]
+
+
+def test_notes_of_the_second_episode_are_read_whole() -> None:
+    """Настоящий сценарий второй серии: реплик с пометкой столько, сколько скобок сразу после роли."""
+    text = (PASS / "SCRIPT-EN.md").read_text(encoding="utf-8")
+    scenes = parse(text, "SCRIPT-EN.md")
+    directed = {(scene.number, line.cue) for scene in scenes for line in scene.lines if line.direction}
+    assert len(directed) == text.count(".** (") > 0
 
 
 def scene_of(*lines: tuple[int, int]) -> Scene:

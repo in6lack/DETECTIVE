@@ -131,6 +131,16 @@ def test_matching_lines_are_not_listed(project: Project) -> None:
     assert said == ["сцена 1 «First»", "сцена 2 «Second»", "проверено реплик: 4, расхождений: 0"]
 
 
+def test_direction_is_not_a_word_of_the_line(project: Project) -> None:
+    """Пометку, как сказать, услышать не ждут, а прочитанная вслух она — расхождение."""
+    project.script(SCRIPT.replace(f"**BEN.** {NEXT}", f"**BEN.** (with a sigh) {NEXT}"))
+    project.studio.voice(None)
+    assert checked(project, 2, NEXT)[-1] == "проверено реплик: 1, расхождений: 0"
+
+    (project.out / "heard/scene-02.json").unlink()
+    assert checked(project, 2, f"With a sigh. {NEXT}")[-1] == "проверено реплик: 1, расхождений: 1"
+
+
 def test_lost_words_are_listed_with_their_place(project: Project) -> None:
     """US-3.1, US-3.2: сцена, минута, роль, что написано и что услышано."""
     project.studio.voice(None)

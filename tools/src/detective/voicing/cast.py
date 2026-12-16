@@ -28,6 +28,7 @@ class Voice(Strict):
     voice: str  # номер голоса в сервисе
     name: str  # как он там называется
     tempo: float = Field(default=1.0, ge=0.5, le=2.0)  # доля от скорости записи; пределы — фильтра atempo
+    gain_db: float = Field(default=0.0, ge=-20, le=20)  # на сколько громче записи: библиотека пишет голоса по-разному
     narration: Narration | None = None  # есть у рассказчика: его реплики без (aloud) — рассказ за кадром
 
 
@@ -52,10 +53,14 @@ class Cast(Strict):
         narration = self.narration(line)
         return narration.tempo if narration else self.voices[line.role].tempo
 
+    def gain(self, line: Line) -> float:
+        return self.voices[line.role].gain_db
+
     def turn(self, line: Line) -> Turn:
-        """Что уходит в сервис."""
+        """Что уходит в сервис: текст, а перед ним в квадратных скобках — манера рассказа и пометка реплики."""
         narration = self.narration(line)
-        text = f"[{narration.direction}] {line.text}" if narration else line.text
+        directions = [d for d in (narration.direction if narration else None, line.direction) if d]
+        text = f"[{', '.join(directions)}] {line.text}" if directions else line.text
         return Turn(self.voices[line.role].voice, text)
 
 
