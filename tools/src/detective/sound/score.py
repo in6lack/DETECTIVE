@@ -57,6 +57,8 @@ class Score(Strict):
     """Паузы по ремаркам — тишина, которую озвучка оставляет на ремарке, — таймер загадки и звуки сцен по номерам."""
 
     pauses: dict[str, Annotated[float, Field(ge=0)]] = Field(default_factory=dict)
+    aloud_s: float | None = Field(default=None, ge=0)  # тишина между рассказом и репликой рассказчика вслух, если
+    # они подряд: голос один, и без неё они сливаются; None — как между рассказом и чужой репликой
     timer: Timer | None = None  # только у короткой загадки
     scenes: dict[int, tuple[Sound, ...]] = Field(default_factory=dict)
 

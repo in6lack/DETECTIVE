@@ -73,6 +73,15 @@ def test_no_silence_no_cut() -> None:
     assert quiet_cut(tone(2.0), RATE, 1.0, CUT) is None
 
 
+def test_pause_after_the_direction_is_found() -> None:
+    """Вторая серия 16.12.2026, «Don't, miss. | [guilty, rattling it off] He came…»: граница — на начале пометки, а
+    пауза — в конце её, прямо перед первым словом."""
+    pcm = np.concatenate([tone(1.0), quiet(0.15), tone(0.2), quiet(0.6), tone(1.0)])
+    assert quiet_cut(pcm, RATE, 0.75, CUT) is None, "без пометки пауза дальше стоит уже за словом"
+    cut = quiet_cut(pcm, RATE, 0.75, CUT, speech_s=1.15)
+    assert cut is not None and 1.0 * RATE <= cut.at <= 1.15 * RATE
+
+
 def test_silence_out_of_reach_is_not_used() -> None:
     pcm = np.concatenate([tone(1.0), quiet(0.2), tone(1.0)])
     assert quiet_cut(pcm, RATE, 1.8, CUT) is None

@@ -77,7 +77,9 @@ class Studio:
         self.out = self.work.out
         self.takes = Takes(self.out / "takes", self.cast.model)
         self._audio = Audio(self.config.voicing.audio)
-        self._montage = Montage(self.config.voicing, self._audio, self.cast, self.score.pauses, countdown)
+        self._montage = Montage(
+            self.config.voicing, self._audio, self.cast, self.score.pauses, countdown, self.score.aloud_s
+        )
         self._countdown = countdown
         self._make_service = service
         self._make_recognizer = recognizer
@@ -219,6 +221,7 @@ class Studio:
                 voicing.cut.model_dump(),
                 voicing.pauses.model_dump(),
                 self.score.pauses,
+                *([{"aloud_s": self.score.aloud_s}] if self.score.aloud_s is not None else []),
                 *([asdict(self._countdown)] if self._countdown else []),  # у дела серии его нет: её отпечаток прежний
             ],
             "takes": [

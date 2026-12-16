@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
@@ -13,7 +14,7 @@ from detective.lock import exclusive
 from detective.voicing.audio import loudness
 from detective.voicing.cast import Cast, Voice
 from detective.voicing.script import parse
-from detective.voicing.service import Failure, ServiceError
+from detective.voicing.service import Answer, Failure, ServiceError, Turn
 from detective.voicing.studio import Studio, cast_of, source_of
 from fakes import ANN, BEN, CHAR_S, GAP_S, LAST, NEXT, RATE, SCRIPT, SENTENCE_S, Project, write
 
@@ -216,6 +217,44 @@ def test_pauses_and_tempo_of_the_narrator_cost_nothing(project: Project) -> None
     assert project.seconds("scene-01.mp3") - before == pytest.approx(0.5 + 1.0 + 2 * 0.7, abs=SLACK)
 
 
+def gaps(project: Project) -> list[float]:
+    """Тишина между соседними репликами файла времени."""
+    spans = lines_of(project)
+    return [after[1] - before[2] for before, after in pairwise(spans)]
+
+
+def test_narrator_rests_between_the_story_and_his_own_words_aloud(project: Project) -> None:
+    """Владелец, 16.12.2026: рассказ зрителю и реплика рассказчика вслух — один голос, без паузы они сливаются.
+    Чужих реплик и абзацев рассказа пауза не касается."""
+    project.script(STORY_SCRIPT)
+    project.voices(NARRATOR % (0.5, 1.0, 0.7))
+    project.studio.voice(None)
+    calls, before = len(project.service.calls), gaps(project)
+    project.score({"aloud_s": 1.5})
+    with pytest.raises(DetectiveError, match="сначала voice"):
+        project.studio.episode()
+
+    project.studio.voice(None)
+
+    assert len(project.service.calls) == calls
+    grown = [after - was for after, was in zip(gaps(project), before, strict=True)]
+    assert grown == pytest.approx([0, 0, 0, 1.5 - 0.7], abs=0.01)  # последний переход — от слов вслух к рассказу
+
+
+@pytest.mark.parametrize(("pauses", "wanted"), [({}, 1.5), ({"He sits.": 0.2}, 0.2)])
+def test_remark_between_the_story_and_the_words_aloud(
+    project: Project, pauses: dict[str, float], wanted: float
+) -> None:
+    """Ремарка с обычной паузой короче этой — действует эта; у ремарки своя пауза — своя."""
+    project.script(f"## 1. Story\n\n**ANN.** {STORY[2]}\n\n*He sits.*\n\n**ANN (aloud).** {ALOUD}\n")
+    project.voices(NARRATOR % (0.5, 1.0, 0.7))
+    project.score({"aloud_s": 1.5, "pauses": pauses})
+
+    project.studio.voice(None)
+
+    assert gaps(project) == pytest.approx([wanted], abs=0.1)
+
+
 def test_narration_without_the_time_of_letters_is_refused(project: Project) -> None:
     project.script(STORY_SCRIPT)
     project.voices(NARRATOR % (0.5, 1.0, 0.7))
@@ -235,6 +274,46 @@ def test_direction_is_sent_but_neither_shown_nor_timed(project: Project) -> None
     line = told["scenes"][0]["events"][1]
     assert line["text"] == BEN and " ".join(word["text"] for word in line["words"]) == BEN
     assert "sigh" not in (project.out / "timeline.json").read_text(encoding="utf-8")
+
+
+def test_boundary_at_the_start_of_a_direction_finds_the_pause_before_the_words(project: Project) -> None:
+    """Вторая серия 16.12.2026, сцена 5: сервис растянул пометку, и граница реплики встала раньше паузы."""
+    project.voices("{voice: a, name: A, tempo: 0.8}")
+    project.script(SCRIPT.replace(f"**BEN.** {BEN}", f"**BEN.** (with a sigh) {BEN}"))
+    project.service.late_s = -0.6
+
+    project.studio.voice(None)
+
+    ann, ben, *_ = lines_of(project)
+    assert ann[2] - ann[1] == pytest.approx(spoken(ANN) / 0.8, abs=SLACK)
+    assert ben[2] - ben[1] == pytest.approx(spoken(BEN), abs=SLACK)
+
+
+def test_quote_before_the_first_word_does_not_hide_the_pause(project: Project, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Ревью Codex 16.12.2026: метка открывающей кавычки бывает в начале пометки, а слово — после паузы."""
+    project.voices("{voice: a, name: A, tempo: 0.8}")
+    project.script(SCRIPT.replace(f"**BEN.** {BEN}", f'**BEN.** (with a sigh) "{BEN}"'))
+    project.service.late_s = -0.6
+    answer = project.service.dialogue
+
+    def early_quote(model: str, turns: list[Turn], seed: int) -> Answer:
+        told = answer(model, turns, seed)
+        marks = told.marks["alignment"]
+        if '"' in marks["characters"]:
+            marks["character_start_times_seconds"][marks["characters"].index('"')] -= 0.6
+        return told
+
+    monkeypatch.setattr(project.service, "dialogue", early_quote)
+    project.studio.voice(1)
+
+
+def test_late_first_letter_without_a_direction_does_not_move_the_search(project: Project) -> None:
+    """Ревью Codex 16.12.2026, «I | know.»: без пометки время до первой буквы — неточность метки, и дальняя пауза
+    может стоять уже за словом."""
+    project.voices("{voice: a, name: A, tempo: 0.8}")
+    project.service.late_s = -0.6
+    with pytest.raises(DetectiveError, match="перед репликой BEN"):
+        project.studio.voice(1)
 
 
 def test_changed_direction_revoices_only_its_fragment(project: Project) -> None:

@@ -79,18 +79,23 @@ def level(pcm: Pcm, rate: int, config: CutConfig) -> float:
     return loudness(np.concatenate(heard)) if heard else -np.inf
 
 
-def quiet_cut(pcm: Pcm, rate: int, at_s: float, config: CutConfig, word_s: float | None = None) -> Cut | None:
+def quiet_cut(
+    pcm: Pcm, rate: int, at_s: float, config: CutConfig, word_s: float | None = None, speech_s: float | None = None
+) -> Cut | None:
     """Где резать у границы at_s: в самом тихом месте паузы, ближайшей к ней. Граница сервиса неточна, но пауза всегда
     рядом — не дальше before_s до неё и after_s после; пауза дальше стоит уже за словом. word_s — где по меткам
-    сервиса начинается слово перед границей: пауза перед ним — не та. None — паузы рядом нет."""
+    сервиса начинается слово перед границей: пауза перед ним — не та. speech_s — где по ним начинается первое слово
+    за границей: сервис отводит время и пометке «как сказать», и пауза бывает в её конце. None — паузы рядом нет."""
     window = max(1, round(config.window_s * rate))
     at = round(at_s * rate)
     reach, shortest = round(config.scan_s * rate), config.min_s * rate
     earliest, latest = at - round(config.before_s * rate), at + round(config.after_s * rate)
     if word_s is not None:
         earliest = max(earliest, round((word_s + config.word_s) * rate))
+    speech = at if speech_s is None else max(at, round(speech_s * rate))
+    latest = max(latest, speech)
     best: tuple[int, list[tuple[int, float]]] | None = None
-    for run in _quiet_runs(pcm, max(0, at - reach), min(len(pcm), at + reach), window, config.quiet_db):
+    for run in _quiet_runs(pcm, max(0, at - reach), min(len(pcm), speech + reach), window, config.quiet_db):
         start, end = run[0][0], run[-1][0] + window
         if end - start < shortest or end < earliest or start > latest:
             continue
