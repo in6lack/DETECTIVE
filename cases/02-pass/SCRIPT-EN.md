@@ -18,13 +18,13 @@ English script. This is what is voiced. The Russian text of the episode, paragra
 
 *The evening before. A long table, candles, the clink of dishes, voices.*
 
-**LAZAR.** I had come for a rest. Kira had come to photograph the snow. The inn stood at the very top of the pass, and everyone who stayed there dined at one table. The next day there was to be a wedding. The groom was Lord Ellerby, a widower, a quiet man and a kind one. The bride was younger, richer, and a great deal louder.
+**LAZAR.** I am a private detective, but I had come here for a rest. Kira, my photographer, had come for the snow. The inn stood at the very top of the pass, and everyone who stayed there dined at one table. The next day there was to be a wedding. The groom was Lord Ellerby, a widower, a quiet man and a kind one. The bride was younger, richer, and a great deal louder.
 
 **BRIDE.** Tomorrow at noon, and in this very room. Lent begins the day after, and I have no intention of waiting until Easter.
 
-**LORD.** I'm afraid we had to trouble the Archbishop. One needs a special licence, you see. He was really most obliging.
+**LORD.** I'm afraid we had to trouble the Archbishop himself.
 
-**BRIDE.** (self-assured) He didn't care to argue with me either.
+**BRIDE.** (self-assured) He knew better than to argue with me.
 
 **LORD.** (with a sigh) My dear, if you'll allow me… These were my late wife's.
 
@@ -32,7 +32,7 @@ English script. This is what is voiced. The Russian text of the episode, paragra
 
 **LAZAR.** A necklace, earrings, a bracelet. The maid forgot she was holding a soup tureen. At the end of the table, a woman in darned gloves dug her husband in the ribs.
 
-**WIFE.** (quick, excited, a loud whisper) One earring like that, and we'd be paid up with everybody.
+**WIFE.** (quick, excited, a loud whisper) One earring like that, and we'd be square with everybody.
 
 **LAZAR.** Her husband had once been Lord Ellerby's clerk. He stood up and cleared his throat.
 
@@ -40,9 +40,7 @@ English script. This is what is voiced. The Russian text of the episode, paragra
 
 **BRIDE.** (mocking) No, Mr Tully. And kindly keep out of my sight tomorrow.
 
-**LAZAR.** The lord looked at his plate. The clerk took his wife by the arm and led her off to the bar. I held the door for them.
-
-After that, everybody got their share.
+**LAZAR.** Lord Ellerby looked at his plate. The clerk took his wife by the arm and led her off to the bar. I held the door for them.
 
 **BRIDE.** (loud, indignant) Do you call this a clean tablecloth? Kindly fetch the landlord.
 
@@ -54,11 +52,11 @@ After that, everybody got their share.
 
 **LAZAR.** The sister went white. Across the table, a young skier dropped his fork. The bride was already looking at Kira.
 
-**BRIDE.** (with contempt) Do tell me, since when is the help seated at table because it owns a camera?
+**BRIDE.** (with contempt) Do tell me, since when do servants sit at table merely because they own a camera?
 
 **KIRA.** Thank you. Please pass the potatoes.
 
-**LAZAR.** At the other end of the table sat the widow of the lord's son, with a baby in her arms. She waited until it was quiet.
+**LAZAR.** At the other end of the table sat the widow of Lord Ellerby's son, with a baby in her arms. She waited until it was quiet.
 
 **WIDOW.** (softly, embarrassed) Begging your pardon, miss, for asking at table. This month's cheque… will it be coming?
 
@@ -66,9 +64,9 @@ After that, everybody got their share.
 
 **LORD.** (wearily) Don't listen to her, child. I promise I shall take care of you both.
 
-**LAZAR.** The bride reached for the wine. The lord moved her glass away.
+**LAZAR.** The bride reached for the wine. Lord Ellerby moved her glass away.
 
-**LORD.** (gentle and firm at once) I think that's rather enough, my dear. We have our sleeping powders to take, and we must be fresh in the morning. Rise above it. Tomorrow you'll be a lady.
+**LORD.** (gentle and firm at once) I think that's rather enough, my dear. We have our sleeping powders to take, and we must be fresh in the morning. Rise above it. Tomorrow you'll be Lady Ellerby.
 
 **LAZAR.** And he took her upstairs. They had one suite between them: two bedrooms, one behind the other.
 
@@ -86,9 +84,9 @@ And I went to the bar.
 
 *A fireplace, a counter, a lamp above it. Upstairs, muffled, a baby is crying.*
 
-**LAZAR.** There was a fire there, and by the fire there was whisky.
+**LAZAR.** There was a fire, and by the fire there was whisky.
 
-The clerk and his wife were still in their corner, with one tea between the two of them, counting coins. The maid was drying glasses. The bride's sister sat next to the young skier. They had only just met, by the look of it. I wasn't eavesdropping. I was just sitting close.
+The clerk and his wife were still in their corner, with one cup of tea between them, counting coins. The maid was drying glasses. The bride's sister sat next to the young skier. They had only just met, by the look of it. I wasn't eavesdropping. I was just sitting close.
 
 **SISTER.** (a tense whisper) Without money we shan't even get to London.
 
@@ -110,13 +108,13 @@ The clerk and his wife were still in their corner, with one tea between the two 
 
 **LAZAR.** The sister left her tea unfinished and went upstairs.
 
-**LAZAR (aloud).** Another whisky, please. The last one.
+**LAZAR (aloud).** One more whisky, please. My last.
 
 **MAID.** That's what you said last time, sir.
 
 *The hall clock strikes twelve. The crying dies away.*
 
-**LAZAR.** The clock in the hall struck twelve. The baby settled down. The maid put out the lamp above the bar, and we all trailed off to bed.
+**LAZAR.** Midnight. The baby settled down, the maid put out the lamp above the bar, and we all trailed off to bed.
 
 Outside, the snow began to come down hard.
 
@@ -128,7 +126,7 @@ Outside, the snow began to come down hard.
 
 **LAZAR.** I was woken by a scream.
 
-The maid had come to wake them for the wedding. She knocked, then she pushed the door, and it wasn't locked. She had to shake the lord for a long time. At last he got up, went in to wake his bride, and screamed.
+The maid had come to wake them for the wedding. She knocked, then she pushed the door, and it wasn't locked. She had to shake his lordship for a long time. At last he got up, went in to wake his bride, and screamed.
 
 *Two rooms, one behind the other. In the far one, the lord's silhouette by the bed. On a chair, a wedding dress.*
 
@@ -164,13 +162,13 @@ Everyone who had slept on that floor was crowding in the doorway, and nobody kne
 
 *A telephone receiver, a crackling line. Outside, the blizzard.*
 
-**LAZAR.** The telephone wheezed, but it worked. The police promised to be there by evening, if the road could be cleared. The pass was snowed in, and nobody had left the inn. So the thief was still here, and so were the jewels.
+**LAZAR.** The telephone wheezed, but it worked. The police promised to be there by evening, if the road could be cleared. The pass was blocked, and nobody had left the inn. So the thief was still here, and so were the jewels.
 
 I sat down in the dining room and began to call them in, one by one.
 
 *A card: the lord.*
 
-**LAZAR.** The lord sat wrapped in a blanket.
+**LAZAR.** Lord Ellerby sat wrapped in a blanket.
 
 **LORD.** (thickly, not yet quite awake) I took my powder and, do you know, I simply went under. After one of those, I'm afraid, you could fire a cannon.
 
@@ -238,7 +236,7 @@ I sat down in the dining room and began to call them in, one by one.
 
 **LAZAR.** The maid dropped a spoon, then a second one.
 
-**MAID.** (grumbling, defensive) I shut the bar at midnight, I washed my glasses and I went to bed. Landlord says don't go bothering guests, so I don't. His lordship, now, I could hardly wake him, a quarter of an hour I were shaking him. You want to ask that photographer of yours. Sat upstairs on her own all evening, and she got a telling-off at dinner same as the rest.
+**MAID.** (grumbling, defensive) I shut the bar at midnight and I went to bed. His lordship, now, I could hardly wake him, a quarter of an hour I were shaking him. You want to ask that photographer of yours. Sat upstairs on her own all evening, and she got a telling-off at dinner same as the rest.
 
 *A card: Kira.*
 
@@ -246,11 +244,11 @@ I sat down in the dining room and began to call them in, one by one.
 
 **LAZAR (aloud).** I shall have to ask you too.
 
-**KIRA.** (unruffled) It was about time.
+**KIRA.** (unruffled) It is about time.
 
 **LAZAR.** She opened her notebook. She writes everything down, even when nobody asks her to.
 
-**KIRA.** (evenly, all in one tone, like a list) The lamp in the corridor has burnt out. It is as dark as a darkroom. The clock in the hall is four minutes slow. The moon set at ten minutes to ten. I photographed it three times, two are blurred. The baby was crying, I went out to look. The bar downstairs was still noisy, there was a night light in the lord's room, the widow was standing in their doorway, and she said, "Don't get up. Good night." Then the bride's sister came up, sniffing. After midnight a stair creaked. Third from the bottom. Twice: down, and up.
+**KIRA.** (evenly, all in one tone, like a list) The lamp in the corridor has burnt out. It is as dark as a darkroom. The clock in the hall is four minutes slow. The moon set at ten minutes to ten. I photographed it three times, two are blurred. The baby was crying, I went out to look. The bar downstairs was still noisy, there was a night light in Lord Ellerby's room, the widow was standing in their doorway, and she said, "Don't get up. Good night." Then the bride's sister came up, sniffing. After midnight a stair creaked. Third from the bottom. Twice: down, and up.
 
 **LAZAR.** I asked them all who had been on the stairs in the night. Nobody answered. The skier looked out of the window.
 
@@ -266,7 +264,7 @@ I sat down in the dining room and began to call them in, one by one.
 
 *The last card: the clerk.*
 
-**LAZAR.** I had left the clerk for last. A year without work. Debts in three shops. The room paid for in advance, for one night. He sat beside his wife and said nothing.
+**LAZAR.** I had left the clerk till last. A year without work. Debts at three shops. The room paid for in advance, for one night. He sat beside his wife and said nothing. Lord Ellerby had come back down to the fire, still in his blanket.
 
 **LAZAR (aloud).** Why were you dismissed?
 
@@ -288,9 +286,9 @@ I sat down in the dining room and began to call them in, one by one.
 
 **LAZAR.** They had all been asleep.
 
-They opened their rooms to me themselves: to refuse was to confess. There was no necklace anywhere. In the clerk's suitcase were two shirts and a letter of recommendation, which he had written himself.
+They all let me search their rooms: to refuse was to confess. There was no necklace anywhere. In the clerk's suitcase were two shirts and a letter of recommendation, which he had written himself.
 
-I went up to the lord's door. He had locked it for the night, and in the morning it was open. The lock was sound. There wasn't a scratch on it.
+I went up to Lord Ellerby's door. He had locked it for the night, and in the morning it was unlocked. The lock was sound. There wasn't a scratch on it.
 
 The thief had walked in as if he lived there.
 
@@ -312,7 +310,7 @@ The maid was clearing the wedding flowers out of the corridor. She emptied a vas
 
 **MAID.** (frightened, brushing him off) How should I know? If landlord hears of it, I'm out on my ear.
 
-**LAZAR.** So that was why the lock was sound. He unlocked the door, stole the jewels, and threw the key away as he ran.
+**LAZAR.** So that was why the lock was sound. The thief had unlocked the door, taken the jewels, and thrown the key away as he ran.
 
 *A plan of the floor: the vase, the skier's door next to it, then three more doors.*
 
@@ -352,19 +350,19 @@ The maid was clearing the wedding flowers out of the corridor. She emptied a vas
 
 **LAZAR.** An earring fell on the tablecloth.
 
-She looked at it for a long time. The night before, she had asked for exactly one.
+She looked at it for a long time. The night before, she had wished for exactly one.
 
 **WIFE.** (quietly, bitterly) You were asleep.
 
-**LAZAR.** We found the rest in the lining. They had shown me their rooms, but the muff had been on her hands all day.
+**LAZAR.** We found the rest in the lining. They had shown me their rooms, but she'd had her hands in that muff all day.
 
 **LAZAR (aloud).** Why did you say nothing?
 
-**CLERK.** (dully) Say what? There's a dead woman with a knife in her, and I've got her necklace. Who's going to believe me?
+**CLERK.** (dully) And say what? There's a dead woman with a knife in her, and I've got her necklace. Who's going to believe me?
 
 *Silence.*
 
-**CLERK.** (stumbling, faster and faster) I went to ask him. The bar was shut, I thought, I'll catch him alone, without her. I knocked, nobody answered. I tried the handle, and it was open. He was asleep. The box was on the table. I don't know how I came to take it. But I never went in there, not to her! I found out in the morning, same as everyone!
+**CLERK.** (stumbling, faster and faster) I went to ask his lordship. The bar was shut, I thought, I'll catch him alone, without her. I knocked, nobody answered. I tried the handle, and it was open. He was asleep. The box was on the table. I don't know what came over me. I took the lot. But I never went in there, not to her! I found out in the morning, same as everyone!
 
 **LAZAR (aloud).** Then why did you throw the key into the vase?
 
@@ -388,7 +386,7 @@ She looked at it for a long time. The night before, she had asked for exactly on
 
 *A bolt clanks.*
 
-**LAZAR.** The clerk was locked in the storeroom. The maid brought tea for everyone. The lord didn't touch his. He sat at the window and looked at the snow.
+**LAZAR.** The clerk was locked in the storeroom. The maid brought tea for everyone. Lord Ellerby didn't touch his. He sat at the window and looked at the snow.
 
 We had found our thief. And that meant we had found our killer.
 
@@ -408,7 +406,7 @@ We had found our thief. And that meant we had found our killer.
 
 **LAZAR (aloud).** Mr Tully left before everyone else last night. Where did he go?
 
-**MAID.** (scornfully) To the bar, where else? I were carrying dishes past them all night. They sat down in that corner, him and his wife, and there they stopped till closing. One tea between the two of them.
+**MAID.** (scornfully) To the bar, where else? I were carrying dishes past them all night. They sat down in that corner, him and his wife, and there they stopped till closing. One cup of tea between the two of them.
 
 *The bolt clanks. The storeroom: sacks, shelves, a single candle.*
 
@@ -418,17 +416,17 @@ We had found our thief. And that meant we had found our killer.
 
 *The candle flame grows: black walls after a fire, a man with a folder among the cinders.*
 
-**LAZAR.** In Belgrade I worked for an insurance company, and they paid me to believe nobody. Among the ashes, everyone lied. About the fur coat that never existed. About the silver for twelve. And then the man would say, "But I didn't start the fire." And that was nearly always true.
+**LAZAR.** In Belgrade I worked for an insurance company, and they paid me to believe nobody. Among the ashes, everyone lied. About the fur coat that never existed. About the silver service for twelve. And then the man would say, "But I didn't start the fire." And that was nearly always true.
 
 *The storeroom again, the candle.*
 
 **LAZAR.** I looked at the clerk. And I believed him.
 
-There were two crimes, and they had two different characters. The killer had begun at dinner. Took the knife. Got hold of the key. Waited for the right hour, struck once, and calmly walked away. Or calmly went to bed.
+There were two crimes, and they were nothing alike. The killer had begun at dinner. Took the knife. Got hold of the key. Waited for the right hour, struck once, and calmly walked away. Or calmly went to bed.
 
 But the thief grabbed what he saw and stuffed it into his wife's muff. That isn't how people plan. That is how people panic.
 
-Of course, he could have killed her, and then played a stupid thief to confuse us. But in that case I was sitting in front of a genius. I looked again. The genius was wiping his nose on his sleeve.
+Of course, he could have killed her, and then played the bungling thief to throw us off the scent. But in that case I was sitting opposite a genius. I looked again. The genius was wiping his nose on his sleeve.
 
 All day we had been looking for someone who needed money. And we found him. We should have been looking for someone who needed her dead.
 
@@ -444,13 +442,13 @@ All day we had been looking for someone who needed money. And we found him. We s
 
 **LAZAR.** Nobody laughed. Kira wrote it down.
 
-I began to count.
+I began to go through them, one by one.
 
-The clerk. Either he wasn't lying, or I am getting old. I would like to believe the first.
+The clerk. Either he wasn't lying, or I was getting old. I preferred the first.
 
 The widow. The bride had threatened to leave her without a penny. But when the widow left them, the bride was alive: Kira had heard them say good night. Hmm.
 
-The lord himself? He slept in the next room, he dined at the same table. He had the opportunity, he had the weapon. But what for? Without a motive, he is only an old man who slept through his own tragedy.
+Lord Ellerby himself? He slept in the next room, he dined at the same table. He had the opportunity, he had the weapon. But why? Without a motive, he was only an old man who had slept through his own tragedy.
 
 I went on down the list, and I stopped at the last name. I didn't like it, but everything fitted. I took it to Kira.
 
@@ -468,13 +466,13 @@ I went on down the list, and I stopped at the last name. I didn't like it, but e
 
 *The hall, dark, one lamp. The lord in an armchair by the window, outside it the white road down.*
 
-**LAZAR.** By now it was quite dark. The lord was sitting in the hall, at another window, only now he was looking at the road.
+**LAZAR.** By now it was quite dark. Lord Ellerby was sitting in the hall now, at another window, watching the road this time.
 
 **LORD.** (quietly) We never even said a proper good night. I called to her from my room: good night, my dear. And she didn't answer. She was cross with me, I suppose. About the glass.
 
 **LAZAR (aloud).** Will you go home now?
 
-**LORD.** (with a bitter smile) I'm afraid there won't be a home much longer. This past year I've mortgaged it, down to the last teaspoon. Her father had promised to settle the debts once we were married.
+**LORD.** (with a bitter smile) I'm afraid there won't be a home much longer. This past year it's all been mortgaged, down to the last teaspoon. Her father had promised to settle the debts once we were married.
 
 *The hall clock ticks.*
 
@@ -482,25 +480,25 @@ I went on down the list, and I stopped at the last name. I didn't like it, but e
 
 **LAZAR (aloud).** And the jewels? You could have sold them.
 
-**LORD.** (gentle, but firm) Those were my wife's things. I shouldn't have sold them if I were sleeping under a bridge.
+**LORD.** (gentle, but firm) Those were my wife's things. I wouldn't part with them if I were sleeping under a bridge.
 
-**LAZAR (aloud).** And the boy?
+**LAZAR (aloud).** And your grandson?
 
 **LORD.** (warming) I've left the boy everything. I made my will long ago, as soon as he was born.
 
-**LAZAR (aloud).** Why? A lawful grandson is your heir without a will.
+**LAZAR (aloud).** Why? Surely your grandson would inherit without one?
 
-**LAZAR.** The lord looked away.
+**LAZAR.** Lord Ellerby looked away.
 
 **LORD.** (after a pause, evasively) It hardly matters. After the wedding, that piece of paper would have been worth nothing. The solicitor explained it to Betsy and me: marriage cancels a will. And I couldn't have made a new one. Under the marriage settlement, the house goes to our children. Mine and…
 
-**LAZAR.** He waved his hand.
+**LAZAR.** He made a small, helpless gesture.
 
 *Footsteps. The baby coos softly.*
 
 **LAZAR.** The widow came in with the baby, and he stopped. She stood by the window.
 
-**WIDOW.** (softly, with warmth) Mr Edward loved this pass. He used to say you could see all of England from here.
+**WIDOW.** (softly, with warmth) Mr Edward loved this pass. He used to say you could see the whole of England from here.
 
 **LAZAR.** Mr Edward was her late husband.
 
@@ -514,9 +512,9 @@ I went on down the list, and I stopped at the last name. I didn't like it, but e
 
 **KIRA.** The bride took her powder.
 
-**LAZAR (aloud).** The lord says she may have poured it away.
+**LAZAR (aloud).** Lord Ellerby says she may have poured it away.
 
-**MAID.** (not looking up from the cups) She took it, she took it. I carried her water up. Swallowed it right in front of me, and pulled a face like I'd given her poison.
+**MAID.** (not looking up from the cups) Oh, she took it all right. I carried her water up. Swallowed it right in front of me, and pulled a face like I'd given her poison.
 
 **LAZAR (aloud).** Then why didn't you say so?
 
@@ -538,7 +536,7 @@ I went on down the list, and I stopped at the last name. I didn't like it, but e
 
 *All the cards on the board. A clock ticking.*
 
-**LAZAR.** Now you have everything I had. One knife, one key, and a great many spoken words. If you'd like to name the killer before I do, now is the time.
+**LAZAR.** Now you have everything I had. One knife, one key, and a great many words. If you'd like to name the killer before I do, now is the time.
 
 *Ten seconds. The clock.*
 
@@ -558,7 +556,7 @@ It occurred to me that I had missed something simple. All day I had listened to 
 
 **LAZAR (aloud).** You are a thief, Mr Tully. But the key was taken while you were sitting in the bar. And the killer knew about the sleeping powders. You left the table before anyone mentioned them.
 
-**LAZAR.** For the first time since the earring, his wife looked at him.
+**LAZAR.** For the first time since we found the earring, his wife looked at him.
 
 I turned to the sister.
 
@@ -588,7 +586,7 @@ I turned to the sister.
 
 **MAID.** (sharply) What, after that powder? I were a quarter of an hour shaking his lordship!
 
-**LAZAR.** The lord raised his head.
+**LAZAR.** Lord Ellerby raised his head.
 
 **LORD.** (slowly, understanding as he speaks) You say I was asleep by then. But I was still awake when I wished her good night. She didn't answer. I thought she was cross with me.
 
@@ -598,17 +596,17 @@ I turned to the sister.
 
 **LAZAR.** The widow said nothing.
 
-**LAZAR (aloud).** Nobody opened the door to you. You took the key off its nail on your way upstairs, with the baby in your arms. Who would look? You put your son to bed in your room, you waited for the powders to work, and you came back, alone this time. And you opened the door yourself. The jewel box was on the table, full. You walked past it. You hadn't come to steal.
+**LAZAR (aloud).** Nobody opened the door to you. The knife you took from the table at dinner. The key you took off its nail on your way upstairs, with the baby in your arms. Who would look? You put your son to bed in your room, you waited for the powders to work, and you came back, alone this time. And you opened the door yourself. The jewel box was on the table, full. You walked past it. You hadn't come to steal.
 
-And then Kira came out into the corridor: your baby had woken up, he was crying, and nobody was going to him. So you said good night to a dead woman. You couldn't put the key back any more, you would have had to go down in front of everyone. The vase was closer.
+And then Kira came out into the corridor: your baby had woken up, he was crying, and nobody was seeing to him. So you said good night to a dead woman. With Kira watching, you couldn't lock someone else's door, and so it stayed unlocked. You couldn't put the key back either: you'd have had to go down in front of everyone. The vase was nearer.
 
 **WIDOW.** (almost a whisper) Why would I do that? I'm his son's widow.
 
-**LAZAR (aloud).** You call your husband "Mr Edward". That is not what you call a husband. That is what you call a master.
+**LAZAR (aloud).** You call your husband "Mr Edward". That is not what you call a husband. That is what you call a master. He never married you.
 
-**LAZAR.** The lord closed his eyes.
+**LAZAR.** Lord Ellerby closed his eyes.
 
-**LAZAR (aloud).** The boy can only have the house through the will. Today at noon, that will would have turned into waste paper.
+**LAZAR (aloud).** The boy can only have the house through the will. At noon today it would have been waste paper.
 
 **LAZAR.** She straightened the baby's blanket.
 
@@ -618,7 +616,7 @@ And then Kira came out into the corridor: your baby had woken up, he was crying,
 
 **WIDOW.** (plainly, no longer trying to talk as you do in front of the gentry) Five years I emptied their chamber pots. She says to me, look for work. I don't know no other work. And he'd have been emptying them too.
 
-**LAZAR.** She looked at the lord.
+**LAZAR.** She looked at Lord Ellerby.
 
 **WIDOW.** (without malice) You promised you'd take care of us. You always promise.
 
