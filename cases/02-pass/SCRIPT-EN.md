@@ -490,7 +490,11 @@ I went on down the list, and I stopped at the last name. I didn't like it, but e
 
 **LAZAR.** Lord Ellerby looked away.
 
-**LORD.** (after a pause, evasively) It hardly matters. After the wedding, that piece of paper would have been worth nothing. The solicitor explained it to Betsy and me: marriage cancels a will. And I couldn't have made a new one. Under the marriage settlement, the house goes to our children. Mine and…
+**LORD.** (after a pause, evasively) It hardly matters. After the wedding, that piece of paper would have been worth nothing. The solicitor explained it to Betsy and me: marriage cancels a will.
+
+*Silence.*
+
+**LORD.** (quietly) And I couldn't have made a new one. Under the marriage settlement, the house goes to our children. Mine and…
 
 **LAZAR.** He made a small, helpless gesture.
 
@@ -568,21 +572,21 @@ I turned to the sister.
 
 **LAZAR (aloud).** When you went to see them, was the door locked?
 
-**WIDOW.** (quietly) It was, sir. I knocked.
+**WIDOW.** (calm, almost tender) It was, sir. I knocked.
 
 **LAZAR (aloud).** And who opened it?
 
-**WIDOW.** (not at once) She did. He was asleep by then.
+**WIDOW.** (not at once, calm, almost tender) She did. He was asleep by then.
 
 **LAZAR (aloud).** She got out of bed and came to the door?
 
-**WIDOW.** Well, yes.
+**WIDOW.** (calm, almost tender) Well, yes.
 
 **LAZAR (aloud).** Then why did you say to her, "Don't get up"?
 
 *Silence.*
 
-**WIDOW.** (faltering) She… she got back into bed, after.
+**WIDOW.** (still almost tender, but faltering) She… she got back into bed, after.
 
 **MAID.** (sharply) What, after that powder? I were a quarter of an hour shaking his lordship!
 
@@ -596,11 +600,15 @@ I turned to the sister.
 
 **LAZAR.** The widow said nothing.
 
-**LAZAR (aloud).** Nobody opened the door to you. The knife you took from the table at dinner. The key you took off its nail on your way upstairs, with the baby in your arms. Who would look? You put your son to bed in your room, you waited for the powders to work, and you came back, alone this time. And you opened the door yourself. The jewel box was on the table, full. You walked past it. You hadn't come to steal.
+**LAZAR (aloud).** Nobody opened the door to you. The knife you took from the table at dinner. The key you took off its nail on your way upstairs, with the baby in your arms. Who would look?
+
+*Silence.*
+
+**LAZAR (aloud).** You put your son to bed in your room, you waited for the powders to work, and you came back, alone this time. And you opened the door yourself. The jewel box was on the table, full. You walked past it. You hadn't come to steal.
 
 And then Kira came out into the corridor: your baby had woken up, he was crying, and nobody was seeing to him. So you said good night to a dead woman. With Kira watching, you couldn't lock someone else's door, and so it stayed unlocked. You couldn't put the key back either: you'd have had to go down in front of everyone. The vase was nearer.
 
-**WIDOW.** (almost a whisper) Why would I do that? I'm his son's widow.
+**WIDOW.** (calm, almost tender) Why would I do that? I'm his son's widow.
 
 **LAZAR (aloud).** You call your husband "Mr Edward". That is not what you call a husband. That is what you call a master. He never married you.
 
@@ -614,11 +622,11 @@ And then Kira came out into the corridor: your baby had woken up, he was crying,
 
 **LAZAR.** Nobody answered.
 
-**WIDOW.** (plainly, no longer trying to talk as you do in front of the gentry) Five years I emptied their chamber pots. She says to me, look for work. I don't know no other work. And he'd have been emptying them too.
+**WIDOW.** (calm, almost tender, no longer trying to talk as you do in front of the gentry) Five years I emptied their chamber pots. She says to me, look for work. I don't know no other work. And he'd have been emptying them too.
 
 **LAZAR.** She looked at Lord Ellerby.
 
-**WIDOW.** (without malice) You promised you'd take care of us. You always promise.
+**WIDOW.** (calm, almost tender, without malice) You promised you'd take care of us. You always promise.
 
 **LORD.** (barely audible) Betsy. There is no house. It's mortgaged, all of it. Her money was the last thing that could have saved it.
 
