@@ -16,7 +16,7 @@ from detective.errors import DetectiveError
 from detective.files import digest, write
 from detective.graphics import scenery, video
 from detective.graphics.acceptance import Acceptance
-from detective.graphics.cover import CoverJob, read_cover
+from detective.graphics.cover import CoverJob, read_covers
 from detective.graphics.draft import assemble, reel
 from detective.graphics.episode import find, read_episode, stamp
 from detective.graphics.faces import FacesJob, portraits
@@ -40,7 +40,7 @@ SUBTITLES = "episode.en.srt"  # английские субтитры серии
 RUSSIAN_SUBTITLES = "episode.ru.srt"  # русские, docs/ARCHIVE/TZ-subtitles-ru.md
 SEAL = "episode.sound.json"  # отпечаток времени реплик, по которому сведён звук чистовика серии
 RUSSIAN_SCRIPT = "SCRIPT-RU.md"  # русский текст серии, абзац в абзац с озвученным
-COVER = "cover.jpg"  # обложка серии, рядом с её чистовиком
+COVER = "cover-{}.jpg"  # вариант обложки серии, рядом с её чистовиком
 SCENES = "scenes"  # собранные картинки загадки — состояния её сцены — в out/
 GPU_LOCK = Path("out/.gpu.lock")  # видеокарта одна на все дела
 GPU_BUSY = "видеокарта занята другой работой канала"
@@ -261,33 +261,44 @@ class Graphics:
             self._say(f"  {stamp(title.start_s)}  {_density(title):.0f}  {' / '.join(title.lines)}")
         return made
 
-    def cover(self) -> Path:
-        """Обложка серии из выбранного дубля картинки, вопроса и пометки, названных в cover.yaml дела (US-2)."""
+    def cover(self) -> list[Path]:
+        """Три варианта обложки серии, названные в cover.yaml дела, и заголовок к каждому (US-2)."""
         if self._studio.work.short:
             raise DetectiveError("обложка — только у серии: Shorts в ленте обложку не показывают")
         board = load_storyboard(self._studio.root, self._studio.folder, [])
-        cover = read_cover(self._studio.folder, board.pictures)
-        made = CoverJob(
-            self._studio.root,
-            self._studio.out,
-            cover,
-            board.pictures[cover.picture],
-            self._config,
-            self._studio.config.release.cover.min_px,
-        )
-        if not made.still.is_file():
-            made.folder.mkdir(parents=True, exist_ok=True)
-            job = made.folder / "cover.json"
-            write(job, json.dumps(made.job(), ensure_ascii=False, indent=1).encode())
+        covers = read_covers(self._studio.folder, board.pictures)
+        smallest = self._studio.config.release.cover.min_px
+        made = {
+            variant: CoverJob(
+                self._studio.root,
+                self._studio.out,
+                variant,
+                cover,
+                board.pictures[cover.picture],
+                self._config,
+                smallest,
+            )
+            for variant, cover in covers.items()
+        }
+        folder = self._film / "cover"
+        if shots := [cover.shot() for cover in made.values() if not cover.still.is_file()]:
+            folder.mkdir(parents=True, exist_ok=True)
+            job = folder / "cover.json"
+            told = {"frame": self._config.frame.model_dump(), "encode": [], "shots": shots}
+            write(job, json.dumps(told, ensure_ascii=False, indent=1).encode())
             with exclusive(self._studio.root / GPU_LOCK, GPU_BUSY):
                 self._make_renderer(self._config).draw([job])
-        for old in made.folder.glob(STILL):
-            if old != made.still:
+        stills = {cover.still for cover in made.values()}
+        for old in folder.glob(STILL):
+            if old not in stills:
                 old.unlink()
-        out = self._film / COVER
-        write(out, made.still.read_bytes())
-        self._say(f"обложка — {cover.picture}, «{cover.question}», «{cover.tag}»: {out}")
-        return out
+        outs = []
+        for variant, cover in covers.items():
+            out = self._film / COVER.format(variant)
+            write(out, made[variant].still.read_bytes())
+            self._say(f"обложка {variant} — {cover.picture}; заголовок «{cover.title}»: {out}")
+            outs.append(out)
+        return outs
 
     # ------------------------------------------------------------------------------------------------ внутреннее
 

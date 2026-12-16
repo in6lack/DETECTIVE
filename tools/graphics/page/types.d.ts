@@ -398,9 +398,11 @@ export interface CoverView extends View {
   kind: 'cover';
   image: string; // путь от корня проекта
   faces: Face[];
-  question: string;
-  tag: string;
-  smallest: number; // вопрос не мельче, в точках кадра
+  words: string | null; // на полосе внизу; нет слов — нет и полосы
+  tag: string | null;
+  zoom: number; // крупность картинки
+  focus: [number, number]; // к какой её точке
+  smallest: number; // слова не мельче, в точках кадра
 }
 
 export interface CardView extends View {

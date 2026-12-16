@@ -1,5 +1,19 @@
-# Обложка серии на YouTube (docs/ARCHIVE/TZ-release.md, US-2); собирает poetry run detective cover 01-london
-# Вид выбрал владелец 13.12.2026: пятеро подозреваемых и вопрос на языке загадок (решение 9 в docs/CONCEPT.md).
-picture: five                      # картинка из pictures.yaml, с выбранным дублем и лицами
-question: WHICH ONE IS THE KILLER?  # внизу, шрифтом заставки; последний знак вопроса — красный
-tag: CAN YOU SOLVE IT?             # на красной плашке вверху слева
+# Три варианта обложки для A/B-теста YouTube, каждый со своим заголовком (cases/README.md, принцип 18);
+# собирает poetry run detective cover 01-london. Порядок — порядок загрузки: при ничьей YouTube оставляет первый.
+challenge:                         # пятеро и вопрос — вид выбрал владелец 13.12.2026, обложка стоит с выхода серии
+  title: Five People Saw Him Last. All Five Swear He Was Alive
+  picture: five                    # картинка из pictures.yaml, с выбранным дублем и лицами
+  words: WHICH ONE IS THE KILLER?  # внизу, шрифтом заставки; последний знак вопроса — красный
+  tag: CAN YOU SOLVE IT?           # на красной плашке вверху слева
+genre:                             # заголовок — из слов, которые набирают в поиске YouTube (подсказки, 16.12.2026)
+  title: 1930s British Murder Mystery in London | Detective Audio Drama
+  picture: lazar-fog
+  words: NOIR WHODUNIT
+  zoom: 1.3                        # Лазар крупнее, чтобы читался в ленте
+  focus: [0.5, 0.1]
+story:                             # интрига в заголовке, на картинке — то самое заведение
+  title: Murder in a House of Ill Repute
+  picture: girls
+  tag: LONDON, 1933
+  zoom: 1.35                       # три дамы крупнее, чтобы читались в ленте
+  focus: [0.5, 0.45]

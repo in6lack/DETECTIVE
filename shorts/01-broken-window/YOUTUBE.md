@@ -1,6 +1,6 @@
 # «Разбитое окно» на YouTube Shorts
 
-Что стоит у ролика `out/shorts/01-broken-window/film/episode.mp4` (1:09, 1080×1920) в Shorts: владелец загрузил его 14.12.2026 отложенной публикацией, ссылка — https://youtube.com/shorts/TgVf4BzXHfc. Плейлист — Kira's Snapshot (`channel/CHANNEL.md`). Название выбрал владелец 14.12.2026: вызов и таймер в одном вопросе, на языке загадок, как «Can You Solve It?» у серии (решение 9 `docs/CONCEPT.md`); разгадки оно не выдаёт.
+Что стоит у ролика `out/shorts/01-broken-window/film/episode.mp4` (1:09, 1080×1920) в Shorts: владелец загрузил его 14.12.2026 отложенной публикацией, ссылка — https://youtube.com/shorts/TgVf4BzXHfc. Плейлист — Kira's Snapshot (`channel/CHANNEL.md`). Название выбрал владелец 14.12.2026: вызов и таймер в одном вопросе, на языке загадок (решение 9 `docs/CONCEPT.md`); разгадки оно не выдаёт.
 
 ## Название
 
@@ -35,7 +35,7 @@ detective riddle, can you solve it, spot the lie, mystery riddle, 1930s London, 
 | Поле | Значение |
 |---|---|
 | Обложка | `out/shorts/01-broken-window/film/cover.jpg` — кадр 1.1 чистовика на 1-й секунде (витрина с пробоиной и «Kira's Snapshot»), 1080×1920, вырезан из него: `ffmpeg -ss 1.0 -i episode.mp4 -frames:v 1 -q:v 2 cover.jpg`; своя обложка с вопросом — пункт бэклога. Почему вертикальная: YouTube советует для Shorts 9:16. Ставится в Студии: «Контент» → «Shorts» → ролик → «Значок» → «Загрузить файл»; только у канала, подтверждённого по телефону |
-| Связанное видео (Related video) | первая серия, «Murder in a House of Ill Repute \| Can You Solve It?» — Shorts ведёт на неё ссылкой под роликом |
+| Связанное видео (Related video) | первая серия (название — по A/B-тесту, `cases/01-london/YOUTUBE.md`) — Shorts ведёт на неё ссылкой под роликом |
 | Субтитры | нет: слова и так на экране, в подписях и пузыре комикса |
 | Аудитория | «Нет, это видео не для детей» |
 | Изменённый контент | «Нет»: рисунок кодом и клон своего голоса метки не требуют (BACKLOG 7) |

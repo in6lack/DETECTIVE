@@ -57,7 +57,7 @@ def parser() -> argparse.ArgumentParser:
     command.add_argument("names", nargs="*", help="имена картинок; без них — все, у которых отмечены лица")
     command = commands.add_parser("subtitles", help="английские и русские субтитры серии по её чистовику")
     command.add_argument("work", help=WORK)
-    command = commands.add_parser("cover", help="обложка серии из cover.yaml дела")
+    command = commands.add_parser("cover", help="три варианта обложки серии из cover.yaml дела")
     command.add_argument("work", help=WORK)
     command = commands.add_parser("accept", help="отметить план сверенным со сценарием")
     command.add_argument("work", help=WORK)
