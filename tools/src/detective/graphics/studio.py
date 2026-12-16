@@ -267,7 +267,7 @@ class Graphics:
             raise DetectiveError("обложка — только у серии: Shorts в ленте обложку не показывают")
         board = load_storyboard(self._studio.root, self._studio.folder, [])
         covers = read_covers(self._studio.folder, board.pictures)
-        smallest = self._studio.config.release.cover.min_px
+        limits = self._studio.config.release.cover
         made = {
             variant: CoverJob(
                 self._studio.root,
@@ -276,7 +276,7 @@ class Graphics:
                 cover,
                 board.pictures[cover.picture],
                 self._config,
-                smallest,
+                limits,
             )
             for variant, cover in covers.items()
         }

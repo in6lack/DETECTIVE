@@ -10,22 +10,27 @@ import { framing } from './picture.js';
 /** @typedef {import('../kit.js').Measure} Measure */
 
 const BAND = { height: 270, rule: 6 }; // полоса бумаги внизу и черта над ней
-const WORDS = { px: 150, margin: 90 }; // слова: наибольший кегль и поля по бокам
+const WORDS = { px: 150, margin: 90 }; // слова: наибольший кегль и поле слева
 const TAG = { px: 56, spacing: 8, x: 64, y: 60, padX: 30, padY: 16, room: 0.5 }; // пометка; room — доля ширины кадра
 const MARK = '?'; // красный, если слова им кончаются
 const CREAM = '#efe9da'; // буквы на плашке — как на шапке канала
 
 /**
- * Где и каким кеглем слова на полосе. Они ужимаются до ширины кадра без полей, но не мельче smallest.
+ * Где и каким кеглем слова на полосе. В правый нижний угол YouTube ставит плашку с длиной ролика, поэтому слова кончаются
+ * левее неё: они стоят посередине, пока помещаются, длинные сдвигаются влево, а самые длинные ещё и ужимаются, но не
+ * мельче smallest.
  * @param {string} words
  * @param {number} smallest
+ * @param {number} badge доля ширины кадра справа, которую закрывает плашка
  * @param {Measure} [display] ширина надписи шрифтом заставки
  */
-export function layoutWords(words, smallest, display = measurer(DISPLAY)) {
-  const size = fit(words, W - 2 * WORDS.margin, WORDS.px, smallest, display);
+export function layoutWords(words, smallest, badge, display = measurer(DISPLAY)) {
+  const right = W * (1 - badge);
+  const size = fit(words, right - WORDS.margin, WORDS.px, smallest, display);
   const red = words.endsWith(MARK);
   const body = red ? words.slice(0, -MARK.length) : words;
-  const left = (W - display(words, size)) / 2;
+  const width = display(words, size);
+  const left = Math.min((W - width) / 2, right - width);
   const top = H - BAND.height;
   return {
     band: { y: top, height: BAND.height, rule: BAND.rule },
@@ -58,7 +63,7 @@ export function layoutTag(tag, sans = measurer(SANS)) {
 export async function open(view, fps) {
   await loadPaper();
   const image = await loadDrawing(view.image, view.faces);
-  const words = view.words === null ? null : layoutWords(view.words, view.smallest);
+  const words = view.words === null ? null : layoutWords(view.words, view.smallest, view.badge);
   const tag = view.tag === null ? null : layoutTag(view.tag);
   return (g, frame) => {
     const { x, y, width, height } = framing({ zoom: [view.zoom, view.zoom], focus: view.focus, length: 1 }, image.height / image.width, 0);

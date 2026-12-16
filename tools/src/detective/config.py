@@ -440,7 +440,8 @@ class SubtitlesConfig(Strict):
 class CoverConfig(Strict):
     """Обложка серии (`docs/ARCHIVE/TZ-release.md`, ФТ-6)."""
 
-    min_px: float = Field(gt=0)  # вопрос не мельче, в точках кадра: иначе в миниатюре его не прочесть
+    min_px: float = Field(gt=0)  # слова не мельче, в точках кадра: иначе в миниатюре их не прочесть
+    badge: float = Field(ge=0, lt=1)  # доля ширины справа под плашкой YouTube с длиной ролика: слова кончаются левее
 
 
 class ReleaseConfig(Strict):

@@ -62,7 +62,8 @@ def test_cover_draws_three_variants_of_the_chosen_takes_with_their_words(film: F
     assert [face["at"] for face in view["faces"]] == [FACE["at"]]
     assert (view["words"], view["tag"]) == (COVER["words"], COVER["tag"])
     assert (view["zoom"], view["focus"]) == (1.0, [0.5, 0.5]), "без кадрирования — картинка целиком"
-    assert view["smallest"] == film.studio.config.release.cover.min_px
+    limits = film.studio.config.release.cover
+    assert (view["smallest"], view["badge"]) == (limits.min_px, limits.badge)
     assert job(film)["frame"]["width"] == film.studio.config.graphics.frame.width
     genre, story = shots[1]["view"], shots[2]["view"]
     assert (genre["tag"], genre["zoom"], genre["focus"]) == (None, 1.5, [0.2, 0.0])

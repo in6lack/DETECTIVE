@@ -403,6 +403,7 @@ export interface CoverView extends View {
   zoom: number; // крупность картинки
   focus: [number, number]; // к какой её точке
   smallest: number; // слова не мельче, в точках кадра
+  badge: number; // доля ширины справа, которую закрывает плашка с длиной ролика
 }
 
 export interface CardView extends View {

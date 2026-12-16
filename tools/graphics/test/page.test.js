@@ -404,22 +404,29 @@ test('стрелка часов стоит между тиками и прыга
   assert.equal(clockHand(event, 349, 3).at, 9); // последнюю секунду — на девятом, ноль совпадает с концом
 });
 
-test('обложка: слова ужимаются до ширины кадра, знак вопроса отдельно, мельче предела — отказ', () => {
+test('обложка: слова не заходят под плашку длины, знак вопроса отдельно, мельче предела — отказ', () => {
   const measure = (/** @type {string} */ text, /** @type {number} */ size) => text.length * size * 0.6;
-  const { text, band } = layoutWords('WHICH ONE IS THE KILLER?', 90, measure);
+  const badge = 0.17;
+  const free = 1920 * (1 - badge);
+  const { text, band } = layoutWords('WHICH ONE IS THE KILLER?', 90, badge, measure);
   const tag = layoutTag('Can you solve it?', measure);
   assert.equal(text.body, 'WHICH ONE IS THE KILLER');
   assert.equal(text.mark, '?');
   assert.ok(text.size <= 150 && text.size >= 90);
-  assert.ok(text.x >= 0 && text.x + measure('WHICH ONE IS THE KILLER?', text.size) <= 1920, 'в кадре');
+  assert.ok(text.x >= 0 && text.x + measure('WHICH ONE IS THE KILLER?', text.size) <= free + 1e-6, 'левее плашки');
   assert.equal(text.markX, text.x + measure(text.body, text.size), 'знак вопроса — сразу за словами');
   assert.ok(text.y > band.y && text.y < 1080, 'слова — на полосе бумаги внизу');
   assert.equal(band.y + band.height, 1080);
   assert.equal(tag.text, 'CAN YOU SOLVE IT?');
   assert.ok(tag.box.x + tag.box.width <= 1920 / 2 && tag.box.y + tag.box.height < band.y, 'пометка — вверху слева');
 
-  assert.equal(layoutWords('WHO?', 90, measure).text.size, 150, 'короткий — наибольшим кеглем');
-  assert.equal(layoutWords('Who did it', 90, measure).text.mark, '', 'нет знака — нет красного');
-  assert.throws(() => layoutWords('A QUESTION FAR TOO LONG TO BE READ IN A LITTLE THUMBNAIL?', 90, measure), /мельче 90/);
+  const short = layoutWords('WHO?', 90, badge, measure).text;
+  assert.equal(short.size, 150, 'короткие — наибольшим кеглем');
+  assert.equal(short.x, (1920 - measure('WHO?', 150)) / 2, 'и посередине');
+  const long = layoutWords('A NOIR WHODUNIT', 90, badge, measure).text;
+  assert.equal(long.size, 150, 'длинные сначала сдвигаются, а не ужимаются');
+  assert.equal(long.x + measure('A NOIR WHODUNIT', 150), free, 'и кончаются у самой плашки');
+  assert.equal(layoutWords('Who did it', 90, badge, measure).text.mark, '', 'нет знака — нет красного');
+  assert.throws(() => layoutWords('A QUESTION FAR TOO LONG TO BE READ IN A LITTLE THUMBNAIL?', 90, badge, measure), /мельче 90/);
   assert.throws(() => layoutTag('A tag far too long for its little red plate', measure), /длиннее плашки/);
 });

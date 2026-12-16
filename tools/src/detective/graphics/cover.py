@@ -9,7 +9,7 @@ from typing import Annotated, Any
 
 from pydantic import Field
 
-from detective.config import GraphicsConfig, Strict, load
+from detective.config import CoverConfig, GraphicsConfig, Strict, load
 from detective.errors import DetectiveError
 from detective.files import digest, fingerprint
 from detective.graphics.gallery import Gallery
@@ -75,7 +75,7 @@ class CoverJob:
         cover: Cover,
         entry: PictureEntry,
         config: GraphicsConfig,
-        min_px: float,
+        limits: CoverConfig,
     ) -> None:
         assert entry.take is not None and entry.faces is not None  # иначе read_covers отказал бы
         image = Gallery(out, cover.picture, config).file(entry.take)
@@ -91,7 +91,8 @@ class CoverJob:
             "tag": cover.tag,
             "zoom": cover.zoom,
             "focus": list(cover.focus),
-            "smallest": min_px,
+            "smallest": limits.min_px,
+            "badge": limits.badge,
             "length": 1,
             "reveal": 0,
             "events": [],
