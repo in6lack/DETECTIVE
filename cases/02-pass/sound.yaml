@@ -12,9 +12,14 @@ pauses:                        # сколько тишины озвучка ос
   "The clicking of a watch being wound.": 2.4  # три оборота головки слышны целиком: по этим часам помнят лыжника
   "The hall clock strikes twelve. The crying dies away.": 4.5  # бой часов, Лазар смотрит на тех, кто остался
   "Darkness. The wind.": 2.3             # гаснет 1,2 с, дальше чёрный экран — и ещё 1,5 с тишины между сценами
+  "Darkness.": 0.5                       # перед этим — ещё 3,8 с тишины и темноты от конца прежней сцены
+  "A white window, snow up to the sill.": 1.8  # крик отзвучал; картинка выходит на свет до слов Лазара
   "Ten seconds. The clock.": 4.95      # часы от 10; около 5 — «Tick-tock», фраза длится 4 с
   "The last seconds. The clock.": 0.54 # часы до нуля: всего 10 с
   "A long silence. The wind.": 2.5     # «It's mortgaged, all of it» — до неё доходит не сразу
+
+lines:                         # реплики, которые звучат не как остальные у своей роли; громкость — к записи, дБ
+  "No! No, NO!": {gain_db: -5.9, wall: true}  # крик будит Лазара через стену (владелец, 17.12.2026)
 
 scenes:
   1:
@@ -54,3 +59,6 @@ scenes:
     - {play: hall-clock, at: {quote: "Midnight", plus_s: -1.2}, to: {quote: "Outside, the snow", plus_s: -0.2}, from_s: 3.16, begin: fade, level: -17}
     - {play: lamp, at: "above the bar, and we all"}  # щелчок, и кадр темнеет
     - {play: blizzard, at: {quote: "trailed off to bed", edge: end}, to: {remark: "Darkness. The wind.", edge: end, plus_s: 0.5}, from_s: 22, begin: fade, level: -13}
+  3:
+    # Темнота и крик — под ветром, как у конца сцены 2; со светом он уходит под рассказ.
+    - {play: blizzard, at: start, to: {quote: "The maid had come", plus_s: 0.5}, from_s: 22, begin: fade, level: -13}

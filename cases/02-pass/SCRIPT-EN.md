@@ -124,7 +124,11 @@ Outside, the snow began to come down hard.
 
 ## 3. Morning
 
-*Darkness. A man's cry. Then a white window, snow up to the sill.*
+*Darkness.*
+
+**LORD.** (in shock and disbelief, then screaming in anguish, voice cracking) No! No, NO!
+
+*A white window, snow up to the sill.*
 
 **LAZAR.** I was woken by a scream.
 
