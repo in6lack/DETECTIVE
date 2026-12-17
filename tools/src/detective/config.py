@@ -93,6 +93,7 @@ class EffectConfig(Strict):
     circle_s: float = Field(gt=0)
     tick_s: float = Field(gt=0)
     flash_s: float = Field(gt=0)
+    fade_s: float = Field(gt=0)
     pin_s: float = Field(gt=0)
     thread_s: float = Field(gt=0)
     snap_s: float = Field(gt=0)

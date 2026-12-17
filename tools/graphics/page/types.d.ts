@@ -1,7 +1,7 @@
 // Задание: что и на каких кадрах рисовать. Его пишет tools/src/detective/graphics/jobs.py.
 
 export interface Event {
-  kind: 'write' | 'circle' | 'tick' | 'flash' | 'pin' | 'note' | 'thread' | 'snap' | 'turn' | 'clock' | 'walk' | 'timer' | 'paper';
+  kind: 'write' | 'circle' | 'tick' | 'flash' | 'pin' | 'note' | 'thread' | 'snap' | 'turn' | 'clock' | 'walk' | 'timer' | 'paper' | 'fade';
   value: number | string | [number, number] | boolean;
   start: number; // кадры от начала плана
   end: number;

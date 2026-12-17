@@ -35,7 +35,8 @@ LIMITS = Path("tools/graphics/page/limits.json")  # сколько чего по
 type Share = Annotated[float, Field(ge=0, le=1)]  # доля кадра
 type Zoom = Annotated[float, Field(ge=1)]  # меньше единицы картинка не закрыла бы кадр
 type ActionKind = Literal[
-    "write", "circle", "tick", "flash", "pin", "note", "thread", "snap", "turn", "clock", "walk", "timer", "paper"
+    "write", "circle", "tick", "flash", "pin", "note", "thread", "snap", "turn", "clock", "walk", "timer", "paper",
+    "fade",
 ]
 # События, что идут, пока звучит место: строка и заметка пишутся, часы идут, точка движется; с to — до конца другого.
 WHILE_SOUNDING: tuple[ActionKind, ...] = ("write", "note", "clock", "walk")
@@ -141,8 +142,9 @@ type Value = int | str | tuple[float, float] | bool
 
 class Cue(Strict):
     """Что случается внутри плана: пишется строка описи или заметка, красный карандаш обводит место, ставится галочка,
-    вспышка; на листе Киры ещё ложится карточка, тянется и рвётся нить, переворачивается прозвище, идут часы; на плане
-    дома идёт точка; у загадки — секундомер и бумага сводки."""
+    вспышка, картинка гаснет до чёрного экрана или выходит из него; на листе Киры ещё ложится карточка, тянется и
+    рвётся нить, переворачивается прозвище, идут часы; на плане дома идёт точка; у загадки — секундомер и бумага
+    сводки."""
 
     at: Place
     to: Place | None = None  # до конца какого места длится событие, что идёт, пока звучит место (WHILE_SOUNDING)
@@ -150,6 +152,7 @@ class Cue(Strict):
     circle: str | None = None
     tick: str | None = None
     flash: tuple[Share, Share] | None = None  # где вспыхивает на картинке
+    fade: Literal["out", "in"] | None = None  # картинка гаснет до чёрного экрана или выходит из него
     pin: str | None = None  # карточка или прозвище
     walk: str | None = None  # путь точки из house.yaml: идёт, пока звучит место
     note: str | None = None
@@ -183,7 +186,7 @@ class Cue(Strict):
         yield from (("write", self.write), ("circle", self.circle), ("tick", self.tick), ("flash", self.flash))
         yield from (("pin", self.pin), ("note", self.note), ("thread", self.thread), ("snap", self.snap))
         yield from (("turn", self.turn), ("clock", self.clock), ("walk", self.walk), ("timer", self.timer))
-        yield ("paper", self.paper)
+        yield from (("paper", self.paper), ("fade", self.fade))
 
 
 class Shot(Strict):

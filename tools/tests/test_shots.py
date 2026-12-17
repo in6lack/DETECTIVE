@@ -204,6 +204,13 @@ def test_event_stays_inside_its_plan_and_a_line_is_written_while_it_is_said() ->
     assert first.events[0].end == first.length
 
 
+def test_picture_fades_for_as_long_as_the_config_says() -> None:
+    (first,) = plans(told(TALK), shot("a", "start", {"at": "Nobody came", "fade": "out"}))
+    (fade,) = first.events
+    assert fade.cue.action == ("fade", "out")
+    assert fade.end - fade.start == round(CONFIG.effects.fade_s * FPS)
+
+
 # -------------------------------------------------------------------------------------------- отказы
 
 
@@ -286,6 +293,7 @@ def test_event_outside_its_plan_or_out_of_order_is_refused() -> None:
         ({"view": "inventory", "written": [1]}, {"circle": "book"}, "на улике во весь кадр"),
         (PICTURE, {"write": 1}, "у вида picture не бывает события write"),
         ({"view": "title", "title": "End"}, {"flash": [0, 0]}, "у вида title не бывает события flash"),
+        ({"view": "title", "title": "End"}, {"fade": "out"}, "у вида title не бывает события fade"),
     ],
 )
 def test_reference_to_nothing_is_refused(show: dict[str, Any], cue: dict[str, Any], why: str) -> None:

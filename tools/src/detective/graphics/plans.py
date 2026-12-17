@@ -37,7 +37,7 @@ from detective.graphics.storyboard import (
 from detective.sound.score import Timer
 
 ALLOWED: dict[str, tuple[ActionKind, ...]] = {
-    "picture": ("flash",),
+    "picture": ("flash", "fade"),
     "scene": ("timer", "circle", "paper"),
     "inventory": ("write", "circle", "tick"),
     "sheet": ("pin", "write", "note", "thread", "snap", "turn", "circle", "clock"),
@@ -437,6 +437,8 @@ class _Placing:
                 return effects.tick_s
             case "flash":
                 return effects.flash_s
+            case "fade":
+                return effects.fade_s
             case "pin":
                 return effects.pin_s
             case "thread":

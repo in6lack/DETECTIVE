@@ -10,7 +10,7 @@ import { fit, passed, random } from '../page/kit.js';
 import { wrap } from '../page/views/card.js';
 import { LEDGER_PAGE, LIST, NOTEBOOK, ledgerRows, placeColumns, placeLedger, placeList, printed } from '../page/views/document.js';
 import { current, layout, strokes } from '../page/views/inventory.js';
-import { darkness, framing, light } from '../page/views/picture.js';
+import { blackout, darkness, framing, light } from '../page/views/picture.js';
 import { around } from '../page/views/faces.js';
 import { layoutTag, layoutWords } from '../page/views/cover.js';
 import { CARD, sight } from '../page/cards.js';
@@ -86,6 +86,16 @@ test('темно до последней вспышки', () => {
   const flashes = [{ start: 10, end: 20 }, { start: 40, end: 60 }];
   assert.deepEqual([0, 10, 25, 40, 100].map((frame) => darkness(0.5, flashes, frame)), [0.5, 0, 0.5, 0, 0]);
   assert.equal(darkness(0.5, [], 100), 0.5);
+});
+
+test('картинка гаснет до чёрного и остаётся чёрной, а выходит из него с первого кадра плана', () => {
+  const out = { value: 'out', start: 10, end: 30 };
+  const back = { value: 'in', start: 50, end: 70 };
+  assert.deepEqual([0, 10, 30, 100].map((frame) => blackout([out], frame)), [0, 0, 1, 1]);
+  assert.deepEqual([0, 50, 70, 100].map((frame) => blackout([back], frame)), [1, 1, 0, 0]);
+  assert.deepEqual([0, 40, 100].map((frame) => blackout([out, back], frame)), [0, 1, 0]);
+  assert.ok(blackout([out], 15) < blackout([out], 25));
+  assert.equal(blackout([], 5), 0);
 });
 
 test('строки описи помещаются на лист, сколько бы их ни было', () => {
