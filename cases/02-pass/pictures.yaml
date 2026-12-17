@@ -1,0 +1,155 @@
+# Иллюстрации дела. about — что нарисовано; draw — описание для генератора, {имена} — приметы из look.yaml;
+# take — выбранный дубль в out/02-pass/pictures/<имя>/; faces — лица на нём, в долях картинки: середина и полуоси.
+
+# ------------------------------------------------------------------------------------------------- портреты
+# Образцы людей: по колено, на пустой бумаге, чтобы одежда была видна целиком. По ним рисуются сцены и карточки.
+lazar-portrait:
+  about: Портрет Лазара под крышей — без шляпы и плаща, тройка, красный галстук.
+  draw: >-
+    Portrait study on an empty sheet of paper: {lazar-indoors}, standing, seen from the knees up, in three-quarter
+    view, his hands in his trouser pockets, watchful and dry. Wide empty bare paper around him. Nobody else.
+  take: 9  # выбрал владелец, 17.12.2026
+kira-portrait:
+  about: Портрет Киры под крышей — без шляпы и пальто, жакет с поясом, блокнот.
+  draw: >-
+    Portrait study on an empty sheet of paper: {kira-indoors}, standing, seen from the knees up, in three-quarter view,
+    a small closed notebook held against her chest, calm and serious. Wide empty bare paper around her. Nobody else.
+  take: 4  # выбрал владелец, 17.12.2026
+lazar-coat:
+  about: Образец Лазара днём — расстёгнутый плащ поверх тройки, без шляпы.
+lazar-and-kira:
+  about: Образец двоих на одном листе без шва — слева Лазар в плаще, справа Кира. Из двух половин со швом генератор
+    делает панели и раздваивает людей.
+lord-portrait:
+  about: Портрет лорда за ужином — седой, сутулый, в смокинге.
+  draw: >-
+    Portrait study on an empty sheet of paper: {lord}, standing, seen from the knees up, in three-quarter view, his
+    arms hanging at his sides, kind and weary. Wide empty bare paper around him. Nobody else.
+  take: 1  # выбрал владелец, 16.12.2026
+bride-portrait:
+  about: Портрет невесты — за сорок, острое надменное лицо, светлое парчовое платье, украшений нет.
+  draw: >-
+    Portrait study on an empty sheet of paper: {bride}, standing, seen from the knees up, in three-quarter view, one
+    hand on her hip, her chin raised, looking down her nose at us with cold contempt. Wide empty bare paper around her.
+    Nobody else.
+  take: 15  # владелец выбрал 13, 17.12.2026; 15 — он же без браслета: с образца браслет переходил в каждую сцену
+widow-portrait:
+  about: Портрет вдовы — чёрное глухое платье, ребёнок в белом одеяле.
+  draw: >-
+    Portrait study on an empty sheet of paper: {widow}, standing, seen from the knees up, in three-quarter view, the
+    baby asleep in the crook of her arm, her eyes lowered to it. Wide empty bare paper around her. Nobody else.
+  take: 2  # выбрал владелец, 16.12.2026
+sister-portrait:
+  about: Портрет сестры невесты — коса через плечо, светлый джемпер.
+  draw: >-
+    Portrait study on an empty sheet of paper: {sister}, standing, seen from the knees up, in three-quarter view, her
+    arms folded tight, defiant and frightened. Wide empty bare paper around her. Nobody else.
+  take: 3  # выбрал владелец, 16.12.2026
+skier-portrait:
+  about: Портрет лыжника — белый свитер, новые ботинки.
+  draw: >-
+    Portrait study on an empty sheet of paper: {skier}, sitting on a plain wooden bench, the whole figure seen from
+    head to boots, in three-quarter view, his forearms on his knees, proud and wary. Wide empty bare paper around him.
+    Nobody else.
+  take: 1  # выбрал владелец, 16.12.2026
+clerk-portrait:
+  about: Портрет конторщика — висячие усы, потёртая тройка.
+  draw: >-
+    Portrait study on an empty sheet of paper: {clerk}, standing, seen from the knees up, in three-quarter view, his
+    arms hanging at his sides, sullen and humbled. Wide empty bare paper around him. Nobody else.
+  take: 3  # выбрал владелец, 16.12.2026
+wife-portrait:
+  about: Портрет жены конторщика — кофта под горло, руки спрятаны в большую меховую муфту.
+  draw: >-
+    Portrait study on an empty sheet of paper: {wife}, standing, seen from the knees up, in three-quarter view. In front
+    of her stomach she wears {muff}; both her forearms disappear into its two open ends, her hands are hidden inside the
+    fur and only her sleeves are visible. Wide empty bare paper around her. Nobody else.
+  take: 12  # выбрал владелец, 17.12.2026
+maid-portrait:
+  about: Портрет горничной — чепец, белый фартук с карманом, рукава закатаны.
+  draw: >-
+    Portrait study on an empty sheet of paper: {maid}, standing, seen from the knees up, in three-quarter view, both
+    fists on her hips. Wide empty bare paper around her. Nobody else.
+  take: 3  # выбрал владелец, 16.12.2026
+
+# --------------------------------------------------------------------------------------------------- места
+# Общие планы без людей: каким запомнится место. Выбранный дубль — образец для сцен в нём.
+dining-room:
+  about: Столовая перед ужином — длинный стол накрыт на всех, свечи, за окном ночь без снега.
+  draw: >-
+    Scene: {dining-room}. Deep night. A general view from the near end of the table, looking straight down its whole
+    length to the fireplace: the white cloth runs away from us into the depth of the room, laid with two long rows of
+    white plates and wine glasses. It is pitch dark outside: every pane of the window is solid black ink, no light comes
+    through it, no light falls from it on the sill or the floor. Two candlesticks with burning candles on the table are
+    the only strong light; the fire is low. The walls, the beams, the floor and the corners drown in solid black. There
+    is no other table in the room. Nobody there, all the chairs are empty.
+  take: 9  # выбрал владелец, 17.12.2026
+bar:
+  about: Бар поздним вечером — камин, два кресла, стойка под лампой, столик в углу.
+  draw: >-
+    Scene: {bar}. A wide general view of the whole empty room late at night. The burning fire throws light across the
+    flagstones and the two empty armchairs, the hanging lamp makes a small pool of light on the counter; everything
+    between them is dark. One glass of whisky stands on a small low table by the fire. The walls are bare stone with
+    nothing hanging on them. Nobody in the room, no clock, no signs, no writing, no stamp.
+  take: 7  # выбрал владелец, 17.12.2026
+corridor:
+  about: Коридор днём, украшен к свадьбе — слева дверь лорда, справа двери лыжника, конторщика с женой, вдовы и Киры.
+    Две вазы на полу, две на стенах, овальное зеркало и картина, чтобы ваза у двери лыжника не бросалась в глаза
+    (владелец, 17.12.2026).
+  draw: >-
+    Scene: {corridor}. A wide general view along the whole empty corridor on a dark snowy winter day. There are only four
+    vases in the whole picture, all of plain white china with a few white flowers. Two vases stand on the floor, the same
+    size: one against the right wall just beyond the first door, the other against the left wall close to us. Two small
+    vases hang on the right wall at the height of a man's head: one between the mirror and the first door, the other
+    just beyond the second door. The rest of the walls and the whole floor
+    are bare. The only light is dim grey daylight from the small window at the far end, no sunshine, no patches of sun
+    on the floor; the near end of the corridor and the beams sink into solid black. Nobody there, nobody in the mirror,
+    no lamps, no numbers on the doors, no writing, no signature.
+  take: 24  # выбрал владелец, 17.12.2026; собран из дубля 20, var/edit-probe/corridor.py
+inn-storm:
+  about: Гостиница на перевале ночью в метель — первый кадр серии, три этажа, окна светятся вразнобой.
+  draw: >-
+    Scene: {inn}. Deep black night, a howling blizzard. The inn is seen whole from a distance as one huge black
+    silhouette, half wiped out by the driving snow; six small windows scattered at random over the three floors glow
+    pale, all the other windows are black. Thick white streaks of wind-blown snow tear across the whole picture from
+    side to side, deep smooth untouched drifts bury the ground up to the sills. The sky is solid black. No road, no
+    tracks, no footprints, no trees, no walls, no other buildings, no people, no cars, no sign, no writing.
+  take: 8  # выбрал владелец, 17.12.2026
+bedrooms:
+  about: Номер лорда и невесты утром — спальня лорда, за открытым проёмом дальняя, свадебное платье на стуле; шкатулка
+    на столе в ближней. Людей и ключа нет.
+  draw: >-
+    Scene: {bedrooms}. A grey snowy early morning. We stand in the near bedroom, which is almost black, with its one
+    bed, and look straight through the open doorway. One small closed jewel box stands on the writing table. In the far
+    bedroom a long white wedding dress lies across a chair beside the window; the window shows nothing but blank white
+    sky, and its cold light coming through the doorway is the only light. Nobody in the rooms, the beds are empty, no
+    key, no clock, no pictures, no writing.
+  take: 8  # выбрал владелец, 17.12.2026
+hall:
+  about: Холл тёмным вечером — кресло у окна, за окном белая дорога вниз. Часов не видно, их только слышно, а циферблат
+    показывал бы неверное время.
+  draw: >-
+    Scene: {hall}. Evening, almost complete darkness. One small shaded table lamp beside the empty armchair gives a
+    little pool of light, the rest of the hall is solid black. Through the window, under a black sky, an empty white
+    untouched road winds steeply down the snowy mountain. Nobody there, nothing hanging on the walls, no clock, no
+    stairs, no keys, no writing.
+  take: 6  # выбрал владелец, 17.12.2026
+storeroom:
+  about: Кладовая, где заперли конторщика, — мешки, полки, одна свеча.
+  draw: >-
+    Scene: {storeroom}. Night. One single candle burns on an upturned wooden crate in the middle of the floor and is the
+    only light: it catches the nearest sacks and the edges of the shelves and throws huge shadows up the walls, the rest
+    is solid black. The door is shut. Nobody there, no labels, no writing.
+  take: 3  # выбрал владелец, 17.12.2026
+
+# --------------------------------------------------------------------------------------------------- сцены
+supper-couple:
+  about: Ужин — лорд и невеста рядом во главе стола; он смотрит в тарелку, она — свысока.
+  draw: >-
+    The dining room of an old mountain inn at night, two candles burning on a long table with a white cloth, two plates
+    and two wine glasses standing on the cloth. Two people sit side by side behind the table, seen from the chest up,
+    both faces clearly visible: on the left {lord}, his eyes lowered to his plate, weary, both his arms hanging down
+    under the table; on the right {bride}, sitting very straight, leaning back, her chin raised, looking down her nose
+    coldly, both her arms down, her hands in her lap under the table. Deep darkness behind them. Nobody else.
+  like: {lord-portrait/1: the old man, bride-portrait/15: the woman}
+  coal: 0.25  # сильнее — молодит невесту и дорисовывает ей украшения

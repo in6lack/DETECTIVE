@@ -1,0 +1,81 @@
+# Приметы людей и мест дела, по-английски: так их читает генератор. Лица затушёваны, и людей узнают по фигуре, волосам
+# и одежде, поэтому одежда описана целиком (владелец, 16.12.2026). Предложил Claude, утверждает владелец по портретам.
+# Украшений и колец нет ни на ком: единственные драгоценности серии — в шкатулке лорда. Красное — только галстук Лазара.
+people:
+  # Лазар и Кира под крышей: лица и волосы первой серии, без пальто и шляп; плащ и шляпа — в series/look.yaml.
+  lazar-indoors: >-
+    a tall detective of about forty-five with a lean bony smooth-shaven face and a full head of thick wavy dark hair
+    combed back, with only a touch of grey at the temples, in a plain dark charcoal three-piece suit with the waistcoat
+    buttoned, a white shirt and one small stroke of red for his tie
+  kira-indoors: >-
+    a young woman with thick wavy dark hair bobbed at the jaw, in a dark tweed jacket with a narrow belt of the
+    same cloth and a plain round buckle, a white blouse with a small pointed collar under it, and a long dark skirt
+  lord: >-
+    a tall, thin, stooping old gentleman of seventy with neatly brushed white hair and a short white moustache, in an
+    old-fashioned black dinner jacket with satin lapels, a stiff plain white shirt front, a white wing collar and a
+    small black bow tie
+  bride: >-
+    a tall, big-boned, haughty rich woman of forty-five with a thin sharp face, high cheekbones, a long narrow nose,
+    thin lips pressed together, arched eyebrows and fine lines at the eyes and the mouth, pale blonde hair set close to
+    the head in short finger waves, in a stately long evening gown of heavy pale brocade with a faint woven pattern of
+    leaves, a round neckline close to the bare neck, a plain bodice, sleeves to the elbow and a pleated skirt
+  widow: >-
+    a small, sturdy young woman of twenty-five with a gentle tired face, smooth mouse-brown hair parted in the middle
+    and pinned in a low knot, in a plain black wool mourning dress, high at the neck, with long narrow sleeves and one
+    row of small black buttons down the front, holding a baby wrapped in a plain white knitted blanket
+  sister: >-
+    a slender nervous girl of twenty with dark hair in one long thick plait lying over her shoulder, in a plain
+    light-coloured knitted wool jumper with a round neck and a long dark wool skirt
+  skier: >-
+    a lean athletic young working man of twenty-five with short tousled fair hair, in a thick cream-white roll-neck
+    sweater, loose dark ski trousers gathered at the ankles and heavy brand-new black leather ski boots
+  clerk: >-
+    a thin round-shouldered man of fifty-five with a drooping grey moustache and sparse dark hair combed flat across a
+    bald crown, in a shabby dark three-piece suit, a little too big for him and worn shiny at the elbows, a hard white
+    collar and a narrow black tie
+  wife: >-
+    a gaunt, upright, tired woman of fifty with greying hair pulled into a tight bun, in a thick dark knitted cardigan
+    buttoned up to the neck and a long dark skirt down to her ankles
+  maid: >-
+    a stout, strong, grumpy countrywoman of forty-five with a round face and wiry hair escaping from a plain white cap,
+    in a plain black maid's dress with the sleeves rolled up above the elbows and a big white bib apron with one wide
+    front pocket
+places:
+  # Только то, что не меняется от сцены к сцене; час, свет и погода — в описании картинки. Ключа на гвозде, часов и
+  # надписей нет ни в одном месте: ключ до сцены 5 не показываем, часы бьют в холле (PLAN.md, «Чего картинка…»).
+  dining-room: >-
+    the long low dining room of an old stone mountain inn in the north of England: thick rough stone walls, heavy black
+    ceiling beams, one single very long narrow table for ten people running the whole length of the room, with a plain
+    white cloth and a row of five plain high-backed wooden chairs along each side, a wide stone fireplace in the far
+    wall behind the end of the table and one deep-set window with small panes in the left wall
+  bar: >-
+    the small low bar of an old stone mountain inn in the north of England: black ceiling beams, a floor of worn slate
+    flagstones, a big rough stone fireplace on the left with two worn leather armchairs in front of it, a short dark
+    wooden counter on the right with one hanging lamp above it and a shelf of plain bottles behind it, one small window
+    in the far wall and under it a small table with two stools
+  corridor: >-
+    the long narrow upstairs corridor of an old stone mountain inn: rough plastered walls, black beams, bare floorboards
+    without a carpet, a row of four plain dark closed wooden doors along the right wall with one oval mirror in a dark
+    carved frame hanging between the first and the second door, a framed mountain landscape hanging on the left wall
+    close to us with a single plain dark closed wooden door just beyond it, and one small window in the end wall
+  inn: >-
+    a big tall old inn of rough dark stone, three full storeys high, with three rows of four small windows one above
+    another, a front door under a small stone porch, a slate roof without dormers, one chimney stack at each end and a
+    low stone outbuilding on its left side, standing all alone on a mountain pass in the north of England
+  bedrooms: >-
+    an old-fashioned upstairs bedroom of a mountain inn with one single iron bed along the left wall, a small writing
+    table against the right wall and no windows; in the middle of the far wall a wide open doorway leads straight into a
+    second, smaller bedroom, where the foot of an iron bed and one window in the end wall can be seen
+  hall: >-
+    the small entrance hall of an old stone mountain inn: rough bare stone walls, black beams, a stone floor, a closed
+    heavy wooden door in the left wall and two deep old armchairs with a tiny round table and a small lamp between
+    them, under one wide window
+  storeroom: >-
+    a narrow windowless storeroom of an old stone inn: bare rough stone walls, rough wooden shelves with plain jars and
+    tins, full sacks heaped on the floor and one heavy plank door
+things:
+  # Муфта и перчатки жены — отдельно от её примет: рядом в одном описании генератор кладёт руки поверх меха.
+  muff: >-
+    a big old-fashioned winter hand muff, one fat round barrel of shabby dark fur as wide as her waist
+  gloves: >-
+    dark knitted wool gloves with pale darning at the fingertips
