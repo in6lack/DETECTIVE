@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+import yaml
 
 from detective.errors import DetectiveError
 from fakes import write
@@ -24,7 +25,6 @@ def film(tmp_path: Path) -> Film:
     film = Film(tmp_path)
     for take in (1, 2):
         write(tmp_path / f"out/c/pictures/room/{take}.png", f"png {take}")
-    write(tmp_path / "tools/graphics/page/evidence/shapes.js", "// стекло")
     film.pictures(room=ROOM)
     film.graphics.faces([])
     film.graphics.draft(None)
@@ -82,10 +82,22 @@ def test_mark_is_lost_when_the_plan_or_its_words_change(film: Film, change: str)
     assert unaccepted(film) == ["ann", "room"]
 
 
-def test_mark_is_lost_when_the_evidence_is_drawn_otherwise(film: Film) -> None:
-    """Улику рисует код, и правка её рисунка может выдать лишнее."""
-    write(film.root / "tools/graphics/page/evidence/shapes.js", "// стекло с наклейкой")
+@pytest.mark.parametrize(("code", "view"), [("// стекло с наклейкой", "{}"), ("// стекло", '{"lens": 2}')])
+def test_mark_is_lost_when_the_evidence_is_drawn_otherwise(film: Film, code: str, view: str) -> None:
+    """Улику рисует код, и правка её рисунка или камеры может выдать лишнее."""
+    film.evidence("glass", code, view)
     assert unaccepted(film) == ["ann", "list"]
+    film.renderer.ink = "карандаш"
+    assert film.redrawn() == ["2.1"]
+    assert unaccepted(film) == ["ann", "list"], "кадры другие — отметка не вернулась"
+
+
+def test_new_evidence_leaves_other_plans_alone(film: Film) -> None:
+    """Новая улика не снимает отметок с планов, где её нет, и не заставляет их рисовать."""
+    film.evidence("vase", "// ваза")
+    film.case("inventory.yaml", {1: {"text": "Glass", "evidence": "glass"}, 2: {"text": "Vase", "evidence": "vase"}})
+    assert unaccepted(film) == ["ann"]
+    assert film.redrawn() == []
 
 
 def test_mark_is_lost_when_the_event_moves_to_other_words(film: Film) -> None:
@@ -104,8 +116,74 @@ def test_mark_survives_new_timing_of_the_same_words(film: Film) -> None:
     assert unaccepted(film) == ["ann"]
 
 
-def test_mark_survives_changes_of_the_page_that_draw_the_same(film: Film) -> None:
+@pytest.mark.parametrize("file", ["page.js", "index.html"])
+def test_mark_comes_back_when_the_changed_page_draws_the_same(film: Film, file: str) -> None:
+    """Правка общего кода меняет все планы, но сверять заново нужно только те, чьи кадры вышли другими."""
+    write(film.root / "tools/graphics/page" / file, "// быстрее")
+    assert unaccepted(film) == ["ann", "room", "list"], "кадров ещё нет — сказать нечего"
+    assert film.redrawn() == ["1.1", "1.2", "2.1"]
+    assert "  нарисованы другим кодом, а кадры те же — отметка осталась: планов 2" in film.said
+    assert unaccepted(film) == ["ann"]
+
+    film.voices("{voice: a, name: A, tempo: 0.8}")  # отметка перешла на новый код: переозвучка её не снимает
+    film.studio.voice(None)
+    film.graphics.draft(None)
+    assert unaccepted(film) == ["ann"]
+
+
+def test_mark_survives_new_timing_and_then_new_code(film: Film) -> None:
+    """Обратный порядок: кадры после переозвучки другие, и правку кода сравнивают уже с ними."""
+    film.voices("{voice: a, name: A, tempo: 0.8}")
+    film.studio.voice(None)
+    film.graphics.draft(None)
     write(film.root / "tools/graphics/page/page.js", "// быстрее")
+    film.graphics.draft(None)
+    assert unaccepted(film) == ["ann"]
+
+
+def test_mark_is_lost_when_only_the_movement_between_the_checked_frames_changes(film: Film) -> None:
+    """Начало, события и конец те же, а путь между ними другой: это видно по контрольным кадрам."""
+    shown = [still["frame"] for still in film.job(1)[1]["stills"]]
+    length = film.job(1)[1]["view"]["length"]
+    assert shown == [0, length - 1, (length - 1) // 3]
+    write(film.root / "tools/graphics/page/page.js", "// наезд с разгоном")
+    film.renderer.ink, film.renderer.still = "другой ход", {0, length - 1}
+    film.graphics.draft(1)
+    assert unaccepted(film) == ["ann", "room", "list"]
+
+
+def _effect(film: Film, name: str, seconds: float) -> None:
+    file = film.root / "tools/config.yaml"
+    settings = yaml.safe_load(file.read_text(encoding="utf-8"))
+    settings["graphics"]["effects"][name] = seconds
+    write(file, yaml.safe_dump(settings, allow_unicode=True))
+
+
+@pytest.mark.parametrize(
+    ("effect", "lost"), [("flash_s", ["ann", "room"]), ("reveal_s", ["ann", "list"]), ("circle_s", ["ann"])]
+)
+def test_mark_is_lost_when_its_own_effect_lasts_otherwise(film: Film, effect: str, lost: list[str]) -> None:
+    """Длина вспышки — из настроек, а не из слов: её меняют, и план уже не тот; чужие эффекты плану безразличны."""
+    film.board(1, [BOARDS[1][0], {**BOARDS[1][1], "cues": [{"at": "that is all", "flash": [0.5, 0.5]}]}])
+    film.graphics.draft(None)
+    film.graphics.accept("1.2")
+    assert unaccepted(film) == ["ann"]
+    _effect(film, effect, 0.2)
+    assert unaccepted(film) == lost
+
+
+def test_mark_is_lost_when_the_changed_code_draws_another_frame(film: Film) -> None:
+    """Правка раскладки листа или книги меняет кадры, а задание прежнее; виды, которых она не касается, целы."""
+    write(film.root / "tools/graphics/page/views/inventory.js", "// строки выше")
+    assert unaccepted(film) == ["ann", "list"]
+    film.renderer.ink = "карандаш"
+    assert film.redrawn() == ["2.1"]
+    assert unaccepted(film) == ["ann", "list"]
+
+
+def test_mark_survives_a_plan_told_otherwise_but_drawn_the_same(film: Film) -> None:
+    """Лишняя nth у единственной цитаты: задание записано иначе, кадры и время событий те же."""
+    film.board(2, [{**BOARDS[2][0], "cues": [{"at": {"quote": "scene begins", "nth": 1}, "write": 1}]}])
     assert unaccepted(film) == ["ann"]
 
 

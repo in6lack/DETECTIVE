@@ -29,7 +29,7 @@ WINDOW = "window"  # окно хронологии, которое можно о
 LINE = "line "  # строка описи на листе: «line 3»
 GROUPS = ("lines", "cards", "nicknames")  # части листа, которые можно взять крупно целиком
 DAY_MIN = 24 * 60
-CATALOGUE = Path("tools/graphics/page/evidence/catalogue.json")  # улики, которые умеет рисовать код
+EVIDENCE = Path("tools/graphics/page/evidence/items")  # улики, которые умеет рисовать код: запись о виде каждой
 LIMITS = Path("tools/graphics/page/limits.json")  # сколько чего помещается в кадр: раскладка — дело страницы
 
 type Share = Annotated[float, Field(ge=0, le=1)]  # доля кадра
@@ -516,10 +516,6 @@ class EvidenceEntry(BaseModel):
     spots: dict[str, EvidenceSpot] = {}
 
 
-class Catalogue(RootModel[dict[str, EvidenceEntry]]):
-    pass
-
-
 class Limits(Strict):
     """Сколько чего помещается в кадр."""
 
@@ -557,7 +553,7 @@ def load_storyboard(root: Path, case: Path, scenes: list[int], short: bool = Fal
         boards={number: load(file, Board).root for number, file in files.items()},
         pictures=load(pictures, Pictures).root if pictures.is_file() else {},
         inventory=load(inventory, InventoryLines).root if inventory.is_file() else {},
-        evidence=load(root / CATALOGUE, Catalogue).root,
+        evidence={file.stem: load(file, EvidenceEntry) for file in sorted((root / EVIDENCE).glob("*.json"))},
         look=load_look(root / "series", case),
         limits=load(root / LIMITS, Limits),
         sheet=load(sheet, SheetBook) if sheet.is_file() else None,

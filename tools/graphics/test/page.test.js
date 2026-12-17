@@ -1,9 +1,9 @@
 // Расчёты страницы: наезд, вспышка, строки описи. Сами рисунки смотрят глазами.
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { test } from 'node:test';
-import { eye, macro, shapesSource } from '../page/evidence/evidence.js';
-import { SHAPES } from '../page/evidence/shapes.js';
-import catalogue from '../page/evidence/catalogue.json' with { type: 'json' };
+import { eye } from '../page/evidence/evidence.js';
+import { shapesSource } from '../page/evidence/shapes.js';
 import { MOST_FACES, ovals } from '../page/drawing.js';
 import { SLICE, aim } from '../page/camera.js';
 import { fit, passed, random } from '../page/kit.js';
@@ -302,21 +302,27 @@ test('окно обводит дыру каждой полосы, что в не
   assert.equal(stagger(0.5, 0, 1), 0.5);
 });
 
-test('шейдер зовёт только улики из каталога, и у каждой улики своя программа', () => {
-  const names = Object.keys(catalogue);
-  const known = new Set(names.map(macro));
-  const called = new Set(SHAPES.match(/ITEM_[A-Z_]+/g));
-  assert.deepEqual([...called].filter((name) => !known.has(name)), []);
-  assert.equal(known.size, names.length, 'два имени улик дают одно имя в шейдере');
-  names.forEach((name, i) => assert.match(shapesSource(name), new RegExp(`const int item = ${i};`)));
-  assert.throws(() => shapesSource('nobody'), /nobody/);
-});
-
-test('у каждой улики каталога своя геометрия: без ветки в scene() рисуется только стол', () => {
-  const scene = SHAPES.slice(SHAPES.indexOf('vec2 scene(vec3 p)'), SHAPES.indexOf('\n}\n', SHAPES.indexOf('vec2 scene(vec3 p)')));
-  const drawn = new Set([...scene.matchAll(/item == (ITEM_[A-Z_]+)\)/g)].map((m) => m[1]));
-  const bare = Object.keys(catalogue).filter((name) => !drawn.has(macro(name)));
-  assert.deepEqual(bare, ['table'], 'стол — то, что scene() рисует после всех веток');
+test('у каждой улики есть и код, и запись о виде; её шейдер знает вещь, краску и всю печать', async () => {
+  const folder = new URL('../page/evidence/items/', import.meta.url);
+  const files = fs.readdirSync(folder);
+  const names = files.filter((file) => file.endsWith('.json')).map((file) => file.slice(0, -'.json'.length));
+  assert.ok(names.length > 0);
+  assert.deepEqual(files.toSorted(), names.flatMap((name) => [`${name}.js`, `${name}.json`]).toSorted());
+  for (const name of names) {
+    /** @type {{ default: import('../page/types.js').Item }} */
+    const { default: item } = await import(new URL(`${name}.js`, folder).href);
+    assert.deepEqual(item.view, JSON.parse(fs.readFileSync(new URL(`${name}.json`, folder), 'utf8')), `${name}: чужая запись`);
+    const source = shapesSource(item.code);
+    for (const part of ['vec2 thing(vec3 p) {', 'vec3 surface(int material, vec3 p, vec3 n) {'])
+      assert.equal(source.split(part).length, 2, `${name}: ${part}`);
+    const printed = [...source.matchAll(/uniform sampler2D (\w+);/g)].map((found) => found[1]);
+    assert.deepEqual(printed.toSorted(), Object.keys(item.prints).toSorted(), `${name}: печать`);
+    const materials = [...source.matchAll(/const float ([A-Z]+ = [^;]+);/g)]
+      .flatMap((found) => found[1].split(', '))
+      .filter((one) => !one.startsWith('COUNT'))
+      .map((one) => one.split(' = ')[1]);
+    assert.equal(new Set(materials).size, materials.length, `${name}: два материала под одним номером`);
+  }
 });
 
 test('в блокноте заголовок каждого столбца наверху, строки под ним по порядку и в своём столбце', () => {

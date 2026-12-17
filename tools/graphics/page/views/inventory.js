@@ -22,7 +22,7 @@ const AGAIN = { rx: 0.12, ry: 0.15 }; // второй раз обводят с �
  */
 export async function open(view, fps) {
   await loadPaper();
-  if (view.full !== null || view.lines.some((line) => line.evidence)) loadEvidence();
+  await loadEvidence(view.full === null ? view.lines.flatMap((line) => line.evidence ?? []) : [view.full]);
   /** @type {Map<number, Drawing>} */
   const images = new Map();
   for (const line of view.lines) {

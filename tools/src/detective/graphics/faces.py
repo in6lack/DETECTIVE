@@ -35,7 +35,6 @@ class FacesJob:
             "image": self._path(image),
             "faces": faces,
             "length": len(faces) + 1,
-            "reveal": 0,
             "events": [],
         }
         page = root / PAGE

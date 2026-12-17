@@ -10,6 +10,7 @@ import json
 import re
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
+from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
@@ -39,16 +40,16 @@ from detective.graphics.storyboard import (
 from detective.graphics.video import encoding
 
 PAGE = Path("tools/graphics/page")
-EVIDENCE = PAGE / "evidence"  # рисунки улик
+EVIDENCE = PAGE / "evidence/items"  # улики: модуль и запись о виде на каждую
 KINDS = PAGE / "scenery/kinds"  # библиотека предметов сцены: модуль на вид предмета
 FONTS = Path("tools/graphics/node_modules/@fontsource")  # шрифты страницы: файл называет код, а не импорт
 THREE = Path("tools/graphics/node_modules/three/package.json")  # three.js, которым страница рисует сцену загадки
 KEY_CHARS = 16  # столько знаков отпечатка в имени папки
 FRAME_DIGITS = 5
 CLIP = "clip-"  # ролик плана в папке его кадров: clip-<отпечаток сжатия>.mp4
+BETWEEN = 3  # контрольный кадр — через треть пути между сверяемыми: посередине плавный ход не отличить от ровного
 MOMENTARY = ("flash",)  # событие, после которого кадр возвращается к прежнему
 LOCAL = re.compile(r"""['"](\.{1,2}/[^'"]+)['"]""")  # файл рядом: импорт модуля или картинка страницы
-SMALLEST = ("inventory", "title")  # виды, чей наименьший кегль сверки не касается: первая серия сверена без него
 CARD_HEADING = "иллюстрация"  # карточка в черновике бывает только вместо иллюстрации
 
 
@@ -70,13 +71,19 @@ class Drawing:
     missing: tuple[str, ...]  # картинки, которых ещё нет
     stills: tuple[Still, ...]  # что показывает черновик
     last: Path  # последний кадр: черновик его не показывает, но по нему план сверяют
+    probes: tuple[Still, ...]  # контрольные кадры между ними: их не смотрят, они выдают другое движение
     clip: Path  # ролик плана для чистовика
-    sight: str  # отпечаток того, что на экране, без времени
+    sight: str  # отпечаток всего, из чего план нарисован, без времени: у планов загадки время входит
+
+    @property
+    def checked(self) -> dict[Path, int]:
+        """Кадры, по которым план сверяют."""
+        return {still.file: still.frame for still in self.stills} | {self.last: self.plan.length - 1}
 
     @property
     def files(self) -> dict[Path, int]:
         """Все кадры, которые нужно нарисовать."""
-        return {still.file: still.frame for still in self.stills} | {self.last: self.plan.length - 1}
+        return self.checked | {probe.file: probe.frame for probe in self.probes}
 
     @property
     def complete(self) -> bool:
@@ -141,21 +148,29 @@ class Artist:
         missing: list[str] = []
         view = self._view(plan, time, digests, missing)
         page = self._root / PAGE
-        modules = parts(page / "page.js") | parts(page / "views" / f"{view['kind']}.js")
-        seen = {
-            "view": view,
-            "events": [event.cue.settled for event in plan.events],  # и на каких словах
-            "pictures": digests,
-            "evidence": self._evidence() if view["kind"] == "inventory" else [],
-        }
+        modules = parts(page / "index.html") | parts(page / "page.js") | parts(page / "views" / f"{view['kind']}.js")
+        for name in evidence(view):  # только свои улики: новая не задевает планов, где её нет
+            modules |= parts(self._root / EVIDENCE / f"{name}.js")
         if isinstance(show := plan.shot.show, Scene):
             modules |= {file for kind in self._built(show).kinds for file in parts(self._root / KINDS / f"{kind}.js")}
-            seen |= self._scene_sight(plan, modules)
+        made_of = {
+            "frame": self._config.frame.model_dump(),
+            "pictures": digests,
+            "modules": [[self._path(file), self._digest(file)] for file in sorted(modules)],
+            "fonts": versions(self._root / FONTS),
+        }
+        if isinstance(show, Scene):
+            made_of["three"] = self._three()
+        seen = made_of | {
+            "view": view,
+            "events": [event.cue.settled for event in plan.events],  # и на каких словах
+            "pace": self._pace(plan),
+        }
+        if isinstance(show, Scene):
+            seen |= self._scene_sight(plan)
         sight = fingerprint(seen)
-        effects = self._config.effects
         view |= {
             "length": plan.length,
-            "reveal": round(effects.reveal_s * self._config.frame.fps),
             "events": [
                 {"kind": kind, "value": value, "start": event.start, "end": event.end}
                 | ({"tick": self._tick} if kind == "clock" else {})
@@ -163,26 +178,24 @@ class Artist:
                 for kind, value in [event.cue.action]
             ],
         }
-        if view["kind"] in SMALLEST:
-            view["smallest"] = self._config.text.min_px
-        drawn = {
-            "view": view,
-            "frame": self._config.frame.model_dump(),
-            "pictures": digests,
-            "modules": [[self._path(file), self._digest(file)] for file in sorted(modules)],
-            "fonts": versions(self._root / FONTS),
-        }
-        if isinstance(show, Scene):
-            drawn["three"] = self._three()
-        key = fingerprint(drawn)
-        folder = self.folder(plan.scene) / key[:KEY_CHARS]
+        folder = self.folder(plan.scene) / fingerprint(made_of | {"view": view})[:KEY_CHARS]
 
         def file(frame: int) -> Path:
             return folder / f"{frame:0{FRAME_DIGITS}d}.jpg"
 
         stills = tuple(Still(since, frame, file(frame)) for since, frame in self._changes(plan, view))
+        last = plan.length - 1
+        probes = tuple(Still(frame, frame, file(frame)) for frame in between([*(s.frame for s in stills), last]))
         clip = folder / f"{CLIP}{self._encoding}.mp4"
-        return Drawing(plan, view, tuple(missing), stills, file(plan.length - 1), clip, sight)
+        return Drawing(plan, view, tuple(missing), stills, file(last), probes, clip, sight)
+
+    def _pace(self, plan: Plan) -> dict[str, float]:
+        """Сколько по настройкам длятся события плана. От слов это не зависит, поэтому переозвучка отметки не снимает, а
+        другая длина обводки или вспышки — снимает."""
+        effects = self._config.effects.model_dump()
+        kinds: set[str] = {event.cue.action[0] for event in plan.events}
+        pace = {kind: effects[name] for kind in kinds if (name := f"{kind}_s") in effects}
+        return pace | ({"clock": self._tick} if "clock" in kinds else {})
 
     def _view(self, plan: Plan, time: SceneTime, pictures: list[str], missing: list[str]) -> dict[str, Any]:
         """Что нарисовать; pictures пополняется отпечатками картинок, что есть, missing — именами тех, которых нет."""
@@ -210,6 +223,8 @@ class Artist:
                     "lines": [self._line(number, pictures, missing) for number in written],
                     "written": len(show.written),
                     "full": show.full,
+                    "reveal": round(self._config.effects.reveal_s * self._config.frame.fps),
+                    "smallest": self._config.text.min_px,
                 }
             case Sheet():
                 assert self._board.sheet is not None  # иначе раскадровка не прошла бы проверку
@@ -226,7 +241,13 @@ class Artist:
                     "smallest": self._config.text.min_px,
                 }
             case Title():
-                return {"kind": "title", "title": show.title, "above": show.above, "below": show.below}
+                return {
+                    "kind": "title",
+                    "title": show.title,
+                    "above": show.above,
+                    "below": show.below,
+                    "smallest": self._config.text.min_px,
+                }
             case House():
                 assert self._board.house is not None  # иначе раскадровка не прошла бы проверку
                 return self._house(show, plan, self._board.house, pictures, missing)
@@ -342,15 +363,11 @@ class Artist:
         assert state is not None  # иначе раскадровка не прошла бы проверку
         return state
 
-    def _scene_sight(self, plan: Plan, modules: set[Path]) -> dict[str, Any]:
-        """Что ещё меняет кадры плана загадки (ФТ-16): модули вида и предметов, three.js, огни и силуэты, размер кадра,
-        длина плана и кадры событий. У планов серии этого в отпечатке нет — их отметки целы (ФТ-9)."""
+    def _scene_sight(self, plan: Plan) -> dict[str, Any]:
+        """Что ещё меняет кадры плана загадки (ФТ-16): огни и силуэты и время — длина плана и кадры событий: от них
+        зависит ход камеры."""
         assert self._shorts is not None
-        frame = self._config.frame
         return {
-            "frame": [frame.width, frame.height],
-            "modules": [[self._path(file), self._digest(file)] for file in sorted(modules)],
-            "three": self._three(),
             "scene": self._shorts.scene.model_dump(mode="json"),  # огни и силуэты
             "length": plan.length,
             "frames": [[event.start, event.end] for event in plan.events],
@@ -551,10 +568,6 @@ class Artist:
         faces = self._board.pictures[name].faces
         return [] if faces is None or faces == "none" else [face.model_dump(mode="json") for face in faces]
 
-    def _evidence(self) -> list[list[str]]:
-        """Отпечатки рисунков улик: исправленная улика — уже не та, что сверяли."""
-        return [[file.name, self._digest(file)] for file in sorted((self._root / EVIDENCE).glob("*")) if file.is_file()]
-
     def _digest(self, file: Path) -> str:
         if file not in self._digests:
             self._digests[file] = digest(file)
@@ -586,6 +599,21 @@ def changes(plan: Plan) -> Iterator[tuple[int, int]]:
         else:
             seen[event.start] = last
     yield from sorted(seen.items())
+
+
+def between(frames: list[int]) -> Iterator[int]:
+    """Контрольные кадры: по одному между соседними сверяемыми, где есть место."""
+    for before, after in pairwise(sorted(set(frames))):
+        if (frame := before + (after - before) // BETWEEN) > before:
+            yield frame
+
+
+def evidence(view: dict[str, Any]) -> list[str]:
+    """Улики, которые план рисует кодом: та, что во весь кадр, или те, что рядом со строками описи."""
+    if view["kind"] != "inventory":
+        return []
+    drawn = [line["evidence"] for line in view["lines"]] if view["full"] is None else [view["full"]]
+    return sorted({name for name in drawn if name is not None})
 
 
 def versions(fonts: Path) -> list[list[str]]:

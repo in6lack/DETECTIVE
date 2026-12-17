@@ -13,7 +13,7 @@ import { resolve } from '../src/server.js';
 /** @import { CardView, Job } from '../page/types.js' */
 
 /** @type {CardView} */
-const VIEW = { kind: 'card', heading: '', about: '', must: [], never: [], length: 30, reveal: 10, events: [] };
+const VIEW = { kind: 'card', heading: '', about: '', must: [], never: [], length: 30, events: [] };
 const FRAME = { width: 1920, height: 1080, fps: 30, quality: 0.9 };
 const temporary = () => fs.mkdtempSync(path.join(os.tmpdir(), 'detective-'));
 

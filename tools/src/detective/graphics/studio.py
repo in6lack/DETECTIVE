@@ -196,7 +196,7 @@ class Graphics:
         self._say(f"  звучит: {words or '—'}")
         self._say(f"  обязано быть: {'; '.join(plan.shot.must) or '—'}")
         self._say(f"  быть не может: {'; '.join(plan.shot.never) or '—'}")
-        for file in sorted(drawing.files):
+        for file in sorted(drawing.checked):
             self._say(f"  {file}")
 
     def draft(self, number: int | None) -> Path:
@@ -206,6 +206,11 @@ class Graphics:
         drawings = [artist.drawings(scene) for scene in scenes]
         mixed, sound = self._mix(scenes, self._layers(scenes), number)
         self._draw(scenes, drawings, artist)
+        renewed = sum(
+            self._acceptance.renew(drawing, heard(scene, drawing.plan, self._config.frame.fps))
+            for scene, made in zip(scenes, drawings, strict=True)
+            for drawing in made
+        )
         out = self._film / ("draft.mp4" if number is None else f"draft-scene-{number:02d}.mp4")
         assemble(reel(scenes, drawings, self._config.frame.fps), sound, out, self._config)
         cards = sum(not drawing.complete for scene in drawings for drawing in scene)
@@ -213,6 +218,8 @@ class Graphics:
             self._accepted(scene, drawing) for scene, made in zip(scenes, drawings, strict=True) for drawing in made
         )
         self._say(f"черновик — планов {sum(map(len, drawings))}, без картинки {cards}, сверено {accepted}: {out}")
+        if renewed:
+            self._say(f"  нарисованы другим кодом, а кадры те же — отметка осталась: планов {renewed}")
         self._report_mix(mixed)
         return out
 

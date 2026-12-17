@@ -20,6 +20,7 @@ from detective.config import Config, load, work_graphics
 from detective.errors import DetectiveError
 from detective.graphics import video
 from detective.graphics.episode import Place, find
+from detective.graphics.jobs import between
 from detective.graphics.plans import longest_still
 from detective.graphics.scenery import Book, _Scene, aim
 from detective.graphics.storyboard import LIMITS
@@ -74,7 +75,6 @@ class Puzzle:
         for file in ("page.js", "views/scene.js", *kinds):
             write(root / PAGE / file, f"// {file}")
         write(root / PAGE / "scenery/kinds/glass.js", "// стекло: в сцене загадки его нет")
-        write(root / PAGE / "evidence/catalogue.json", "{}")
         write(root / LIMITS, (REPO / LIMITS).read_text(encoding="utf-8"))
         write(root / THREE, '{"version": "0.187.0"}')
         write(root / "series/look.yaml", "{style: Ink., like: Same people., people: {lazar: a detective}}")
@@ -211,10 +211,11 @@ def test_draft_shows_the_move_of_the_camera_and_the_last_frame_of_the_plan(puzzl
     assert timer["end"] < length - 1
     gone = timer["end"]  # и кадр, где секундомера уже нет: «1» не стоит дольше, чем тикают часы
     words = {line["start"] for line in moving["view"]["look"]["lines"]}  # подпись или пузырь появляются
-    assert frames == [*sorted({0, *range(step, settle, step), settle, *digits, gone, *words}), length - 1]
+    checked = [*sorted({0, *range(step, settle, step), settle, *digits, gone, *words}), length - 1]
+    assert frames == [*checked, *between(checked)]
     said = {line["start"] for line in standing["view"]["look"]["lines"]}
     expected = sorted({0, *said, standing["view"]["length"] - 1})
-    assert [still["frame"] for still in standing["stills"]] == expected
+    assert [still["frame"] for still in standing["stills"]] == [*expected, *between(expected)]
 
 
 def test_stopwatch_counts_the_timer_exactly_from_its_first_remark(puzzle: Puzzle) -> None:

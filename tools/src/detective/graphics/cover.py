@@ -94,7 +94,6 @@ class CoverJob:
             "smallest": limits.min_px,
             "badge": limits.badge,
             "length": 1,
-            "reveal": 0,
             "events": [],
         }
         page = root / PAGE

@@ -12,7 +12,7 @@ import pytest
 
 from detective.config import ChromeConfig, GraphicsConfig
 from detective.errors import DetectiveError
-from detective.graphics.jobs import changes, parts
+from detective.graphics.jobs import between, changes, parts
 from detective.graphics.plans import Event, Plan
 from detective.graphics.renderer import Chrome
 from detective.graphics.storyboard import Cue, Shot
@@ -119,11 +119,17 @@ def test_faces_of_the_picture_go_to_the_renderer(film: Film) -> None:
     assert film.job(1)[1]["view"]["faces"] == []
 
 
+def test_probe_stands_between_the_checked_frames_where_there_is_room() -> None:
+    assert list(between([0, 90])) == [30], "через треть: посередине плавный ход не отличить от ровного"
+    assert list(between([50, 0, 50, 52, 53, 59])) == [16, 55], "между соседними кадрами смотреть нечего"
+
+
 def test_event_is_a_still_of_its_own(film: Film) -> None:
     film.graphics.draft(2)
     (shot,) = film.job(2)
     (event,) = shot["view"]["events"]
-    assert [still["frame"] for still in shot["stills"]] == [0, event["end"], shot["view"]["length"] - 1]
+    checked, probes = [0, event["end"], shot["view"]["length"] - 1], [3, 27]  # контрольные — через треть пути
+    assert [still["frame"] for still in shot["stills"]] == checked + probes
     assert (event["kind"], event["value"]) == ("write", 1)
 
 

@@ -1,186 +1,532 @@
 # Планы, сверенные со сценарием. Пишет detective accept; руками не править.
 1:
-  constance: 4bf191031696c6c4
-  five-went-up: 7ca4546cd1b5f6e8
-  gramophone: 7ce909ed34bec03a
-  hale: d25514abce156a84
-  house: 610c98bd0cd8696e
-  jimmy: 7a10f2277ce94bb2
-  lazar: 72d15d1de326eeb0
-  lydd: b305e091c45ddb00
-  scream: 28d326c34ebbdb85
-  stand-back: cd4b1ab9ecebb82e
-  stroud: 933896b1e5e2fae9
-  ted: ecc73b908fcecf83
-  ten-o-clock: 55498eaa5abff1bf
-  titles: 889c97626adbfa37
-  told-me: ec17463163284a5e
-  tram: a4a2b56c5f3de893
+  constance:
+    frames: 6ab04759d7d0e655
+    task: 703f4a915994b0dd
+  five-went-up:
+    frames: 888719dccaf4bdd6
+    task: a5dc33c940670ca3
+  gramophone:
+    frames: 885f890dc26d303f
+    task: 2ffc70cf6369bb1b
+  hale:
+    frames: 40ef181e67543173
+    task: 1c31cf15cf87bcad
+  house:
+    frames: 844d89b85d7235d4
+    task: 31c9b4b6dedfd281
+  jimmy:
+    frames: 6c0bb982b7e42e32
+    task: 0dbaa9b0c2b5424b
+  lazar:
+    frames: 549968a3e8957ded
+    task: bd24d14e046a9fd8
+  lydd:
+    frames: c93b44d347fb468e
+    task: f400d1f0c31a1153
+  scream:
+    frames: 3d9f9285937ab3ed
+    task: 0effbf8c41f5ffee
+  stand-back:
+    frames: e5ccd87dc2cd8425
+    task: 65eaa099650243c9
+  stroud:
+    frames: 9c64a5c6be47195c
+    task: 4b2d7b09bc38f96e
+  ted:
+    frames: d58508757ecf6cff
+    task: 779dae2ab0907675
+  ten-o-clock:
+    frames: 2c5cdbf7559d270d
+    task: 2c1c71f1ac9324aa
+  titles:
+    frames: 38ee1b762d5f5938
+    task: 0af69c4d919f0c19
+  told-me:
+    frames: d8b3c3cd1700fee6
+    task: e0e1d608e191bf65
+  tram:
+    frames: e77191ce0854b322
+    task: b7ebee1e1b210daf
 2:
-  arrivals: d677edfd8da8950b
-  body: 3eeed100b75ab75d
-  book: 637ee1be1170e58b
-  buyer: 1a59d4a9b2ad0821
-  deposit: 42ce15c55e00ecdf
-  doorway: 6107240e98331de2
-  flowers: 70c184974bb15c74
-  four-up: 637ea54936129f5a
-  friends: e79317538c97c27b
-  gramophone: 1eb8f4f51f5ef82c
-  house: 09c33c1288f35c2c
-  jimmy: 34adf24681fc160f
-  jimmy-says: 121d9dd442ede95a
-  jimmy-worse: 7d185749c98217d8
-  key: 37b8b06fae0acd89
-  lamps: 9aefd3ab91ab4e29
-  parlour: 039fca35cb2558d7
-  pledges: bd818dcce946ac08
-  races: ab9a55643ef8ede4
-  running: e2a0707addc03601
-  stroud: 81c4ffa68c7aae79
-  tickets: 2396784612db6fbb
+  arrivals:
+    frames: 44710b68952cae5e
+    task: 857595d08bbc2408
+  body:
+    frames: 48e147e8d5c824d8
+    task: 31eb3a3f36525f09
+  book:
+    frames: e40071ce848ee957
+    task: 7277eef809e201e6
+  buyer:
+    frames: ad3410d581057bbb
+    task: 2e651cbfd9576dc3
+  deposit:
+    frames: fa5bf81de8ea2e9b
+    task: 15e91bd3d2530387
+  doorway:
+    frames: 7ce4cafebf18dc3a
+    task: 716c1e4890843815
+  flowers:
+    frames: 1af96990165cfee2
+    task: 763919fc6ac7be3a
+  four-up:
+    frames: cd61607c2b134f70
+    task: 49d376f1461ec5e1
+  friends:
+    frames: add7fc2737b89229
+    task: 678e3a80f01a5b15
+  gramophone:
+    frames: 1f583ec32589bbd4
+    task: a12f16efa3dc8d7d
+  house:
+    frames: 14c3045f29303b06
+    task: a015b667c000429a
+  jimmy:
+    frames: 5e7cd9246d716694
+    task: 653a9587af2ef292
+  jimmy-says:
+    frames: c6c0cbf7013b1b56
+    task: dc5a8975034c84c2
+  jimmy-worse:
+    frames: 568885a267827049
+    task: a2d5e6a13bd10b4f
+  key:
+    frames: b0667a01d7ca34cd
+    task: 9f046e5ccb0f33b2
+  lamps:
+    frames: f0bbffef81ae7839
+    task: a9a55e3474dff1f8
+  parlour:
+    frames: 94c8cc853bab4fa2
+    task: 3ed1d2431ffa38dd
+  pledges:
+    frames: 18da25f7aa23a128
+    task: 5a31ffd4695158c5
+  races:
+    frames: 58ee94ceb7034a16
+    task: 85b9f02cd75c85a1
+  running:
+    frames: 826c335365a4b239
+    task: 322f7ee178dfdcd3
+  stroud:
+    frames: d824ddcb5a3c4201
+    task: 238dd6370c67a9e3
+  tickets:
+    frames: 96018cd42fe52ab5
+    task: 711d41552f383424
 3:
-  dove: 03c0c80901095022
-  five: 00b8a768316ca105
-  hale: 15f013355ce29c8b
-  kira: 446d4dca842bf504
-  lantern: 34ec22715bbb4a4e
-  lazar: 26a665ddfb0ad13b
-  railings: df0ecb84b473933d
-  stroud: cfccf2e0f45624d4
-  telephone: ff975cbcc6f6b7e2
+  dove:
+    frames: 37e0bc893346c81b
+    task: 09ae0e3c38dabe66
+  five:
+    frames: 8a35d8c858f691b8
+    task: 2d1870d2963fdab4
+  hale:
+    frames: 7fbdab997709deaf
+    task: 668a668256e87c11
+  kira:
+    frames: 92a0820b23353952
+    task: e9e1e8210d273431
+  lantern:
+    frames: 4b6d240863310098
+    task: b42a0d4291da0384
+  lazar:
+    frames: 31483b6cfd88b4e7
+    task: 64891c624a9f72ae
+  railings:
+    frames: 3d0981ee446e16b9
+    task: 0fc21024501e13ef
+  stroud:
+    frames: 49e78af5639a69f0
+    task: 3bd4a5cf5442e14c
+  telephone:
+    frames: d1ab9c84c40decaa
+    task: 7227336621d287db
 4:
-  hale-report: fba21e969bd3e0dc
-  hall: 3288ea020b808fcb
-  inventory: 3f9dd99a05c672f6
-  kira-ceiling: 3eeeda69636c52d2
-  kira-photographs: 5e4004bdbb5805d7
-  kira-thinks: 36ecc624ffaead2a
-  kira-writes: d42ceaeced96006a
-  lazar-approves: 9ee50c1d91cbdbd6
-  lazar-other-end: 635999593b0cdea5
-  locked-door: e490d41b6e0f2f4c
-  no-book: 3b002012e48f3872
-  stroud-hug: 2f15756f10a93f70
-  stroud-opens: 2d0e4190790e7907
+  hale-report:
+    frames: 9761710456ccd111
+    task: 6bbad74d40e8ca94
+  hall:
+    frames: 763ba512314466cf
+    task: a06974011c98891e
+  inventory:
+    frames: 60b1be6472687e6e
+    task: 6e47bf452285ddd6
+  kira-ceiling:
+    frames: 81df83a46a929e5e
+    task: 60eae3639784d5c1
+  kira-photographs:
+    frames: 33c04f763956514f
+    task: ac4db9a21c9fb094
+  kira-thinks:
+    frames: 0bd0f6307bc05c35
+    task: f396e283d93f6a22
+  kira-writes:
+    frames: e300d418afb826a2
+    task: 55069cb9c116d265
+  lazar-approves:
+    frames: 23bd5828fe414fd9
+    task: 8c135454105c403a
+  lazar-other-end:
+    frames: 82b579d8b2f2e43a
+    task: 483259eff6ff19f0
+  locked-door:
+    frames: cad1f48a66842c59
+    task: 39fd531d678f4c48
+  no-book:
+    frames: 8e081313414e8706
+    task: 4fb81c788058fb44
+  stroud-hug:
+    frames: b595cdc2cb933d04
+    task: d62e16c69b4c50e1
+  stroud-opens:
+    frames: d709132dc55c04bc
+    task: c99e323f4d03dcc9
 5:
-  constance-ring: bbdbd97c8adcd55e
-  dove-angel: a1201aad6ed15196
-  hale-hand: 3d82c6f3c334625a
-  hale-liked: 92fd88ffe5147313
-  hale-list: 42c123070f9b501c
-  half-hour: 92ae1e4602ee9223
-  line-eight: f3d52227c8056063
-  line-eleven: e9e479b5cf45c3ce
-  line-nine: 19df8419001c4366
-  line-seven: 87a88be01725b332
-  line-ten: 9c233cb5c6f20236
-  lydd-bribe: 7de6e63a61789512
-  stroud-cigar: 9ffc5b9b1374d952
-  ted-cries: e459c2a13ffa3672
-  ted-shouts: d5a79d939e343831
-  timeline: 881222ae1b35519c
+  constance-ring:
+    frames: 2bd0e0269c92ed79
+    task: ba1d0863b5f7c2ca
+  dove-angel:
+    frames: 842ddd8404bf5916
+    task: e25446153badf673
+  hale-hand:
+    frames: 9cd867a588ad8dae
+    task: 93e7a9b9698a75cb
+  hale-liked:
+    frames: 05b332e32b936034
+    task: 6b068bf47b27d68f
+  hale-list:
+    frames: 1de04a960a71351d
+    task: 085e3c8074c0dd71
+  half-hour:
+    frames: f75b416a4eed999b
+    task: d4d5f951fc9c4cbd
+  line-eight:
+    frames: 0b1b43dace58f842
+    task: 547b60828a073f48
+  line-eleven:
+    frames: f8c366731344f334
+    task: dc840f442bae09b8
+  line-nine:
+    frames: 0369bd6a969b8fc8
+    task: a487cfd4df66e361
+  line-seven:
+    frames: 4ac32f8e13cc1ec7
+    task: c27f026f19bf521a
+  line-ten:
+    frames: 901e6bd87b1d50ec
+    task: f69af0693782af1a
+  lydd-bribe:
+    frames: e471ef35aa627086
+    task: 91fd78f8d5231d20
+  stroud-cigar:
+    frames: ac509f5323fc430f
+    task: a121d102b2469566
+  ted-cries:
+    frames: 60799f432e47a0fd
+    task: ab15931ed4674efe
+  ted-shouts:
+    frames: 639354e80ac9b55c
+    task: 95a63984c80163c1
+  timeline:
+    frames: 676110a1b64f84f2
+    task: 8c120d854b49b477
 6:
-  breathe: 4f7b989bb9f17ed1
-  coat: 723ac42d02600232
-  eight: ce95f14bd7a8cec2
-  girls: beec52d37251664c
-  mine: ffb514a3744e0028
-  paper: 7f150b4028ed1c98
-  search: e703832cf3dd45d0
-  swine: 00bf40a8bc92e107
-  take-it-away: e552cbfaf8e75123
-  thread: 8ebce995e89258fb
-  two-lines: 08c9965b089f3211
+  breathe:
+    frames: 11b4e529840e15de
+    task: cb44cf45713d8591
+  coat:
+    frames: bbeb9b294b543ad2
+    task: 2f7396c09e8ab026
+  eight:
+    frames: 41166b8255082791
+    task: 62e78099081076bd
+  girls:
+    frames: 51fdbd2978b339c0
+    task: 60267367fb1a8e8b
+  mine:
+    frames: 611828d84f0c616d
+    task: 096bf7a561d0f406
+  paper:
+    frames: 4557c142ddc464a3
+    task: 609257cc1bfe4688
+  search:
+    frames: 4db0661b0b149059
+    task: e45e4e40afcce175
+  swine:
+    frames: 8b7194ebf6ebbd58
+    task: 1be63062f52fa1eb
+  take-it-away:
+    frames: 3b1620bd338864c5
+    task: 0602a14ca1d20348
+  thread:
+    frames: de6aaf346159dee9
+    task: 56ad8f831791cc8a
+  two-lines:
+    frames: 56345d6305951038
+    task: 95c76f543b4f81a6
 7:
-  better-off: fa3742dbc9efff61
-  count: 8349329d98fdd3bd
-  drink: c833086d7528b38d
-  factory: 4678bad3af2006f4
-  jimmy: b2e805657d5158d6
-  kira-asks: adb88d6ee58330f7
-  money: 48c4c7ff99489ad9
-  office: 43be14f8e056226b
-  pen: c2c352a6ba9c530b
-  pen-down: 969a3684b7f7cade
-  pocket: fc15c91bdeeaad6d
-  snap: 7ded95a3a09f85e5
-  stroud-money: 57ca39a910bf65f5
+  better-off:
+    frames: 71f271279ac9f293
+    task: 8cf5c7659362037e
+  count:
+    frames: c797cf86cf5c3636
+    task: cae9ef7812bfdc7e
+  drink:
+    frames: 7ed144fad20b73db
+    task: e9704585ba347a5f
+  factory:
+    frames: ac092e1627bb1215
+    task: 99b9a71a5e916cee
+  jimmy:
+    frames: b7d2ad1a68a03bdf
+    task: f63c3ffe2f89c3e4
+  kira-asks:
+    frames: c23650d322ce6a7d
+    task: 525709229cd034e5
+  money:
+    frames: 535be3cb30f317b4
+    task: 588819e40032f2bb
+  office:
+    frames: 7481d671e52b838f
+    task: b53fd111b37867df
+  pen:
+    frames: fd62a8e278659629
+    task: 4383a0c8e5ed72ac
+  pen-down:
+    frames: ee892a94ee90b406
+    task: 19c47a5c29e005b2
+  pocket:
+    frames: 5ab2da81f7e5c311
+    task: aa7b8abe61a02a9e
+  snap:
+    frames: dc14410cd49f55fd
+    task: 5cbabb9b9ec19a38
+  stroud-money:
+    frames: 23c8abbfce390864
+    task: 10cf1212812a9bd6
 8:
-  book: cdacb8bdfd5662cf
-  copper-is-you: eab2d9a077199c98
-  dictionary: 7dddf183beb1a5ea
-  girls: e3df4120ccfb1c90
-  hand-on-shoulder: c805887b3bbc4cb8
-  how-much: 38a328b6053cf703
-  lydd-dot: 18a453677c6a103a
-  nicknames: 1eb9fc24be63a1ae
-  no-dahlia: 93f3dea2f6058a38
-  one-man-left: b45eb6178fd8e110
-  second-time: e106ee0503c153bd
-  street: 05d71cde324cfec9
-  twenty-pounds: 7b2930669c860bb7
-  what-thousand: e79d1ebf645e3052
+  book:
+    frames: 8baca7631a596280
+    task: c20cbb7ec6e78e10
+  copper-is-you:
+    frames: 3bedacf3cb57fb59
+    task: 49803c882430c5d7
+  dictionary:
+    frames: 3e8bb2c72a4a933b
+    task: 5a289cfb4dcda6d8
+  girls:
+    frames: b72c2df9721d6282
+    task: ccd35735d106139f
+  hand-on-shoulder:
+    frames: 648358b63759e46e
+    task: 45a830389199faf8
+  how-much:
+    frames: 347a66506572b10f
+    task: 82a405f418306010
+  lydd-dot:
+    frames: 9f3dfb761f2a0a8d
+    task: 2918767569b70c68
+  nicknames:
+    frames: 00009d69514131c3
+    task: 1feccab2b0f849a3
+  no-dahlia:
+    frames: 074f4c4c8a76bb19
+    task: 1b326f9b53999a20
+  one-man-left:
+    frames: e43e4d387a5f3e0d
+    task: e6be63d9e8f36fb3
+  second-time:
+    frames: 34728b3f1be0eeb2
+    task: 678a7b3917210be4
+  street:
+    frames: 8b4c423f264f558c
+    task: ea938344f7762e69
+  twenty-pounds:
+    frames: d571e65f0c9a7f27
+    task: b9a8e3d8eee00e60
+  what-thousand:
+    frames: a9c1670aa9e20852
+    task: f8acbb4505701869
 9:
-  back-to-columns: 5ca208e408f06606
-  drinks: 98aa80ab15b97159
-  hiccups: d294b50f89a9d02b
-  kira-columns: 0d14fa6e50d3e22c
-  line-three: 279847e21955a1b8
-  no-cognac: baf3b56363b5fcc0
-  no-drink: d7e10cfad86f106a
-  stairs: 0e93ba7cedcfa67e
-  thats-stroud: 4638cae59b7b87db
-  whole-board: 4241de88797c3743
-  window: 2956184522e01c5b
+  back-to-columns:
+    frames: 879e4b2a75044643
+    task: dcb7274cf04d578f
+  drinks:
+    frames: a44c65b22f874544
+    task: 38965e84315b7abc
+  hiccups:
+    frames: 90a585f74039d4f3
+    task: 7be87e96b174f484
+  kira-columns:
+    frames: 652d0310e8a3adb6
+    task: 324106fbdbe40a4e
+  line-three:
+    frames: b61a8eb27c6f59a4
+    task: 363bc28e7f940c7a
+  no-cognac:
+    frames: 708936585425a51f
+    task: 35e4327b07906082
+  no-drink:
+    frames: 45217efa1ee28514
+    task: 0c1cbf0cc309fcf9
+  stairs:
+    frames: 55d0b1f5aef17613
+    task: 83cf891513a5670e
+  thats-stroud:
+    frames: 8eccd5752fd0db35
+    task: 08bb319caa02f722
+  whole-board:
+    frames: fff3939283359858
+    task: 0882028a4f9a2200
+  window:
+    frames: b9170b21262366e1
+    task: bc5e0de0a18b29e6
 10:
-  aside: f240469c98d4bcd5
-  ask: 18b6faa4567864ef
-  both: b4250dd37d86e49b
-  bottle: 3a58a1bbae2a0db4
-  coat: b65e1357fe2ce47a
-  columns: 4fa327ed14bf4a98
-  copper: ffa42403887823a2
-  dahlia: b93425c38e6fb27a
-  dahlias: c4e6e335e58d45c6
-  dictionary: 09f3293d2579c371
-  flowers: 093b8657cb090cdb
-  glass: dc23ac2a4a4ee0fe
-  glass-hand: 48ede4f334e13155
-  knew: 2c27dd8554c8a82f
-  lydd-stands: ac9ef34f4532825e
-  neck: c9e17af10d9002db
-  no-scratch: 7c7b0e7fe6deee38
-  only-the-shop: 2b2c9fe6ea659aaf
-  owes: 3100471e53ee7c2e
-  parlour: e02c57345a5fb090
-  sealed: 244fb32823414fb6
-  shoulder: f18670837eea85b8
-  spilled: bb660579bd1af4b8
-  table: f6f56744248f64b1
-  thief: 07fcc37c9b9d2bd9
-  twice: 4365652c307d9aec
-  wife: ab7c8429d15771ac
+  aside:
+    frames: ab56caf5893da1c3
+    task: 0ae88702c4c93718
+  ask:
+    frames: 6ee70e5ed93ea758
+    task: 26ffc610f65d248f
+  both:
+    frames: bb99d7bb73a8e832
+    task: ce3baefcbb447f18
+  bottle:
+    frames: 2e437e80c4961e62
+    task: 4e12bfba626f38ae
+  coat:
+    frames: 6e17aed0ce9bf263
+    task: 2fca244719309e76
+  columns:
+    frames: 5e6ab77cdc8a1044
+    task: 6f9b4df8576b09ab
+  copper:
+    frames: 763287ee5be53285
+    task: 662ce662ca0bcbad
+  dahlia:
+    frames: 12b4cdbea531d815
+    task: 2a5cc4bc7ce9687e
+  dahlias:
+    frames: f17fea67bca761af
+    task: c38626e7371deedb
+  dictionary:
+    frames: d9b72530131e146a
+    task: 102eac2bc597937a
+  flowers:
+    frames: 6df85147723fabd6
+    task: d5ad0ffd553d3e27
+  glass:
+    frames: 3e1693dc7b066167
+    task: 53b85740d1a582cc
+  glass-hand:
+    frames: c59f36faa853e419
+    task: 66dc74ec36bf2621
+  knew:
+    frames: 71625e3ad3622593
+    task: 42663f2fa33f6cdf
+  lydd-stands:
+    frames: bd8aae91d41f1548
+    task: 3ab0a3ec3a534c66
+  neck:
+    frames: 99bb0a308304114d
+    task: 3cbef728dd52156f
+  no-scratch:
+    frames: 7ad197a3c500be44
+    task: 50a9f9a1bd1aa36a
+  only-the-shop:
+    frames: c4adc05870520402
+    task: 39578fcb0c55ea26
+  owes:
+    frames: 45b24a6011eda816
+    task: ae8a93a0e75f9911
+  parlour:
+    frames: 4f030e38f7caa0d0
+    task: 0c4dff0eb12e9ec0
+  sealed:
+    frames: 058aa10fd205b92a
+    task: af7134986fb9e8e7
+  shoulder:
+    frames: 402c3d464f2877fa
+    task: ff6d2b0adef6d94e
+  spilled:
+    frames: cbafe22d4a189ea9
+    task: 4a97468e98cb6194
+  table:
+    frames: 020ffc8b11b10294
+    task: 050f96ba80315c53
+  thief:
+    frames: 2c83b4b8170039ed
+    task: 34805a8b68e98e6d
+  twice:
+    frames: 690562309d9de4c0
+    task: a9519a211b380be7
+  wife:
+    frames: 8145bae25c56e472
+    task: 3626a856f58a3ece
 11:
-  applause: dece449822af9f27
-  audience: 2ba2efc38c1d15bb
-  call: 34a65eb396a031eb
-  click: 19bfa6f407fef79e
-  fell: 81cf57849a4ea589
-  flowers: 39a5011f778fb5d3
-  fool: f2bdcee553e0a296
-  fresh-water: 6e15931f9de6dbfa
-  offer: e5565abde37e114f
-  there-it-was: 2fd512d824173d87
+  applause:
+    frames: 00b3c4022a575e99
+    task: 411d29a6d6a48f15
+  audience:
+    frames: 3f5007bc2ee69e6d
+    task: 0cc1039a6a160bd4
+  call:
+    frames: e3ae296639b4aee5
+    task: 165e69c702a1a97f
+  click:
+    frames: 1c8f563921c36fb4
+    task: 5e43ab4be71839d5
+  fell:
+    frames: d8d4ccf5f86d354f
+    task: 52aeea421c6ac72f
+  flowers:
+    frames: d3f703a95a6bed9e
+    task: c0a958bb2114cdfe
+  fool:
+    frames: 4f1ee0ff507540db
+    task: c9a6eec9ff0adce5
+  fresh-water:
+    frames: 4c97739ba6362ab7
+    task: 521885bd04d1a547
+  offer:
+    frames: 55e71c2f21039f33
+    task: 0f855fcd755854ee
+  there-it-was:
+    frames: 18cf23f508affa3a
+    task: b86ce202cf332394
 12:
-  case: 065402920f920d81
-  deposit: bd54f2dc193b3fd4
-  door: 5ca9662760add708
-  end: 1c0f1f3a7776d717
-  handcuffs: 3fddadcc8a89baf3
-  line-three: 722db8461630fac2
-  morning: a0f2e198ec93f2fe
-  necklace: 072ae49faf066d77
-  sea: d6a15f147e4f3a2b
-  street: e8dc0b24ad84d8e4
-  what-for: 6df9500d22a3d948
+  case:
+    frames: 1bb4bf5591d609ca
+    task: c7131ec0f4958c00
+  deposit:
+    frames: 4adfc6b9e6ca3e2c
+    task: 038473f8a978d8cc
+  door:
+    frames: 68377eacab5db7c7
+    task: 4ad14258f3138c82
+  end:
+    frames: 06eb930948903c95
+    task: 3255b3ad9e15acd6
+  handcuffs:
+    frames: 7bdc9fb1d9855c00
+    task: fae215fb41449066
+  line-three:
+    frames: f883c9a20f4927e4
+    task: 9bed5527a7ffce6d
+  morning:
+    frames: 87a5ba5762037fd1
+    task: 176b48dcc07c4551
+  necklace:
+    frames: 9ddf89be6d4a8001
+    task: 203e72cd73fedc73
+  sea:
+    frames: 596fdb89b79bcc26
+    task: b889a59e9f84c02b
+  street:
+    frames: fad192836c6f3d94
+    task: f7d1d90bbef1e660
+  what-for:
+    frames: 69040b4a38ab8395
+    task: 7f1142fd808c7867

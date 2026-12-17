@@ -17,7 +17,6 @@ export interface Face {
 
 interface View {
   length: number; // кадров в плане
-  reveal: number; // кадров, за которые проступает улика
   events: Event[];
 }
 
@@ -263,6 +262,7 @@ export interface InventoryView extends View {
   lines: InventoryLine[];
   written: number; // сколько первых строк уже на листе
   full: string | null;
+  reveal: number; // кадров, за которые проступает улика
   smallest: number; // кегль, мельче которого надписей не бывает
 }
 
@@ -462,6 +462,13 @@ export interface Evidence {
   lens: number;
   spot: number;
   spots?: Record<string, EvidenceSpot>;
+}
+
+// Модуль улики: вид, код геометрии и краски, печать на вещах — имя текстуры в коде и чем она нарисована.
+export interface Item {
+  view: Evidence;
+  code: string;
+  prints: Record<string, () => HTMLCanvasElement>;
 }
 
 export interface EvidenceSpot {

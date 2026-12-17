@@ -37,13 +37,16 @@ BOARDS: dict[int, list[dict[str, Any]]] = {
 
 
 class FakeRenderer:
-    """Каждый кадр и каждый ролик — ровного серого цвета, своего у каждого файла. fail — отказать сразу, fail_after —
-    после стольких роликов."""
+    """Каждый кадр и каждый ролик — ровного серого цвета, своего у каждого задания: то же задание с теми же картинками
+    рисуется тем же цветом, в какой бы файл ни легло. ink сменили — тот же план рисуется иначе, как от правки кода.
+    fail — отказать сразу, fail_after — после стольких роликов."""
 
     def __init__(self, root: Path) -> None:
         self.root = root
         self.drawn: list[str] = []  # подписи планов, чьи кадры или ролики нарисованы
-        self.shades: dict[str, int] = {}
+        self.ink = "тушь"
+        self.still: set[int] | None = None  # на этих кадрах от начала плана ink прежний: поправили только движение
+        self.looks: list[str] = []  # что уже рисовали: место в списке — цвет
         self.calls = 0
         self.fail = False
         self.fail_after: int | None = None
@@ -59,18 +62,26 @@ class FakeRenderer:
                 if missing or clip:
                     self.drawn.append(shot["label"])
                 for still in missing:
-                    self._paint(still["file"], job, ["-frames:v", "1"])
+                    self._paint(still["file"], self._look(shot, still["frame"]), job, ["-frames:v", "1"])
                 if clip:
                     if self.fail_after is not None and self.fail_after <= 0:
                         raise DetectiveError("отрисовщик: видеокарта отказала")
                     frames = ["-frames:v", str(shot["view"]["length"]), *job["encode"]]
-                    self._paint(clip, job, ["-r", str(job["frame"]["fps"]), *frames])
+                    self._paint(clip, self._look(shot, None), job, ["-r", str(job["frame"]["fps"]), *frames])
                     if self.fail_after is not None:
                         self.fail_after -= 1
 
-    def _paint(self, name: str, job: dict[str, Any], args: list[str]) -> None:
+    def _look(self, shot: dict[str, Any], frame: int | None) -> str:
+        image = shot["view"].get("image")
+        picture = None if image is None else (self.root / image).read_bytes().hex()
+        ink = "тушь" if self.still is not None and frame in self.still else self.ink
+        return json.dumps([ink, shot["label"], shot["view"], frame, picture])
+
+    def _paint(self, name: str, look: str, job: dict[str, Any], args: list[str]) -> None:
         file = self.root / name
-        self.shades[name] = shade = 30 + 35 * (len(self.shades) % 6)
+        if look not in self.looks:
+            self.looks.append(look)
+        shade = 30 + 35 * (self.looks.index(look) % 6)
         file.parent.mkdir(parents=True, exist_ok=True)
         size = f"{job['frame']['width']}x{job['frame']['height']}"
         color = f"color=c=0x{shade:02x}{shade:02x}{shade:02x}:s={size}"
@@ -126,7 +137,7 @@ class Film(Project):
         write(root / "tools/config.yaml", yaml.safe_dump(settings, allow_unicode=True))
         for file in ("tools/graphics/page/page.js", "tools/graphics/page/views/inventory.js"):
             write(root / file, f"// {file}")
-        write(root / "tools/graphics/page/evidence/catalogue.json", '{"glass": {}}')
+        self.evidence("glass", "// стекло")
         write(root / LIMITS, (REPO / LIMITS).read_text(encoding="utf-8"))
         write(root / "series/look.yaml", "{style: Ink., like: Same people., people: {lazar: a detective}}")
         self.pictures(room={"about": ABOUT})
@@ -135,6 +146,12 @@ class Film(Project):
             self.board(scene, shots)
         self.script(TEXT)
         self.studio.voice(None)
+
+    def evidence(self, name: str, code: str, view: str = "{}") -> None:
+        """Улика, которую рисует код: модуль и запись о виде."""
+        items = self.root / "tools/graphics/page/evidence/items"
+        write(items / f"{name}.json", view)
+        write(items / f"{name}.js", f"import view from './{name}.json' with {{ type: 'json' }};\n{code}")
 
     def case(self, name: str, value: Any) -> None:
         write(self.root / "cases/c" / name, yaml.safe_dump(value, allow_unicode=True, sort_keys=False))

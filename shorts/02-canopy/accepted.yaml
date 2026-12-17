@@ -1,16 +1,36 @@
 # Планы, сверенные со сценарием. Пишет detective accept; руками не править.
 1:
-  street: 1783f9c58a703d93
+  street:
+    frames: d30df9dc44731faa
+    task: cba0653e3247d47c
 2:
-  corner: 9e732ed5be7fc5cc
-  doorway: d5d7116b58be0614
-  photo: 6725c17c5a2652dd
-  shop: b3713e874a82ce99
-  window: 29631b8ac5b2224b
+  corner:
+    frames: 05b82bd8e42b8769
+    task: 4a14b3c261f0e05a
+  doorway:
+    frames: b350188de45538c4
+    task: 00f7b480a82d3579
+  photo:
+    frames: 4c7daa6932dd2d47
+    task: 900d7623f5ce5646
+  shop:
+    frames: 936b90f3a8ec0750
+    task: 2695ed953d62692c
+  window:
+    frames: cab1bf6a1025b729
+    task: 06c20d400f51f1cd
 3:
-  question: f0bf6d252a8f04c7
+  question:
+    frames: 638d58b8a79fdf02
+    task: 1eaac3a80cd236d7
 4:
-  alfie-eyes: 2a79ca3fb8572298
-  hollis-eyes: 1ac8e29ab5c93707
+  alfie-eyes:
+    frames: 17563ffe9e63f844
+    task: 2c177618322ce35a
+  hollis-eyes:
+    frames: f3ee23e789aefdce
+    task: 1959d0988c066d90
 5:
-  end: 28f057752712fa35
+  end:
+    frames: 8a532267ad43881d
+    task: b3985cc6c8698c21
