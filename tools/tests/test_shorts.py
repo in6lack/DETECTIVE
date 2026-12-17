@@ -153,7 +153,7 @@ def test_picture_of_a_short_is_refused_its_pictures_are_drawn_by_code(tmp_path: 
     renderer, generator = FakeRenderer(project.root), FakeGenerator()
     graphics = Graphics(project.studio, lambda _: renderer, lambda _: generator, project.said.append)
     with pytest.raises(DetectiveError, match="рисует код"):
-        graphics.picture("window", None)
+        graphics.picture(["window"], None)
 
 
 # ------------------------------------------------------------------------------------------------------ таймер

@@ -22,7 +22,7 @@ from detective.errors import DetectiveError
 from detective.ffmpeg import ffmpeg, report
 from detective.files import digest, write
 from detective.graphics.generator import Generator
-from detective.graphics.tone import tone
+from detective.graphics.tone import Paper, tone
 
 PICTURES = "pictures"
 SHEET = "sheet.jpg"
@@ -67,40 +67,43 @@ class Gallery:
         self._keep(take, draft, {"prompt": prompt, "seed": seed, "steps": self._config.pictures.steps})
         return take
 
-    def like(self, generator: Generator, likeness: Likeness, count: int) -> Iterator[int]:
-        """Нарисовать count дублей по образцам; номер — как только дубль готов. Сначала все основы, потом весь уголь:
-        смена модели — минуты чтения с диска."""
+    def bases(self, generator: Generator, likeness: Likeness, count: int) -> dict[int, Path]:
+        """Нарисовать по образцам основы count дублей: номер дубля — файл основы. Углём по ним проходит coal."""
         self._folder.mkdir(parents=True, exist_ok=True)
-        config, like = self._config.pictures, self._config.pictures.like
         first = self._next()
-        takes = range(first, first + count)
-        bases = {take: self._folder / f".{take}.base.tmp.png" for take in takes}
-        try:
-            for take, base in bases.items():
-                generator.like(list(likeness.samples.values()), likeness.base, self._seed(take), base)
-            for take, base in bases.items():
-                toned, draft = (self._folder / f".{take}.{stage}.tmp.png" for stage in ("tone", "coal"))
-                tone(base, toned, (config.width, config.height), like.tone, self._config.draft.timeout_s)
-                generator.coal(toned, likeness.strength, likeness.prompt, self._seed(take), draft)
-                record = {
-                    "prompt": likeness.prompt, "seed": self._seed(take),
-                    "steps": like.coal.steps, "strength": likeness.strength,
-                    "base": {
-                        "prompt": likeness.base, "steps": like.steps, "cfg_scale": like.cfg_scale,
-                        "samples": {name: digest(file) for name, file in likeness.samples.items()},
-                        "files": {file.name: file.sha256 for file in like.files.all},
-                        "tone": like.tone.model_dump(),
-                    },
-                }  # fmt: skip
-                self._keep(take, draft, record)
-                yield take
-        finally:
-            for take in takes:
-                for file in self._folder.glob(f".{take}.*.tmp.png"):
-                    file.unlink()
+        bases = {take: self._folder / f".{take}.base.tmp.png" for take in range(first, first + count)}
+        for take, base in bases.items():
+            generator.like(list(likeness.samples.values()), likeness.base, self._seed(take), base)
+        return bases
+
+    def coal(self, generator: Generator, likeness: Likeness, bases: dict[int, Path]) -> Iterator[int]:
+        """Снять с основ цвет и пройти по ним углём; номер — как только дубль готов."""
+        config, like = self._config.pictures, self._config.pictures.like
+        for take, base in bases.items():
+            toned, draft = (self._folder / f".{take}.{stage}.tmp.png" for stage in ("tone", "coal"))
+            size, paper = (config.width, config.height), Paper(level=like.white)
+            tone(base, toned, size, config.tone, paper, self._config.draft.timeout_s)
+            generator.coal(toned, likeness.strength, likeness.prompt, self._seed(take), draft)
+            record = {
+                "prompt": likeness.prompt, "seed": self._seed(take),
+                "steps": like.coal.steps, "strength": likeness.strength,
+                "base": {
+                    "prompt": likeness.base, "steps": like.steps, "cfg_scale": like.cfg_scale,
+                    "samples": {name: digest(file) for name, file in likeness.samples.items()},
+                    "files": {file.name: file.sha256 for file in like.files.all},
+                    "tone": config.tone.model_dump() | {"white": like.white},
+                },
+            }  # fmt: skip
+            self._keep(take, draft, record)
+            yield take
+
+    def clean(self) -> None:
+        """Убрать недоделанное: основы и то, что не стало дублем."""
+        for file in self._folder.glob(".*.tmp.png"):
+            file.unlink()
 
     def bring(self, source: Path, note: str) -> int:
-        """Внести дубль со стороны: source — файл в папке картинки или полный путь; размер — как у своих дублей."""
+        """Внести дубль со стороны: source — файл в папке картинки или полный путь; размер и цвет — как у своих."""
         source = self._folder / source
         if not source.is_file():
             raise DetectiveError(f"нет файла {source}")
@@ -113,23 +116,28 @@ class Gallery:
             raise DetectiveError(f"{source.name} — не картинка")
         width, height = int(found[1]), int(found[2])
         have, want = width / height, config.width / config.height
-        if (lost := 1 - min(have, want) / max(have, want)) > config.outside_crop:
+        if (lost := 1 - min(have, want) / max(have, want)) > config.outside.crop:
             raise DetectiveError(
                 f"{source.name}: {width}×{height}, а дубли — {config.width}×{config.height}; обрезка срезала бы "
-                f"{lost:.0%} кадра, можно {config.outside_crop:.0%}: нужна картинка шириной 16:9"
+                f"{lost:.0%} кадра, можно {config.outside.crop:.0%}: нужна картинка шириной 16:9"
             )
         self._folder.mkdir(parents=True, exist_ok=True)
         take = self._next()
-        draft = self._folder / f".{take}.tmp.png"
+        fitted, draft = self._folder / f".{take}.fit.tmp.png", self._folder / f".{take}.tmp.png"
+        size, paper = (config.width, config.height), Paper(share=config.outside.paper_share)
         fit = f"scale={config.width}:{config.height}:force_original_aspect_ratio=increase:flags=lanczos"
         picture = [f"{fit},crop={config.width}:{config.height},setsar=1,format=rgb24", "-frames:v", "1"]
         try:
-            ffmpeg(["-i", str(source), "-vf", *picture, "-y", str(draft)], timeout)
+            ffmpeg(["-i", str(source), "-vf", *picture, "-y", str(fitted)], timeout)
+            tone(fitted, draft, size, config.tone, paper, timeout)
         except DetectiveError:
             draft.unlink(missing_ok=True)
             raise
+        finally:
+            fitted.unlink(missing_ok=True)
         record = {
             "from": source.name, "sha256": digest(source), "width": width, "height": height, "note": note,
+            "tone": config.tone.model_dump() | {"paper_share": config.outside.paper_share},
             "at": datetime.now(UTC).isoformat(timespec="seconds"),
         }  # fmt: skip
         write(self.file(take).with_suffix(".json"), json.dumps(record, ensure_ascii=False, indent=1).encode())

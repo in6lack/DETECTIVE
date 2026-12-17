@@ -47,7 +47,7 @@ def parser() -> argparse.ArgumentParser:
             command.add_argument("take", type=int)
     command = commands.add_parser("picture", help="нарисовать дубли иллюстрации или внести дубль со стороны")
     command.add_argument("work", help=WORK)
-    command.add_argument("name", help="имя иллюстрации в pictures.yaml")
+    command.add_argument("names", nargs="+", help="имена иллюстраций в pictures.yaml: пачкой быстрее, чем по одной")
     way = command.add_mutually_exclusive_group()
     way.add_argument("--takes", type=_count, help="сколько дублей; без него — сколько в config.yaml")
     way.add_argument("--from", dest="source", type=Path, help="внести дубль из файла: в папке картинки или полный путь")
@@ -91,6 +91,8 @@ def main(argv: list[str] | None = None) -> int:
         print(text, flush=True)
 
     try:
+        if args.command == "picture" and args.source is not None and len(args.names) > 1:
+            raise DetectiveError("со стороны (--from) вносят одну картинку за раз")
         studio = Studio(ROOT, args.work, service, recognizer, say)
         graphics = Graphics(studio, renderer, generator, say)
         if args.command == "shots":
@@ -112,9 +114,9 @@ def main(argv: list[str] | None = None) -> int:
                 case "film":
                     graphics.film(args.scene)
                 case "picture" if args.source is not None:
-                    graphics.bring(args.name, args.source, args.note)
+                    graphics.bring(args.names[0], args.source, args.note)
                 case "picture":
-                    graphics.picture(args.name, args.takes)
+                    graphics.picture(args.names, args.takes)
                 case "faces":
                     graphics.faces(args.names)
                 case "accept":

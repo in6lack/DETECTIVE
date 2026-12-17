@@ -6,7 +6,8 @@ import json
 import math
 import re
 import shutil
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from dataclasses import dataclass
 from pathlib import Path
 
 from pydantic import ValidationError
@@ -56,6 +57,16 @@ class Seal(Strict):
     offset_s: float
 
 
+@dataclass(frozen=True)
+class _Order:
+    """Картинка, которую рисует генератор: куда, по какому описанию и, если по образцам, по каким."""
+
+    name: str
+    gallery: Gallery
+    prompt: str
+    likeness: Likeness | None
+
+
 class Graphics:
     def __init__(
         self,
@@ -89,27 +100,46 @@ class Graphics:
         if missing := self._mixer.missing(sounds):
             self._say(f"нет файлов звуков: {self._files(missing)}")
 
-    def picture(self, name: str, takes: int | None) -> Path:
-        """Дубли иллюстрации — по словам или по образцам: прежние остаются, все вместе — на листе."""
-        board = self._board_with(name)
+    def picture(self, names: list[str], takes: int | None) -> list[Path]:
+        """Дубли иллюстраций — по словам или по образцам: прежние остаются, все вместе — на листе картинки. Сначала все
+        основы по образцам, потом всё, что рисует наша модель: смена модели — минуты чтения с диска."""
+        board, count = self._board_with(*names), takes or self._config.pictures.takes
+        orders = [self._order(board, name) for name in dict.fromkeys(names)]
+        sheets = []
+        with exclusive(self._studio.root / GPU_LOCK, GPU_BUSY):
+            generator = self._make_generator(self._config.pictures)
+            try:
+                bases = {}
+                for order in orders:
+                    if order.likeness is not None:
+                        bases[order.name] = order.gallery.bases(generator, order.likeness, count)
+                        self._say(f"{order.name} — основ {count}")
+                for order in orders:
+                    made: Iterator[int]
+                    if order.likeness is None:
+                        made = (order.gallery.add(generator, order.prompt) for _ in range(count))
+                    else:
+                        made = order.gallery.coal(generator, order.likeness, bases[order.name])
+                    for take in made:
+                        self._say(f"{order.name} — дубль {take}")
+                    sheets.append(order.gallery.sheet())
+                    self._say(f"лист дублей: {sheets[-1]}")
+            finally:
+                for order in orders:
+                    order.gallery.clean()
+        return sheets
+
+    def _order(self, board: Storyboard, name: str) -> _Order:
+        """Что нарисовать для картинки: описание и, если она по образцам, чем и по каким."""
         entry = board.pictures[name]
         if entry.draw is None:
             raise DetectiveError(f"у картинки {name} нет описания draw")
-        prompt, count = board.look.prompt(entry.draw), takes or self._config.pictures.takes
-        likeness = None
+        prompt, likeness = board.look.prompt(entry.draw), None
         if entry.like:
             base = board.look.like_prompt(list(entry.like.values()), entry.draw)
             strength = self._config.pictures.like.coal.strength if entry.coal is None else entry.coal
             likeness = Likeness(self._samples(name, list(entry.like)), base, prompt, strength)
-        gallery = Gallery(self._studio.out, name, self._config)
-        with exclusive(self._studio.root / GPU_LOCK, GPU_BUSY):
-            generator = self._make_generator(self._config.pictures)
-            made = (gallery.add(generator, prompt) for _ in range(count))
-            for take in made if likeness is None else gallery.like(generator, likeness, count):
-                self._say(f"{name} — дубль {take}")
-        sheet = gallery.sheet()
-        self._say(f"лист дублей: {sheet}")
-        return sheet
+        return _Order(name, Gallery(self._studio.out, name, self._config), prompt, likeness)
 
     def _samples(self, name: str, samples: list[str]) -> dict[str, Path]:
         """Файлы образцов картинки: дубль этого дела или, с его именем впереди, другого."""

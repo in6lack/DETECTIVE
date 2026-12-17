@@ -10,6 +10,7 @@ from typing import Any
 
 import pytest
 
+from detective.cli import main
 from detective.config import Config, PictureConfig, load
 from detective.errors import DetectiveError
 from detective.ffmpeg import ffmpeg
@@ -18,7 +19,7 @@ from detective.graphics.generator import StableDiffusion
 from detective.graphics.look import Look, load_look
 from detective.graphics.storyboard import load_storyboard
 from detective.graphics.studio import GPU_LOCK
-from detective.graphics.tone import tone
+from detective.graphics.tone import Paper, tone
 from detective.lock import exclusive
 from fakes import REPO, write
 from film import ABOUT, Film, programs
@@ -117,9 +118,9 @@ def test_descriptions_of_the_real_cases_fit_their_look(case: Path) -> None:
 
 def test_takes_are_drawn_and_put_on_a_sheet_and_the_old_ones_stay(film: Film) -> None:
     """US-3.1."""
-    sheet = film.graphics.picture("room", 1)
+    (sheet,) = film.graphics.picture(["room"], 1)
     sheet_of_one, first = size(sheet), (folder(film) / "1.png").read_bytes()
-    film.graphics.picture("room", 2)
+    film.graphics.picture(["room"], 2)
 
     assert sorted(file.name for file in folder(film).glob("*.png")) == ["1.png", "2.png", "3.png"]
     assert (folder(film) / "1.png").read_bytes() == first
@@ -129,12 +130,12 @@ def test_takes_are_drawn_and_put_on_a_sheet_and_the_old_ones_stay(film: Film) ->
 
 
 def test_number_of_takes_is_taken_from_the_settings(film: Film) -> None:
-    film.graphics.picture("room", None)
+    film.graphics.picture(["room"], None)
     assert len(film.generator.asked) == CONFIG.takes
 
 
 def test_every_take_has_a_seed_of_its_own_and_a_record_of_what_it_is_made_of(film: Film) -> None:
-    film.graphics.picture("room", 2)
+    film.graphics.picture(["room"], 2)
     (prompt, first), (_, second) = film.generator.asked
     assert prompt == "Ink. a detective, alone."
     assert first != second
@@ -146,32 +147,32 @@ def test_every_take_has_a_seed_of_its_own_and_a_record_of_what_it_is_made_of(fil
 def test_broken_take_is_not_a_take(film: Film) -> None:
     film.generator.fail = True
     with pytest.raises(DetectiveError, match="видеокарта отказала"):
-        film.graphics.picture("room", 1)
+        film.graphics.picture(["room"], 1)
     assert list(folder(film).iterdir()) == []
 
     film.generator.fail = False
-    film.graphics.picture("room", 1)
+    film.graphics.picture(["room"], 1)
     assert [file.name for file in folder(film).glob("*.png")] == ["1.png"]
 
 
 def test_take_whose_picture_is_lost_keeps_its_number(film: Film) -> None:
-    film.graphics.picture("room", 1)
+    film.graphics.picture(["room"], 1)
     (folder(film) / "1.png").unlink()
-    film.graphics.picture("room", 1)
+    film.graphics.picture(["room"], 1)
     assert (folder(film) / "2.png").is_file()
 
 
 def test_picture_unknown_or_without_a_description_is_refused(film: Film) -> None:
     with pytest.raises(DetectiveError, match="нет картинки attic, есть: hall, room"):
-        film.graphics.picture("attic", 1)
+        film.graphics.picture(["attic"], 1)
     with pytest.raises(DetectiveError, match="у картинки hall нет описания"):
-        film.graphics.picture("hall", 1)
+        film.graphics.picture(["hall"], 1)
     assert film.generator.asked == []
 
 
 def test_busy_videocard_is_refused(film: Film) -> None:
     with exclusive(film.root / GPU_LOCK, "занято"), pytest.raises(DetectiveError, match="видеокарта занята"):
-        film.graphics.picture("room", 1)
+        film.graphics.picture(["room"], 1)
     assert film.generator.asked == []
 
 
@@ -191,7 +192,7 @@ def sample(film: Film, name: str, case: str = "c") -> Path:
 def test_picture_by_samples_is_drawn_after_them_and_then_goes_over_with_coal(film: Film) -> None:
     man, face = sample(film, "man/9"), sample(film, "face/1", "first")
     like(film, {"man/9": "the man", "first/face/1": "his face"})
-    film.graphics.picture("room", 2)
+    film.graphics.picture(["room"], 2)
 
     stages, given, prompts, seeds = zip(*film.generator.steps, strict=True)
     assert stages == ("like", "like", "coal", "coal")  # смена модели — минуты, поэтому она одна
@@ -214,9 +215,9 @@ def test_picture_by_samples_is_drawn_after_them_and_then_goes_over_with_coal(fil
 def test_strength_of_the_coal_is_that_of_the_picture_or_of_the_settings(film: Film) -> None:
     sample(film, "man/9")
     like(film, {"man/9": "the man"})
-    film.graphics.picture("room", 1)
+    film.graphics.picture(["room"], 1)
     like(film, {"man/9": "the man"}, coal=0.15)
-    film.graphics.picture("room", 1)
+    film.graphics.picture(["room"], 1)
     assert film.generator.strengths == [CONFIG.like.coal.strength, 0.15]
     assert json.loads((folder(film) / "2.json").read_text(encoding="utf-8"))["strength"] == 0.15
 
@@ -226,18 +227,55 @@ def test_take_made_before_the_refusal_stays_and_nothing_half_made_is_left(film: 
     like(film, {"man/9": "the man"})
     film.generator.fail_coal = 2
     with pytest.raises(DetectiveError, match="видеокарта отказала"):
-        film.graphics.picture("room", 3)
+        film.graphics.picture(["room"], 3)
     assert sorted(file.name for file in folder(film).iterdir()) == ["1.json", "1.png"]
+
+
+def test_pictures_of_one_batch_change_the_model_once(film: Film) -> None:
+    """Сначала основы всех картинок, потом всё, что рисует наша модель: и уголь, и картинки по словам."""
+    sample(film, "man/9")
+    entry = {"about": ABOUT, "draw": DRAW}
+    by_sample = entry | {"like": {"man/9": "the man"}}
+    film.pictures(room=by_sample, attic=entry, hall=by_sample, man={"about": "Портрет"})
+    sheets = film.graphics.picture(["room", "attic", "hall", "room"], 1)
+
+    assert [stage for stage, *_ in film.generator.steps] == ["like", "like", "coal", "coal"]
+    assert len(film.generator.asked) == 1
+    assert [sheet.parent.name for sheet in sheets] == ["room", "attic", "hall"]
+    for sheet in sheets:
+        assert sorted(file.name for file in sheet.parent.iterdir()) == ["1.json", "1.png", "sheet.jpg"]
+
+
+def test_refusal_in_a_batch_keeps_the_pictures_already_made(film: Film) -> None:
+    sample(film, "man/9")
+    by_sample = {"about": ABOUT, "draw": DRAW, "like": {"man/9": "the man"}}
+    film.pictures(room=by_sample, hall=by_sample, man={"about": "Портрет"})
+    film.generator.fail_coal = 2
+    with pytest.raises(DetectiveError, match="видеокарта отказала"):
+        film.graphics.picture(["room", "hall"], 1)
+    assert sorted(file.name for file in folder(film).iterdir()) == ["1.json", "1.png", "sheet.jpg"]
+    assert list((film.root / "out/c/pictures/hall").iterdir()) == []
+
+
+def test_one_unknown_picture_stops_the_batch_before_drawing(film: Film) -> None:
+    with pytest.raises(DetectiveError, match="нет картинки attic"):
+        film.graphics.picture(["room", "attic"], 1)
+    assert film.generator.asked == []
+
+
+def test_take_from_outside_is_for_one_picture(capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["picture", "01-london", "hall", "stairs", "--from", "gpt-1.png"]) == 1
+    assert "одну картинку" in capsys.readouterr().err
 
 
 def test_lost_sample_and_too_many_of_them_are_refused_before_drawing(film: Film) -> None:
     sample(film, "man/9")
     like(film, {"man/9": "the man", "man/8": "the man again"})
     with pytest.raises(DetectiveError, match="у картинки room нет образца man/8"):
-        film.graphics.picture("room", 1)
+        film.graphics.picture(["room"], 1)
     like(film, {"man/9": "one", "man/8": "two", "man/7": "three"})
     with pytest.raises(DetectiveError, match=f"образцов 3, а в видеокарту помещается {CONFIG.like.samples_max}"):
-        film.graphics.picture("room", 1)
+        film.graphics.picture(["room"], 1)
     assert film.generator.steps == []
 
 
@@ -253,28 +291,58 @@ def test_lost_sample_and_too_many_of_them_are_refused_before_drawing(film: Film)
 def test_sample_is_a_take_and_needs_a_description(film: Film, entry: dict[str, Any], complaint: str) -> None:
     film.pictures(room=entry)
     with pytest.raises(DetectiveError, match=complaint):
-        film.graphics.picture("room", 1)
+        film.graphics.picture(["room"], 1)
+
+
+RAW = ["-f", "rawvideo", "-pix_fmt", "rgb24"]
+
+
+def cellular(file: Path, cells: list[tuple[int, int, int]]) -> Path:
+    """Картинка в одну строку: точка — клетка."""
+    data = bytes(c for cell in cells for c in cell)
+    ffmpeg([*RAW, "-s", f"{len(cells)}x1", "-i", "-", "-frames:v", "1", str(file)], 10, data)
+    return file
+
+
+def told(file: Path) -> list[tuple[int, ...]]:
+    data = ffmpeg(["-i", str(file), *RAW, "-"], 10)
+    return [tuple(data[i : i + 3]) for i in range(0, len(data), 3)]
 
 
 def test_base_loses_every_colour_but_the_red_of_the_tie(tmp_path: Path) -> None:
-    """Клетки: белая, серая бумага Klein, чёрная, огонь, галстук."""
-    config = CONFIG.like.tone
-    paper = round(255 * config.white)
-    cells = [(255, 255, 255), (paper, paper, paper), (0, 0, 0), (230, 120, 40), (170, 30, 40)]
-    source, out = tmp_path / "base.png", tmp_path / "toned.png"
-    size = f"{len(cells)}x1"
-    raw = ["-f", "rawvideo", "-pix_fmt", "rgb24"]
-    ffmpeg([*raw, "-s", size, "-i", "-", "-frames:v", "1", str(source)], 10, bytes(c for cell in cells for c in cell))
+    """Клетки: белая, серая бумага Klein, чёрная, огонь, бурое дерево ChatGPT, яркий галстук, тёмный галстук ChatGPT."""
+    config, level = CONFIG.tone, CONFIG.like.white
+    paper = round(255 * level)
+    plain = [(255, 255, 255), (paper, paper, paper), (0, 0, 0), (230, 120, 40), (138, 88, 62)]
+    ties = [(170, 30, 40), (86, 48, 46)]
+    cells = [*plain, *ties]
+    source, out = cellular(tmp_path / "base.png", cells), tmp_path / "toned.png"
 
-    tone(source, out, (len(cells), 1), config, 10)
+    tone(source, out, (len(cells), 1), config, Paper(level=level), 10)
 
-    told = ffmpeg(["-i", str(out), *raw, "-"], 10)
-    white, klein, black, fire, tie = (tuple(told[i : i + 3]) for i in range(0, len(told), 3))
+    white, klein, black, *brown = told(out)[: len(plain)]
     assert white == klein == config.paper
     assert black == config.ink
-    assert tie == cells[-1]
-    steps = [(got - ink) / (top - ink) for got, ink, top in zip(fire, config.ink, config.paper, strict=True)]
-    assert max(steps) - min(steps) < 0.02, "огонь — на той же прямой от туши к бумаге"
+    assert told(out)[len(plain) :] == ties
+    for cell in brown:
+        steps = [(got - ink) / (top - ink) for got, ink, top in zip(cell, config.ink, config.paper, strict=True)]
+        assert max(steps) - min(steps) < 0.02, "огонь и дерево — на той же прямой от туши к бумаге"
+
+
+def test_paper_is_measured_by_its_share_of_the_picture(tmp_path: Path) -> None:
+    """У каждой картинки со стороны бумага своя: желтее, серее, темнее. Блик ярче бумаги её не подменяет."""
+    cells = [(0, 0, 0)] * 80 + [(220, 197, 171)] * 19 + [(255, 255, 255)]
+    source, out = cellular(tmp_path / "gpt.png", cells), tmp_path / "toned.png"
+
+    tone(source, out, (len(cells), 1), CONFIG.tone, Paper(share=0.97), 10)
+
+    assert told(out) == [CONFIG.tone.ink] * 80 + [CONFIG.tone.paper] * 20
+
+
+def test_black_picture_stays_black(tmp_path: Path) -> None:
+    source, out = cellular(tmp_path / "night.png", [(0, 0, 0)] * 4), tmp_path / "toned.png"
+    tone(source, out, (4, 1), CONFIG.tone, Paper(share=0.97), 10)
+    assert told(out) == [CONFIG.tone.ink] * 4
 
 
 # --------------------------------------------------------------------------------------- дубль со стороны
@@ -289,7 +357,7 @@ def image(file: Path, width: int, height: int) -> Path:
 
 
 def test_take_from_outside_is_the_next_take_of_the_same_size_with_a_record_where_it_is_from(film: Film) -> None:
-    film.graphics.picture("room", 1)
+    film.graphics.picture(["room"], 1)
     source = image(folder(film) / "gpt-1.png", 1672, 942)
     sheet = film.graphics.bring("room", Path("gpt-1.png"), "ChatGPT по образцу kira-camera/1")
 
@@ -301,6 +369,26 @@ def test_take_from_outside_is_the_next_take_of_the_same_size_with_a_record_where
     assert source.is_file()
     assert len(film.generator.asked) == 1
     assert size(sheet) == (2 * CONFIG.sheet.width, CONFIG.sheet.width * CONFIG.height // CONFIG.width // 2 * 2)
+
+
+def test_take_from_outside_gets_the_ink_and_the_paper_of_the_series(film: Film) -> None:
+    """ChatGPT желтит бумагу и бурит тушь (владелец, 17.12.2026); принесённый файл не тронут."""
+    half = "color=c=0x{}:s=1672x471"
+    inputs = [arg for colour in ("DCC5AB", "000000") for arg in ("-f", "lavfi", "-i", half.format(colour))]
+    source = folder(film) / "gpt-1.png"
+    source.parent.mkdir(parents=True)
+    ffmpeg([*inputs, "-filter_complex", "[0][1]vstack", "-frames:v", "1", str(source)], 10)
+    before = digest(source)
+
+    film.graphics.bring("room", Path("gpt-1.png"), "")
+
+    middle = f"crop=1:{CONFIG.height}:{CONFIG.width // 2}:0"
+    column = ffmpeg(["-i", str(folder(film) / "1.png"), "-vf", middle, *RAW, "-"], 10)
+    assert (tuple(column[:3]), tuple(column[-3:])) == (CONFIG.tone.paper, CONFIG.tone.ink)
+    assert digest(source) == before
+    record = json.loads((folder(film) / "1.json").read_text(encoding="utf-8"))
+    assert record["tone"] == CONFIG.tone.model_dump(mode="json") | {"paper_share": CONFIG.outside.paper_share}
+    assert not list(folder(film).glob(".*"))
 
 
 def test_take_from_outside_may_come_by_a_full_path_and_needs_no_description(film: Film, tmp_path: Path) -> None:

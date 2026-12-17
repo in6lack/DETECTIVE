@@ -156,20 +156,26 @@ type Rgb = tuple[Byte, Byte, Byte]
 
 
 class TieConfig(Strict):
-    """Какая точка основы — красная, как галстук Лазара: числа цвета 0–255."""
+    """Какая точка картинки — красная, как галстук Лазара. Доли — от её красного: галстук бывает и ярким, и тёмным."""
 
-    over_green: Byte  # красного больше, чем зелёного, хотя бы на столько
-    green_blue: Byte  # зелёное и синее расходятся не больше: рыжее и телесное — не красное
-    green_max: Byte
+    over_green: Byte  # красного больше, чем зелёного, хотя бы на столько: у почти чёрной точки доли случайны
+    over_green_share: float = Field(gt=0, lt=1)  # и хотя бы на такую долю
+    green_blue_share: float = Field(gt=0, lt=1)  # зелёное и синее расходятся не больше: рыжее и бурое — не красное
 
 
 class ToneConfig(Strict):
-    """Основа без цвета: от туши к бумаге по яркости, красное — как есть."""
+    """Картинка без чужого цвета: от туши к бумаге по яркости, красное — как есть."""
 
     ink: Rgb
     paper: Rgb
-    white: float = Field(gt=0, le=1)  # такая яркость основы и выше — чистая бумага
     red: TieConfig
+
+
+class OutsideConfig(Strict):
+    """Картинка со стороны, из ChatGPT."""
+
+    crop: float = Field(ge=0, lt=1)  # сколько кадра можно срезать
+    paper_share: float = Field(gt=0, lt=1)  # её бумага — яркость, которой не ярче такая доля точек
 
 
 type Strength = Annotated[float, Field(gt=0, lt=1)]  # проход углём: сколько основы перерисовать
@@ -185,7 +191,7 @@ class LikeConfig(Strict):
     steps: int = Field(gt=0)
     cfg_scale: float = Field(gt=0)
     samples_max: int = Field(gt=0)
-    tone: ToneConfig
+    white: float = Field(gt=0, le=1)  # такая яркость основы и выше — чистая бумага
     coal: CoalConfig
 
 
@@ -241,7 +247,8 @@ class PictureConfig(Strict):
     cfg_scale: float = Field(gt=0)
     timeout_s: float = Field(gt=0)
     takes: int = Field(gt=0)
-    outside_crop: float = Field(ge=0, lt=1)  # сколько кадра можно срезать с картинки со стороны
+    tone: ToneConfig
+    outside: OutsideConfig
     like: LikeConfig
     sheet: SheetConfig
 
