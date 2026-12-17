@@ -22,7 +22,7 @@ from detective.errors import DetectiveError
 from detective.ffmpeg import ffmpeg, report
 from detective.files import digest, write
 from detective.graphics.generator import Generator
-from detective.graphics.tone import Paper, tone
+from detective.graphics.tone import Levels, tone
 
 PICTURES = "pictures"
 SHEET = "sheet.jpg"
@@ -81,8 +81,8 @@ class Gallery:
         config, like = self._config.pictures, self._config.pictures.like
         for take, base in bases.items():
             toned, draft = (self._folder / f".{take}.{stage}.tmp.png" for stage in ("tone", "coal"))
-            size, paper = (config.width, config.height), Paper(level=like.white)
-            tone(base, toned, size, config.tone, paper, self._config.draft.timeout_s)
+            size, levels = (config.width, config.height), Levels(paper=like.white)
+            tone(base, toned, size, config.tone, levels, self._config.draft.timeout_s)
             generator.coal(toned, likeness.strength, likeness.prompt, self._seed(take), draft)
             record = {
                 "prompt": likeness.prompt, "seed": self._seed(take),
@@ -124,12 +124,12 @@ class Gallery:
         self._folder.mkdir(parents=True, exist_ok=True)
         take = self._next()
         fitted, draft = self._folder / f".{take}.fit.tmp.png", self._folder / f".{take}.tmp.png"
-        size, paper = (config.width, config.height), Paper(share=config.outside.paper_share)
+        size, shares = (config.width, config.height), config.outside.model_dump(include={"ink_share", "paper_share"})
         fit = f"scale={config.width}:{config.height}:force_original_aspect_ratio=increase:flags=lanczos"
         picture = [f"{fit},crop={config.width}:{config.height},setsar=1,format=rgb24", "-frames:v", "1"]
         try:
             ffmpeg(["-i", str(source), "-vf", *picture, "-y", str(fitted)], timeout)
-            tone(fitted, draft, size, config.tone, paper, timeout)
+            tone(fitted, draft, size, config.tone, Levels(**shares), timeout)
         except DetectiveError:
             draft.unlink(missing_ok=True)
             raise
@@ -137,7 +137,7 @@ class Gallery:
             fitted.unlink(missing_ok=True)
         record = {
             "from": source.name, "sha256": digest(source), "width": width, "height": height, "note": note,
-            "tone": config.tone.model_dump() | {"paper_share": config.outside.paper_share},
+            "tone": config.tone.model_dump() | shares,
             "at": datetime.now(UTC).isoformat(timespec="seconds"),
         }  # fmt: skip
         write(self.file(take).with_suffix(".json"), json.dumps(record, ensure_ascii=False, indent=1).encode())

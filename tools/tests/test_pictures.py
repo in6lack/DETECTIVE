@@ -19,7 +19,7 @@ from detective.graphics.generator import StableDiffusion
 from detective.graphics.look import Look, load_look
 from detective.graphics.storyboard import load_storyboard
 from detective.graphics.studio import GPU_LOCK
-from detective.graphics.tone import Paper, tone
+from detective.graphics.tone import Levels, tone
 from detective.lock import exclusive
 from fakes import REPO, write
 from film import ABOUT, Film, programs
@@ -295,6 +295,7 @@ def test_sample_is_a_take_and_needs_a_description(film: Film, entry: dict[str, A
 
 
 RAW = ["-f", "rawvideo", "-pix_fmt", "rgb24"]
+MEASURED = Levels(ink_share=CONFIG.outside.ink_share, paper_share=CONFIG.outside.paper_share)
 
 
 def cellular(file: Path, cells: list[tuple[int, int, int]]) -> Path:
@@ -318,7 +319,7 @@ def test_base_loses_every_colour_but_the_red_of_the_tie(tmp_path: Path) -> None:
     cells = [*plain, *ties]
     source, out = cellular(tmp_path / "base.png", cells), tmp_path / "toned.png"
 
-    tone(source, out, (len(cells), 1), config, Paper(level=level), 10)
+    tone(source, out, (len(cells), 1), config, Levels(paper=level), 10)
 
     white, klein, black, *brown = told(out)[: len(plain)]
     assert white == klein == config.paper
@@ -334,14 +335,26 @@ def test_paper_is_measured_by_its_share_of_the_picture(tmp_path: Path) -> None:
     cells = [(0, 0, 0)] * 80 + [(220, 197, 171)] * 19 + [(255, 255, 255)]
     source, out = cellular(tmp_path / "gpt.png", cells), tmp_path / "toned.png"
 
-    tone(source, out, (len(cells), 1), CONFIG.tone, Paper(share=0.97), 10)
+    tone(source, out, (len(cells), 1), CONFIG.tone, MEASURED, 10)
 
     assert told(out) == [CONFIG.tone.ink] * 80 + [CONFIG.tone.paper] * 20
 
 
+def test_ink_is_measured_by_its_share_of_the_picture(tmp_path: Path) -> None:
+    """Чёрное у ChatGPT — серое, 33 из 255 (бар второй серии, 17.12.2026): тушью становится оно, а не только ноль.
+    Одинокая чёрная точка его не подменяет, а середина между тушью и бумагой остаётся серединой."""
+    cells = [(0, 0, 0)] + [(34, 34, 34)] * 79 + [(124, 124, 124)] * 10 + [(214, 214, 214)] * 110
+    source, out = cellular(tmp_path / "gpt.png", cells), tmp_path / "toned.png"
+
+    tone(source, out, (len(cells), 1), CONFIG.tone, MEASURED, 10)
+
+    middle = tuple(round((ink + top) / 2) for ink, top in zip(CONFIG.tone.ink, CONFIG.tone.paper, strict=True))
+    assert told(out) == [CONFIG.tone.ink] * 80 + [middle] * 10 + [CONFIG.tone.paper] * 110
+
+
 def test_black_picture_stays_black(tmp_path: Path) -> None:
     source, out = cellular(tmp_path / "night.png", [(0, 0, 0)] * 4), tmp_path / "toned.png"
-    tone(source, out, (4, 1), CONFIG.tone, Paper(share=0.97), 10)
+    tone(source, out, (4, 1), CONFIG.tone, MEASURED, 10)
     assert told(out) == [CONFIG.tone.ink] * 4
 
 
@@ -374,7 +387,7 @@ def test_take_from_outside_is_the_next_take_of_the_same_size_with_a_record_where
 def test_take_from_outside_gets_the_ink_and_the_paper_of_the_series(film: Film) -> None:
     """ChatGPT желтит бумагу и бурит тушь (владелец, 17.12.2026); принесённый файл не тронут."""
     half = "color=c=0x{}:s=1672x471"
-    inputs = [arg for colour in ("DCC5AB", "000000") for arg in ("-f", "lavfi", "-i", half.format(colour))]
+    inputs = [arg for colour in ("DCC5AB", "262320") for arg in ("-f", "lavfi", "-i", half.format(colour))]
     source = folder(film) / "gpt-1.png"
     source.parent.mkdir(parents=True)
     ffmpeg([*inputs, "-filter_complex", "[0][1]vstack", "-frames:v", "1", str(source)], 10)
@@ -387,7 +400,8 @@ def test_take_from_outside_gets_the_ink_and_the_paper_of_the_series(film: Film) 
     assert (tuple(column[:3]), tuple(column[-3:])) == (CONFIG.tone.paper, CONFIG.tone.ink)
     assert digest(source) == before
     record = json.loads((folder(film) / "1.json").read_text(encoding="utf-8"))
-    assert record["tone"] == CONFIG.tone.model_dump(mode="json") | {"paper_share": CONFIG.outside.paper_share}
+    shares = {"ink_share": CONFIG.outside.ink_share, "paper_share": CONFIG.outside.paper_share}
+    assert record["tone"] == CONFIG.tone.model_dump(mode="json") | shares
     assert not list(folder(film).glob(".*"))
 
 

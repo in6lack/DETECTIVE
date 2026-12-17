@@ -176,6 +176,7 @@ class OutsideConfig(Strict):
 
     crop: float = Field(ge=0, lt=1)  # сколько кадра можно срезать
     paper_share: float = Field(gt=0, lt=1)  # её бумага — яркость, которой не ярче такая доля точек
+    ink_share: float = Field(gt=0, lt=1)  # её тушь — то же, для самого тёмного
 
 
 type Strength = Annotated[float, Field(gt=0, lt=1)]  # проход углём: сколько основы перерисовать
