@@ -8,13 +8,13 @@ import { MOST_FACES, ovals } from '../page/drawing.js';
 import { SLICE, aim } from '../page/camera.js';
 import { fit, passed, random } from '../page/kit.js';
 import { wrap } from '../page/views/card.js';
-import { LEDGER_PAGE, NOTEBOOK, ledgerRows, placeColumns, placeLedger, printed } from '../page/views/document.js';
+import { LEDGER_PAGE, LIST, NOTEBOOK, ledgerRows, placeColumns, placeLedger, placeList, printed } from '../page/views/document.js';
 import { current, layout, strokes } from '../page/views/inventory.js';
 import { darkness, framing, light } from '../page/views/picture.js';
 import { around } from '../page/views/faces.js';
 import { layoutTag, layoutWords } from '../page/views/cover.js';
 import { CARD, sight } from '../page/cards.js';
-import { AREA, GRID, along, gridAt, layout as house, screen, walls, whereabouts } from '../page/views/house.js';
+import { AREA, GRID, WIDE, along, gridAt, layout as house, screen, walls, whereabouts } from '../page/views/house.js';
 import { AXIS, ROWS, inWindow, present, rowsAt, stagger, timeX } from '../page/views/hours.js';
 import { CLOCK, LINES, RING, TAGS, clockHand, fall, lineRoom, ringAt, rows, tagAt } from '../page/views/sheet.js';
 import { noise } from '../page/weather.js';
@@ -139,7 +139,10 @@ test('строки листа идут сверху вниз и не выход�
   assert.equal(twelve[0], LINES.top);
   assert.ok(twelve.every((y, i) => i === 0 || y > twelve[i - 1]));
   assert.ok(twelve[11] <= LINES.bottom && twelve[1] - twelve[0] >= 70);
-  assert.deepEqual(rows(1), [LINES.top]);
+  for (const count of [1, 5]) {
+    const few = rows(count);
+    assert.equal(few[0] - LINES.top, LINES.bottom - few[count - 1], 'короткий столбец стоит посередине высоты');
+  }
 });
 
 /** @param {[number, number]} at @param {number} width @param {number} height */
@@ -169,7 +172,7 @@ test('карточки лежат от верха по часовой стрел
 
 test('строка рядом с часами паузы кончается до их корпуса, остальные — во всю ширину', () => {
   assert.deepEqual(rows(4).map((y) => lineRoom(y, false)), Array(4).fill(LINES.width));
-  const [first, , , fourth] = rows(4).map((y) => lineRoom(y, true));
+  const [first, , , fourth] = rows(12).map((y) => lineRoom(y, true));
   assert.ok(LINES.x + first < CLOCK.x - CLOCK.r && fourth === LINES.width);
 });
 
@@ -216,6 +219,9 @@ test('стены плана: общий край — одна линия, в п�
   const key = (/** @type {[[number, number], [number, number]]} */ [[a, b], [c, d]]) => `${a},${b}-${c},${d}`;
   const made = walls(rooms, doors).map(key).sort();
   assert.deepEqual(made, ['0,0-0,10', '0,0-20,0', '0,10-2,10', '10,0-10,4', '10,6-10,10', '20,0-20,10', '4,10-20,10'].sort());
+  // 0,1 + 0,2 — это 0,30000000000000004: стена всё равно одна, и проём в ней открыт.
+  const shared = walls([[0.1, 0, 0.2, 10], [0.3, 0, 5, 10]], [[[0.3, 4], [0.3, 6]]]).map(key);
+  assert.deepEqual(shared.filter((line) => line.startsWith('0.3,')).sort(), ['0.3,0-0.3,4', '0.3,6-0.3,10']);
 });
 
 const FLOORS = {
@@ -241,6 +247,17 @@ test('план без карточек стоит посередине кадр�
   const plan = house({ ...FLOORS, cards: [] });
   const [left, right] = [screen(plan, 'ground', [-1.5, 0])[0], screen(plan, 'first', [21.5, 0])[0]];
   assert.ok(Math.abs((left + right) / 2 - 960) < 1e-6);
+});
+
+test('без карточек широкие этажи занимают всю ширину кадра, рядом с карточками — только своё место', () => {
+  const rooms = FLOORS.rooms.map((room) => ({ ...room, box: /** @type {[number, number, number, number]} */ ([0, 0, 33, 30]) }));
+  const spread = (/** @type {typeof FLOORS.cards} */ cards) => {
+    const plan = house({ ...FLOORS, rooms, cards });
+    return [screen(plan, 'ground', [0, 0])[0], screen(plan, 'first', [33, 0])[0]];
+  };
+  const [left, right] = spread([]);
+  assert.ok(left >= WIDE.x && right <= WIDE.x + WIDE.width && right - left > AREA.width);
+  assert.ok(spread(FLOORS.cards)[1] <= AREA.x + AREA.width);
 });
 
 test('карточки рядом с планом не налезают друг на друга и не выходят за кадр, сколько бы их ни было', () => {
@@ -340,6 +357,22 @@ test('в блокноте заголовок каждого столбца на�
     assert.ok(p.row.column === 0 ? right < divider : left > divider, `${p.row.name} залез за черту`);
     assert.ok(p.box.y + p.box.height < NOTEBOOK.bottom + NOTEBOOK.size);
   }
+});
+
+test('записи списка блокнота идут с новой линейки, длинная переносится, и всё остаётся на странице', () => {
+  /** @param {string} text */
+  const row = (text) => ({ text, head: null, right: null, scrawl: false, name: text, column: null });
+  const measure = (/** @type {string} */ text, /** @type {number} */ size) => text.length * size * 0.5;
+  const long = 'The widow in their doorway said good night to them';
+  const placed = placeList({ rows: [row('Lamp'), row(long), row('Stair')], smallest: 36 }, measure);
+  assert.deepEqual(placed.map((p) => p.lines.length), [1, 2, 1]);
+  assert.deepEqual(placed.map((p) => Math.round(p.box.y - placed[0].box.y)), [0, LIST.step, 3 * LIST.step]);
+  assert.equal(placed[1].lines.join(' '), long);
+  const { x, width } = NOTEBOOK.page;
+  for (const { box } of placed) assert.ok(box.x > x && box.x + box.width < x + width);
+  assert.throws(() => placeList({ rows: Array.from({ length: 20 }, () => row('Lamp')), smallest: 36 }, measure), /не помещается/);
+  assert.throws(() => placeList({ rows: [row('W'.repeat(90))], smallest: 36 }, measure), /не помещается на странице/); // одно слово шире строки
+  assert.throws(() => placeList({ rows: [row('Lamp')], smallest: 180 }, measure), /не помещается на странице/);
 });
 
 test('строка книги с суммой обводится вместе с суммой у правого края страницы', () => {

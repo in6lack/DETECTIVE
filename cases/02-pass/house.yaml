@@ -1,0 +1,133 @@
+# Два этажа гостиницы: в футах от левого верхнего угла этажа; низ — фасад с входной дверью и лестницей.
+# Придумал агент по сценарию, CASE.md («Решено перед сценарием», 9) и выбранным картинкам мест; два этажа рядом, чтобы
+# было видно, кто и когда поднимался, — решение владельца, 17.12.2026.
+# Наверху — коридор так, как он нарисован (corridor, дубль 24): от лестницы к торцевому окну, стены с той же стороны.
+# Справа лыжник, конторщик с женой, вдова, Кира; ваза на полу — сразу за дверью лыжника. Дверь лорда — напротив двери
+# лыжника, до вазы: вдова по дороге от него к себе проходит мимо неё и бросает ключ. Комната невесты — за комнатой
+# лорда, своей двери в коридор у неё нет (bedrooms). Сестра — у самой лестницы: называя двери от вазы дальше по
+# коридору, Лазар называет четверых, её среди них нет. Сам он живёт этажом выше (владелец, 17.12.2026), туда ведёт
+# вторая лестница.
+# Внизу столовая и бар рядом, кухня — за баром: горничная носит посуду мимо тех, кто в нём сидит.
+# На плане одна ваза, та, где нашли ключ: остальные три видны на картинке коридора. План появляется в сцене 5, когда
+# ключ уже нашли, поэтому гвоздь на нём ничего не выдаёт.
+floors:
+  ground: {title: Ground floor}
+  first: {title: First floor}
+
+rooms:                                       # слева, сверху, ширина, высота
+  - {floor: ground, box: [0, 0, 14, 33]}     # столовая
+  - {floor: ground, box: [14, 13, 19, 20]}   # бар
+  - {floor: ground, box: [14, 0, 9, 13]}     # кухня
+  - {floor: ground, box: [23, 0, 10, 13]}    # кладовая
+  - {floor: ground, box: [0, 33, 33, 12]}    # холл с лестницей
+  - {floor: first, box: [0, 0, 14, 12]}      # невеста
+  - {floor: first, box: [0, 12, 14, 20.5]}   # лорд
+  - {floor: first, box: [0, 32.5, 14, 6]}    # сестра
+  - {floor: first, box: [0, 38.5, 14, 6.5]}  # лестница на верхний этаж
+  - {floor: first, box: [14, 0, 6, 45]}      # коридор
+  - {floor: first, box: [20, 0, 13, 9]}      # Кира
+  - {floor: first, box: [20, 9, 13, 9]}      # вдова
+  - {floor: first, box: [20, 18, 13, 9]}     # конторщик с женой
+  - {floor: first, box: [20, 27, 13, 11.5]}  # лыжник
+  - {floor: first, box: [20, 38.5, 13, 6.5]} # лестница вниз
+
+doors:
+  - {floor: ground, line: [[5, 45], [9, 45]]}        # входная
+  - {floor: ground, line: [[5.5, 33], [8.5, 33]]}    # из столовой в холл
+  - {floor: ground, line: [[14, 26], [14, 29]]}      # из столовой в бар: эту дверь Лазар держал конторщику с женой
+  - {floor: ground, line: [[17, 33], [20, 33]]}      # из бара в холл
+  - {floor: ground, line: [[17, 13], [20, 13]]}      # из бара в кухню
+  - {floor: ground, line: [[23, 8], [23, 11]]}       # в кладовую
+  - {floor: first, line: [[5, 12], [9, 12]]}         # проём из комнаты лорда к невесте, без двери
+  - {floor: first, line: [[14, 29.5], [14, 32.5]]}   # к лорду
+  - {floor: first, line: [[14, 34.5], [14, 37.5]]}   # к сестре
+  - {floor: first, line: [[14, 39], [14, 44.6]]}
+  - {floor: first, line: [[20, 39], [20, 44.6]]}
+  - {floor: first, line: [[20, 29.5], [20, 32.5]]}   # к лыжнику
+  - {floor: first, line: [[20, 23], [20, 26]]}       # к конторщику с женой
+  - {floor: first, line: [[20, 12], [20, 15]]}       # к вдове
+  - {floor: first, line: [[20, 3], [20, 6]]}         # к Кире
+
+stairs:
+  - {floor: ground, box: [20, 41, 7, 3.6], run: x, steps: 10}
+  - {floor: first, box: [20, 41, 7, 3.6], run: x, steps: 10}
+  - {floor: first, box: [7, 41, 7, 3.6], run: x, steps: 10}
+
+things:
+  vase: {floor: first, at: [18.7, 28], kind: vase}
+  nail: {floor: ground, at: [22, 34.2], kind: nail}
+
+labels:
+  - {floor: ground, at: [7, 16], text: Dining room}
+  - {floor: ground, at: [23.5, 19], text: Bar}
+  - {floor: ground, at: [18.5, 5], text: Kitchen}
+  - {floor: ground, at: [28, 5], text: Storeroom}
+  - {floor: ground, at: [7, 41], text: Hall}
+  - {floor: ground, at: [26.5, 34.7], text: Key nail}
+  - {floor: first, at: [7, 4.5], text: The bride}
+  - {floor: first, at: [7, 20], text: Lord Ellerby}
+  - {floor: first, at: [7, 34.3], text: The sister}
+  - {floor: first, at: [3.2, 42.8], text: Up}
+  - {floor: first, at: [26.5, 7], text: Kira}
+  - {floor: first, at: [26.5, 11], text: The widow}
+  - {floor: first, at: [26.5, 19.8], text: The clerk}
+  - {floor: first, at: [26.5, 22], text: and wife}
+  - {floor: first, at: [26.5, 36], text: The skier}
+  - {floor: first, at: [30, 42.8], text: Down}
+  - {floor: first, at: [16.7, 25.3], text: Vase}
+
+places:
+  table: {floor: ground, at: [7, 22]}
+  dining-door: {floor: ground, at: [7, 33]}
+  hall: {floor: ground, at: [10, 37.8]}
+  corner: {floor: ground, at: [23, 29]}         # столик конторщика с женой
+  bar-seat: {floor: ground, at: [23, 23]}       # сестра и лыжник
+  bar-door: {floor: ground, at: [18.5, 33]}
+  hall-bar: {floor: ground, at: [18.5, 37.8]}
+  bar-middle: {floor: ground, at: [18.5, 22]}
+  kitchen-door: {floor: ground, at: [18.5, 13]}
+  kitchen: {floor: ground, at: [16, 9]}
+  by-nail: {floor: ground, at: [21.8, 37.2]}
+  stairs-turn: {floor: ground, at: [28.3, 37.8]}
+  stairs-foot: {floor: ground, at: [28.3, 42.8]}
+  stairs-head: {floor: ground, at: [20.5, 42.8]}
+  landing: {floor: first, at: [17, 42.8]}
+  up-the-corridor: {floor: first, at: [15.4, 39.9]}
+  sister-door: {floor: first, at: [14, 36]}
+  sister-room: {floor: first, at: [2.5, 36.6]}
+  skier-door: {floor: first, at: [20, 31]}
+  skier-room: {floor: first, at: [22, 33.3]}
+  by-vase: {floor: first, at: [16.8, 28]}
+  lord-door: {floor: first, at: [14.3, 31]}
+  lord-room: {floor: first, at: [10, 27]}
+  bride-door: {floor: first, at: [7, 12]}
+  bride-room: {floor: first, at: [2.5, 8.5]}
+  clerk-door: {floor: first, at: [20, 24.5]}
+  clerk-room: {floor: first, at: [22, 24.8]}
+  widow-door: {floor: first, at: [20, 13.5]}
+  widow-room: {floor: first, at: [22, 15.5]}
+  kira-out: {floor: first, at: [18.5, 4.5]}         # вышла в коридор: от неё видна дверь лорда
+
+people:
+  widow: The widow
+  sister: The sister
+  skier: The skier
+  clerk: The clerk
+  kira: Kira
+
+routes:
+  # Сцена 5: лыжник в половине первого спускается к горничной продать часы и возвращается.
+  skier-down: {who: skier, through: [skier-room, skier-door, landing, stairs-head, stairs-foot, stairs-turn, by-nail, hall-bar, bar-door, bar-middle, kitchen-door, kitchen]}
+  skier-up: {who: skier, through: [kitchen, kitchen-door, bar-middle, bar-door, hall-bar, by-nail, stairs-turn, stairs-foot, stairs-head, landing, skier-door, skier-room]}
+  # Сцена 6: сестра ушла из бара к себе, вернулась и постучала; конторщик с женой поднялись и увидели её у двери.
+  sister-up: {who: sister, through: [bar-seat, bar-door, hall-bar, by-nail, stairs-turn, stairs-foot, stairs-head, landing, sister-door, sister-room]}
+  sister-knock: {who: sister, through: [sister-room, sister-door, lord-door]}
+  sister-back: {who: sister, through: [lord-door, sister-door, sister-room]}
+  clerk-up: {who: clerk, through: [corner, bar-door, hall-bar, by-nail, stairs-turn, stairs-foot, stairs-head, landing, up-the-corridor]}
+  clerk-in: {who: clerk, through: [up-the-corridor, by-vase, clerk-door, clerk-room]}
+  # Сцена 11, развязка: вдова поднимается с ребёнком мимо гвоздя, потом из своей комнаты в номер, мимо лорда к
+  # невесте, а назад — мимо вазы. До развязки её пути на плане нет.
+  widow-up: {who: widow, through: [table, dining-door, hall, by-nail, stairs-turn, stairs-foot, stairs-head, landing, by-vase, widow-door, widow-room]}
+  widow-in: {who: widow, through: [widow-room, widow-door, lord-door, lord-room, bride-door, bride-room]}
+  widow-out: {who: widow, through: [bride-room, bride-door, lord-room, lord-door]}
+  widow-back: {who: widow, through: [lord-door, by-vase, widow-door, widow-room]}

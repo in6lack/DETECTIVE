@@ -291,14 +291,23 @@ def test_notebook_refuses_writing_out_of_turn(cues: list[dict[str, Any]], why: s
 @pytest.mark.parametrize(
     "rows",
     [
-        [{"text": "Ann"}],  # в блокноте у строки есть столбец
-        [{"text": "Ann", "column": 0, "right": "£5"}],  # сумм в столбцах нет
+        [{"text": "Ann", "column": 0}, {"text": "Ben"}],  # столбцы — у всех строк или ни у одной
+        [{"head": "Wet"}],  # заголовок бывает только у столбца
+        [{"text": "Ann", "column": 0, "right": "£5"}],  # сумм в блокноте нет
+        [{"text": "Ann", "right": "£5"}],
         [{"scrawl": True, "column": 0}],
+        [{"scrawl": True}],
     ],
 )
-def test_notebook_rows_stand_in_a_column(rows: list[dict[str, Any]]) -> None:
+def test_notebook_is_columns_or_one_list(rows: list[dict[str, Any]]) -> None:
     with pytest.raises(ValidationError):
         DocumentEntry.model_validate({"paper": "notebook", "hand": "kira", "rows": rows})
+
+
+def test_notebook_page_without_columns_is_a_list() -> None:
+    rows = [{"text": "The moon set at 9.50.", "name": "moon"}, {"text": "The baby was crying."}]
+    made = DocumentEntry.model_validate({"paper": "notebook", "hand": "kira", "rows": rows})
+    assert [row.column for row in made.rows] == [None, None]
 
 
 @pytest.mark.parametrize(

@@ -29,6 +29,7 @@ HOUSE = HouseBook.model_validate(
         "doors": [{"floor": "ground", "line": [[6, 4], [6, 6]]}, {"floor": "ground", "line": [[2, 10], [4, 10]]}],
         "stairs": [{"floor": "ground", "box": [0, 1, 2, 6], "run": "y", "steps": 6}],
         "labels": [{"floor": "ground", "at": [8, 12], "text": "Street"}],
+        "things": {"vase": {"floor": "first", "at": [8, 9], "kind": "vase"}},
         "places": {
             "street": {"floor": "ground", "at": [3, 12]},
             "hall": {"floor": "ground", "at": [3, 5]},
@@ -44,6 +45,7 @@ HOUSE = HouseBook.model_validate(
         },
     }
 )
+HOUSE_PLACES = HOUSE.model_dump()["places"]
 HOURS = HoursBook.model_validate(
     {
         "hand": "hale",
@@ -83,6 +85,11 @@ def test_dot_walks_while_its_place_sounds_and_card_lies_for_its_own_time() -> No
     assert pin.end - pin.start == round(CONFIG.effects.pin_s * FPS)
 
 
+def test_thing_on_the_plan_is_circled_without_any_dot() -> None:
+    (plan,) = house_plans(shot("a", "start", {"at": "Nobody came", "circle": "vase"}, show={"view": "house"}))
+    assert plan.events[0].red
+
+
 def test_dot_walks_on_from_where_its_last_route_ended_and_can_be_circled_there() -> None:
     cues = [
         {"at": "It was", "walk": "ann-in"},
@@ -100,7 +107,7 @@ def test_dot_walks_on_from_where_its_last_route_ended_and_can_be_circled_there()
         ({**HOUSE_SHOW, "dots": {"vic": "attic"}}, {}, "нет места attic в house.yaml"),
         (HOUSE_SHOW, {"walk": "zed-in"}, "нет пути zed-in в house.yaml"),
         ({**HOUSE_SHOW, "dots": {"ann": "hall"}}, {"walk": "ann-in"}, "начинается в street, а точка ann стоит в hall"),
-        (HOUSE_SHOW, {"circle": "ann"}, "обвести ann нельзя: такой точки на плане нет"),
+        (HOUSE_SHOW, {"circle": "ann"}, "обвести ann нельзя: такой точки или вещи на плане нет"),
         ({**HOUSE_SHOW, "cards": ["zed"]}, {}, "нет карточки zed в sheet.yaml"),
         ({**HOUSE_SHOW, "cards": ["ann"]}, {"pin": "ann"}, "карточка ann уже на плане"),
         (HOUSE_SHOW, {"write": 1}, "у вида house не бывает события write"),
@@ -159,10 +166,44 @@ def test_case_without_house_hours_or_sheet_is_refused() -> None:
         ({"rooms": [{"floor": "attic", "box": [0, 0, 1, 1]}]}, "нет этажей attic"),
         ({"doors": [{"floor": "ground", "line": [[3, 3], [3, 4]]}]}, "не на краю комнаты"),
         ({"doors": [{"floor": "ground", "line": [[6, 4], [7, 5]]}]}, "не на краю комнаты"),
+        ({"things": {"vase": {"floor": "attic", "at": [1, 1], "kind": "vase"}}}, "нет этажей attic"),
+        ({"things": {"ann": {"floor": "first", "at": [1, 1], "kind": "vase"}}}, "и точкой, и вещью: ann"),
+        ({"things": {"vase": {"floor": "first", "at": [1, 1], "kind": "owl"}}}, "vase"),
         ({"routes": {"r": {"who": "zed", "through": ["street", "hall"]}}}, "нет точки zed в people"),
         ({"routes": {"r": {"who": "ann", "through": ["street", "attic"]}}}, "нет мест attic"),
         ({"routes": {"r": {"who": "ann", "through": ["hall", "hall"]}}}, "место повторяется подряд"),
         ({"routes": {"r": {"who": "ann", "through": ["hall"]}}}, "at least 2"),
+        ({"routes": {"r": {"who": "ann", "through": ["street", "seat"]}}}, "путь r: street — seat идёт сквозь стену"),
+        (
+            {
+                "places": {"hall": {"floor": "ground", "at": [3, 5]}, "wall": {"floor": "ground", "at": [6, 8]}},
+                "routes": {"r": {"who": "ann", "through": ["hall", "wall"]}},
+            },
+            "путь r: hall — wall идёт сквозь стену",
+        ),
+        (
+            {
+                "places": {"door": {"floor": "ground", "at": [6, 5]}, "wall": {"floor": "ground", "at": [6, 8]}},
+                "routes": {"r": {"who": "ann", "through": ["door", "wall"]}},
+            },
+            "путь r: door — wall идёт сквозь стену",  # по самой стене, дальше проёма
+        ),
+        (
+            {
+                "places": {"hall": {"floor": "ground", "at": [5, 11]}, "seat": {"floor": "ground", "at": [7, 9]}},
+                "routes": {"r": {"who": "ann", "through": ["hall", "seat"]}},
+            },
+            "путь r: hall — seat идёт сквозь стену",  # через угол, где сходятся стены
+        ),
+        (
+            {
+                "places": {"hall": {"floor": "ground", "at": [3, 5]}, "step": {"floor": "ground", "at": [1, 5]}},
+                "routes": {"r": {"who": "ann", "through": ["hall", "step"]}},
+            },
+            "путь r: hall — step идёт сквозь стену",  # на лестницу сбоку
+        ),
+        ({"things": {"vase": {"floor": "first", "at": [100, 5], "kind": "vase"}}}, "за пределами .*: vase"),
+        ({"places": HOUSE_PLACES | {"far": {"floor": "first", "at": [3, -9]}}}, "за пределами .*: far"),
         (
             {"floors": {"ground": {"title": "G"}, "first": {"title": "F"}, "attic": {"title": "A"}}},
             "на этажах attic ничего нет",
@@ -172,6 +213,46 @@ def test_case_without_house_hours_or_sheet_is_refused() -> None:
 def test_house_out_of_form_is_refused(change: dict[str, Any], why: str) -> None:
     with pytest.raises(ValidationError, match=why):
         HouseBook.model_validate(HOUSE.model_dump() | change)
+
+
+def test_wall_counted_twice_with_a_fraction_apart_is_one_wall_with_one_door() -> None:
+    change = {
+        "rooms": [
+            {"floor": "ground", "box": [0.1, 0, 0.2, 10]},  # правый край — 0.30000000000000004
+            {"floor": "ground", "box": [0.3, 0, 10, 10]},
+            {"floor": "first", "box": [0, 0, 16, 10]},
+        ],
+        "doors": [{"floor": "ground", "line": [[0.3, 4], [0.3, 6]]}],
+        "stairs": [],
+        "places": {"hall": {"floor": "ground", "at": [0.2, 5]}, "seat": {"floor": "ground", "at": [5, 5]}},
+        "routes": {"r": {"who": "ann", "through": ["hall", "seat"]}},
+    }
+    assert HouseBook.model_validate(HOUSE.model_dump() | change).routes
+
+
+def test_route_may_climb_the_stairs_and_turn_round_their_corner() -> None:
+    change = {
+        "places": {
+            "hall": {"floor": "ground", "at": [3, 6]},
+            "foot": {"floor": "ground", "at": [1, 8]},  # ход к ней касается угла пролёта (2, 7)
+            "head": {"floor": "ground", "at": [1, 1]},
+        },
+        "routes": {"r": {"who": "ann", "through": ["hall", "foot", "head"]}},
+    }
+    assert HouseBook.model_validate(HOUSE.model_dump() | change).routes
+
+
+def test_route_may_stop_in_the_doorway() -> None:
+    change = {
+        "things": {"nail": {"floor": "ground", "at": [15, 1], "kind": "nail"}},
+        "places": {
+            "doorway": {"floor": "ground", "at": [6, 5]},
+            "seat": {"floor": "ground", "at": [10, 5]},
+            "corner": {"floor": "ground", "at": [10, 9]},
+        },
+        "routes": {"r": {"who": "ann", "through": ["doorway", "seat", "corner"]}},
+    }
+    assert HouseBook.model_validate(HOUSE.model_dump() | change).routes["r"].through[0] == "doorway"
 
 
 @pytest.mark.parametrize(
@@ -207,6 +288,7 @@ def test_house_view_carries_the_drawing_the_dots_of_the_plan_and_only_their_plac
     assert [floor["name"] for floor in view["floors"]] == ["ground", "first"]
     assert len(view["rooms"]) == 3 and view["doors"][0] == {"floor": "ground", "line": [[6, 4], [6, 6]]}
     assert view["labels"] == [{"floor": "ground", "at": [8, 12], "text": "Street"}]
+    assert view["things"] == [{"name": "vase", "floor": "first", "at": [8, 9], "kind": "vase"}]
     assert sorted(view["places"]) == ["hall", "seat", "street"]  # лишнее место не трогает сверку плана
     assert view["dots"] == [{"name": "vic", "label": "Vic", "at": "seat"}, {"name": "ann", "label": "Ann", "at": None}]
     assert view["routes"] == {"ann-in": {"who": "ann", "through": ["street", "hall", "seat"]}}

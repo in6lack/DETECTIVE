@@ -312,7 +312,7 @@ export interface DocumentRow {
   head: string | null;
   scrawl: boolean;
   name: string | null;
-  column: 0 | 1 | null; // столбец страницы блокнота
+  column: 0 | 1 | null; // столбец страницы блокнота; null у всех строк — сплошной список
 }
 
 export interface DocumentView extends View {
@@ -334,6 +334,12 @@ export interface Spot {
   at: Point;
 }
 
+// Вещь на плане, знаком сверху.
+export interface HouseThing extends Spot {
+  name: string;
+  kind: 'vase' | 'nail';
+}
+
 export interface Walk {
   who: string;
   through: string[]; // места из places
@@ -352,6 +358,7 @@ export interface HouseView extends View {
   doors: { floor: string; line: [Point, Point] }[];
   stairs: { floor: string; box: Rect; run: 'x' | 'y'; steps: number }[]; // идут вдоль run, концы открыты
   labels: { floor: string; at: Point; text: string }[];
+  things: HouseThing[];
   places: Record<string, Spot>; // только те, где стоят и через которые идут точки плана
   dots: Dot[];
   routes: Record<string, Walk>;

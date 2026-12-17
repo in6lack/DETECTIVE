@@ -6,13 +6,14 @@ import { GRAPHITE, H, HAND, INK, W, clamp, fit, lerp, makeCanvas, measurer, pass
 import limits from '../limits.json' with { type: 'json' };
 import { handwriting, loadPaper, oldFilm, paper, pencilCircle, pencilLine } from '../paper.js';
 
-/** @import { Dot, Draw, HouseView, Point, Rect, Spot } from '../types.js' */
+/** @import { Dot, Draw, HouseThing, HouseView, Point, Rect, Spot } from '../types.js' */
 /** @import { Measure } from '../kit.js' */
 /** @typedef {[Point, Point]} Segment */
 /** @typedef {{ scale: number, origins: Map<string, Point>, titles: Map<string, Point> }} Layout */
 /** @typedef {{ floor: string, at: Point, alpha: number }} Whereabouts */
 
-export const AREA = { x: 50, y: 24, width: 1200, height: 1032 }; // где лежат этажи
+export const AREA = { x: 50, y: 24, width: 1200, height: 1032 }; // где лежат этажи слева от карточек
+export const WIDE = { ...AREA, width: W - 2 * AREA.x }; // и без карточек: вся ширина кадра
 const TITLE = { size: 48, room: 80 }; // подпись этажа над ним
 const GAP = 90; // между этажами, в точках кадра
 const PAD = 1.5; // поля вокруг нарисованного, в футах
@@ -20,6 +21,11 @@ const PAD = 1.5; // поля вокруг нарисованного, в фут�
 export const GRID = { x: 1440, y: 278, dx: 300, dy: 265, columns: 2, roomy: 6, tight: { y: 150, dy: 247 }, most: limits.grid };
 const LABEL = 40; // подписи комнат
 export const DOT = { r: 13, size: 38, gap: 12 };
+// Ваза сверху: горло и цветы вокруг него, в футах; знак крупнее настоящей вазы, иначе на плане её не разглядеть.
+export const VASE = { r: 0.42, petals: 6, petal: 0.36, reach: 0.62 };
+const NAIL = { head: 0.32, shank: 0.95 }; // гвоздь: шляпка и торчащий стержень
+/** Сколько места вещь занимает вокруг своей середины, в футах: по нему её обводят. */
+const REACH = { vase: VASE.reach + VASE.petal, nail: NAIL.shank };
 const STAIRS_FT = 4; // переход на другой этаж по времени — как столько футов пути
 const APPEAR_FT = 1.5; // на этом отрезке пути входящая точка проступает
 const RING = { x: 1.5, y: 1.15 }; // красный овал вокруг точки с подписью, в долях её размера
@@ -31,7 +37,7 @@ const RING = { x: 1.5, y: 1.15 }; // красный овал вокруг точ
  */
 export async function open(view, fps) {
   await loadPaper();
-  if (view.slots > GRID.most) throw new Error(`рядом с планом помещается ${GRID.most} карточек, а их ${view.slots}`);
+  if (view.cards.length && view.slots > GRID.most) throw new Error(`рядом с планом помещается ${GRID.most} карточек, а их ${view.slots}`);
   const measure = measurer(HAND);
   /** @type {[string, number][]} */
   const texts = [
@@ -60,6 +66,12 @@ export async function open(view, fps) {
       if (where) mark(g, dot, screen(plan, where.floor, where.at), where.alpha);
     }
     view.events.forEach((event, i) => {
+      const thing = event.kind === 'circle' ? view.things.find((t) => t.name === event.value) : undefined;
+      if (thing) {
+        const r = REACH[thing.kind] * plan.scale * RING.x;
+        pencilCircle(g, [...screen(plan, thing.floor, thing.at), r, r], smooth(passed(frame, event.start, event.end)), 53 + i);
+        return;
+      }
       const dot = event.kind === 'circle' ? view.dots.find((d) => d.name === event.value) : undefined;
       const where = dot && whereabouts(dot, view, frame);
       if (!dot || !where) return;
@@ -74,7 +86,7 @@ export async function open(view, fps) {
 }
 
 /**
- * Неподвижное: бумага, подписи этажей, стены, лестницы и надписи.
+ * Неподвижное: бумага, подписи этажей, стены, лестницы, вещи и надписи.
  * @param {HouseView} view
  * @param {Layout} plan
  * @param {Measure} measure
@@ -90,6 +102,7 @@ function drawing(view, plan, measure) {
       walls(boxes, gaps).forEach(([a, b], i) => pencilLine(g, screen(plan, floor.name, a), screen(plan, floor.name, b), 1, 101 + i, GRAPHITE));
     }
     for (const stairs of view.stairs) steps(g, plan, stairs);
+    for (const thing of view.things) (thing.kind === 'vase' ? vase : nail)(g, plan, thing);
     for (const label of view.labels) {
       const [x, y] = screen(plan, label.floor, label.at);
       signed(g, label.text, x, y, LABEL, measure);
@@ -104,7 +117,7 @@ function drawing(view, plan, measure) {
  * @returns {Layout}
  */
 export function layout(view) {
-  const area = view.cards.length ? AREA : { ...AREA, x: (W - AREA.width) / 2 };
+  const area = view.cards.length ? AREA : WIDE;
   const extents = view.floors.map((floor) => {
     const points = [
       ...[...view.rooms, ...view.stairs].filter((thing) => thing.floor === floor.name).flatMap(({ box: [x, y, w, h] }) => [[x, y], [x + w, y + h]]),
@@ -158,17 +171,20 @@ export function walls(boxes, doors) {
   const edges = new Map();
   /** @type {Map<string, [number, number][]>} */
   const gaps = new Map();
-  /** @type {(into: Map<string, [number, number][]>, key: string, a: number, b: number) => void} */
-  const add = (into, key, a, b) => into.set(key, [...(into.get(key) ?? []), [Math.min(a, b), Math.max(a, b)]]);
+  /** @type {(into: Map<string, [number, number][]>, axis: 'h' | 'v', at: number, a: number, b: number) => void} */
+  const add = (into, axis, at, a, b) => {
+    const key = `${axis} ${foot(at)}`;
+    into.set(key, [...(into.get(key) ?? []), [foot(Math.min(a, b)), foot(Math.max(a, b))]]);
+  };
   for (const [x, y, w, h] of boxes) {
-    add(edges, `h ${y}`, x, x + w);
-    add(edges, `h ${y + h}`, x, x + w);
-    add(edges, `v ${x}`, y, y + h);
-    add(edges, `v ${x + w}`, y, y + h);
+    add(edges, 'h', y, x, x + w);
+    add(edges, 'h', y + h, x, x + w);
+    add(edges, 'v', x, y, y + h);
+    add(edges, 'v', x + w, y, y + h);
   }
   for (const [[x1, y1], [x2, y2]] of doors) {
-    if (y1 === y2) add(gaps, `h ${y1}`, x1, x2);
-    else add(gaps, `v ${x1}`, y1, y2);
+    if (y1 === y2) add(gaps, 'h', y1, x1, x2);
+    else add(gaps, 'v', x1, y1, y2);
   }
   /** @type {Segment[]} */
   const out = [];
@@ -179,6 +195,11 @@ export function walls(boxes, doors) {
     }
   }
   return out;
+}
+
+/** Координата плана до тысячной фута: стена соседних комнат одна, даже если её посчитали по-разному. @param {number} value */
+function foot(value) {
+  return Math.round(value * 1000) / 1000;
 }
 
 /** Отрезки одной прямой, слитые там, где касаются. @param {[number, number][]} spans */
@@ -227,6 +248,57 @@ function steps(g, plan, { floor, box: [x, y, w, h], run, steps: count }) {
     g.lineTo(...screen(plan, floor, b));
     g.stroke();
   }
+  g.restore();
+}
+
+/**
+ * Ваза с цветами сверху: лепестки вокруг горла, тем же карандашом, что и стены.
+ * @param {CanvasRenderingContext2D} g
+ * @param {Layout} plan
+ * @param {HouseThing} thing
+ */
+function vase(g, plan, { floor, at }) {
+  const [x, y] = screen(plan, floor, at);
+  const ring = (/** @type {number} */ cx, /** @type {number} */ cy, /** @type {number} */ r) => {
+    g.beginPath();
+    g.arc(cx, cy, r * plan.scale, 0, 2 * Math.PI);
+    g.stroke();
+  };
+  g.save();
+  g.globalCompositeOperation = 'multiply';
+  g.strokeStyle = g.fillStyle = INK;
+  g.lineWidth = 3;
+  for (let i = 0; i < VASE.petals; i++) {
+    const angle = (2 * Math.PI * i) / VASE.petals;
+    const reach = VASE.reach * plan.scale;
+    ring(x + reach * Math.cos(angle), y + reach * Math.sin(angle), VASE.petal);
+  }
+  g.beginPath();
+  g.arc(x, y, VASE.r * plan.scale, 0, 2 * Math.PI);
+  g.fill();
+  g.restore();
+}
+
+/**
+ * Гвоздь у лестницы: шляпка и стержень.
+ * @param {CanvasRenderingContext2D} g
+ * @param {Layout} plan
+ * @param {HouseThing} thing
+ */
+function nail(g, plan, { floor, at }) {
+  const [x, y] = screen(plan, floor, at);
+  g.save();
+  g.globalCompositeOperation = 'multiply';
+  g.strokeStyle = g.fillStyle = INK;
+  g.lineWidth = 4;
+  g.lineCap = 'round';
+  g.beginPath();
+  g.moveTo(x, y);
+  g.lineTo(x - NAIL.shank * plan.scale * Math.SQRT1_2, y + NAIL.shank * plan.scale * Math.SQRT1_2);
+  g.stroke();
+  g.beginPath();
+  g.arc(x, y, NAIL.head * plan.scale, 0, 2 * Math.PI);
+  g.fill();
   g.restore();
 }
 

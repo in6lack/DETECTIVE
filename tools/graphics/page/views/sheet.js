@@ -82,9 +82,11 @@ export async function open(view, fps) {
   };
 }
 
-/** Линии строк столбца. @param {number} count */
+/** Линии строк столбца; короткий столбец стоит посередине высоты: ниже часов паузы и вровень с карточками. @param {number} count */
 export function rows(count) {
-  return column(count, LINES);
+  const ys = column(count, LINES);
+  const spare = LINES.bottom - (ys.at(-1) ?? LINES.bottom);
+  return ys.map((y) => y + spare / 2);
 }
 
 /**
@@ -146,16 +148,17 @@ function places(view, lines, measure) {
     const height = line.size * (1 + 2 * LINE_ROOM.y);
     boxes.set(line.name, { x: LINES.x - LINE_ROOM.x, y: line.y - line.size * X_HEIGHT - height / 2, width, height });
   }
-  const top = rows(view.slots.rows);
-  boxes.set('lines', { x: LINES.x - LINE_ROOM.x, y: LINES.top - LINES.size * 1.4, width: LINES.width + 2 * LINE_ROOM.x, height: (top.at(-1) ?? LINES.top) - LINES.top + LINES.size * 2.4 });
+  const ys = rows(view.slots.rows);
+  const [first, last] = [ys[0] ?? LINES.top, ys.at(-1) ?? LINES.top];
+  boxes.set('lines', { x: LINES.x - LINE_ROOM.x, y: first - LINES.size * 1.4, width: LINES.width + 2 * LINE_ROOM.x, height: last - first + LINES.size * 2.4 });
   const ring = Array.from({ length: view.slots.ring }, (_, slot) => ringAt(slot, view.slots.ring));
   const xs = ring.map(([x]) => x);
-  const ys = ring.map(([, y]) => y);
+  const tops = ring.map(([, y]) => y);
   boxes.set('cards', {
     x: Math.min(...xs, RING.x) - CARD.width / 2 - RING_ROOM.x,
-    y: Math.min(...ys, RING.y) - CARD.height / 2 - RING_ROOM.y,
+    y: Math.min(...tops, RING.y) - CARD.height / 2 - RING_ROOM.y,
     width: Math.max(...xs, RING.x) - Math.min(...xs, RING.x) + CARD.width + 2 * RING_ROOM.x,
-    height: Math.max(...ys, RING.y) - Math.min(...ys, RING.y) + CARD.height + 2 * RING_ROOM.y,
+    height: Math.max(...tops, RING.y) - Math.min(...tops, RING.y) + CARD.height + 2 * RING_ROOM.y,
   });
   boxes.set('nicknames', around((TAGS.left + TAGS.right) / 2, TAGS.y, TAGS.right - TAGS.left, TAGS.height + RING_ROOM.y));
   return boxes;

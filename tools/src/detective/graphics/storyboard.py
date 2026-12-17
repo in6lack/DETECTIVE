@@ -8,7 +8,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass, field
 from itertools import pairwise
 from pathlib import Path
-from typing import Annotated, Any, Literal, Self
+from typing import Annotated, Any, Literal, NamedTuple, Self
 
 from pydantic import BaseModel, Field, RootModel, model_validator
 
@@ -303,8 +303,9 @@ class Row(Strict):
 
 
 class DocumentEntry(Strict):
-    """Документ: на какой бумаге, чьей рукой и что в нём. Блокнот — страница в два столбца: у каждой строки свой
-    столбец, заголовок столбца — head; строки блокнота дописывают по ходу плана (note)."""
+    """Документ: на какой бумаге, чьей рукой и что в нём. Блокнот — страница в два столбца, у каждой строки свой,
+    заголовок столбца — head, — или сплошной список во всю ширину, где длинная строка переносится; строки блокнота
+    дописывают по ходу плана (note)."""
 
     paper: Literal["ledger", "print", "notebook"]  # книга-разворот в линейку; страница печатной книги; блокнот
     hand: Hand
@@ -318,8 +319,12 @@ class DocumentEntry(Strict):
             raise ValueError(f"имя строки занято дважды: {', '.join(twice)}")
         if self.paper != "notebook" and any(row.column is not None for row in self.rows):
             raise ValueError("столбцы — только в блокноте")
-        if self.paper == "notebook" and any(row.column is None or row.scrawl or row.right for row in self.rows):
-            raise ValueError("в блокноте у каждой строки столбец, а сумм и зачёркнутого нет")
+        if self.paper == "notebook" and any(row.scrawl or row.right is not None for row in self.rows):
+            raise ValueError("в блокноте нет сумм и зачёркнутого")
+        if self.paper == "notebook" and len({row.column is None for row in self.rows}) > 1:
+            raise ValueError("в блокноте столбец — у каждой строки или ни у одной")
+        if self.paper == "notebook" and any(row.head is not None and row.column is None for row in self.rows):
+            raise ValueError("заголовок (head) в блокноте — только у столбца")
         if self.paper == "ledger" and any(row.head is not None for row in self.rows):
             raise ValueError("в книге нет заглавных слов (head)")
         if self.paper == "print" and any(row.scrawl or row.right is not None for row in self.rows):
@@ -369,6 +374,14 @@ class Label(Strict):
     text: str
 
 
+class Thing(Strict):
+    """Вещь на плане — знаком, как она видна сверху; надпись к ней — в labels."""
+
+    floor: str
+    at: Point
+    kind: Literal["vase", "nail"]
+
+
 class Spot(Strict):
     """Место, где стоит или через которое идёт точка."""
 
@@ -391,6 +404,7 @@ class HouseBook(Strict):
     doors: tuple[Door, ...] = ()
     stairs: tuple[Stairs, ...] = ()
     labels: tuple[Label, ...] = ()
+    things: dict[str, Thing] = Field(default_factory=dict)  # по имени вещь обводят
     places: dict[str, Spot]
     people: dict[str, str]
     routes: dict[str, Route] = Field(default_factory=dict)
@@ -398,10 +412,12 @@ class HouseBook(Strict):
     @model_validator(mode="after")
     def _known(self) -> Self:
         problems = []
-        things: list[Room | Door | Stairs | Label | Spot] = [*self.rooms, *self.doors, *self.stairs, *self.labels]
-        things += self.places.values()
-        if floors := sorted({thing.floor for thing in things} - set(self.floors)):
+        parts: list[Room | Door | Stairs | Label | Thing | Spot] = [*self.rooms, *self.doors, *self.stairs]
+        parts += [*self.labels, *self.things.values(), *self.places.values()]
+        if floors := sorted({part.floor for part in parts} - set(self.floors)):
             problems.append(f"нет этажей {', '.join(floors)}")
+        if twice := sorted(set(self.things) & set(self.people)):
+            problems.append(f"имя занято и точкой, и вещью: {', '.join(twice)}")
         drawn: set[str] = (
             {room.floor for room in self.rooms}
             | {s.floor for s in self.stairs}
@@ -410,6 +426,8 @@ class HouseBook(Strict):
         if empty := [name for name in self.floors if name not in drawn]:
             problems.append(f"на этажах {', '.join(empty)} ничего нет")
         problems += [f"дверь {door.line} не на краю комнаты" for door in self.doors if not self._on_wall(door)]
+        if outside := self._outside():
+            problems.append(f"за пределами нарисованного на этаже: {', '.join(outside)}")
         for name, route in self.routes.items():
             if route.who not in self.people:
                 problems.append(f"путь {name}: нет точки {route.who} в people")
@@ -417,23 +435,110 @@ class HouseBook(Strict):
                 problems.append(f"путь {name}: нет мест {', '.join(strange)}")
             if any(a == b for a, b in pairwise(route.through)):
                 problems.append(f"путь {name}: место повторяется подряд")
+            problems += [
+                f"путь {name}: {a} — {b} идёт сквозь стену"
+                for a, b in pairwise(route.through)
+                if a in self.places and b in self.places and self._through_wall(self.places[a], self.places[b])
+            ]
         if problems:
             raise ValueError("; ".join(problems))
         return self
 
+    def _outside(self) -> list[str]:
+        """Вещи и места за пределами нарисованного на их этаже: по нему план вписывают в кадр, дальше — за кадром."""
+        named: list[tuple[str, Thing | Spot]] = [*self.things.items(), *self.places.items()]
+        boxes = [(room.floor, room.box) for room in self.rooms] + [(s.floor, s.box) for s in self.stairs]
+        drawn: dict[str, list[Point]] = {}
+        for floor, (x, y, width, height) in boxes:
+            drawn.setdefault(floor, []).extend([(x, y), (x + width, y + height)])
+        for label in self.labels:
+            drawn.setdefault(label.floor, []).append(label.at)
+        return [
+            name
+            for name, spot in named
+            if spot.floor in drawn
+            and not all(
+                min(p[i] for p in drawn[spot.floor]) <= spot.at[i] <= max(p[i] for p in drawn[spot.floor])
+                for i in (0, 1)
+            )
+        ]
+
+    def _through_wall(self, start: Spot, end: Spot) -> bool:
+        """Прямой ход между местами одного этажа задевает стену не в проёме или бок лестницы."""
+        if start.floor != end.floor:
+            return False  # между этажами — по лестнице
+        walls = [wall for room in self.rooms if room.floor == start.floor for wall in _edges(room.box)]
+        sides = [
+            edge
+            for stairs in self.stairs
+            if stairs.floor == start.floor
+            for edge in _edges(stairs.box)
+            if edge.across == (1 if stairs.run == "x" else 0)  # концы пролёта открыты
+        ]
+        doors = [_span(door) for door in self.doors if door.floor == start.floor]
+        corners = [side._replace(low=at, high=at) for side in sides for at in (side.low, side.high)]  # угол обходят
+        return any(_blocked(start.at, end.at, wall, doors) for wall in walls) or any(
+            _blocked(start.at, end.at, side, corners) for side in sides
+        )
+
     def _on_wall(self, door: Door) -> bool:
-        (x1, y1), (x2, y2) = door.line
-        if (x1 == x2) == (y1 == y2):
+        if (door.line[0][0] == door.line[1][0]) == (door.line[0][1] == door.line[1][1]):
             return False  # проём идёт вдоль стены, а стены здесь только прямые
-        for room in self.rooms:
-            left, top, width, height = room.box
-            if room.floor != door.floor:
-                continue
-            if x1 == x2 and x1 in (left, left + width) and top <= min(y1, y2) and max(y1, y2) <= top + height:
-                return True
-            if y1 == y2 and y1 in (top, top + height) and left <= min(x1, x2) and max(x1, x2) <= left + width:
-                return True
+        gap = _span(door)
+        return any(
+            (edge.across, edge.wall) == (gap.across, gap.wall) and edge.low <= gap.low and gap.high <= edge.high
+            for room in self.rooms
+            if room.floor == door.floor
+            for edge in _edges(room.box)
+        )
+
+
+class _Edge(NamedTuple):
+    """Прямой отрезок плана: across — поперёк какой оси стоит (0 — x, 1 — y), wall — где, low и high — концы."""
+
+    across: int
+    wall: float
+    low: float
+    high: float
+
+
+def _foot(value: float) -> float:
+    """Координата плана до тысячной фута: стена соседних комнат одна, даже если её посчитали по-разному."""
+    return round(value, 3)
+
+
+def _edges(box: Box) -> list[_Edge]:
+    return [
+        _Edge(across, _foot(wall), _foot(box[1 - across]), _foot(box[1 - across] + box[3 - across]))
+        for across in (0, 1)
+        for wall in (box[across], box[across] + box[across + 2])
+    ]
+
+
+def _span(door: Door) -> _Edge:
+    start, end = door.line
+    across = 0 if start[0] == end[0] else 1
+    low, high = sorted((start[1 - across], end[1 - across]))
+    return _Edge(across, _foot(start[across]), _foot(low), _foot(high))
+
+
+def _blocked(start: Point, end: Point, edge: _Edge, doors: list[_Edge]) -> bool:
+    """Ход задевает отрезок там, где нет проёма; ход вдоль самой стены — только в пределах проёма."""
+    across, along = edge.across, 1 - edge.across
+    a, b = _foot(start[across]), _foot(end[across])
+    if (a - edge.wall) * (b - edge.wall) > 0:
         return False
+    if a == b:  # весь ход — по линии стены
+        low, high = sorted((_foot(start[along]), _foot(end[along])))
+        low, high = max(low, edge.low), min(high, edge.high)
+    else:
+        k = (edge.wall - a) / (b - a)
+        low = high = _foot(start[along] + k * (end[along] - start[along]))
+    if low > high or not edge.low <= low <= high <= edge.high:
+        return False
+    return not any(
+        (door.across, door.wall) == (across, edge.wall) and door.low <= low and high <= door.high for door in doors
+    )
 
 
 class HoursRow(Strict):

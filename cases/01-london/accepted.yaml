@@ -51,7 +51,7 @@
 2:
   arrivals:
     frames: 44710b68952cae5e
-    task: 857595d08bbc2408
+    task: 02f181498ca06a4d
   body:
     frames: 48e147e8d5c824d8
     task: 31eb3a3f36525f09
@@ -60,10 +60,10 @@
     task: 7277eef809e201e6
   buyer:
     frames: ad3410d581057bbb
-    task: 2e651cbfd9576dc3
+    task: f8fa64755234f2ae
   deposit:
     frames: fa5bf81de8ea2e9b
-    task: 15e91bd3d2530387
+    task: 57de91f8c55734c8
   doorway:
     frames: 7ce4cafebf18dc3a
     task: 716c1e4890843815
@@ -72,16 +72,16 @@
     task: 763919fc6ac7be3a
   four-up:
     frames: cd61607c2b134f70
-    task: 49d376f1461ec5e1
+    task: 6f9028d5baf49222
   friends:
     frames: add7fc2737b89229
     task: 678e3a80f01a5b15
   gramophone:
     frames: 1f583ec32589bbd4
-    task: a12f16efa3dc8d7d
+    task: c30d33946fc286b9
   house:
     frames: 14c3045f29303b06
-    task: a015b667c000429a
+    task: c6f104619c06c7ea
   jimmy:
     frames: 5e7cd9246d716694
     task: 653a9587af2ef292
@@ -262,14 +262,14 @@
     task: 0602a14ca1d20348
   thread:
     frames: de6aaf346159dee9
-    task: 56ad8f831791cc8a
+    task: af1108839c7a9f53
   two-lines:
     frames: 56345d6305951038
     task: 95c76f543b4f81a6
 7:
   better-off:
     frames: 71f271279ac9f293
-    task: 8cf5c7659362037e
+    task: 068f2214497d26d2
   count:
     frames: c797cf86cf5c3636
     task: cae9ef7812bfdc7e
@@ -302,20 +302,20 @@
     task: aa7b8abe61a02a9e
   snap:
     frames: dc14410cd49f55fd
-    task: 5cbabb9b9ec19a38
+    task: f9dfcf6ec186312e
   stroud-money:
     frames: 23c8abbfce390864
     task: 10cf1212812a9bd6
 8:
   book:
     frames: 8baca7631a596280
-    task: c20cbb7ec6e78e10
+    task: 89a91ee8c3499b3a
   copper-is-you:
     frames: 3bedacf3cb57fb59
     task: 49803c882430c5d7
   dictionary:
     frames: 3e8bb2c72a4a933b
-    task: 5a289cfb4dcda6d8
+    task: 19e639c9fb44ec1f
   girls:
     frames: b72c2df9721d6282
     task: ccd35735d106139f
@@ -327,16 +327,16 @@
     task: 82a405f418306010
   lydd-dot:
     frames: 9f3dfb761f2a0a8d
-    task: 2918767569b70c68
+    task: 4e7113a7bf791161
   nicknames:
     frames: 00009d69514131c3
-    task: 1feccab2b0f849a3
+    task: 8a0546f0fb32c3cc
   no-dahlia:
     frames: 074f4c4c8a76bb19
     task: 1b326f9b53999a20
   one-man-left:
     frames: e43e4d387a5f3e0d
-    task: e6be63d9e8f36fb3
+    task: a757257b8dbcbcdc
   second-time:
     frames: 34728b3f1be0eeb2
     task: 678a7b3917210be4
@@ -364,7 +364,7 @@
     task: 324106fbdbe40a4e
   line-three:
     frames: b61a8eb27c6f59a4
-    task: 363bc28e7f940c7a
+    task: 1aa0501b2fe32c39
   no-cognac:
     frames: 708936585425a51f
     task: 35e4327b07906082
@@ -379,7 +379,7 @@
     task: 08bb319caa02f722
   whole-board:
     frames: fff3939283359858
-    task: 0882028a4f9a2200
+    task: b6dee32cf1a172b0
   window:
     frames: b9170b21262366e1
     task: bc5e0de0a18b29e6
@@ -392,7 +392,7 @@
     task: 26ffc610f65d248f
   both:
     frames: bb99d7bb73a8e832
-    task: ce3baefcbb447f18
+    task: 856ea8a3787ddb67
   bottle:
     frames: 2e437e80c4961e62
     task: 4e12bfba626f38ae
@@ -401,19 +401,19 @@
     task: 2fca244719309e76
   columns:
     frames: 5e6ab77cdc8a1044
-    task: 6f9b4df8576b09ab
+    task: ea4d97f32109139e
   copper:
     frames: 763287ee5be53285
-    task: 662ce662ca0bcbad
+    task: 2f5aade93b53ffdd
   dahlia:
     frames: 12b4cdbea531d815
-    task: 2a5cc4bc7ce9687e
+    task: 1f70fe449785e455
   dahlias:
     frames: f17fea67bca761af
     task: c38626e7371deedb
   dictionary:
     frames: d9b72530131e146a
-    task: 102eac2bc597937a
+    task: f54af6acf1433692
   flowers:
     frames: 6df85147723fabd6
     task: d5ad0ffd553d3e27
@@ -461,7 +461,7 @@
     task: 34805a8b68e98e6d
   twice:
     frames: 690562309d9de4c0
-    task: a9519a211b380be7
+    task: 6119ee972bdd570f
   wife:
     frames: 8145bae25c56e472
     task: 3626a856f58a3ece
@@ -514,7 +514,7 @@
     task: fae215fb41449066
   line-three:
     frames: f883c9a20f4927e4
-    task: 9bed5527a7ffce6d
+    task: 118ecc06ffe6fa2a
   morning:
     frames: 87a5ba5762037fd1
     task: 176b48dcc07c4551

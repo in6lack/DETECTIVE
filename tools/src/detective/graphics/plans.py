@@ -767,7 +767,7 @@ def _document_references(show: Document, cues: tuple[Cue, ...], board: Storyboar
 
 def _house_references(show: House, cues: tuple[Cue, ...], board: Storyboard) -> Iterator[str]:
     """План дома: точки и места есть в house.yaml, карточки — в sheet.yaml; точка идёт оттуда, где стоит, карточка
-    ложится раз, обводят только точку, которая на плане."""
+    ложится раз, обводят только вещь или точку, которая на плане."""
     house = board.house
     if house is None:
         yield "у дела нет house.yaml: плана дома"
@@ -792,8 +792,8 @@ def _house_references(show: House, cues: tuple[Cue, ...], board: Storyboard) -> 
             if standing.get(route.who, first) != first:
                 yield f"путь {cue.walk} начинается в {first}, а точка {route.who} стоит в {standing[route.who]}"
             standing[route.who] = route.through[-1]
-        if cue.circle is not None and cue.circle not in standing:
-            yield f"обвести {cue.circle} нельзя: такой точки на плане нет"
+        if cue.circle is not None and cue.circle not in {*standing, *house.things}:
+            yield f"обвести {cue.circle} нельзя: такой точки или вещи на плане нет"
 
 
 def _house_cards(laid: tuple[str, ...], pins: list[str], board: Storyboard) -> Iterator[str]:

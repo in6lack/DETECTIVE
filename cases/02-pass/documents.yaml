@@ -1,0 +1,18 @@
+# Документы дела; формат — cases/01-london/documents.yaml. Блокнот без столбцов — сплошной список, длинная запись
+# переносится.
+
+# Ночь Киры (сцена 4): то, что она читает вслух, в том же порядке и короче. Слова вдовы — буквально: на них стоит
+# развязка. Ни одна запись не выделена: главная лежит между луной и ступенькой. Времени, кроме захода луны, Кира не
+# называет, и здесь его нет.
+night:
+  paper: notebook
+  hand: kira
+  rows:
+    - {text: The lamp in the corridor has burnt out., name: lamp}
+    - {text: The clock in the hall is four minutes slow., name: clock}
+    - {text: "The moon set at 9.50. I took it three times, two are blurred.", name: moon}
+    - {text: The baby was crying. I went out to look., name: baby}
+    - {text: The bar still noisy. A night light in Lord Ellerby’s room., name: bar}
+    - {text: 'The widow in their doorway: “Don’t get up. Good night.”', name: doorway}
+    - {text: "Then the bride’s sister came up, sniffing.", name: sister}
+    - {text: "After midnight a stair creaked, third from the bottom. Twice: down, and up.", name: stair}

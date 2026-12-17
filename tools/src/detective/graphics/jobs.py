@@ -489,6 +489,7 @@ class Artist:
             "doors": [door.model_dump(mode="json") for door in house.doors],
             "stairs": [stairs.model_dump(mode="json") for stairs in house.stairs],
             "labels": [label.model_dump(mode="json") for label in house.labels],
+            "things": [{"name": name} | thing.model_dump(mode="json") for name, thing in house.things.items()],
             "places": {name: house.places[name].model_dump(mode="json") for name in sorted(spots)},
             "dots": [
                 {"name": name, "label": label, "at": show.dots.get(name)}

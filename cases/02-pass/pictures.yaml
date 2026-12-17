@@ -3,6 +3,7 @@
 
 # ------------------------------------------------------------------------------------------------- портреты
 # Образцы людей: по колено, на пустой бумаге, чтобы одежда была видна целиком. По ним рисуются сцены и карточки.
+# Лица на карточках открыты (владелец, 17.12.2026), поэтому у портретов, что на них, faces — none.
 lazar-portrait:
   about: Портрет Лазара под крышей — без шляпы и плаща, тройка, красный галстук.
   draw: >-
@@ -15,6 +16,7 @@ kira-portrait:
     Portrait study on an empty sheet of paper: {kira-indoors}, standing, seen from the knees up, in three-quarter view,
     a small closed notebook held against her chest, calm and serious. Wide empty bare paper around her. Nobody else.
   take: 4  # выбрал владелец, 17.12.2026
+  faces: none
 lazar-coat:
   about: Образец Лазара днём — расстёгнутый плащ поверх тройки, без шляпы.
 lazar-and-kira:
@@ -26,6 +28,7 @@ lord-portrait:
     Portrait study on an empty sheet of paper: {lord}, standing, seen from the knees up, in three-quarter view, his
     arms hanging at his sides, kind and weary. Wide empty bare paper around him. Nobody else.
   take: 1  # выбрал владелец, 16.12.2026
+  faces: none
 bride-portrait:
   about: Портрет невесты — за сорок, острое надменное лицо, светлое парчовое платье, украшений нет.
   draw: >-
@@ -33,18 +36,21 @@ bride-portrait:
     hand on her hip, her chin raised, looking down her nose at us with cold contempt. Wide empty bare paper around her.
     Nobody else.
   take: 15  # владелец выбрал 13, 17.12.2026; 15 — он же без браслета: с образца браслет переходил в каждую сцену
+  faces: none
 widow-portrait:
   about: Портрет вдовы — чёрное глухое платье, ребёнок в белом одеяле.
   draw: >-
     Portrait study on an empty sheet of paper: {widow}, standing, seen from the knees up, in three-quarter view, the
     baby asleep in the crook of her arm, her eyes lowered to it. Wide empty bare paper around her. Nobody else.
   take: 2  # выбрал владелец, 16.12.2026
+  faces: none
 sister-portrait:
   about: Портрет сестры невесты — коса через плечо, светлый джемпер.
   draw: >-
     Portrait study on an empty sheet of paper: {sister}, standing, seen from the knees up, in three-quarter view, her
     arms folded tight, defiant and frightened. Wide empty bare paper around her. Nobody else.
   take: 3  # выбрал владелец, 16.12.2026
+  faces: none
 skier-portrait:
   about: Портрет лыжника — белый свитер, новые ботинки.
   draw: >-
@@ -52,12 +58,14 @@ skier-portrait:
     head to boots, in three-quarter view, his forearms on his knees, proud and wary. Wide empty bare paper around him.
     Nobody else.
   take: 1  # выбрал владелец, 16.12.2026
+  faces: none
 clerk-portrait:
   about: Портрет конторщика — висячие усы, потёртая тройка.
   draw: >-
     Portrait study on an empty sheet of paper: {clerk}, standing, seen from the knees up, in three-quarter view, his
     arms hanging at his sides, sullen and humbled. Wide empty bare paper around him. Nobody else.
   take: 3  # выбрал владелец, 16.12.2026
+  faces: none
 wife-portrait:
   about: Портрет жены конторщика — кофта под горло, руки спрятаны в большую меховую муфту.
   draw: >-
@@ -65,12 +73,14 @@ wife-portrait:
     of her stomach she wears {muff}; both her forearms disappear into its two open ends, her hands are hidden inside the
     fur and only her sleeves are visible. Wide empty bare paper around her. Nobody else.
   take: 12  # выбрал владелец, 17.12.2026
+  faces: none
 maid-portrait:
   about: Портрет горничной — чепец, белый фартук с карманом, рукава закатаны.
   draw: >-
     Portrait study on an empty sheet of paper: {maid}, standing, seen from the knees up, in three-quarter view, both
     fists on her hips. Wide empty bare paper around her. Nobody else.
   take: 3  # выбрал владелец, 16.12.2026
+  faces: none
 
 # --------------------------------------------------------------------------------------------------- места
 # Общие планы без людей: каким запомнится место. Выбранный дубль — образец для сцен в нём.

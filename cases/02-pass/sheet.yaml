@@ -1,0 +1,28 @@
+# Лист Киры: карточки людей и слова свидетелей. Карточка — кусок портрета (crop: слева, сверху, ширина, высота в долях
+# картинки) и подпись рукой Киры.
+# Подписаны так, как людей зовёт в рассказе Лазар: имён зритель почти не слышит. Вдова до развязки — «The widow»: что
+# женой она не была, подпись не выдаёт.
+# Невеста — в середине, восемь живых — по кругу в том порядке, в каком Лазар зовёт их в сцене 4; ничья карточка ничем
+# не отмечена (PLAN.md, «Чего картинка не должна выдать»).
+centre: bride
+cards:
+  bride: {name: The bride, picture: bride-portrait, crop: [0.34, 0.01, 0.4, 0.42]}
+  lord: {name: Lord Ellerby, picture: lord-portrait, crop: [0.31, 0.02, 0.362, 0.38]}
+  skier: {name: The skier, picture: skier-portrait, crop: [0.34, 0.005, 0.4, 0.42]}
+  sister: {name: The sister, picture: sister-portrait, crop: [0.32, 0.01, 0.4, 0.42]}
+  widow: {name: The widow, picture: widow-portrait, crop: [0.29, 0.02, 0.495, 0.52]}
+  maid: {name: The maid, picture: maid-portrait, crop: [0.2, 0.02, 0.4, 0.42]}
+  kira: {name: Kira, picture: kira-portrait, crop: [0.3, 0.05, 0.42, 0.44]}
+  wife: {name: The clerk’s wife, picture: wife-portrait, crop: [0.31, 0.01, 0.38, 0.4]}
+  clerk: {name: The clerk, picture: clerk-portrait, crop: [0.32, 0.01, 0.38, 0.4]}
+# Пять решающих улик, которые до паузы звучат один раз (PLAN.md, «Тесное место»), — У08, У21, У23, У24, У22 — и между
+# ними нож и ключ, У17 и У18: одни те пять указывали бы на вдову (владелец, 17.12.2026). Порядок — в каком их слышит
+# зритель. В кавычках — слова сценария буквально; вывода и красного нет.
+notes:
+  after-wedding: 'Widow: “We said we’d talk after the wedding.”'
+  knife: 'Maid, knife: gone “when I were clearing.”'
+  key: 'Maid, key nail: at closing, “nowt on it.”'
+  good-night: 'Lord E.: “Good night, my dear.” No answer.'
+  will: 'Lord E.: all to the boy. “Marriage cancels a will.”'
+  edward: 'Widow: “Mr Edward loved this pass.”'
+  powder: 'Maid, powder: “Swallowed it right in front of me.”'
