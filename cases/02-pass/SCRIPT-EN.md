@@ -1,6 +1,6 @@
-# Episode Two
+# Nine at Dinner
 
-English script. This is what is voiced. The Russian text of the episode, paragraph for paragraph: `SCRIPT-RU.md`. The title for viewers comes with the cover; the working title «Голос за дверью» gives the key clue away and must not be shown (`CASE.md`).
+Episode two, English script. This is what is voiced. The Russian text of the episode, paragraph for paragraph: `SCRIPT-RU.md`. The working title «Голос за дверью» gives the key clue away and must not be shown (`CASE.md`).
 
 **How to read it.** LAZAR is the voice-over. LAZAR (aloud) is Lazar speaking in the scene. *Italics* are what we see and hear. (Brackets) before a line say how it is spoken; they are not read out. No brackets: the person speaks in character. Who speaks how: `CASE.md`, «Речь».
 

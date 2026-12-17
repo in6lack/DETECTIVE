@@ -14,7 +14,7 @@
 
 - name: titles
   at: {remark: "Titles."}
-  show: {view: title, above: "Detective Vidak", title: "Episode Two"}
+  show: {view: title, above: "Detective Vidak", title: "Nine at Dinner"}
 
 - name: table-laid
   at: {remark: "The evening before. A long table, candles, the clink of dishes, voices."}
