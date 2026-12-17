@@ -9,6 +9,9 @@ pauses:                        # сколько тишины озвучка ос
   "Titles.": 2.5                       # заставка — 2–3 с (cases/README.md, принцип 19)
   "The evening before. A long table, candles, the clink of dishes, voices.": 1.5  # стол и звон посуды до первых слов
   "The catch of a jewel box clicks. The voices die down.": 1.8  # щелчок, и за столом становится тихо
+  "The clicking of a watch being wound.": 2.4  # три оборота головки слышны целиком: по этим часам помнят лыжника
+  "The hall clock strikes twelve. The crying dies away.": 4.5  # бой часов, Лазар смотрит на тех, кто остался
+  "Darkness. The wind.": 2.3             # гаснет 1,2 с, дальше чёрный экран — и ещё 1,5 с тишины между сценами
   "Ten seconds. The clock.": 4.95      # часы от 10; около 5 — «Tick-tock», фраза длится 4 с
   "The last seconds. The clock.": 0.54 # часы до нуля: всего 10 с
   "A long silence. The wind.": 2.5     # «It's mortgaged, all of it» — до неё доходит не сразу
@@ -35,3 +38,19 @@ scenes:
     # Двое на лестнице: одни шаги, наложенные дважды со сдвигом; невеста останавливается сказать своё.
     - {play: stairs-walk, at: "And he took her upstairs", to: {quote: "Propriety can wait", plus_s: -0.2}, from_s: 0.1, level: -15}
     - {play: stairs-walk, at: {quote: "And he took her upstairs", plus_s: 0.25}, to: {quote: "Propriety can wait", plus_s: -0.2}, from_s: 25.4, level: -19}
+  2:
+    - {play: fireplace, at: start, to: {quote: "Outside, the snow", plus_s: 0.5}, from_s: 90, begin: fade, level: -22}
+    # Плач этажом выше; с ремарки громче, и кусок начат так, чтобы крик пришёлся до слов горничной; к полуночи стихает сам.
+    - {play: baby-upstairs, at: start, to: {remark: "The crying gets louder.", plus_s: 0.3}, level: -20}
+    - {play: baby-upstairs, at: {remark: "The crying gets louder.", plus_s: -1.0}, from_s: 49.6, begin: fade, level: -15}
+    - {play: coins-count, at: {quote: "with one cup of tea", plus_s: 0.6}, level: -14}
+    - {play: glass-down, at: {quote: "The maid was drying", plus_s: -0.45}, to: {quote: "The maid was drying", plus_s: 0.4}, from_s: 2.0, level: -14}
+    - {play: glass-down, at: {quote: "drying glasses", edge: end, plus_s: 0.1}, to: {quote: "drying glasses", edge: end, plus_s: 0.95}, from_s: 5.4, level: -12}
+    - {play: watch-winding, at: {remark: "The clicking of a watch being wound.", plus_s: 0.1}, level: -10}
+    - {play: stairs-walk, at: {quote: "and went upstairs", plus_s: 0.3}, to: {quote: "One more whisky", plus_s: 0.3}, from_s: 0.1, level: -15}
+    - {play: whisky-pour, at: {quote: "My last", edge: end}, to: {quote: "That's what you said last time, sir", edge: end}, from_s: 0.3, level: -12}
+    # Бой в холле: первые удары — в тишине, дальше часы добивают под рассказ.
+    - {play: hall-clock, at: {remark: "The hall clock strikes twelve. The crying dies away.", plus_s: 0.4}, to: {quote: "Midnight", plus_s: 0.3}, level: -5}
+    - {play: hall-clock, at: {quote: "Midnight", plus_s: -1.2}, to: {quote: "Outside, the snow", plus_s: -0.2}, from_s: 3.16, begin: fade, level: -17}
+    - {play: lamp, at: "above the bar, and we all"}  # щелчок, и кадр темнеет
+    - {play: blizzard, at: {quote: "trailed off to bed", edge: end}, to: {remark: "Darkness. The wind.", edge: end, plus_s: 0.5}, from_s: 22, begin: fade, level: -13}

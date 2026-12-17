@@ -115,3 +115,39 @@ stairs-walk:
   source: "Freesound — RutgerMuller, «Footsteps Wooden Stairs 3», https://freesound.org/people/RutgerMuller/sounds/51151/"
   license: "Creative Commons 0 — по выдаче поиска 17.12.2026, скачал владелец"
   sha256: 8b954c557f993a1fbf50c6279f7a3a6a20ac84f092047f560a0c878185fcd5a4
+
+baby-upstairs:
+  file: baby-upstairs.wav
+  source: "Freesound — winsx87, «babys crying.mp3», https://freesound.org/people/winsx87/sounds/152007/; приглушён, как сквозь потолок (sounds/source/make.py)"
+  license: "Creative Commons 0 — по выдаче поиска 17.12.2026, скачал владелец"
+  sha256: 995606710b368ae3df4436dd3b833b3e30e1d529968d202da59036c20a2747ef
+
+watch-winding:
+  file: watch-winding.wav
+  source: "Freesound — BMacZero, «SingleWind3.wav» (один щелчок завода маленьких часов), https://freesound.org/s/96151/; завод собран из этого щелчка, гул ниже 700 Гц срезан (sounds/source/make.py)"
+  license: "Creative Commons 0 — посмотрел на странице и скачал владелец, 17.12.2026"
+  sha256: 16c7326963a67d6ccb661abee7e240885cd7e3b144dab93aff400efc01deed89
+
+coins-count:
+  file: coins-count.wav
+  source: "Freesound — Mateusz_Chenc, «Coins», https://freesound.org/people/Mateusz_Chenc/sounds/512216/; счёт монет собран из одной (sounds/source/make.py)"
+  license: "Creative Commons 0 — по выдаче поиска 17.12.2026, скачал владелец"
+  sha256: 00dacffc0520dc9e39fedbfe630f501f1331fbac52fe43420b0275d3afb89437
+
+glass-down:
+  file: glass-down.wav
+  source: "Freesound — Nightflame, «Glass Clink» (стакан ставят на твёрдое), https://freesound.org/people/Nightflame/sounds/397597/"
+  license: "Creative Commons 0 — по выдаче поиска 17.12.2026, скачал владелец"
+  sha256: b00604ad5c5cb6a62e6bb9d2acc67a1ca001b3e7e4d26bb1764f1e658c5c8818
+
+whisky-pour:
+  file: whisky-pour.wav
+  source: "Freesound — gloriaeffect, «pour into glass.wav», https://freesound.org/people/gloriaeffect/sounds/108429/"
+  license: "Creative Commons 0 — по выдаче поиска 17.12.2026, скачал владелец"
+  sha256: af4079db7767826b9d9dbb6d2edf845014a9c349b7ae628f0e632527b5878e17
+
+hall-clock:
+  file: hall-clock.wav
+  source: "Freesound — ollyoldhoff, «Grandfather clock.wav» (старые ирландские часы бьют двенадцать), https://freesound.org/people/ollyoldhoff/sounds/69976/"
+  license: "Creative Commons 0 — по выдаче поиска 17.12.2026, скачал владелец"
+  sha256: c5909297f404b94235658ada0eb825b085b85054d28f9c9952affcaeec4b949e

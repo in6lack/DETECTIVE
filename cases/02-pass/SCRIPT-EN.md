@@ -118,11 +118,13 @@ The clerk and his wife were still in their corner, with one cup of tea between t
 
 Outside, the snow began to come down hard.
 
+*Darkness. The wind.*
+
 ---
 
 ## 3. Morning
 
-*A white window, snow up to the sill. A man's cry.*
+*Darkness. A man's cry. Then a white window, snow up to the sill.*
 
 **LAZAR.** I was woken by a scream.
 

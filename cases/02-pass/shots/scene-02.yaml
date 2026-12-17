@@ -55,13 +55,35 @@
   show: {view: picture, picture: maid-whisky, zoom: [1.0, 1.05]}
   must: [горничная наливает Лазару]
 
-- name: midnight
+# Последний взгляд на тех, кто остался: он и косвенно показывает, на кого смотреть, и честен — все трое до полуночи
+# сидели в баре (У20). Владелец, 17.12.2026.
+- name: who-stayed
   at: {remark: "The hall clock strikes twelve. The crying dies away."}
-  show: {view: picture, picture: lamp-out, zoom: [1.0, 1.05]}
-  must: [горничная гасит лампу над стойкой]
+  show: {view: picture, picture: bar-midnight, zoom: [1.0, 1.1], focus: [0.35, 0.45]}
+  must: [Лазар со спины с виски напротив стойки, лыжник один слева, конторщик с женой в углу, горничная за стойкой]
+  never: [часы, сестра]
+
+- name: last-light
+  at: "The baby settled down"
+  show: {view: picture, picture: lamp-out, zoom: [1.0, 1.02]}
+  must: [горничная тянется к лампе над стойкой]
   never: [часы]
+
+- name: dark
+  at: "above the bar, and we all"
+  show: {view: picture, picture: lamp-off, zoom: [1.02, 1.035]}
+  must: [лампа погасла, светятся только угли]
+  never: [часы]
+
+- name: maid-leaves
+  at: "and we all trailed off to bed"
+  show: {view: picture, picture: maid-leaves, zoom: [1.035, 1.06]}
+  must: [лампа погасла, горничная отвернулась и уходит]
+  never: [часы, рука у лампы]
 
 - name: snow
   at: "Outside, the snow began"
   show: {view: picture, picture: window-snow, zoom: [1.0, 1.06]}
-  must: [за окном густой снег]
+  cues:
+    - {at: {remark: "Darkness. The wind.", plus_s: 0.2}, fade: out}  # все спят; убийство — за чёрным экраном
+  must: [за окном густой снег, в конце полностью чёрный экран]
