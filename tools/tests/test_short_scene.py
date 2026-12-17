@@ -77,7 +77,7 @@ class Puzzle:
         write(root / PAGE / "evidence/catalogue.json", "{}")
         write(root / LIMITS, (REPO / LIMITS).read_text(encoding="utf-8"))
         write(root / THREE, '{"version": "0.187.0"}')
-        write(root / "series/look.yaml", "{style: Ink., people: {lazar: a detective}}")
+        write(root / "series/look.yaml", "{style: Ink., like: Same people., people: {lazar: a detective}}")
         write(root / CONFIG.shorts.parts, PARTS)
         self.scene(SCENE)
         self.pictures(photo={"about": ABOUT, "state": "night"})

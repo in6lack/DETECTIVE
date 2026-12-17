@@ -4,17 +4,21 @@ from __future__ import annotations
 
 import json
 import subprocess
+import time
 from pathlib import Path
+from typing import Any
 
 import pytest
 
 from detective.config import Config, PictureConfig, load
 from detective.errors import DetectiveError
+from detective.ffmpeg import ffmpeg
 from detective.files import digest
 from detective.graphics.generator import StableDiffusion
 from detective.graphics.look import Look, load_look
 from detective.graphics.storyboard import load_storyboard
 from detective.graphics.studio import GPU_LOCK
+from detective.graphics.tone import tone
 from detective.lock import exclusive
 from fakes import REPO, write
 from film import ABOUT, Film, programs
@@ -45,14 +49,24 @@ def size(file: Path) -> tuple[int, ...]:
 
 LOOK = Look(
     style="Ink\n  wash.",
+    like="Same\n  people.",
     people={"lazar": "a tall detective"},
     places={"attic": "an attic"},
     things={"camera": "a camera"},
 )
 
 
+SERIES = "{style: Ink., like: Same., people: {lazar: a detective}, things: {camera: a camera}}"
+
+
 def test_description_is_the_style_and_the_scene_with_the_look_of_everyone_in_it() -> None:
     assert LOOK.prompt("{lazar} in\n{attic}.") == "Ink wash. a tall detective in an attic."
+
+
+def test_description_by_samples_begins_with_what_they_show() -> None:
+    told = LOOK.like_prompt(["the man", "his face"], "{lazar} in {attic}.")
+    shown = "Picture 1 shows the man. Picture 2 shows his face. Same people."
+    assert told == f"{shown} Ink wash. a tall detective in an attic."
 
 
 def test_thing_is_described_but_is_not_somebody_on_the_picture() -> None:
@@ -66,7 +80,7 @@ def test_unknown_name_is_refused() -> None:
 
 
 def test_look_of_the_case_joins_that_of_the_series(tmp_path: Path) -> None:
-    write(tmp_path / "series/look.yaml", "{style: Ink., people: {lazar: a detective}, things: {camera: a camera}}")
+    write(tmp_path / "series/look.yaml", SERIES)
     assert load_look(tmp_path / "series", tmp_path / "case").people == {"lazar": "a detective"}
     write(tmp_path / "case/look.yaml", "{people: {hale: an inspector}, places: {hall: a hall}, things: {book: a book}}")
     look = load_look(tmp_path / "series", tmp_path / "case")
@@ -84,7 +98,7 @@ def test_look_of_the_case_joins_that_of_the_series(tmp_path: Path) -> None:
     ],
 )
 def test_look_given_twice_is_refused(tmp_path: Path, own: str) -> None:
-    write(tmp_path / "series/look.yaml", "{style: Ink., people: {lazar: a detective}, things: {camera: a camera}}")
+    write(tmp_path / "series/look.yaml", SERIES)
     write(tmp_path / "case/look.yaml", own)
     with pytest.raises(DetectiveError, match=r"заданы дважды: (lazar|camera)$"):
         load_look(tmp_path / "series", tmp_path / "case")
@@ -161,6 +175,108 @@ def test_busy_videocard_is_refused(film: Film) -> None:
     assert film.generator.asked == []
 
 
+# -------------------------------------------------------------------------------------- дубль по образцам
+
+
+def like(film: Film, samples: dict[str, str], **more: Any) -> None:
+    """Комната рисуется по образцам."""
+    entry = {"about": ABOUT, "draw": DRAW, "like": samples, **more}
+    film.pictures(room=entry, man={"about": "Портрет"}, face={"about": "Лицо"})
+
+
+def sample(film: Film, name: str, case: str = "c") -> Path:
+    return image(film.root / f"out/{case}/pictures/{name}.png", 64, 36)
+
+
+def test_picture_by_samples_is_drawn_after_them_and_then_goes_over_with_coal(film: Film) -> None:
+    man, face = sample(film, "man/9"), sample(film, "face/1", "first")
+    like(film, {"man/9": "the man", "first/face/1": "his face"})
+    film.graphics.picture("room", 2)
+
+    stages, given, prompts, seeds = zip(*film.generator.steps, strict=True)
+    assert stages == ("like", "like", "coal", "coal")  # смена модели — минуты, поэтому она одна
+    assert given[:2] == ([man, face], [man, face])
+    assert seeds[0] != seeds[1]
+    assert seeds[2:] == seeds[:2]
+    words = "Ink. a detective, alone."
+    assert prompts[0] == f"Picture 1 shows the man. Picture 2 shows his face. Same people. {words}"
+    assert prompts[2] == words
+    assert film.generator.asked == []
+    assert sorted(file.name for file in folder(film).iterdir()) == ["1.json", "1.png", "2.json", "2.png", "sheet.jpg"]
+
+    record = json.loads((folder(film) / "2.json").read_text(encoding="utf-8"))
+    assert (record["prompt"], record["seed"], record["strength"]) == (words, seeds[1], CONFIG.like.coal.strength)
+    assert record["files"][CONFIG.files.model.name] == CONFIG.files.model.sha256
+    assert record["base"]["samples"] == {"man/9": digest(man), "first/face/1": digest(face)}
+    assert record["base"]["files"][CONFIG.like.files.model.name] == CONFIG.like.files.model.sha256
+
+
+def test_strength_of_the_coal_is_that_of_the_picture_or_of_the_settings(film: Film) -> None:
+    sample(film, "man/9")
+    like(film, {"man/9": "the man"})
+    film.graphics.picture("room", 1)
+    like(film, {"man/9": "the man"}, coal=0.15)
+    film.graphics.picture("room", 1)
+    assert film.generator.strengths == [CONFIG.like.coal.strength, 0.15]
+    assert json.loads((folder(film) / "2.json").read_text(encoding="utf-8"))["strength"] == 0.15
+
+
+def test_take_made_before_the_refusal_stays_and_nothing_half_made_is_left(film: Film) -> None:
+    sample(film, "man/9")
+    like(film, {"man/9": "the man"})
+    film.generator.fail_coal = 2
+    with pytest.raises(DetectiveError, match="видеокарта отказала"):
+        film.graphics.picture("room", 3)
+    assert sorted(file.name for file in folder(film).iterdir()) == ["1.json", "1.png"]
+
+
+def test_lost_sample_and_too_many_of_them_are_refused_before_drawing(film: Film) -> None:
+    sample(film, "man/9")
+    like(film, {"man/9": "the man", "man/8": "the man again"})
+    with pytest.raises(DetectiveError, match="у картинки room нет образца man/8"):
+        film.graphics.picture("room", 1)
+    like(film, {"man/9": "one", "man/8": "two", "man/7": "three"})
+    with pytest.raises(DetectiveError, match=f"образцов 3, а в видеокарту помещается {CONFIG.like.samples_max}"):
+        film.graphics.picture("room", 1)
+    assert film.generator.steps == []
+
+
+@pytest.mark.parametrize(
+    ("entry", "complaint"),
+    [
+        ({"about": ABOUT, "like": {"man/9": "the man"}}, "описания draw нет"),
+        ({"about": ABOUT, "draw": DRAW, "coal": 0.2}, "только у картинки по образцам"),
+        ({"about": ABOUT, "draw": DRAW, "like": {"man": "the man"}}, "pattern"),
+        ({"about": ABOUT, "draw": DRAW, "like": {"../c/man/9": "the man"}}, "pattern"),
+    ],
+)
+def test_sample_is_a_take_and_needs_a_description(film: Film, entry: dict[str, Any], complaint: str) -> None:
+    film.pictures(room=entry)
+    with pytest.raises(DetectiveError, match=complaint):
+        film.graphics.picture("room", 1)
+
+
+def test_base_loses_every_colour_but_the_red_of_the_tie(tmp_path: Path) -> None:
+    """Клетки: белая, серая бумага Klein, чёрная, огонь, галстук."""
+    config = CONFIG.like.tone
+    paper = round(255 * config.white)
+    cells = [(255, 255, 255), (paper, paper, paper), (0, 0, 0), (230, 120, 40), (170, 30, 40)]
+    source, out = tmp_path / "base.png", tmp_path / "toned.png"
+    size = f"{len(cells)}x1"
+    raw = ["-f", "rawvideo", "-pix_fmt", "rgb24"]
+    ffmpeg([*raw, "-s", size, "-i", "-", "-frames:v", "1", str(source)], 10, bytes(c for cell in cells for c in cell))
+
+    tone(source, out, (len(cells), 1), config, 10)
+
+    told = ffmpeg(["-i", str(out), *raw, "-"], 10)
+    white, klein, black, fire, tie = (tuple(told[i : i + 3]) for i in range(0, len(told), 3))
+    assert white == klein == config.paper
+    assert black == config.ink
+    assert tie == cells[-1]
+    steps = [(got - ink) / (top - ink) for got, ink, top in zip(fire, config.ink, config.paper, strict=True)]
+    assert max(steps) - min(steps) < 0.02, "огонь — на той же прямой от туши к бумаге"
+
+
 # --------------------------------------------------------------------------------------- дубль со стороны
 
 
@@ -224,7 +340,7 @@ def test_take_from_outside_for_an_unknown_picture_is_refused(film: Film) -> None
 
 def generator(root: Path, monkeypatch: pytest.MonkeyPatch, body: str) -> StableDiffusion:
     """Генератор с подставной программой, чьи суммы вписаны в настройки; $out в ней — куда рисовать."""
-    for file in CONFIG.files.all:
+    for file in (*CONFIG.files.all, *CONFIG.like.files.all):
         write(root / CONFIG.folder / file.name, "")
     program = root / CONFIG.folder / CONFIG.files.program.name
     last = "for out; do :; done; out=$(printf '%s' \"$out\" | tr '\\\\' /)"
@@ -236,10 +352,10 @@ def generator(root: Path, monkeypatch: pytest.MonkeyPatch, body: str) -> StableD
 
 def sealed(root: Path) -> PictureConfig:
     """Настройки с суммами тех файлов, что лежат в папке генератора."""
-    files = CONFIG.files.model_dump()
-    for file in files.values():
+    settings = CONFIG.model_dump()
+    for file in (*settings["files"].values(), *settings["like"]["files"].values()):
         file["sha256"] = digest(root / CONFIG.folder / file["name"])
-    return PictureConfig.model_validate(CONFIG.model_dump() | {"files": files})
+    return PictureConfig.model_validate(settings)
 
 
 def test_generator_is_told_what_to_draw_and_where(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -249,6 +365,43 @@ def test_generator_is_told_what_to_draw_and_where(tmp_path: Path, monkeypatch: p
     for part in ("-p a dark street", "-s 7", f"-W {CONFIG.width} -H {CONFIG.height}", f"--vae {CONFIG.files.vae.name}"):
         assert part in told
     assert where == str(tmp_path / CONFIG.folder), "модели названы от папки генератора"
+
+
+def test_generator_by_samples_takes_the_other_model_and_the_samples(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    out, files = tmp_path / "1.png", CONFIG.like.files
+    made = generator(tmp_path, monkeypatch, 'echo "$@" > "$out"')
+    made.like([tmp_path / "man.png", tmp_path / "face.png"], "a dark street", 7, out)
+    told = out.read_text(encoding="utf-8")
+    for part in (
+        f"--diffusion-model {files.model.name} --llm {files.text.name} --vae {files.vae.name}",
+        f"-r {tmp_path}/man.png -r {tmp_path}/face.png",
+        f"--steps {CONFIG.like.steps}",
+        "-p a dark street",
+    ):
+        assert part in told
+
+
+def test_coal_goes_over_the_base_with_our_model(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    out, coal = tmp_path / "1.png", CONFIG.like.coal
+    generator(tmp_path, monkeypatch, 'echo "$@" > "$out"').coal(tmp_path / "base.png", 0.15, "a dark street", 7, out)
+    told = out.read_text(encoding="utf-8")
+    for part in (
+        f"--diffusion-model {CONFIG.files.model.name}",
+        f"-i {tmp_path}/base.png --strength 0.15",
+        f"--steps {coal.steps}",
+    ):
+        assert part in told
+
+
+def test_generator_gone_to_the_processor_is_stopped_at_once(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Владелец, 16.12.2026: рисует только видеокарта; признак — эта строка в выводе."""
+    told = "echo '[W] Failed to allocate pinned memory for 1.2 GB' >&2; exec sleep 30"
+    made, start = generator(tmp_path, monkeypatch, told), time.monotonic()
+    with pytest.raises(DetectiveError, match="ушёл считать на процессор — остановлен"):
+        made.draw("a dark street", 7, tmp_path / "1.png")
+    assert time.monotonic() - start < 10
 
 
 COMPLAINT = "echo '[E] ErrorDeviceLost'; echo bye"

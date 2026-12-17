@@ -20,7 +20,7 @@ from detective.graphics.cover import CoverJob, read_covers
 from detective.graphics.draft import assemble, reel
 from detective.graphics.episode import find, read_episode, stamp
 from detective.graphics.faces import FacesJob, portraits
-from detective.graphics.gallery import Gallery
+from detective.graphics.gallery import Gallery, Likeness
 from detective.graphics.generator import Generator
 from detective.graphics.jobs import CLIP, KEY_CHARS, Artist, Drawing
 from detective.graphics.plans import FRAME_EPSILON, Plan, ScenePlans, heard, longest_still, place
@@ -90,20 +90,42 @@ class Graphics:
             self._say(f"нет файлов звуков: {self._files(missing)}")
 
     def picture(self, name: str, takes: int | None) -> Path:
-        """Дубли иллюстрации: прежние остаются, все вместе — на листе."""
+        """Дубли иллюстрации — по словам или по образцам: прежние остаются, все вместе — на листе."""
         board = self._board_with(name)
-        draw = board.pictures[name].draw
-        if draw is None:
+        entry = board.pictures[name]
+        if entry.draw is None:
             raise DetectiveError(f"у картинки {name} нет описания draw")
-        prompt = board.look.prompt(draw)
+        prompt, count = board.look.prompt(entry.draw), takes or self._config.pictures.takes
+        likeness = None
+        if entry.like:
+            base = board.look.like_prompt(list(entry.like.values()), entry.draw)
+            strength = self._config.pictures.like.coal.strength if entry.coal is None else entry.coal
+            likeness = Likeness(self._samples(name, list(entry.like)), base, prompt, strength)
         gallery = Gallery(self._studio.out, name, self._config)
         with exclusive(self._studio.root / GPU_LOCK, GPU_BUSY):
             generator = self._make_generator(self._config.pictures)
-            for _ in range(takes or self._config.pictures.takes):
-                self._say(f"{name} — дубль {gallery.add(generator, prompt)}")
+            made = (gallery.add(generator, prompt) for _ in range(count))
+            for take in made if likeness is None else gallery.like(generator, likeness, count):
+                self._say(f"{name} — дубль {take}")
         sheet = gallery.sheet()
         self._say(f"лист дублей: {sheet}")
         return sheet
+
+    def _samples(self, name: str, samples: list[str]) -> dict[str, Path]:
+        """Файлы образцов картинки: дубль этого дела или, с его именем впереди, другого."""
+        if len(samples) > (most := self._config.pictures.like.samples_max):
+            raise DetectiveError(
+                f"у картинки {name} образцов {len(samples)}, а в видеокарту помещается {most}: "
+                "нескольких людей соберите на одном листе без шва"
+            )
+        files = {}
+        for sample in samples:
+            *case, picture, take = sample.split("/")
+            out = self._studio.out.with_name(case[0]) if case else self._studio.out
+            files[sample] = Gallery(out, picture, self._config).file(int(take))
+            if not files[sample].is_file():
+                raise DetectiveError(f"у картинки {name} нет образца {sample}: {files[sample]}")
+        return files
 
     def bring(self, name: str, source: Path, note: str) -> Path:
         """Дубль со стороны: файл в папке картинки или полный путь; встаёт следующим номером, как нарисованный."""

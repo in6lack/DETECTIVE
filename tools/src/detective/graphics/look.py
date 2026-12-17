@@ -21,6 +21,7 @@ NAMED = re.compile(r"\{([^{}]*)\}")
 
 class SeriesLook(Strict):
     style: str  # с этого начинается описание каждой иллюстрации
+    like: str  # что взять с образцов картинке, которую рисуют по ним
     people: dict[str, str] = Field(default_factory=dict)
     things: dict[str, str] = Field(default_factory=dict)  # вещи героев: камера Киры одна на все картинки
 
@@ -33,6 +34,7 @@ class CaseLook(Strict):
 
 class Look(Strict):
     style: str
+    like: str
     people: dict[str, str]
     places: dict[str, str]
     things: dict[str, str]
@@ -44,6 +46,11 @@ class Look(Strict):
         known = self.people | self.places | self.things
         text = NAMED.sub(lambda match: known[match[1]].strip(), draw)
         return " ".join(f"{self.style} {text}".split())
+
+    def like_prompt(self, shown: list[str], draw: str) -> str:
+        """Описание основы, которую рисуют по образцам; shown — что на каждом из них."""
+        pictures = " ".join(f"Picture {number} shows {what}." for number, what in enumerate(shown, start=1))
+        return f"{pictures} {' '.join(self.like.split())} {self.prompt(draw)}"
 
     def people_on(self, draw: str) -> list[str]:
         """Кто на иллюстрации."""
@@ -63,5 +70,9 @@ def load_look(series: Path, case: Path) -> Look:
     if twice := sorted({name for name in names if names.count(name) > 1}):
         raise DetectiveError(f"приметы заданы дважды: {', '.join(twice)}")
     return Look(
-        style=common.style, people=common.people | own.people, places=own.places, things=common.things | own.things
+        style=common.style,
+        like=common.like,
+        people=common.people | own.people,
+        places=own.places,
+        things=common.things | own.things,
     )

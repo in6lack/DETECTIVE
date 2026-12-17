@@ -3,6 +3,11 @@ style: >-
   Rough black ink wash and charcoal sketch on old sepia paper, a panel from a 1930s noir graphic novel,
   near-monochrome: deep blacks, warm greys, sepia cream. Loose broad brush, blots, scratches, unfinished edges, wide
   cinematic composition. Extreme chiaroscuro.
+# Картинке по образцам (like в pictures.yaml): что с них взять. Перед этим — «Picture 1 shows …», после — описание.
+like: >-
+  Draw exactly the same people in a new scene and a new pose: the same faces feature by feature, the same age, the same
+  hair, the same clothes. Use the drawing manner of the pictures: rough broken charcoal strokes and dry brush, warm
+  brown-black ink on warm sepia paper. One single undivided picture that fills the whole frame, no panels, no frame.
 people:
   lazar: >-
     a tall middle-aged clean-shaven detective, no moustache, in a fedora and a long dark trench coat with the collar

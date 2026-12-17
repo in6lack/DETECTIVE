@@ -80,7 +80,7 @@ def board(*shots: dict[str, Any], scene: int = 1, hall: dict[str, Any] | None = 
                 spots={"book": EvidenceSpot(circle=(1, 1, 1, 1)), "money": EvidenceSpot(tick=(1, 1))}
             ),
         },
-        look=Look(style="Ink.", people={"lazar": "a detective"}, places={"attic": "an attic"}, things={}),
+        look=Look(style="Ink.", like="", people={"lazar": "a detective"}, places={"attic": "an attic"}, things={}),
         limits=load(REPO / LIMITS, Limits),
     )
 

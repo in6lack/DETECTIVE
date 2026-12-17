@@ -144,6 +144,30 @@ graphics:
     takes: 3                   # сколько дублей за раз
     outside_crop: 0.03         # дубль со стороны (--from) обрезается до width×height, но не больше этой доли кадра
     sheet: {columns: 2, width: 960, label_px: 48}  # лист дублей: width — ширина одного
+    like:                      # картинка по образцам (like в pictures.yaml): основу рисует FLUX.2 Klein 4B, с неё
+                               # снимается цвет, и по ней проходит углём Z-Image (выбор владельца, 16.12.2026)
+      files:
+        model:
+          name: edit/flux-2-klein-4b-Q8_0.gguf
+          url: https://huggingface.co/leejet/FLUX.2-klein-4B-GGUF/resolve/main/flux-2-klein-4b-Q8_0.gguf
+          sha256: 0bba6951258ec8f92d51114a8fa13e66828297bfff58a738f52729b3ef66fa28
+        text:
+          name: edit/Qwen3-4B-Q8_0.gguf
+          url: https://huggingface.co/unsloth/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q8_0.gguf
+          sha256: eed555233267a33c7e8ee31682762cc7751b3f6d224039086e0e846f05fffa5d
+        vae:
+          name: edit/flux2-vae.safetensors
+          url: https://huggingface.co/Comfy-Org/Flux-2-Klein-4B/resolve/main/split_files/vae/flux2-vae.safetensors
+          sha256: 868fe7b343cc8f3a19dbcfcafbc3d5f888802be3f89bd81b65b3621a066ce8f3
+      steps: 4
+      cfg_scale: 1.0
+      samples_max: 2           # больше не помещается в 16 ГБ видеокарты; размер файла образца значения не имеет
+      tone:
+        ink: [22, 18, 15]
+        paper: [236, 224, 198] # бумага картинок первой серии
+        white: 0.88            # бумага Klein темнее белого: без поправки итог серее первой серии
+        red: {over_green: 50, green_blue: 35, green_max: 90}  # галстук Лазара; огонь и кожа — мимо
+      coal: {strength: 0.4, steps: 16}  # сильнее — меняет лицо; у мелкой фигуры и трудной вещи слабее: coal картинки
 shorts:                        # короткие загадки, docs/TZ/shorts.md
   max_s: 180                   # предел длины Shorts (справка YouTube, 13.12.2026): длиннее — film не выпускает загадку
   timer_s: 10                  # таймер после вопроса: от начала первой его ремарки до конца отсчёта

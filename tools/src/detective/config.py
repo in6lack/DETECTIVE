@@ -139,6 +139,56 @@ class GeneratorFiles(Strict):
         return (self.program, self.model, self.text, self.vae)
 
 
+class LikeFiles(Strict):
+    """Модель, которая рисует по образцам; программа у неё та же."""
+
+    model: FileConfig
+    text: FileConfig
+    vae: FileConfig
+
+    @property
+    def all(self) -> tuple[FileConfig, ...]:
+        return (self.model, self.text, self.vae)
+
+
+type Byte = Annotated[int, Field(ge=0, le=255)]
+type Rgb = tuple[Byte, Byte, Byte]
+
+
+class TieConfig(Strict):
+    """Какая точка основы — красная, как галстук Лазара: числа цвета 0–255."""
+
+    over_green: Byte  # красного больше, чем зелёного, хотя бы на столько
+    green_blue: Byte  # зелёное и синее расходятся не больше: рыжее и телесное — не красное
+    green_max: Byte
+
+
+class ToneConfig(Strict):
+    """Основа без цвета: от туши к бумаге по яркости, красное — как есть."""
+
+    ink: Rgb
+    paper: Rgb
+    white: float = Field(gt=0, le=1)  # такая яркость основы и выше — чистая бумага
+    red: TieConfig
+
+
+type Strength = Annotated[float, Field(gt=0, lt=1)]  # проход углём: сколько основы перерисовать
+
+
+class CoalConfig(Strict):
+    strength: Strength
+    steps: int = Field(gt=0)
+
+
+class LikeConfig(Strict):
+    files: LikeFiles
+    steps: int = Field(gt=0)
+    cfg_scale: float = Field(gt=0)
+    samples_max: int = Field(gt=0)
+    tone: ToneConfig
+    coal: CoalConfig
+
+
 class SheetConfig(Strict):
     columns: int = Field(gt=0)
     width: int = Field(gt=0, multiple_of=2)
@@ -192,6 +242,7 @@ class PictureConfig(Strict):
     timeout_s: float = Field(gt=0)
     takes: int = Field(gt=0)
     outside_crop: float = Field(ge=0, lt=1)  # сколько кадра можно срезать с картинки со стороны
+    like: LikeConfig
     sheet: SheetConfig
 
 

@@ -1,7 +1,9 @@
 """Дубли иллюстрации (ФТ-5): `out/<дело>/pictures/<имя>/` — картинки `N.png`, записи `N.json` и лист `sheet.jpg`.
 
-Дубль рисует генератор или приносят со стороны: трудную картинку — руки, ту же вещь, что на другой картинке, —
-рисуют по образцу в ChatGPT и вносят командой `picture --from`.
+Дубль рисует генератор — по словам или, если у картинки есть образцы, по ним: основа, снятый цвет, проход углём. Klein
+держит людей с образца, но теряет манеру серии, наш Z-Image держит манеру, но образцов не видит. Или дубль приносят со
+стороны: трудную картинку — руки, ту же вещь, что на другой картинке, — рисуют в ChatGPT и вносят командой
+`picture --from`.
 """
 
 from __future__ import annotations
@@ -9,19 +11,34 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from collections.abc import Iterator
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 from detective.config import GraphicsConfig
 from detective.errors import DetectiveError
 from detective.ffmpeg import ffmpeg, report
 from detective.files import digest, write
 from detective.graphics.generator import Generator
+from detective.graphics.tone import tone
 
 PICTURES = "pictures"
 SHEET = "sheet.jpg"
 SEED_CHARS = 7  # сид — столько первых знаков хеша: 28 бит, генератору нужно меньше 32
 SIZE = re.compile(r"\bs:(\d+)x(\d+)\b")  # размер кадра в отчёте фильтра showinfo
+
+
+@dataclass(frozen=True)
+class Likeness:
+    """Картинка по образцам: samples — имя образца и его файл; base — описание основы, prompt — прохода углём,
+    strength — его сила."""
+
+    samples: dict[str, Path]
+    base: str
+    prompt: str
+    strength: float
 
 
 class Gallery:
@@ -40,26 +57,47 @@ class Gallery:
         """Нарисовать ещё один дубль. Картинка встаёт на место последней: есть она — есть и запись, из чего сделана."""
         self._folder.mkdir(parents=True, exist_ok=True)
         take = self._next()
-        # У каждого дубля свой сид: с прежним генератор повторил бы прежнюю картинку.
-        seed = int(hashlib.sha256(f"{self._name}#{take}".encode()).hexdigest()[:SEED_CHARS], 16)
+        seed = self._seed(take)
         draft = self._folder / f".{take}.tmp.png"
         try:
             generator.draw(prompt, seed, draft)
         except DetectiveError:
             draft.unlink(missing_ok=True)
             raise
-        if not draft.is_file():
-            raise DetectiveError(f"генератор не отдал картинку {self._name}")
-        config = self._config.pictures
-        record = {
-            "prompt": prompt, "seed": seed, "steps": config.steps, "cfg_scale": config.cfg_scale,
-            "width": config.width, "height": config.height,
-            "files": {file.name: file.sha256 for file in config.files.all},
-            "at": datetime.now(UTC).isoformat(timespec="seconds"),
-        }  # fmt: skip
-        write(self.file(take).with_suffix(".json"), json.dumps(record, ensure_ascii=False, indent=1).encode())
-        draft.replace(self.file(take))
+        self._keep(take, draft, {"prompt": prompt, "seed": seed, "steps": self._config.pictures.steps})
         return take
+
+    def like(self, generator: Generator, likeness: Likeness, count: int) -> Iterator[int]:
+        """Нарисовать count дублей по образцам; номер — как только дубль готов. Сначала все основы, потом весь уголь:
+        смена модели — минуты чтения с диска."""
+        self._folder.mkdir(parents=True, exist_ok=True)
+        config, like = self._config.pictures, self._config.pictures.like
+        first = self._next()
+        takes = range(first, first + count)
+        bases = {take: self._folder / f".{take}.base.tmp.png" for take in takes}
+        try:
+            for take, base in bases.items():
+                generator.like(list(likeness.samples.values()), likeness.base, self._seed(take), base)
+            for take, base in bases.items():
+                toned, draft = (self._folder / f".{take}.{stage}.tmp.png" for stage in ("tone", "coal"))
+                tone(base, toned, (config.width, config.height), like.tone, self._config.draft.timeout_s)
+                generator.coal(toned, likeness.strength, likeness.prompt, self._seed(take), draft)
+                record = {
+                    "prompt": likeness.prompt, "seed": self._seed(take),
+                    "steps": like.coal.steps, "strength": likeness.strength,
+                    "base": {
+                        "prompt": likeness.base, "steps": like.steps, "cfg_scale": like.cfg_scale,
+                        "samples": {name: digest(file) for name, file in likeness.samples.items()},
+                        "files": {file.name: file.sha256 for file in like.files.all},
+                        "tone": like.tone.model_dump(),
+                    },
+                }  # fmt: skip
+                self._keep(take, draft, record)
+                yield take
+        finally:
+            for take in takes:
+                for file in self._folder.glob(f".{take}.*.tmp.png"):
+                    file.unlink()
 
     def bring(self, source: Path, note: str) -> int:
         """Внести дубль со стороны: source — файл в папке картинки или полный путь; размер — как у своих дублей."""
@@ -103,6 +141,23 @@ class Gallery:
         takes, shape = self.takes(), self._config.pictures
         files = {str(take): self.file(take) for take in takes}
         return tile(files, shape.height / shape.width, self._folder / SHEET, self._config)
+
+    def _seed(self, take: int) -> int:
+        """У каждого дубля свой сид: с прежним генератор повторил бы прежнюю картинку."""
+        return int(hashlib.sha256(f"{self._name}#{take}".encode()).hexdigest()[:SEED_CHARS], 16)
+
+    def _keep(self, take: int, draft: Path, made: dict[str, Any]) -> None:
+        """Картинка генератора — готовый дубль; made — из чего он сделан."""
+        if not draft.is_file():
+            raise DetectiveError(f"генератор не отдал картинку {self._name}")
+        config = self._config.pictures
+        record = made | {
+            "cfg_scale": config.cfg_scale, "width": config.width, "height": config.height,
+            "files": {file.name: file.sha256 for file in config.files.all},
+            "at": datetime.now(UTC).isoformat(timespec="seconds"),
+        }  # fmt: skip
+        write(self.file(take).with_suffix(".json"), json.dumps(record, ensure_ascii=False, indent=1).encode())
+        draft.replace(self.file(take))
 
     def _next(self) -> int:
         stems = (file.stem for file in self._folder.iterdir() if file.suffix in (".png", ".json"))

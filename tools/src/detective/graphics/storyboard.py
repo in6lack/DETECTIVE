@@ -12,7 +12,7 @@ from typing import Annotated, Any, Literal, Self
 
 from pydantic import BaseModel, Field, RootModel, model_validator
 
-from detective.config import Strict, load
+from detective.config import Strength, Strict, load
 from detective.errors import DetectiveError
 from detective.graphics.episode import Place
 from detective.graphics.look import Look, load_look
@@ -209,12 +209,26 @@ class Face(Strict):
     strength: Share = 1.0
 
 
+# Образец — дубль картинки этого же дела, lazar-portrait/9, или другого: 02-pass/lazar-portrait/9.
+type Sample = Annotated[str, Field(pattern=r"^([\w-]+/)?[\w-]+/[1-9]\d*$")]
+
+
 class PictureEntry(Strict):
     about: str  # что нарисовано — по-русски, для карточки в черновике
     state: str | None = None  # у загадки: состояние её сцены (scene.yaml)
     draw: str | None = None  # описание для генератора — по-английски, приметы людей и мест в скобках
+    like: dict[Sample, str] = Field(default_factory=dict)  # образцы: дубль — что на нём, по-английски
+    coal: Strength | None = None  # сила прохода углём, если нужна не та, что в config.yaml
     take: int | None = Field(default=None, ge=1)  # выбранный дубль
     faces: Literal["none"] | Annotated[tuple[Face, ...], Field(min_length=1)] | None = None  # лица на этом дубле
+
+    @model_validator(mode="after")
+    def _described(self) -> Self:
+        if self.like and self.draw is None:
+            raise ValueError("образцы есть, а описания draw нет")
+        if self.coal is not None and not self.like:
+            raise ValueError("сила угля (coal) — только у картинки по образцам (like)")
+        return self
 
 
 class InventoryLine(Strict):

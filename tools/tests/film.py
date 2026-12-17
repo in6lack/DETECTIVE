@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -77,18 +78,36 @@ class FakeRenderer:
 
 
 class FakeGenerator:
-    """Каждая картинка — ровного серого цвета; fail — оборваться на половине."""
+    """Каждая картинка — ровного цвета; fail — оборваться на половине, fail_coal — так же, но на проходе углём с этим
+    номером."""
 
     def __init__(self) -> None:
         self.asked: list[tuple[str, int]] = []  # описание и сид
         self.fail = False
+        self.fail_coal: int | None = None
+        self.steps: list[tuple[str, list[Path], str, int]] = []  # рисование по образцам: шаг, что подали, описание, сид
+        self.strengths: list[float] = []  # с какой силой проходили углём
 
     def draw(self, prompt: str, seed: int, out: Path) -> None:
-        if self.fail:
+        self.asked.append((prompt, seed))
+        self._paint(out, self.fail)
+
+    def like(self, samples: Sequence[Path], prompt: str, seed: int, out: Path) -> None:
+        self.steps.append(("like", list(samples), prompt, seed))
+        self._paint(out, self.fail)
+
+    def coal(self, base: Path, strength: float, prompt: str, seed: int, out: Path) -> None:
+        assert base.is_file()
+        self.strengths.append(strength)
+        self.steps.append(("coal", [base], prompt, seed))
+        passes = sum(step == "coal" for step, *_ in self.steps)
+        self._paint(out, self.fail or passes == self.fail_coal)
+
+    def _paint(self, out: Path, fail: bool) -> None:
+        if fail:
             out.write_bytes(b"half")
             raise DetectiveError("генератор: видеокарта отказала")
-        self.asked.append((prompt, seed))
-        color = f"color=c=0x{40 * len(self.asked):02x}0000:s=64x32"
+        color = f"color=c=0x{40 * (len(self.asked) + len(self.steps)):02x}0000:s=64x32"
         ffmpeg("-f", "lavfi", "-i", color, "-frames:v", "1", "-y", str(out))
 
 
@@ -109,7 +128,7 @@ class Film(Project):
             write(root / file, f"// {file}")
         write(root / "tools/graphics/page/evidence/catalogue.json", '{"glass": {}}')
         write(root / LIMITS, (REPO / LIMITS).read_text(encoding="utf-8"))
-        write(root / "series/look.yaml", "{style: Ink., people: {lazar: a detective}}")
+        write(root / "series/look.yaml", "{style: Ink., like: Same people., people: {lazar: a detective}}")
         self.pictures(room={"about": ABOUT})
         self.case("inventory.yaml", {1: {"text": "Glass", "evidence": "glass"}})
         for scene, shots in BOARDS.items():
@@ -118,7 +137,7 @@ class Film(Project):
         self.studio.voice(None)
 
     def case(self, name: str, value: Any) -> None:
-        write(self.root / "cases/c" / name, yaml.safe_dump(value, allow_unicode=True))
+        write(self.root / "cases/c" / name, yaml.safe_dump(value, allow_unicode=True, sort_keys=False))
 
     def pictures(self, **entries: dict[str, Any]) -> None:
         self.case("pictures.yaml", entries)
