@@ -53,12 +53,26 @@ class Timer(Strict):
     end: str  # ремарка после подгонялки; её паузу досчитывает voice по озвученному дублю
 
 
+class Delivery(Strict):
+    """Как звучит одна реплика, не похожая на остальные у своей роли."""
+
+    gain_db: float | None = Field(default=None, ge=-30, le=20)  # на сколько громче записи — вместо громкости роли
+    wall: bool = False  # слышна через стену, voicing.wall в config.yaml
+
+    @model_validator(mode="after")
+    def _whole(self) -> Self:
+        if self.gain_db is None and not self.wall:
+            raise ValueError("реплика ничем не отличается: нужны gain_db или wall")
+        return self
+
+
 class Score(Strict):
     """Паузы по ремаркам — тишина, которую озвучка оставляет на ремарке, — таймер загадки и звуки сцен по номерам."""
 
     pauses: dict[str, Annotated[float, Field(ge=0)]] = Field(default_factory=dict)
     aloud_s: float | None = Field(default=None, ge=0)  # тишина между рассказом и репликой рассказчика вслух, если
     # они подряд: голос один, и без неё они сливаются; None — как между рассказом и чужой репликой
+    lines: dict[str, Delivery] = Field(default_factory=dict)  # по тексту абзаца реплики: он в сценарии ровно один
     timer: Timer | None = None  # только у короткой загадки
     scenes: dict[int, tuple[Sound, ...]] = Field(default_factory=dict)
 

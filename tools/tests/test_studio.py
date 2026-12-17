@@ -11,12 +11,12 @@ import pytest
 
 from detective.errors import DetectiveError
 from detective.lock import exclusive
-from detective.voicing.audio import loudness
+from detective.voicing.audio import Audio, loudness
 from detective.voicing.cast import Cast, Voice
 from detective.voicing.script import parse
 from detective.voicing.service import Answer, Failure, ServiceError, Turn
 from detective.voicing.studio import Studio, cast_of, source_of
-from fakes import ANN, BEN, CHAR_S, GAP_S, LAST, NEXT, RATE, SCRIPT, SENTENCE_S, Project, write
+from fakes import ANN, BEN, CHAR_S, GAP_S, LAST, NEXT, PAUSES, RATE, SCRIPT, SENTENCE_S, Project, tone, write
 
 SLACK = 0.15  # кодек и окна поиска тишины
 NARRATOR = (
@@ -171,6 +171,77 @@ def test_gain_that_breaks_the_sound_is_refused(project: Project) -> None:
     project.voices("{voice: a, name: A, gain_db: 18}")
     with pytest.raises(DetectiveError, match=r"1\.1.*ANN.*gain_db"):
         project.studio.voice(1)
+
+
+def test_one_line_has_its_own_loudness_and_the_role_keeps_its_own(project: Project) -> None:
+    """Крик лорда во второй серии: с громкостью его тихих реплик он выходит за предел."""
+    project.voices("{voice: a, name: A, gain_db: 3}")
+    project.studio.voice(None)
+    before, spans = project.sound("episode.flac"), lines_of(project)
+    project.score({"pauses": PAUSES, "lines": {LAST: {"gain_db": -5}}})
+    with pytest.raises(DetectiveError, match="сначала voice"):  # готовая серия — ещё с прежней громкостью
+        project.studio.episode()
+
+    project.studio.voice(None)
+
+    after = project.sound("episode.flac")
+    assert len(project.service.calls) == 3 and lines_of(project) == spans
+    changes = [
+        loudness(after[part]) - loudness(before[part])
+        for part in (slice(round((a + 0.1) * RATE), round((b - 0.1) * RATE)) for _, a, b in spans)
+    ]
+    assert changes == pytest.approx([0, 0, -8, 0], abs=0.1)
+    told = [line for line in project.said if "громкость ролей" in line][-2]
+    assert "ANN -11" in told, "реплика со своей громкостью — не в счёт"  # тон −13,5 дБ и 3 дБ роли
+
+
+def test_line_behind_a_wall_is_dull_and_rings_after_its_words(project: Project) -> None:
+    """Глухо — только сама реплика, даже посреди разговора; отзвук не обрезан, а конец слова стоит, где стоял."""
+    project.studio.voice(1)
+    project.studio.voice(None)
+    before, spans = project.sound("episode.flac"), lines_of(project)
+    project.score({"pauses": PAUSES, "lines": {BEN: {"wall": True}}})
+
+    project.studio.voice(None)
+
+    after, moved = project.sound("episode.flac"), lines_of(project)
+    assert len(project.service.calls) == 3, "знаков не тратит"
+    (_, ann, ann_end), (_, _, ben_end), (_, last, _), _ = moved
+    assert moved[:2] == [pytest.approx(span) for span in spans[:2]]
+    rung = last - spans[2][1]
+    assert 0.05 < rung < 0.5, "отзвук отодвинул следующую реплику"
+    assert loudness(after[round(ben_end * RATE) : round((ben_end + rung) * RATE)]) > -50
+    same = slice(round(ann * RATE), round(ann_end * RATE))
+    assert loudness(after[same] - before[same]) < -60, "соседняя реплика прежняя"
+
+
+def test_wall_takes_the_highs_and_leaves_the_body_of_the_voice(project: Project) -> None:
+    audio = Audio(project.studio.config.voicing.audio)
+    wall = project.studio.config.voicing.wall
+    body, hiss = (
+        loudness(audio.muffled(tone(1.0, hz), wall)[: RATE // 2]) - loudness(tone(1.0, hz)) for hz in (400, 4000)
+    )
+    assert body > -8 and hiss < body - 25
+
+
+def test_loud_line_is_refused_with_the_place_of_its_loudness(project: Project) -> None:
+    project.score({"pauses": PAUSES, "lines": {LAST: {"gain_db": 18}}})
+    with pytest.raises(DetectiveError, match=r"1\.2.*ANN.*sound\.yaml"):
+        project.studio.voice(1)
+
+
+@pytest.mark.parametrize(("text", "told"), [("No such line.", "нет в сценарии"), (LAST, "не одна")])
+def test_sound_of_an_unknown_or_repeated_line_is_refused(project: Project, text: str, told: str) -> None:
+    project.script(f"## 1. One\n\n**ANN.** {LAST}\n\n**BEN.** {LAST}\n")
+    project.score({"lines": {text: {"wall": True}}})
+    with pytest.raises(DetectiveError, match=told):
+        _ = project.studio
+
+
+def test_line_without_any_change_is_refused(project: Project) -> None:
+    project.score({"pauses": PAUSES, "lines": {LAST: {}}})
+    with pytest.raises(DetectiveError, match="gain_db"):
+        _ = project.studio
 
 
 def test_report_tells_how_loud_every_role_is(project: Project) -> None:

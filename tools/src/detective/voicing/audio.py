@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
-from detective.config import AudioConfig, CutConfig
+from detective.config import AudioConfig, CutConfig, WallConfig
 from detective.ffmpeg import ffmpeg
 
 type Pcm = np.ndarray[tuple[int], np.dtype[np.float32]]
@@ -51,6 +51,15 @@ class Audio:
         return self._pcm(
             self._ffmpeg([*self._raw, "-i", "-", "-filter:a", f"atempo={tempo:g}", *self._raw, "-"], pcm.tobytes())
         )
+
+    def muffled(self, pcm: Pcm, wall: WallConfig) -> Pcm:
+        """Голос за стеной. Длиннее исходного на отзвук."""
+        delays, levels = ("|".join(f"{told:g}" for told in part) for part in (wall.echo.keys(), wall.echo.values()))
+        chain = (
+            f"apad=pad_dur={wall.tail_s:g},lowpass=f={wall.high_hz:g}:p=2,lowpass=f={wall.dull_hz:g}:p=1,"
+            f"highpass=f={wall.low_hz:g},aecho=1:{wall.direct:g}:{delays}:{levels}"
+        )
+        return self._pcm(self._ffmpeg([*self._raw, "-i", "-", "-af", chain, *self._raw, "-"], pcm.tobytes()))
 
     def resampled(self, pcm: Pcm, rate: int) -> Pcm:
         return self._pcm(self._ffmpeg([*self._raw, "-i", "-", "-f", "f32le", "-ar", str(rate), "-"], pcm.tobytes()))

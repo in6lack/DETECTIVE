@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import json
 import math
-from collections.abc import Callable
+from collections import Counter
+from collections.abc import Callable, Mapping
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
@@ -14,7 +15,7 @@ import numpy as np
 from detective.config import Config, ShortsConfig, load
 from detective.errors import DetectiveError
 from detective.files import digest, fingerprint, write
-from detective.sound.score import Score, load_score
+from detective.sound.score import Delivery, Score, load_score
 from detective.voicing.audio import Audio, Pcm, level
 from detective.voicing.cast import Cast, check_cast, load_cast
 from detective.voicing.check import Mismatch, verify
@@ -70,6 +71,7 @@ class Studio:
         check_cast(self.scenes, self.cast)
         self.score = load_score(folder)
         check_pauses(self.scenes, self.score.pauses)
+        check_deliveries(self.scenes, self.score.lines)
         shorts = self.config.shorts if self.work.short else None
         check_timer(self.scenes, self.score, shorts)
         timer = self.score.timer
@@ -78,7 +80,13 @@ class Studio:
         self.takes = Takes(self.out / "takes", self.cast.model)
         self._audio = Audio(self.config.voicing.audio)
         self._montage = Montage(
-            self.config.voicing, self._audio, self.cast, self.score.pauses, countdown, self.score.aloud_s
+            self.config.voicing,
+            self._audio,
+            self.cast,
+            self.score.pauses,
+            countdown,
+            self.score.aloud_s,
+            self.score.lines,
         )
         self._countdown = countdown
         self._make_service = service
@@ -223,6 +231,7 @@ class Studio:
                 voicing.pauses.model_dump(),
                 self.score.pauses,
                 *([{"aloud_s": self.score.aloud_s}] if self.score.aloud_s is not None else []),
+                *self._deliveries(),
                 *([asdict(self._countdown)] if self._countdown else []),  # у дела серии его нет: её отпечаток прежний
             ],
             "takes": [
@@ -235,6 +244,14 @@ class Studio:
             "audio": digest(self.out / EPISODE),
             "lossless": digest(self.out / LOSSLESS),
         }
+
+    def _deliveries(self) -> list[dict[str, Any]]:
+        """Реплики со своим звуком — для отпечатка серии; нет их — нет и поля: отпечатки прежних серий те же."""
+        lines = self.score.lines
+        if not lines:
+            return []
+        wall = {"wall": self.config.voicing.wall.model_dump()} if any(own.wall for own in lines.values()) else {}
+        return [{"lines": {text: own.model_dump() for text, own in lines.items()}} | wall]
 
     def _report(self, scene: Scene, sound: SceneSound) -> None:
         length = clock(len(sound.pcm) / self._audio.rate)
@@ -251,9 +268,10 @@ class Studio:
             self._say(f"  разрезов {len(sound.cuts)}, самый громкий {max(c.db for c in sound.cuts):.0f} дБ")
 
     def _levels(self, sound: SceneSound) -> dict[str, float]:
-        """Громкость речи каждой роли сцены, от тихой к громкой: по ней ставят gain_db в voices.yaml."""
+        """Громкость речи каждой роли сцены, от тихой к громкой: по ней ставят gain_db в voices.yaml. Реплики со своим
+        звуком — мимо: крик за стеной о громкости роли не говорит."""
         rate, said = self._audio.rate, dict[str, list[Pcm]]()
-        for line in sound.lines:
+        for line in (line for line in sound.lines if line.line.text not in self.score.lines):
             said.setdefault(line.line.role, []).append(sound.pcm[round(line.start_s * rate) : round(line.end_s * rate)])
         cut = self.config.voicing.cut
         levels = {role: level(np.concatenate(parts), rate, cut) for role, parts in said.items()}
@@ -336,6 +354,15 @@ def check_pauses(scenes: list[Scene], pauses: dict[str, float]) -> None:
     remarks = {r for scene in scenes for r in (*scene.tail, *(r for line in scene.lines for r in line.remarks))}
     if unknown := sorted(set(pauses) - remarks):
         raise DetectiveError(f"в sound.yaml паузы у ремарок, которых нет в сценарии: {'; '.join(unknown)}")
+
+
+def check_deliveries(scenes: list[Scene], lines: Mapping[str, Delivery]) -> None:
+    """Свой звук — ровно у одной реплики: опечатка иначе молча оставила бы её как есть, а повтор задел бы чужую."""
+    said = Counter(line.text for scene in scenes for line in scene.lines)
+    for text in lines:
+        if said[text] != 1:
+            told = "такой реплики нет в сценарии" if not said[text] else "такая реплика в сценарии не одна"
+            raise DetectiveError(f"в sound.yaml, lines: {told}: {text}")
 
 
 def check_timer(scenes: list[Scene], score: Score, shorts: ShortsConfig | None) -> None:

@@ -49,6 +49,23 @@ class PauseConfig(Strict):
     scene_s: float = Field(ge=0)
 
 
+class WallConfig(Strict):
+    """Голос через стену: верхов нет, низ подобран, вслед — короткий отзвук комнаты."""
+
+    low_hz: float = Field(gt=0)
+    high_hz: float = Field(gt=0)
+    dull_hz: float = Field(gt=0)
+    direct: float = Field(gt=0, le=1)
+    echo: dict[float, float] = Field(min_length=1)  # отзвуки: через сколько мс — с какой долей силы
+    tail_s: float = Field(gt=0)
+
+    @model_validator(mode="after")
+    def _within(self) -> Self:
+        if self.direct * (1 + sum(self.echo.values())) > 1:
+            raise ValueError("голос с отзвуками громче записи: direct × (1 + сумма echo) — не больше 1")
+        return self
+
+
 class RecognitionConfig(Strict):
     model: str
     compute: str
@@ -71,6 +88,7 @@ class VoicingConfig(Strict):
     audio: AudioConfig
     cut: CutConfig
     pauses: PauseConfig
+    wall: WallConfig
     recognition: RecognitionConfig
     check: CheckConfig
 

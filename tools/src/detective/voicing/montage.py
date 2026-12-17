@@ -10,6 +10,7 @@ import numpy as np
 
 from detective.config import PauseConfig, VoicingConfig
 from detective.errors import DetectiveError
+from detective.sound.score import Delivery
 from detective.voicing.audio import Audio, Cut, Pcm, quiet_cut, sounding, widened
 from detective.voicing.cast import Cast
 from detective.voicing.fragments import Fragment, Run
@@ -59,12 +60,13 @@ class Span:
 
 @dataclass(frozen=True)
 class Piece:
-    """Кусок записи: с какого отсчёта, сколько тишины перед ним, какой темп, на сколько громче записи."""
+    """Кусок записи: с какого отсчёта, сколько тишины перед ним, какой темп, на сколько громче записи, за стеной ли."""
 
     at: int
     silence_s: float
     tempo: float
     gain_db: float
+    wall: bool = False
 
 
 class Reel:
@@ -92,15 +94,18 @@ class Montage:
         remarks: Mapping[str, float],
         countdown: Countdown | None = None,
         aloud_s: float | None = None,
+        deliveries: Mapping[str, Delivery] | None = None,
     ) -> None:
         """remarks — ремарки со своей паузой, в секундах: действуют и на краю сцены; countdown — таймер загадки;
-        aloud_s — тишина между рассказом и репликой того же рассказчика вслух."""
+        aloud_s — тишина между рассказом и репликой того же рассказчика вслух; deliveries — реплики, которые звучат
+        не как остальные у своей роли, по тексту."""
         self._config = config
         self._audio = audio
         self._cast = cast
         self._remarks = remarks
         self._countdown = countdown
         self._aloud_s = aloud_s
+        self._deliveries = deliveries or {}
 
     def scene(self, scene: Scene, runs: list[Run], takes: Mapping[int, Take]) -> SceneSound:
         """takes — дубль каждого отрывка по его номеру."""
@@ -177,11 +182,11 @@ class Montage:
 
         start = line_cut(span.first) if span.first else 0
         end = line_cut(span.last + 1) if span.last + 1 < len(lines) else len(pcm)
-        pieces = [Piece(start, 0.0, self._cast.tempo(lines[span.first]), self._cast.gain(lines[span.first]))]
+        pieces = [Piece(start, 0.0, *self._manner(lines[span.first]))]
         for index in range(span.first + 1, span.last + 1):
-            tempo, gain = self._cast.tempo(lines[index]), self._cast.gain(lines[index])
-            if narration is not None or (tempo, gain) != (pieces[-1].tempo, pieces[-1].gain_db):
-                pieces.append(Piece(line_cut(index), narration.paragraph_s if narration else 0.0, tempo, gain))
+            manner, held = self._manner(lines[index]), pieces[-1]
+            if narration is not None or manner != (held.tempo, held.gain_db, held.wall):
+                pieces.append(Piece(line_cut(index), narration.paragraph_s if narration else 0.0, *manner))
                 marks.append(Mark(index, 0, pieces[-1].at))
             elif pause := self._pause(fragment, take, pcm, index):
                 marks.append(Mark(index, 0, pause.at))  # резать незачем, но тишина точнее границы сервиса
@@ -194,7 +199,7 @@ class Montage:
                 if start < cut.at < end and cut.at not in taken:
                     taken.add(cut.at)
                     cuts.append(cut)
-                    pieces.append(Piece(cut.at, narration.sentence_s, narration.tempo, self._cast.gain(lines[index])))
+                    pieces.append(Piece(cut.at, narration.sentence_s, *self._manner(lines[index])))
                     marks.append(Mark(index, char, cut.at))
             pieces.sort(key=lambda piece: piece.at)
         reel = Reel()
@@ -205,16 +210,25 @@ class Montage:
             reel.add(self._audio.silence(piece.silence_s))
             piece_pcm = self._audio.tempo(pcm[piece.at : until], piece.tempo)
             stretches.append(Stretch(piece.at, until, reel.length, len(piece_pcm)))
-            reel.add(piece_pcm)
+            reel.add(self._audio.muffled(piece_pcm, self._config.wall) if piece.wall else piece_pcm)
         sound = sounding(reel.pcm, self._audio.rate, self._config.cut)
         first, last = widened(sound, reel.length, round(self._config.pauses.margin_s * self._audio.rate))
         timing = Timing(pcm, self._audio.rate, self._config.cut, [Mark(span.first, 0, start), *marks], end)
         spoken = timing.lines(fragment, span.first, take.chars[span.first : span.last + 1], stretches, sound, first)
         return reel.pcm[first:last], cuts, spoken
 
+    def _gain(self, line: Line) -> float:
+        own = self._deliveries.get(line.text)
+        return self._cast.gain(line) if own is None or own.gain_db is None else own.gain_db
+
+    def _manner(self, line: Line) -> tuple[float, float, bool]:
+        """Темп, громкость и стена."""
+        own = self._deliveries.get(line.text)
+        return self._cast.tempo(line), self._gain(line), own is not None and own.wall
+
     def _leveled(self, fragment: Fragment, take: Take, pcm: Pcm, pieces: list[tuple[Piece, int]]) -> Pcm:
-        """Запись, где у каждого куска — громкость его роли. Края реплик и слов ищутся уже в ней: у тихо записанного
-        голоса конец слова иначе сошёл бы за тишину."""
+        """Запись, где у каждого куска — громкость его роли или реплики. Края реплик и слов ищутся уже в ней: у тихо
+        записанного голоса конец слова иначе сошёл бы за тишину."""
         if not any(piece.gain_db for piece, _ in pieces):
             return pcm
         out = pcm.copy()
@@ -223,10 +237,12 @@ class Montage:
                 continue
             out[piece.at : until] *= 10 ** (piece.gain_db / 20)
             if (peak := float(np.abs(out[piece.at : until]).max(initial=0.0))) > 1:
-                roles = sorted({line.role for line in fragment.lines if self._cast.gain(line) == piece.gain_db})
+                loud = [line for line in fragment.lines if self._gain(line) == piece.gain_db]
+                roles = sorted({line.role for line in loud})
+                where = "sound.yaml, lines" if any(line.text in self._deliveries for line in loud) else "voices.yaml"
                 raise DetectiveError(
                     f"отрывок {fragment.scene}.{fragment.number}, дубль {take.number}: {', '.join(roles)} громче "
-                    f"предела на {20 * np.log10(peak):.1f} дБ — убавьте gain_db в voices.yaml"
+                    f"предела на {20 * np.log10(peak):.1f} дБ — убавьте gain_db в {where}"
                 )
         return out
 
@@ -252,7 +268,7 @@ class Montage:
         speech = None if char else self._speech(fragment.lines[index], take.chars[index])
         text = self._cast.turn(fragment.lines[before]).text[: char or None]
         *_, word = WORD.finditer(text)
-        gain = max(self._cast.gain(line) for line in fragment.lines[before : index + 1])
+        gain = max(self._gain(line) for line in fragment.lines[before : index + 1])
         config = self._config.cut
         if gain:
             config = config.model_copy(update={"quiet_db": config.quiet_db - gain})
