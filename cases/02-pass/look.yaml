@@ -42,6 +42,27 @@ people:
     a stout, strong, grumpy countrywoman of forty-five with a round face and wiry hair escaping from a plain white cap,
     in a plain black maid's dress with the sleeves rolled up above the elbows and a big white bib apron with one wide
     front pocket
+  # Утро сцены 3: все выбежали на крик, и у каждого осталась вещь, по которой его узнают. Вдова, Кира и горничная одеты,
+  # как всегда, — вдова не одна такая. Предложил агент, 17.12.2026.
+  lazar-morning: >-
+    a tall detective of about forty-five with a lean bony unshaven face and a full head of thick tousled wavy dark hair,
+    with only a touch of grey at the temples, in a dark charcoal suit jacket thrown over a white shirt with an open
+    collar and one small red tie hanging loose round it
+  lord-morning: >-
+    a tall, thin, stooping old gentleman of seventy with dishevelled white hair and a short white moustache, in a long
+    white nightshirt under a plain dark dressing gown
+  bride-morning: >-
+    a tall woman of forty-five with a thin sharp face and pale blonde hair in short finger waves, in a plain white
+    nightgown buttoned up to the neck
+  sister-morning: >-
+    a slender girl of twenty with dark hair in one long thick loosened plait lying over her shoulder, in a plain
+    light-coloured knitted wool jumper pulled on over a long white nightgown
+  clerk-morning: >-
+    a thin round-shouldered man of fifty-five with a drooping grey moustache and sparse dark hair combed flat across a
+    bald crown, in a shabby dark jacket and a white shirt, his narrow black tie knotted in a hurry
+  wife-morning: >-
+    a gaunt, upright, tired woman of fifty with greying hair falling out of a loose bun, in a thick dark knitted cardigan
+    buttoned up to the neck, her bare hands empty
 places:
   # Только то, что не меняется от сцены к сцене; час, свет и погода — в описании картинки. Ключа на гвозде, часов и
   # надписей нет ни в одном месте: ключ до сцены 5 не показываем, часы бьют в холле (PLAN.md, «Чего картинка…»).

@@ -62,3 +62,10 @@ scenes:
   3:
     # Темнота и крик — под ветром, как у конца сцены 2; со светом он уходит под рассказ.
     - {play: blizzard, at: start, to: {quote: "The maid had come", plus_s: 0.5}, from_s: 22, begin: fade, level: -13}
+    # Метель стихла: дальше всё утро ветер за окном, ровный кусок файла.
+    - {play: wind-room, at: {quote: "The maid had come", plus_s: -1.0}, from_s: 50, begin: fade, level: -20}
+    - {play: knock, at: {quote: "She knocked", edge: end}, from_s: 0.15, level: -8}
+    - {play: door, at: {quote: "pushed the door", edge: end}, level: -10}
+    # Лорд в домашних туфлях бредёт к себе, к столу.
+    - {play: slippers, at: "went back to his own room", to: {quote: "to the table", edge: end, plus_s: 0.3}, from_s: 2.0, begin: fade, level: -16}
+    - {play: jewel-box, at: {remark: "The catch of the jewel box clicks.", plus_s: 0.3}, to: {remark: "The catch of the jewel box clicks.", plus_s: 0.9}, from_s: 1.25, end: cut, level: -6}

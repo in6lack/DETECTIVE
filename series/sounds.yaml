@@ -151,3 +151,21 @@ hall-clock:
   source: "Freesound — ollyoldhoff, «Grandfather clock.wav» (старые ирландские часы бьют двенадцать), https://freesound.org/people/ollyoldhoff/sounds/69976/"
   license: "Creative Commons 0 — по выдаче поиска 17.12.2026, скачал владелец"
   sha256: c5909297f404b94235658ada0eb825b085b85054d28f9c9952affcaeec4b949e
+
+wind-room:
+  file: wind-room.wav
+  source: "Freesound — LudwigMueller, «AMBLM wind interior howling soft.wav» (ветер за окном маленькой комнаты), https://freesound.org/people/LudwigMueller/sounds/202518/"
+  license: "Creative Commons 0 — по выдаче поиска 17.12.2026, скачал владелец"
+  sha256: 1ccc692346c18f4d6b1caee636a4e7290b144fa5a9863a0ac1cf53f6c1f1555b
+
+knock:
+  file: knock.wav
+  source: "Freesound — ripper351, «wood door knock.wav» (три стука в деревянную дверь), https://freesound.org/people/ripper351/sounds/151088/"
+  license: "Creative Commons 0 — по выдаче поиска 17.12.2026, скачал владелец"
+  sha256: d6552a2c0534e7f117008b77425b317971dffa38d027838f299499a8d421d376
+
+slippers:
+  file: slippers.wav
+  source: "Freesound — sturmankin, «wood_03b_slippers_shuffle.wav» (шарканье домашних туфель по деревянному полу), https://freesound.org/people/sturmankin/sounds/273378/"
+  license: "Creative Commons 0 — по выдаче поиска 17.12.2026, скачал владелец"
+  sha256: 00803b8bf481f2b76030aefafd0ff897f4ad7d98e6f9ab8e2ada699bbadd8c91

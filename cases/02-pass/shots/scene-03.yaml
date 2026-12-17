@@ -1,0 +1,126 @@
+# Сцена 3, «Morning». Тело — один раз, коротко и не крупно; ни раны, ни крови, ни ножа в кадре нет: о них говорит голос
+# (cases/README.md, принцип 17; PLAN.md, 3.3). Ключа нет ни на столике лорда, ни в коридоре. Вдова в дверях — одна из
+# всех, ничем не выделена. Муфты у жены конторщика нет: драгоценности уже в ней, и кадр рядом с пустой шкатулкой выдал
+# бы вора. Горничная у двери номера — крупно, без коридора: ваза с ключом — в двух шагах (PLAN.md, «План этажа»).
+
+# Чёрный экран тянется с конца сцены 2; крик — в темноте, окно выходит на свет после него (владелец, 17.12.2026).
+- name: window
+  at: start
+  show: {view: picture, picture: window-morning, zoom: [1.0, 1.05]}
+  cues:
+    - {at: {remark: "A white window, snow up to the sill.", plus_s: 0.5}, fade: in}
+  must: [до конца крика экран чёрный, потом белое окно, снег лежит на подоконнике снаружи]
+  never: [человек, следы]
+
+- name: knock
+  at: "The maid had come to wake them"
+  show: {view: picture, picture: maid-knocks, zoom: [1.0, 1.05]}
+  must: [горничная одна у закрытой двери]
+  never: [ключ, ваза]
+
+- name: not-locked
+  at: "then she pushed the door"
+  show: {view: picture, picture: door-opens, zoom: [1.0, 1.06]}
+  must: [та же дверь приоткрыта, в щели темно]
+  never: [ключ, ваза, сломанный замок]
+
+- name: shaking
+  at: "She had to shake his lordship"
+  show: {view: picture, picture: maid-shakes, zoom: [1.0, 1.05]}
+  must: [лорд спит, горничная трясёт его за плечо]
+  never: [ключ]
+
+- name: went-in
+  at: "At last he got up"
+  show: {view: picture, picture: lord-doorway, zoom: [1.0, 1.06]}
+  must: [лорд со спины на пороге дальней комнаты]
+  never: [тело, ключ]
+
+# Общий план сцены: то, что видят Лазар и все, кто в дверях.
+- name: two-rooms
+  at: {remark: "Two rooms, one behind the other. In the far one, the lord's silhouette by the bed. On a chair, a wedding dress."}
+  show: {view: picture, picture: rooms-lord, zoom: [1.0, 1.25], focus: [0.5, 0.42]}
+  must: [две комнаты одна за другой, силуэт лорда у кровати, свадебное платье, закрытая шкатулка на столе в ближней]
+  never: [нож, кровь, лицо невесты, ключ]
+
+- name: she-lay
+  at: "She lay dead"
+  show: {view: picture, picture: bride-bed, zoom: [1.0, 1.03]}
+  must: [невеста будто спит, спина лорда закрывает её грудь]
+  never: [нож, кровь, рана]
+
+- name: hands
+  at: "There wasn't much blood"
+  show: {view: picture, picture: lord-hands, zoom: [1.0, 1.05]}
+  must: [её рука в его руках]
+  never: [нож, кровь, кольцо]
+
+# Вчерашний стол со всеми, кто за ним сидел: нож мог взять любой (У17).
+- name: last-night
+  at: "It came from last night's table"
+  show: {view: picture, picture: supper-all, zoom: [1.0, 1.08]}
+  must: [вчерашний общий стол, все за ним]
+  never: [нож крупно]
+
+- name: in-the-doorway
+  at: "Everyone who had slept on that floor"
+  show: {view: picture, picture: doorway-all, zoom: [1.0, 1.06]}
+  must: [в проёме одна сестра, остальные пятеро за ней полусилуэтами, горничная внутри комнаты, все смотрят на нас]
+  never: [широкий вход, муфта, ключ, ваза, лыжник держит сестру]
+
+- name: augusta
+  at: {quote: "Augusta?", nth: 1}
+  show: {view: picture, picture: sister-whisper, zoom: [1.0, 1.02]}
+  must: [сестра лицом к нам, ещё не верит]
+
+- name: augusta-scream
+  at: {remark: "A second of silence.", edge: end}
+  show: {view: picture, picture: sister-scream, zoom: [1.1, 1.2], focus: [0.5, 0.4]}
+  must: [сестра кричит]
+  never: [лыжник держит сестру]
+
+- name: so-looking-forward
+  at: {remark: "Silence.", plus_s: 0.3}
+  show: {view: picture, picture: lord-grief, zoom: [1.0, 1.05]}
+  must: [лорд никого не слышит]
+  never: [нож, кровь]
+
+- name: dress
+  at: "She tried that dress on"
+  show: {view: picture, picture: dress, zoom: [1.0, 1.06]}
+  must: [свадебное платье у окна, то же, что на общем плане]
+  never: [люди]
+
+- name: hair
+  at: "He smoothed her hair"
+  show: {view: picture, picture: lord-hair, zoom: [1.0, 1.04]}
+  must: [рука лорда у неё на волосах]
+  never: [нож, кровь, рана]
+
+- name: to-the-table
+  at: "Then he got up"
+  show: {view: picture, picture: lord-to-box, zoom: [1.0, 1.06]}
+  must: [лорд в ближней комнате идёт к столу, шкатулка закрыта]
+  never: [ключ]
+
+- name: wearing-them
+  at: "I should like… I should"
+  show: {view: picture, picture: lord-box, zoom: [1.0, 1.05]}
+  must: [лорд держит ладонь на закрытой шкатулке]
+
+- name: empty
+  at: {remark: "The catch of the jewel box clicks.", plus_s: 0.3}
+  show: {view: picture, picture: box-empty, zoom: [1.0, 1.08]}
+  must: [та же шкатулка открыта и пуста]
+  never: [серьга, ключ]
+
+- name: a-thief
+  at: "So that's it"
+  show: {view: picture, picture: wife-pity, zoom: [1.0, 1.05]}
+  must: [жена конторщика говорит вполголоса, муж рядом]
+  never: [муфта, виноватый вид у конторщика]
+
+- name: nobody-argued
+  at: "Nobody argued"
+  show: {view: picture, picture: lazar-silent, zoom: [1.0, 1.05]}
+  must: [Лазар молчит, красный галстук]

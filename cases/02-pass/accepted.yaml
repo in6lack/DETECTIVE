@@ -193,3 +193,64 @@
   who-stayed:
     frames: 605584a86b4ffbf0
     task: 2db965a904d87e5e
+3:
+  a-thief:
+    frames: 2a5aeb8196221a61
+    task: 248cbc936d63f95e
+  augusta:
+    frames: 64034709481b8b6d
+    task: 43e87b5db4d3503b
+  augusta-scream:
+    frames: 96e556a071dadc60
+    task: f03ade1d0932c788
+  dress:
+    frames: 64dad75873db0bd2
+    task: a97d466e95953599
+  empty:
+    frames: 3726032ea3c392d1
+    task: c93f1bcaf1659714
+  hair:
+    frames: 5a06f40626e62b8b
+    task: 1680be05e8069e5e
+  hands:
+    frames: 6d234d7e368d8892
+    task: 483a07282203cb06
+  in-the-doorway:
+    frames: 99356d468dd7f299
+    task: 016850e31c79d0c3
+  knock:
+    frames: a68d001934bca448
+    task: 3f4fd99b3bd5b1db
+  last-night:
+    frames: 4ebd632a7af20e9c
+    task: 08629de5e9bf8171
+  nobody-argued:
+    frames: 0305ab4c091decf2
+    task: 2efd9ae14cf68d91
+  not-locked:
+    frames: df740fee686e67f7
+    task: c19687118bedced8
+  shaking:
+    frames: 86369240c3cf9d4b
+    task: 85fa65f12a16afdf
+  she-lay:
+    frames: 6c8793a62d59f35d
+    task: dcebd009f9e1a452
+  so-looking-forward:
+    frames: 13582ee3bfa9d562
+    task: 881d839fffa4b380
+  to-the-table:
+    frames: 9791d3ac54a31813
+    task: bfa6b47bc987ef3d
+  two-rooms:
+    frames: 58b9da32492bd81d
+    task: d38d2e53ed9cc4cd
+  wearing-them:
+    frames: c02e6e8aedf435a6
+    task: cd0b672beea999d3
+  went-in:
+    frames: 8d1cd0af0f078041
+    task: 13c82a14d8e4ca84
+  window:
+    frames: b47ad27c5c2397b8
+    task: e7cef99518e99542

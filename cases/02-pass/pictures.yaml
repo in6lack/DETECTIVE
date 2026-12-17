@@ -510,3 +510,168 @@ window-snow:
     Scene: {bar}, dark, without people, the small window in the stone wall seen close; behind its panes heavy snow falls in
     the black night, the first snow lies on the sill outside.
   take: 1  # ChatGPT, нарисовал владелец, 17.12.2026; убраны крошки снега с внутреннего подоконника
+# ------------------------------------------------------------------------------------------------- сцена 3
+# Сначала два общих плана, rooms-lord и doorway-all: остальные рисуются по ним (AGENTS.md, «Одно место»).
+lord-morning:
+  about: Образец лорда утром — халат поверх ночной рубашки, растрёпан, убит горем. Файл — out/02-pass/gpt/scene-03/.
+window-morning:
+  about: Утро после метели — белое окно комнаты Лазара на верхнем этаже, снег лежит на подоконнике снаружи.
+  draw: >-
+    Scene: a small dark attic bedroom of an old stone mountain inn at dawn, seen close: one small deep-set window with
+    small panes in a rough stone wall. Behind the glass nothing but blank white sky and falling snow, the snow is
+    heaped on the sill outside up to the lowest panes. The cold white light comes only from the window. Nobody there,
+    no curtains, no clock.
+  take: 1  # ChatGPT, нарисовал владелец, 17.12.2026
+  faces: none
+rooms-lord:
+  about: Общий план сцены — две комнаты одна за другой; в дальней на краю кровати силуэт лорда, он держит руку
+    невесты, саму её закрывает стена; у окна свадебное платье, в ближней на столе закрытая шкатулка.
+  draw: >-
+    Scene: {bedrooms}, the same two rooms, the same furniture and the same viewpoint as in bedrooms: the white wedding
+    dress hangs by the far window, the closed jewel box stands on the writing table. Through the open doorway, small
+    and dark against the white window, {lord-morning} sits on the edge of the far bed, bent over, holding a pale hand
+    in both of his; the woman in the bed is hidden behind the wall, only her hand and the blanket over her knees can
+    be seen. The near bed is unmade. No knife, no blood, no key, nobody else.
+  take: 1  # ChatGPT, нарисовал владелец, 17.12.2026, по номеру и портрету лорда в халате
+  faces: none
+doorway-all:
+  about: Все сбежались к двери номера и смотрят на нас — съёмка со стороны убитой (владелец, 17.12.2026). В узком проёме
+    одна сестра, за ней в темноте коридора полусилуэты остальных; горничная внутри, у стола со шкатулкой.
+  draw: >-
+    Scene: {bedrooms}, seen from inside the near bedroom towards its door to the corridor: an ordinary narrow wooden door,
+    open into the room, the writing table with the closed jewel box against the same wall on the left. In the doorway
+    stands only {sister-morning}, lit by the cold light. Behind her, in the dark of the corridor, half silhouettes:
+    {skier}, {clerk-morning}, {wife-morning}, {kira-indoors} and {widow}, all alike. Inside the room, between the table and
+    the door, {maid}, her hand over her mouth. All seven look straight at us. No muff, no key, no vase.
+  take: 1  # ChatGPT, нарисовал владелец, 17.12.2026, по макету дверей и листу людей
+  faces: none
+maid-knocks:
+  about: Горничная стучит в дверь номера — утро, она одна, со спины в три четверти.
+  draw: >-
+    Scene: close view in the upstairs corridor of an old stone mountain inn, a grey early morning: one plain dark
+    closed wooden door with a round wooden knob and a small iron keyhole plate in a rough plastered wall. {maid}, seen
+    from the side, has raised her fist to knock and listens. Nobody else, no key, no vase, no flowers, no mirror, no
+    pictures on the wall.
+  take: 1  # ChatGPT, нарисовал владелец, 17.12.2026; ёлки и горы за окном убраны ретушью
+  faces: none
+door-opens:
+  about: Та же дверь — приоткрылась под ладонью горничной; в щели темно.
+  draw: >-
+    Scene: the same door and the same wall as in maid-knocks, seen closer: the door has swung ajar under the palm of
+    {maid}, whose arm and shoulder are at the edge of the picture; she looks surprised. Behind the door black
+    darkness. The lock and the door frame are whole. No key, no vase, no flowers.
+  take: 1  # ChatGPT, нарисовал владелец, 17.12.2026; ёлки и горы за окном убраны ретушью
+  faces: none
+maid-shakes:
+  about: Горничная трясёт спящего лорда за плечо — он не просыпается.
+  draw: >-
+    Scene: {bedrooms}, the near bedroom, almost dark, grey light from the side. {lord-morning}, without the dressing
+    gown, is fast asleep on his back in the iron bed under a blanket, his mouth half open; {maid} bends over him and
+    shakes him by the shoulder with both hands, worried. Close view, the bedside table is out of the picture. Nobody
+    else, no key.
+  take: 1  # ChatGPT, нарисовал владелец, 17.12.2026
+  faces: none
+lord-doorway:
+  about: Лорд встал и на пороге дальней комнаты — со спины, рука на косяке; за ним белый свет.
+  draw: >-
+    Scene: {bedrooms}. Seen from behind from the dark near bedroom, {lord-morning} stands in the open doorway of the
+    far bedroom, one hand on the door frame, black against the cold white light of the far window; only the foot of
+    the far iron bed can be seen beside him. Nobody else, no key.
+  take: 1  # ChatGPT, нарисовал владелец, 17.12.2026; ёлки за окном убраны ретушью
+  faces: none
+bride-bed:
+  about: Невеста в постели, будто спит — не крупно, из-за спины лорда, которая закрывает её от шеи до пояса.
+  draw: >-
+    Scene: the far bedroom of {bedrooms}, cold white morning light. Middle distance, from behind {lord-morning}, who
+    sits on the edge of the iron bed: his dark back and shoulder hide the woman from the neck to the waist. Beyond his
+    shoulder on the pillow the calm face of {bride-morning}, eyes closed, turned half away, as if asleep. No wound, no
+    knife, no blood, no jewellery, nobody else.
+  take: 1  # ChatGPT, нарисовал владелец, 17.12.2026
+  faces: none
+lord-hands:
+  about: Рука невесты в руках лорда — на белом одеяле, крупно.
+  draw: >-
+    Scene: cold white morning light on a white blanket. Close view: two old thin hands of a man in the sleeves of a
+    dark dressing gown hold one pale still hand of a woman in the narrow white cuff of a nightgown. No rings, no
+    jewellery, no blood, no faces.
+  take: 1  # ChatGPT, нарисовал владелец, 17.12.2026
+  faces: none
+sister-whisper:
+  about: Сестра в дверях зовёт сестру — еле слышно, ещё не верит.
+  draw: >-
+    Scene: the same doorway as in doorway-all. Close view, head and shoulders: {sister-morning}, pale, looks
+    straight at us, her eyes wide, her lips just parted, she does not believe it yet. Behind her in the dark the blurred shoulder of {kira-indoors}.
+    Nobody touches her.
+  take: 1  # ChatGPT, нарисовал владелец, 17.12.2026
+  faces: none
+sister-scream:
+  about: Та же сестра — кричит, срываясь в истерику.
+  draw: >-
+    Scene: the same view as in sister-whisper: {sister-morning} screams, her mouth wide open, her eyes shut tight,
+    both hands clutching her plait. Behind her {kira-indoors} reaches out to hold her by the shoulders. Nobody else.
+  take: 1  # ChatGPT, нарисовал владелец, 17.12.2026
+  faces: none
+lord-grief:
+  about: Лорд на краю постели — смотрит на невесту и никого не слышит, говорит сам себе.
+  draw: >-
+    Scene: the far bedroom of {bedrooms}, cold white light from the window behind him. {lord-morning} sits on the edge
+    of the bed, seen from the side to the waist, his head lowered, his tired eyes looking down at somebody who is out
+    of the picture. Nobody else, no blood, no knife.
+  take: 1  # ChatGPT, нарисовал владелец, 17.12.2026; ёлки за окном убраны ретушью
+  faces: none
+dress:
+  about: Свадебное платье у окна — то же, что на общем плане, никем не надето.
+  draw: >-
+    Scene: the far bedroom of {bedrooms}: the same long white wedding dress on a hanger beside the same window, its
+    hem lying on the wooden chair, cold white snow light through the cloth. Nobody in the room.
+  take: 1  # ChatGPT, нарисовал владелец, 17.12.2026
+  faces: none
+lord-hair:
+  about: Лорд поправляет невесте волосы — его рука, её светлые волны на подушке, она лежит лицом вверх.
+  draw: >-
+    Scene: cold white morning light, a white pillow. Close view from above the shoulder: the thin old hand of
+    {lord-morning}, almost as long as her head, lies on the pale blonde finger waves of {bride-morning}; she lies on
+    her back, her face turned up to the ceiling and seen from the side, the eyes closed and not covered by the hand; the
+    picture ends at her collar. No wound, no blood, no jewellery.
+  take: 1  # ChatGPT, 17.12.2026; рука увеличена в 1,5 раза вручную и пройдена углём, 0,2: ChatGPT рисовал её маленькой
+  faces: none
+lord-to-box:
+  about: Лорд вернулся к себе и идёт к столу, на котором закрытая шкатулка.
+  draw: >-
+    Scene: {bedrooms}, the near bedroom. {lord-morning}, stooping, walks slowly from the bright open doorway to the
+    writing table against the right wall, his hand already stretched out to the closed jewel box on it. Nobody else,
+    no key.
+  take: 1  # ChatGPT, нарисовал владелец, 17.12.2026
+  faces: none
+lord-box:
+  about: Лорд держит ладонь на закрытой шкатулке и говорит с трудом.
+  draw: >-
+    Scene: {bedrooms}, at the writing table. Close view to the waist: {lord-morning} stands bent over the closed dark
+    wooden jewel box, his palm on its lid, his eyes lowered, speaking with difficulty. Behind him darkness and the
+    edge of the bright doorway. Nobody else.
+  take: 1  # ChatGPT, нарисовал владелец, 17.12.2026
+  faces: none
+box-empty:
+  about: Шкатулка открыта и пуста — та же, что за ужином, на письменном столе, в утреннем свете.
+  draw: >-
+    Scene: the same dark wooden jewel box with the same shield-shaped lock plate as in jewel-box, open on a bare dark
+    wooden writing table in cold grey morning light: the dark velvet inside is empty, only the dents where the
+    necklace, the earrings and the bracelet lay. No candles, no tablecloth, no jewellery, no hands, no key.
+  take: 1  # ChatGPT, нарисовал владелец, 17.12.2026
+  faces: none
+wife-pity:
+  about: Жена конторщика говорит вполголоса, с жалостью; муж рядом, смотрит туда же, куда все.
+  draw: >-
+    Scene: the same doorway as in doorway-all. Close view: {wife-morning} speaks quietly with pity, her bare hand at
+    her collar; beside her {clerk-morning} looks the same way as she does, his face tired and blank. Behind them
+    darkness. No muff, nobody else.
+  take: 1  # ChatGPT, нарисовал владелец, 17.12.2026
+  faces: none
+lazar-silent:
+  about: Лазар в комнате лорда — слушает и молчит.
+  draw: >-
+    Scene: {bedrooms}, the near bedroom, half dark. Close view to the waist: {lazar-morning} stands by the wall, his
+    hands in his trouser pockets, his eyes on somebody out of the picture; he has heard it and says nothing. The only
+    colour is his red tie. Nobody else.
+  take: 1  # ChatGPT, нарисовал владелец, 17.12.2026
+  faces: none
