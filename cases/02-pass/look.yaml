@@ -19,10 +19,12 @@ people:
     thin lips pressed together, arched eyebrows and fine lines at the eyes and the mouth, pale blonde hair set close to
     the head in short finger waves, in a stately long evening gown of heavy pale brocade with a faint woven pattern of
     leaves, a round neckline close to the bare neck, a plain bodice, sleeves to the elbow and a pleated skirt
+  # Ребёнка у вдовы описывает картинка: вместе с ней в одних приметах генератор рисовал одеяло с двумя хвостами, как два
+  # свёртка (владелец, 17.12.2026).
   widow: >-
     a small, sturdy young woman of twenty-five with a gentle tired face, smooth mouse-brown hair parted in the middle
     and pinned in a low knot, in a plain black wool mourning dress, high at the neck, with long narrow sleeves and one
-    row of small black buttons down the front, holding a baby wrapped in a plain white knitted blanket
+    row of small black buttons down the front
   sister: >-
     a slender nervous girl of twenty with dark hair in one long thick plait lying over her shoulder, in a plain
     light-coloured knitted wool jumper with a round neck and a long dark wool skirt
@@ -48,11 +50,21 @@ places:
     ceiling beams, one single very long narrow table for ten people running the whole length of the room, with a plain
     white cloth and a row of five plain high-backed wooden chairs along each side, a wide stone fireplace in the far
     wall behind the end of the table and one deep-set window with small panes in the left wall
+  # За ужином: крупный план человека за общим столом. Стол один, и крупный план — его кусок: скатерть уходит за оба края
+  # кадра, рядом плечи соседей (владелец, 17.12.2026: «как они оказались за разными столами»). Ножей нет (PLAN.md).
+  at-table: >-
+    the dark dining room of an old stone mountain inn late in the evening, warm candlelight from below; the white
+    tablecloth of one very long table fills the bottom edge of the picture from the left edge to the right edge and runs
+    on beyond both sides, no end and no corner of it can be seen; close behind there is nothing but a bare rough stone
+    wall in deep darkness, an empty room without any other people and without any other tables
   bar: >-
     the small low bar of an old stone mountain inn in the north of England: black ceiling beams, a floor of worn slate
     flagstones, a big rough stone fireplace on the left with two worn leather armchairs in front of it, a short dark
     wooden counter on the right with one hanging lamp above it and a shelf of plain bottles behind it, one small window
     in the far wall and under it a small table with two stools
+  staircase: >-
+    the narrow old wooden staircase of a stone mountain inn at night: one single straight flight of worn steps between a
+    bare rough stone wall on the left and a plain dark wooden banister on the right
   corridor: >-
     the long narrow upstairs corridor of an old stone mountain inn: rough plastered walls, black beams, bare floorboards
     without a carpet, a row of four plain dark closed wooden doors along the right wall with one oval mirror in a dark

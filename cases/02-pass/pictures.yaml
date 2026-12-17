@@ -38,12 +38,18 @@ bride-portrait:
   take: 15  # владелец выбрал 13, 17.12.2026; 15 — он же без браслета: с образца браслет переходил в каждую сцену
   faces: none
 widow-portrait:
-  about: Портрет вдовы — чёрное глухое платье, ребёнок в белом одеяле.
+  about: Портрет вдовы — чёрное глухое платье, один младенец в белом одеяле.
   draw: >-
-    Portrait study on an empty sheet of paper: {widow}, standing, seen from the knees up, in three-quarter view, the
-    baby asleep in the crook of her arm, her eyes lowered to it. Wide empty bare paper around her. Nobody else.
-  take: 2  # выбрал владелец, 16.12.2026
+    Portrait study on an empty sheet of paper: {widow}, standing, seen from the knees up, in three-quarter view, her eyes
+    lowered. She holds one single tiny sleeping baby in the crook of her arm, tightly swaddled in one short smooth plain
+    white bundle, only its little round head is bare; nothing hangs down from the bundle, both her hands are under it.
+    Wide empty bare paper around her. Nobody else.
+  like: {widow-head/1: the young woman, supper-widow/1: how she holds the one baby}
+  coal: 0.2
+  take: 4  # выбрал владелец, 17.12.2026
   faces: none
+widow-head:
+  about: Образец вдовы для сцен — голова и плечи с портрета, без ребёнка.
 sister-portrait:
   about: Портрет сестры невесты — коса через плечо, светлый джемпер.
   draw: >-
@@ -93,7 +99,7 @@ dining-room:
     through it, no light falls from it on the sill or the floor. Two candlesticks with burning candles on the table are
     the only strong light; the fire is low. The walls, the beams, the floor and the corners drown in solid black. There
     is no other table in the room. Nobody there, all the chairs are empty.
-  take: 9  # выбрал владелец, 17.12.2026
+  take: 13  # ChatGPT, нарисовал владелец, 17.12.2026
 bar:
   about: Бар поздним вечером — камин, два кресла, стойка под лампой, столик в углу.
   draw: >-
@@ -101,7 +107,7 @@ bar:
     flagstones and the two empty armchairs, the hanging lamp makes a small pool of light on the counter; everything
     between them is dark. One glass of whisky stands on a small low table by the fire. The walls are bare stone with
     nothing hanging on them. Nobody in the room, no clock, no signs, no writing, no stamp.
-  take: 7  # выбрал владелец, 17.12.2026
+  take: 8  # ChatGPT, нарисовал владелец, 17.12.2026
 corridor:
   about: Коридор днём, украшен к свадьбе — слева дверь лорда, справа двери лыжника, конторщика с женой, вдовы и Киры.
     Две вазы на полу, две на стенах, овальное зеркало и картина, чтобы ваза у двери лыжника не бросалась в глаза
@@ -124,7 +130,7 @@ inn-storm:
     pale, all the other windows are black. Thick white streaks of wind-blown snow tear across the whole picture from
     side to side, deep smooth untouched drifts bury the ground up to the sills. The sky is solid black. No road, no
     tracks, no footprints, no trees, no walls, no other buildings, no people, no cars, no sign, no writing.
-  take: 8  # выбрал владелец, 17.12.2026
+  take: 9  # ChatGPT, нарисовал владелец, 17.12.2026
 bedrooms:
   about: Номер лорда и невесты утром — спальня лорда, за открытым проёмом дальняя, свадебное платье на стуле; шкатулка
     на столе в ближней. Людей и ключа нет.
@@ -152,14 +158,319 @@ storeroom:
     is solid black. The door is shut. Nobody there, no labels, no writing.
   take: 3  # выбрал владелец, 17.12.2026
 
-# --------------------------------------------------------------------------------------------------- сцены
-supper-couple:
-  about: Ужин — лорд и невеста рядом во главе стола; он смотрит в тарелку, она — свысока.
+# --------------------------------------------------------------------------------------------------- сцена 1
+# Стол один: общий план supper-all нарисован первым, крупные планы за столом — по нему и по листу людей, в ChatGPT.
+# Свет один — свечи, ножей близко нет (PLAN.md).
+inn-evening:
+  about: Перевал накануне, ясная тихая ночь — гостиница на самом верху, дорога вниз; метели ещё нет.
   draw: >-
-    The dining room of an old mountain inn at night, two candles burning on a long table with a white cloth, two plates
-    and two wine glasses standing on the cloth. Two people sit side by side behind the table, seen from the chest up,
-    both faces clearly visible: on the left {lord}, his eyes lowered to his plate, weary, both his arms hanging down
-    under the table; on the right {bride}, sitting very straight, leaning back, her chin raised, looking down her nose
-    coldly, both her arms down, her hands in her lap under the table. Deep darkness behind them. Nobody else.
-  like: {lord-portrait/1: the old man, bride-portrait/15: the woman}
-  coal: 0.25  # сильнее — молодит невесту и дорисовывает ей украшения
+    Scene: {inn}, on the very top of the pass. Deep winter night, perfectly still and clear, no falling snow. The whole
+    sky is solid black ink with a few tiny stars and one small low moon. The inn is a black silhouette on the white snowy
+    crest, all its ground floor windows glow warm, the windows above are dark. Smooth snow lies everywhere, one empty
+    snowy road climbs to the door. No daylight, no bushes, no trees, no people, no cars, no other buildings, no sign, no
+    writing.
+  take: 6  # ChatGPT, нарисовал владелец, 17.12.2026
+supper-all:
+  about: Ужин, общий план вдоль стола — все девятеро и младенец за одним столом, горничная у камина.
+  draw: >-
+    Scene: {dining-room}. Late evening. We look down the length of the long table to the fireplace. On the left side, from
+    us to the fire, sit the widow with her baby, the detective, the young woman photographer and the girl with the plait;
+    on the right side the clerk's wife, the clerk and the young skier; at the far end, side by side, the old gentleman
+    and the blonde lady; the maid stands by the fire. The night outside the window is solid black.
+  take: 7  # ChatGPT, выбрал владелец, 17.12.2026; убраны серёжка невесты и прибор у ближней тарелки
+  faces: none
+supper-widow:
+  about: Образец места, вырезка из общего плана — вдова с младенцем на ближнем конце стола.
+supper-couple:
+  about: Ужин — лорд и невеста рядом; он опустил глаза, она смотрит на нас свысока.
+  draw: >-
+    Scene: {at-table}. Two people side by side, very close to us, only their heads and shoulders in the picture: on the
+    left {lord}, his head bowed, his eyes lowered, weary and ashamed; on the right {bride}, her chin raised, looking down
+    her nose at somebody beyond the picture with cold contempt, her neck and ears bare. Nobody else.
+  take: 14  # ChatGPT, нарисовал владелец, 17.12.2026
+  faces: none
+widow-table:
+  about: Вдова за общим столом, с одним младенцем на руках, рядом плечо Лазара; подняла глаза.
+  draw: >-
+    Scene: {at-table}. Exactly one woman with one baby. In the middle {widow}, sitting at the table, seen from the chest
+    up, her eyes raised timidly to somebody at the far end. One single tiny sleeping baby lies in the crook of her arm,
+    tightly swaddled in one smooth plain white bundle, only its little round head is bare. At the right edge of the
+    picture, cut off by it, only the dark sleeve of the man sitting next to her, without his head.
+  take: 7  # ChatGPT, нарисовал владелец, 17.12.2026
+  faces: none
+jewel-box:
+  about: Шкатулка на скатерти, раскрыта — ожерелье, пара серёжек, браслет при свече.
+  draw: >-
+    Scene: a close still life on a white tablecloth, lit by one candle. An old wooden jewel box stands open, its lid
+    thrown back, lined with dark velvet. On the velvet lie one heavy old-fashioned necklace of pale sparkling stones, one
+    pair of long drop earrings and one narrow bracelet of the same stones. The stones catch the light; everything around
+    sinks into solid black. No hands, no people, no plates, no cutlery, no writing.
+  take: 4  # ChatGPT, нарисовал владелец, 17.12.2026
+lazar-kira:
+  about: Лазар и Кира рядом за столом — он отдыхает и слушает, она серьёзна.
+  draw: >-
+    Scene: {at-table}. Two people side by side, very close to us, only their heads and shoulders in the picture: on the
+    left {lazar-indoors}, leaning back, amused and watchful; on the right {kira-indoors}, upright and serious, looking
+    past him along the table. Nobody else.
+  take: 7  # ChatGPT, нарисовал владелец, 17.12.2026
+  faces: none
+bride-proud:
+  about: Невеста говорит на весь стол — подбородок вверх, довольна собой.
+  draw: >-
+    Scene: {at-table}. One single person, very close to us, only her head and shoulders in the picture: {bride}. Her chin
+    is raised, her mouth is open in the middle of a word, self-satisfied, she speaks to the whole table; her neck and
+    ears are bare. Nobody else.
+  take: 3  # ChatGPT, нарисовал владелец, 17.12.2026
+  faces: none
+bride-scorn:
+  about: Невеста отвечает через плечо — в три четверти, прищур, презрение.
+  draw: >-
+    Scene: {at-table}. One single person, very close to us, only her head and shoulders in the picture: {bride}. She has
+    turned her head sharply to the side, almost in profile, and looks along the table out of the corner of her eye with
+    narrowed eyes and a thin contemptuous smile; her neck and ears are bare. Nobody else.
+  take: 3  # ChatGPT, нарисовал владелец, 17.12.2026
+  faces: none
+lord-table:
+  about: Лорд за столом — мягкий, усталый, обращается к кому-то рядом.
+  draw: >-
+    Scene: {at-table}. One single person, very close to us, only his head and shoulders in the picture: {lord}. He leans
+    a little forward and speaks gently to somebody beside him, kind tired eyes, an apologetic smile under the moustache.
+    Nobody else.
+  take: 3  # ChatGPT, нарисовал владелец, 17.12.2026
+  faces: none
+lord-bride:
+  about: Лорд повернулся к невесте и мягко, но твёрдо её уговаривает; она слушает, поджав губы, бокала перед ней уже нет.
+  draw: >-
+    Scene: {at-table}. Two people side by side at the end of the table, seen from the chest up, the burning fireplace
+    behind them: on the left {lord}, he has turned to the woman, leans towards her and speaks gently and firmly, looking
+    into her face; on the right {bride}, sitting upright, half turned to him, her lips pressed together, offended but
+    listening, her neck and ears bare. No glass in front of her. Nobody else.
+  take: 1  # ChatGPT, нарисовал владелец, 17.12.2026
+  faces: none
+lord-archbishop:
+  about: Лорд за столом виновато улыбается гостям, руки сложены на скатерти; за ним довольная невеста.
+  draw: >-
+    Scene: {at-table}, seen from the side, along the edge of the table. Close to us, from the chest up, {lord}: he speaks
+    to the other guests with an embarrassed apologetic half-smile, both his hands folded on the tablecloth. Behind him,
+    smaller, {bride}, upright, her chin raised, very pleased with herself, her neck and ears bare. Nobody else.
+  take: 1  # ChatGPT, нарисовал владелец, 17.12.2026
+  faces: none
+lord-jewels:
+  about: Лорд протягивает невесте закрытую шкатулку — через её плечо.
+  draw: >-
+    Scene: {at-table}. We look over the shoulder of {bride}, only the back of her waved hair and her pale sleeve at the
+    right edge. {lord} has turned to her and holds out to her in both hands one old wooden jewel box, its lid shut,
+    looking at her shyly and tenderly, a little sad. Behind him the stone wall and the edge of the fireplace. Nobody else.
+  take: 1  # ChatGPT, нарисовал владелец, 17.12.2026
+  faces: none
+maid-tureen:
+  about: Горничная замерла у общего стола с супницей в руках, уставилась на драгоценности.
+  draw: >-
+    Scene: {at-table}. Exactly three people. In the middle {maid}, standing in front of the dark stone fireplace, seen
+    from the waist up. She holds one big round white china soup tureen with a lid in front of her, both hands under it;
+    she has forgotten it and stares down at something on the table, her eyes wide, her mouth half open. Low in the left
+    corner only the waved pale blonde hair of the seated lady, seen from behind, low in the right corner only the tousled
+    fair hair and the cream-white shoulder of the seated young man, both cut off by the edges.
+  take: 8  # ChatGPT, нарисовал владелец, 17.12.2026
+  faces: none
+maid-flustered:
+  about: Горничная оправдывается у общего стола — растрёпанная, говорит.
+  draw: >-
+    Scene: {at-table}. Exactly three people. In the middle {maid}, standing in front of the dark stone fireplace, seen
+    from the chest up. Flustered and offended, strands of hair out of her cap, her mouth open, she answers back to
+    somebody sitting at the table. Low in the left corner only the waved pale blonde hair of the seated lady, seen from
+    behind, low in the right corner only the tousled fair hair and the cream-white shoulder of the seated young man, both
+    cut off by the edges.
+  take: 7  # ChatGPT, нарисовал владелец, 17.12.2026
+  faces: none
+clerk-couple:
+  about: Жена конторщика шепчет мужу на ухо за общим столом, рука в тёмной перчатке у него на рукаве. Штопку
+    генератор рисует бусинами и цепочкой, а украшений на ней быть не должно — краденое потом найдут у неё.
+  draw: >-
+    Scene: {at-table}. Exactly two people side by side at the table, close to us, only their heads and shoulders in the
+    picture: on the left {clerk}, looking straight in front of him, gloomy; on the right {wife}, leaning over to him and
+    whispering eagerly into his ear, one hand in a plain shabby black woollen glove on his shoulder, the glove all one
+    dull dark wool. At the left edge of the picture, cut off by it, only the cream-white knitted shoulder of the young
+    man sitting next to them, without his head.
+  take: 5  # ChatGPT, нарисовал владелец, 17.12.2026
+  faces: none
+clerk-stands:
+  about: Конторщик встал из-за общего стола просить о месте — сутулый, приниженный; соседи сидят.
+  draw: >-
+    Scene: {at-table}. Exactly three people. In the middle {clerk}, the only one standing: he has just got up from his
+    place at the table, seen from the waist up, his shoulders bowed, his head a little lowered, both his arms hanging
+    straight down at his sides, bare wrists, and speaks humbly to somebody at the end of the table. Lower than him, at the
+    left edge of the picture, the seated fair-haired young man in the cream-white sweater, at the right edge the seated
+    woman with the bun, both cut off by the edges.
+  take: 6  # ChatGPT, нарисовал владелец, 17.12.2026
+  faces: none
+stain:
+  about: Пятно от вина на белой скатерти, свеча, бокал.
+  draw: >-
+    Scene: a close still life: a wide plain white linen tablecloth seen from above at a low angle, lit by one burning
+    candle in a plain candlestick. In the middle of the clean white cloth one single small dark round wine stain. One
+    wine glass stands behind it. Everything around sinks into solid black. No plates, no cutlery, no hands, no people, no
+    writing.
+  take: 3  # ChatGPT, нарисовал владелец, 17.12.2026
+road-down:
+  about: Накануне вечером, дорога с перевала вниз, в деревню — уехавшие оставили две колеи, внизу огни. Автомобиля нет,
+    генератор рисует его послевоенным и навстречу.
+  draw: >-
+    Scene: a still clear winter evening high on a bare mountain pass. We stand on the crest and look down. Deep smooth
+    white snow covers everything: the rounded treeless slopes, the valley, the narrow road. The empty road drops away from
+    our feet in long bends into the dark valley, and two thin parallel wheel tracks run along it in the snow until they
+    are lost far below. At the very bottom, tiny and far away, a small cluster of lit windows of a village with one little
+    church tower. The sky is solid black. Nobody there, no cars, no trees, no bushes, no fences, no signs, no writing.
+  take: 6  # ChatGPT, нарисовал владелец, 17.12.2026
+sister-table:
+  about: Сестра за общим столом — бледная, напуганная, коса через плечо; рядом плечо Киры.
+  draw: >-
+    Scene: {at-table}. Exactly one person in full view: {sister}, sitting at the table, only her head and shoulders in
+    the picture. Pale, her lips parted, hurt and frightened, she looks to the right, to the end of the table. At the left
+    edge of the picture, cut off by it, only the dark tweed shoulder of the woman sitting next to her, without her head.
+  take: 6  # ChatGPT, нарисовал владелец, 17.12.2026
+  faces: none
+skier-table:
+  about: Молодой лыжник за общим столом — вздрогнул, смотрит через стол; рядом плечо конторщика.
+  draw: >-
+    Scene: {at-table}. Exactly one person in full view: {skier}, sitting at the table, only his head and shoulders in the
+    picture. He has started, his eyes wide, and stares across the table at somebody, worried. At the right edge of the
+    picture, cut off by it, only the dark shoulder of the man sitting next to him, without his head.
+  take: 6  # ChatGPT, нарисовал владелец, 17.12.2026
+  faces: none
+kira-table:
+  about: Кира за общим столом между Лазаром и сестрой — спокойный прямой взгляд, тень улыбки.
+  draw: >-
+    Scene: {at-table}. Exactly one person in full view: {kira-indoors}, sitting at the table, only her head and shoulders
+    in the picture. She looks straight and calmly at somebody across the table, quite unoffended, one eyebrow slightly
+    raised. At the left edge of the picture, cut off by it, only the dark shoulder of the man sitting next to her; at the
+    right edge, cut off by it, only the light knitted shoulder of the girl sitting next to her, both without heads.
+  take: 9  # ChatGPT, нарисовал владелец, 17.12.2026
+  faces: none
+glass-moved:
+  about: Лорд отодвинул бокал невесты — бокал у него, она смотрит на него ледяным взглядом.
+  draw: >-
+    Scene: {at-table}. Two people side by side, close to us, seen from the chest up: on the left {lord}, who has taken a
+    full wine glass away and holds it by the stem at his far side, away from her, with a gentle firm look; on the right
+    {bride}, turned to him, staring at him with icy indignation, her neck and ears bare. Nobody else.
+  take: 4  # ChatGPT, нарисовал владелец, 17.12.2026
+  faces: none
+stairs-couple:
+  about: Лорд ведёт невесту наверх — со спины, на тёмной лестнице.
+  draw: >-
+    Scene: {staircase}, seen from the bottom looking up. {lord} and {bride} go slowly up the steps side by side, arm in
+    arm, both seen from behind, small in the middle of the picture, their faces turned away from us. Dim light falls on
+    them from above, the rest is solid black. Bare walls with nothing on them. Nobody else.
+  take: 3  # ChatGPT, нарисовал владелец, 17.12.2026
+  faces: none
+bride-stairs:
+  about: Невеста обернулась на лестнице и объявляет всем сверху вниз.
+  draw: >-
+    Scene: {staircase}, seen from the bottom looking up. {bride}, alone, has stopped half-way up the steps and turned
+    back to us, one hand on the banister, her chin raised. She looks down her nose at everybody below with a cold
+    impatient half-smile, her lips only just parted in the middle of a sharp remark; her neck and ears are bare. Dim light from above, the rest is solid black. Bare walls with nothing on them. Nobody else.
+  take: 6  # ChatGPT, нарисовал владелец, 17.12.2026
+  faces: none
+maid-flowers:
+  about: Горничная несёт по ночному коридору белую вазу с белыми цветами; ваз в коридоре ещё нет.
+  draw: >-
+    Scene: {corridor}, at night, the window at the far end is black, no vases and no flowers on the floor or the walls yet.
+    One single person, seen from the waist up: {maid}. She walks towards us and carries one plain white china vase with a
+    big bunch of white flowers in both hands, tired and grumbling, her face clearly visible above the flowers. Soft
+    lamplight from one side. Nobody else.
+  take: 3  # ChatGPT, нарисовал владелец, 17.12.2026
+  faces: none
+widow-cot:
+  about: Вдова укладывает ребёнка — простая люлька, кровать, кресло, ночник; за окном ночь.
+  draw: >-
+    Scene: a small guest bedroom in an old stone mountain inn at night. {widow} stands and bends over a simple old wooden
+    cradle and tucks in her one sleeping baby, only its little round head can be seen. Behind her a rough stone wall, a
+    black beam, the foot of one iron bed, one plain wooden armchair, a small deep window with black night. The only light
+    is one small night-light on a shelf.
+  take: 6  # ChatGPT, нарисовал владелец, 17.12.2026
+  faces: none
+kira-film:
+  about: Кира у себя заряжает плёнку — лампа, камера на столе.
+  draw: >-
+    Scene: a small bare bedroom of an old stone inn at night. {kira-indoors}, alone, sits at a small table under one
+    shaded lamp, seen from the waist up, her head bent over {camera}, which stands in front of her on the table; both her
+    hands rest on it. The rest is solid black. Nobody else.
+  take: 3  # ChatGPT, нарисовал владелец, 17.12.2026; перфорация плёнки убрана ретушью
+  faces: none
+door-held:
+  about: Лазар держит дверь — конторщик уводит жену из столовой в бар, со спины.
+  draw: >-
+    Scene: the dining room of an old stone inn late in the evening. On the right, close to us, {lazar-indoors} holds one
+    heavy wooden door open with his hand laid flat on it and watches a couple leave. Through the doorway {clerk} leads his
+    wife out by the arm, both seen strictly from behind, walking into dim firelight. On the left only a bare stone wall in
+    deep shadow.
+  take: 10  # ChatGPT, нарисовал владелец, 17.12.2026
+  faces: none
+
+# ------------------------------------------------------------------------------------------- сцена 2, бар
+# bar-all — общий план бара с людьми: кто где сидит, остальные крупные планы — по нему.
+bar-all:
+  about: Бар, общий план — Лазар у камина, сестра с лыжником напротив, конторщик с женой в углу, горничная за стойкой.
+  draw: >-
+    Scene: {bar}, late at night, the window is black. Exactly six people. {lazar-indoors} in the near armchair by the fire
+    with a glass of whisky; in the armchair opposite {sister}, next to her on a stool {skier}; at the small table under the
+    far window {clerk} and {wife}; behind the counter under the lamp {maid}.
+  faces: none
+clerk-coins:
+  about: Конторщик с женой в углу бара считают мелочь, одна чашка чая на двоих.
+  draw: >-
+    Scene: {bar}, the corner under the black window. Two people at one small table: {clerk} counts a few small coins with one
+    finger, {wife} watches his hand. One single cup of tea between them. Nobody else.
+  faces: none
+maid-glasses:
+  about: Горничная за стойкой протирает стаканы.
+  draw: >-
+    Scene: {bar}, behind the counter under the hanging lamp. {maid} dries a glass with a cloth. Nobody else.
+  faces: none
+sister-skier:
+  about: Сестра и лыжник у огня шепчутся, сидя рядом.
+  draw: >-
+    Scene: {bar}, by the fire. {sister} in an armchair, {skier} on a stool beside her, their heads close together, she
+    whispers anxiously. Two cups of tea on the low table. Nobody else.
+  faces: none
+lazar-fire:
+  about: Лазар в кресле у камина, стакан виски, слушает и не подаёт виду.
+  draw: >-
+    Scene: {bar}, by the fire. {lazar-indoors} leans back in the worn leather armchair with a glass of whisky, his eyes on
+    the fire, listening. Nobody else.
+  faces: none
+skier-watch:
+  about: Лыжник заводит старые карманные часы; видна задняя крышка.
+  draw: >-
+    Scene: {bar}, by the fire. Close view of the hands of {skier} winding an old worn silver pocket watch by its crown; only
+    the back of the watch is turned to us. Nobody else.
+  faces: none
+ceiling:
+  about: Наверху плачет ребёнок — горничная с жалостью, конторщик с досадой смотрят в потолок.
+  draw: >-
+    Scene: {bar}. Close to us {maid} at the counter looks up at the ceiling with pity; behind her in the corner {clerk} looks
+    up angrily. Nobody else.
+  faces: none
+sister-leaves:
+  about: Сестра уходит из бара; на столике её недопитый чай.
+  draw: >-
+    Scene: {bar}. In front the low table with one half-full cup of tea; behind it {sister}, from behind, goes out through an
+    open door into the dark. Nobody else.
+  faces: none
+maid-whisky:
+  about: Горничная наливает Лазару ещё виски.
+  draw: >-
+    Scene: {bar}, by the fire. {maid} bends over and pours whisky into the glass of {lazar-indoors}, who sits in the
+    armchair; she gives him a knowing look. Nobody else.
+  faces: none
+lamp-out:
+  about: Полночь — горничная тянется погасить лампу над стойкой.
+  draw: >-
+    Scene: {bar}, midnight, the fire has burnt down to embers. {maid} reaches up to the hanging lamp above the counter to put
+    it out. Nobody else.
+  faces: none
+window-snow:
+  about: Окно бара изнутри — за стеклом повалил густой снег.
+  draw: >-
+    Scene: {bar}, dark, without people, the small window in the stone wall seen close; behind its panes heavy snow falls in
+    the black night, the first snow lies on the sill outside.

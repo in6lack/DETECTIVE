@@ -1,0 +1,67 @@
+# Сцена 2, «The Bar». Вдовы, Киры, лорда и невесты в баре нет; снега за окном нет до последнего плана, часов в кадре нет,
+# циферблат карманных часов не виден: ребёнок плачет с 23:20 (PLAN.md, «Чего картинка не должна выдать…»).
+
+- name: bar-all
+  at: start
+  show: {view: picture, picture: bar-all, zoom: [1.0, 1.05]}
+  must: [Лазар у камина, конторщик с женой в углу, горничная за стойкой, сестра рядом с лыжником, чёрное окно]
+  never: [снег, часы, ключ, вдова, Кира]
+
+- name: coins
+  at: "The clerk and his wife were still"
+  show: {view: picture, picture: clerk-coins, zoom: [1.0, 1.06]}
+  must: [одна чашка на двоих, мелочь на столе]
+
+- name: glasses
+  at: "The maid was drying glasses"
+  show: {view: picture, picture: maid-glasses, zoom: [1.0, 1.04]}
+
+- name: just-met
+  at: "The bride's sister sat next"
+  show: {view: picture, picture: sister-skier, zoom: [1.0, 1.05]}
+  must: [сестра и лыжник рядом]
+
+- name: eavesdropping
+  at: "I wasn't eavesdropping"
+  show: {view: picture, picture: lazar-fire, zoom: [1.0, 1.05]}
+  must: [красный галстук, виски]
+
+- name: no-money
+  at: "Without money we shan't"
+  show: {view: picture, picture: sister-skier, zoom: [1.25, 1.35], focus: [0.5, 0.35]}
+
+- name: watch
+  at: {remark: "The clicking of a watch being wound."}
+  show: {view: picture, picture: skier-watch, zoom: [1.0, 1.08]}
+  must: [старые карманные часы]
+  never: [циферблат]
+
+- name: what-for
+  at: "And I wondered"
+  show: {view: picture, picture: lazar-fire, zoom: [1.2, 1.28], focus: [0.5, 0.35]}
+
+- name: teeth
+  at: {remark: "The crying gets louder."}
+  show: {view: picture, picture: ceiling, zoom: [1.0, 1.05]}
+  must: [горничная и конторщик смотрят в потолок]
+
+- name: sister-leaves
+  at: "The sister left her tea unfinished"
+  show: {view: picture, picture: sister-leaves, zoom: [1.0, 1.05]}
+  must: [недопитая чашка, сестра уходит одна]
+
+- name: one-more
+  at: "One more whisky"
+  show: {view: picture, picture: maid-whisky, zoom: [1.0, 1.05]}
+  must: [горничная наливает Лазару]
+
+- name: midnight
+  at: {remark: "The hall clock strikes twelve. The crying dies away."}
+  show: {view: picture, picture: lamp-out, zoom: [1.0, 1.05]}
+  must: [горничная гасит лампу над стойкой]
+  never: [часы]
+
+- name: snow
+  at: "Outside, the snow began"
+  show: {view: picture, picture: window-snow, zoom: [1.0, 1.06]}
+  must: [за окном густой снег]

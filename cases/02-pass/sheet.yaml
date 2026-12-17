@@ -10,7 +10,7 @@ cards:
   lord: {name: Lord Ellerby, picture: lord-portrait, crop: [0.31, 0.02, 0.362, 0.38]}
   skier: {name: The skier, picture: skier-portrait, crop: [0.34, 0.005, 0.4, 0.42]}
   sister: {name: The sister, picture: sister-portrait, crop: [0.32, 0.01, 0.4, 0.42]}
-  widow: {name: The widow, picture: widow-portrait, crop: [0.29, 0.02, 0.495, 0.52]}
+  widow: {name: The widow, picture: widow-portrait, crop: [0.25, 0.01, 0.495, 0.52]}
   maid: {name: The maid, picture: maid-portrait, crop: [0.2, 0.02, 0.4, 0.42]}
   kira: {name: Kira, picture: kira-portrait, crop: [0.3, 0.05, 0.42, 0.44]}
   wife: {name: The clerk’s wife, picture: wife-portrait, crop: [0.31, 0.01, 0.38, 0.4]}

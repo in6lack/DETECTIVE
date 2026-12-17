@@ -1,0 +1,146 @@
+# Планы, сверенные со сценарием. Пишет detective accept; руками не править.
+1:
+  archbishop:
+    frames: 95788dd67a0cb4f3
+    task: fef00a8102571d3c
+  argue:
+    frames: 04e558fdf19c5466
+    task: 387b6f9c837ee8c6
+  bride-noon:
+    frames: 3053e7d1c5000205
+    task: 1cfea7727a32458a
+  cheque:
+    frames: 84233910c0b2e843
+    task: 2808fe052b9a624b
+  clerk-rises:
+    frames: 5f1ac791a56c2679
+    task: 3c1d7c5f513d1566
+  couple:
+    frames: 752d6f3fe5cbe453
+    task: 707768f83f1e4d49
+  darned-gloves:
+    frames: 1263896049431cd4
+    task: 7d9b75804118ff60
+  door-held:
+    frames: 63215bba15207e17
+    task: 1f7a889a3dae8703
+  ending-soon:
+    frames: 3797cc3f1eea3eb0
+    task: f90ef32cee9ecc81
+  film:
+    frames: fab2e5687bc1047a
+    task: 85ef8f1bf054bc3e
+  glass:
+    frames: 34480fe3c204c204
+    task: 79d9266a6842ba21
+  groom:
+    frames: a5fac88b85b5333e
+    task: 3296a59c13d30455
+  in-front-of-father:
+    frames: 1470cd16c67f910a
+    task: 71eee478c87b3678
+  inn:
+    frames: d93dffe7262dd3ac
+    task: 852ee727d6711099
+  jewels:
+    frames: 251e97e47b002169
+    task: 0c39fdc85dde02ac
+  lady-ellerby:
+    frames: baf40a0a46b735d6
+    task: 788311a910ce3797
+  late-wife:
+    frames: 4db2d47836a22dfa
+    task: b9f955915fdb5d20
+  lazar-kira:
+    frames: 724e82c06258f0fa
+    task: 52395ea5116d897f
+  looked-at-plate:
+    frames: 082207d13924f156
+    task: f5da6d5bc57a97fb
+  maid-answers:
+    frames: b71e22b985efb1ad
+    task: ea259e8a99cab8d8
+  ninth:
+    frames: 24b9aa331644294e
+    task: 69832b01e171589e
+  one-earring:
+    frames: e2de953edb00fcf6
+    task: 1bab100c8c6cd16f
+  one-table:
+    frames: 4787264d01351cd8
+    task: e41f006826475acd
+  pass:
+    frames: 34dc166ed6494bd9
+    task: 6acd312c809824fe
+  position:
+    frames: f57a09d4f9330864
+    task: f5fa4c7980b6532c
+  potatoes:
+    frames: d1428a6da07c52d4
+    task: a615df186b481ce8
+  propriety:
+    frames: f4cd934d07a27de4
+    task: 0fe44df29e7b2fea
+  refused:
+    frames: d9bbf7aee294a613
+    task: 01dccb06afdc5cab
+  servants:
+    frames: 09699c5b44f36741
+    task: f8f41013dfd30aa3
+  sister-speaks:
+    frames: 3b5e4f39e2856c2d
+    task: 4d1cf91d25e24a05
+  sister-white:
+    frames: 0077884e3e309b6d
+    task: a4922f0970a14e30
+  skier:
+    frames: b639e95962e241d5
+    task: 50e18e590e4c2839
+  snow-three:
+    frames: d75d45975ff37182
+    task: c87d423f2ce3b60e
+  so-we-said:
+    frames: 51df9a0cdd67a624
+    task: 164563c0d1c15d2a
+  table-laid:
+    frames: 7bd4caa12d46907e
+    task: 1d152099d8e6dff2
+  tablecloth:
+    frames: 49dfad9c15bc40eb
+    task: 5cb46b3ffb55b38e
+  take-care:
+    frames: 657dc5f7134ca11c
+    task: 86b362bb7584a1ad
+  till-then:
+    frames: 91acc16b51e16b37
+    task: ab20441247397fb8
+  titles:
+    frames: 6499dd2b17693a0d
+    task: 9ff5300ec0563767
+  to-bed:
+    frames: fd9c6391cae093b5
+    task: 57bcbee1197b5b23
+  to-the-bar:
+    frames: 936377e606a19f5d
+    task: 1e561306ed1394c5
+  tureen:
+    frames: 36690b0c62621366
+    task: 7e1bd0bd740523c2
+  uninvited-two:
+    frames: 2c531c4be4d9cd7a
+    task: f4d0b01d49194954
+  upstairs:
+    frames: 5f2965b9b498c169
+    task: 2e8e1109acaabd8f
+  village-road:
+    frames: 4e9fa734e797bed9
+    task: 4a5812aa4090c709
+  wedding-flowers:
+    frames: 22fe0606ceadda0a
+    task: 2d031fac68bb236c
+  wedding-four:
+    frames: 85a396c38d6c02d3
+    task: 44992ce55be7510e
+  widow:
+    frames: 1631bdaf8ee2cf6d
+    task: 0b70aa84c65dd122

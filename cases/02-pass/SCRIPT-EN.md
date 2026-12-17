@@ -18,7 +18,7 @@ English script. This is what is voiced. The Russian text of the episode, paragra
 
 *The evening before. A long table, candles, the clink of dishes, voices.*
 
-**LAZAR.** I am a private detective, but I had come here for a rest. Kira, my photographer, had come for the snow. The inn stood at the very top of the pass, and everyone who stayed there dined at one table. The next day there was to be a wedding. The groom was Lord Ellerby, a widower, a quiet man and a kind one. The bride was younger, richer, and a great deal louder.
+**LAZAR.** I am a private detective, but I had come here for a rest. Kira, my photographer, had come for the snow. The inn stood at the very top of the pass. The restaurant was closed for repairs until spring, so they fed us all in the staff dining room, at one long table. We were not friends. Four had come for a wedding, the very next day. Two had come without an invitation. And three of us had come for snow and peace. Or so we said. The groom was Lord Ellerby, a widower, a quiet man and a kind one. The bride was younger, richer, and a great deal louder.
 
 **BRIDE.** Tomorrow at noon, and in this very room. Lent begins the day after, and I have no intention of waiting until Easter.
 

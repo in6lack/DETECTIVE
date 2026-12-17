@@ -1,0 +1,247 @@
+# Сцена 1, «Dinner». Ножи за ужином не крупно, ключа и гвоздя у лестницы в кадре нет, вдова ничем не выделена
+# (PLAN.md, «Чего картинка не должна выдать…»). Метель — только до заставки: накануне вечером перевал ещё чист.
+
+- name: inn
+  at: start
+  show: {view: picture, picture: inn-storm, zoom: [1.0, 1.08]}
+  must: [метель, окна светятся вразнобой]
+  never: [люди, следы на снегу]
+
+- name: ninth
+  at: "The ninth, by a knife"
+  show: {view: picture, picture: inn-storm, zoom: [1.6, 1.7], focus: [0.4, 0.55]}
+  never: [нож, кровь, тело]
+
+- name: titles
+  at: {remark: "Titles."}
+  show: {view: title, above: "Detective Vidak", title: "Episode Two"}
+
+- name: table-laid
+  at: {remark: "The evening before. A long table, candles, the clink of dishes, voices."}
+  show: {view: picture, picture: dining-room, zoom: [1.0, 1.06]}
+  must: [длинный стол накрыт, за окном ночь без снега]
+
+- name: lazar-kira
+  at: "Kira, my photographer"
+  show: {view: picture, picture: lazar-kira, zoom: [1.0, 1.06]}
+  must: [красный галстук, Кира рядом]
+
+- name: pass
+  at: "The inn stood at the very top"
+  show: {view: picture, picture: inn-evening, zoom: [1.0, 1.06]}
+  must: [тихая ясная ночь, та же гостиница, что в плане 1.1]
+  never: [метель, машина]
+
+- name: one-table
+  at: "so they fed us all"
+  show: {view: picture, picture: supper-all, zoom: [1.0, 1.06]}
+  must: [общий длинный стол, люди по обе стороны]
+  never: [нож крупно]
+
+- name: wedding-four
+  at: "Four had come for a wedding"
+  show: {view: picture, picture: supper-all, zoom: [1.75, 1.85], focus: [0.45, 0.48]}
+  must: [лорд, невеста и её сестра]
+  never: [нож крупно]
+
+- name: uninvited-two
+  at: "Two had come without an invitation"
+  show: {view: picture, picture: clerk-couple, zoom: [1.0, 1.04]}
+  must: [конторщик с женой]
+
+- name: snow-three
+  at: "And three of us had come"
+  show: {view: picture, picture: skier-table, zoom: [1.0, 1.04]}
+  must: [лыжник]
+
+- name: so-we-said
+  at: "Or so we said"
+  show: {view: picture, picture: supper-all, zoom: [1.06, 1.1]}
+  must: [снова весь стол]
+  never: [нож крупно]
+
+- name: groom
+  at: "The groom was Lord Ellerby"
+  show: {view: picture, picture: supper-couple, zoom: [1.35, 1.42], focus: [0.28, 0.4]}
+  must: [лорд седой, усталый]
+
+- name: couple
+  at: "The bride was younger"
+  show: {view: picture, picture: supper-couple, zoom: [1.0, 1.06]}
+  must: [лорд и невеста рядом]
+  never: [украшения]
+
+- name: bride-noon
+  at: "Tomorrow at noon"
+  show: {view: picture, picture: bride-proud, zoom: [1.0, 1.06]}
+  never: [украшения]
+
+- name: archbishop
+  at: "I'm afraid we had to trouble"
+  show: {view: picture, picture: lord-archbishop, zoom: [1.0, 1.04]}
+  never: [украшения]
+
+- name: argue
+  at: "He knew better"
+  show: {view: picture, picture: bride-proud, zoom: [1.2, 1.26], focus: [0.5, 0.35]}
+  never: [украшения]
+
+- name: late-wife
+  at: "My dear, if you'll allow me"
+  show: {view: picture, picture: lord-jewels, zoom: [1.0, 1.06], focus: [0.4, 0.3]}
+  must: [шкатулка закрыта]
+
+- name: jewels
+  at: {remark: "The catch of a jewel box clicks. The voices die down."}
+  show: {view: picture, picture: jewel-box, zoom: [1.0, 1.08]}
+  must: [ожерелье, пара серёжек, браслет]
+  never: [руки, нож]
+
+- name: tureen
+  at: "The maid forgot"
+  show: {view: picture, picture: maid-tureen, zoom: [1.0, 1.05]}
+  must: [горничная держит супницу]
+
+- name: darned-gloves
+  at: "At the end of the table, a woman"
+  show: {view: picture, picture: clerk-couple, zoom: [1.0, 1.05]}
+  must: [жена наклонилась к мужу]
+
+- name: one-earring
+  at: "One earring like that"
+  show: {view: picture, picture: clerk-couple, zoom: [1.2, 1.28], focus: [0.5, 0.35]}
+
+- name: clerk-rises
+  at: "Her husband had once been"
+  show: {view: picture, picture: clerk-stands, zoom: [1.0, 1.05]}
+  must: [конторщик стоит]
+
+- name: position
+  at: "My lord, if I may trouble you"
+  show: {view: picture, picture: clerk-stands, zoom: [1.2, 1.3], focus: [0.5, 0.3]}
+
+- name: refused
+  at: "No, Mr Tully"
+  show: {view: picture, picture: bride-scorn, zoom: [1.0, 1.05]}
+  never: [украшения]
+
+- name: looked-at-plate
+  at: "Lord Ellerby looked at his plate"
+  show: {view: picture, picture: supper-couple, zoom: [1.35, 1.4], focus: [0.28, 0.4]}
+
+- name: door-held
+  at: "The clerk took his wife"
+  show: {view: picture, picture: door-held, zoom: [1.0, 1.05]}
+  must: [Лазар держит дверь, конторщик с женой уходят]
+
+- name: tablecloth
+  at: "Do you call this a clean tablecloth"
+  show: {view: picture, picture: stain, zoom: [1.0, 1.1]}
+  must: [одно пятно на белой скатерти]
+  never: [нож]
+
+- name: maid-answers
+  at: "He's not here, miss"
+  show: {view: picture, picture: maid-flustered, zoom: [1.0, 1.05]}
+
+- name: village-road
+  at: "He's gone down to the village"
+  show: {view: picture, picture: road-down, zoom: [1.0, 1.06]}
+  must: ["дорога вниз, к огням деревни, на снегу следы колёс; метели нет"]
+  never: [люди, автомобиль]
+
+- name: till-then
+  at: "Till then I'm landlord"
+  show: {view: picture, picture: maid-flustered, zoom: [1.2, 1.24], focus: [0.5, 0.35]}
+
+- name: sister-speaks
+  at: "Augusta, do stop it"
+  show: {view: picture, picture: sister-table, zoom: [1.0, 1.05]}
+
+- name: in-front-of-father
+  at: "And you and I, Nell"
+  show: {view: picture, picture: bride-scorn, zoom: [1.2, 1.26], focus: [0.5, 0.35]}
+  never: [украшения]
+
+- name: sister-white
+  at: "The sister went white"
+  show: {view: picture, picture: sister-table, zoom: [1.25, 1.32], focus: [0.5, 0.35]}
+
+- name: skier
+  at: "Across the table, a young skier"
+  show: {view: picture, picture: skier-table, zoom: [1.0, 1.05]}
+  must: [белый свитер]
+
+- name: servants
+  at: "The bride was already looking at Kira"
+  show: {view: picture, picture: bride-proud, zoom: [1.06, 1.0]}
+  never: [украшения]
+
+- name: potatoes
+  at: "Thank you. Please pass"
+  show: {view: picture, picture: kira-table, zoom: [1.0, 1.04]}
+  must: [Кира спокойна]
+
+- name: widow
+  at: "At the other end of the table sat the widow"
+  show: {view: picture, picture: widow-table, zoom: [1.0, 1.05]}
+  must: [ребёнок на руках]
+  never: [нож, тарелки рядом с ней]
+
+- name: cheque
+  at: "Begging your pardon, miss"
+  show: {view: picture, picture: widow-table, zoom: [1.2, 1.26], focus: [0.5, 0.35]}
+  never: [нож]
+
+- name: ending-soon
+  at: "All that will be ending soon"
+  show: {view: picture, picture: bride-scorn, zoom: [1.05, 1.0]}
+  never: [украшения]
+
+- name: take-care
+  at: "Don't listen to her, child"
+  show: {view: picture, picture: lord-table, zoom: [1.0, 1.05]}
+
+- name: glass
+  at: "The bride reached for the wine"
+  show: {view: picture, picture: glass-moved, zoom: [1.0, 1.05]}
+  must: [бокал у лорда, невеста смотрит на него]
+  never: [украшения]
+
+- name: lady-ellerby
+  at: "We have our sleeping powders"
+  show: {view: picture, picture: lord-bride, zoom: [1.0, 1.06]}
+  must: [лорд говорит невесте]
+  never: [украшения, нож]
+
+- name: upstairs
+  at: "And he took her upstairs"
+  show: {view: picture, picture: stairs-couple, zoom: [1.0, 1.07], focus: [0.5, 0.0]}
+  must: [лорд ведёт невесту наверх, со спины]
+  never: [ключ и гвоздь на стене]
+
+- name: propriety
+  at: "Propriety can wait"
+  show: {view: picture, picture: bride-stairs, zoom: [1.0, 1.06], focus: [0.53, 0.0]}
+  must: [невеста на лестнице, смотрит вниз]
+  never: [ключ и гвоздь на стене, украшения]
+
+- name: wedding-flowers
+  at: "The maid carried up their water"
+  show: {view: picture, picture: maid-flowers, zoom: [1.0, 1.06]}
+  must: [белая ваза с цветами]
+  never: [ключ]
+
+- name: to-bed
+  at: "The widow went to put the baby to bed"
+  show: {view: picture, picture: widow-cot, zoom: [1.0, 1.04]}
+  must: [вдова укладывает ребёнка]
+
+- name: film
+  at: "Kira went to load her film"
+  show: {view: picture, picture: kira-film, zoom: [1.0, 1.04]}
+  must: [камера первой серии]
+
+- name: to-the-bar
+  at: "And I went to the bar"
+  show: {view: picture, picture: bar, zoom: [1.0, 1.03]}

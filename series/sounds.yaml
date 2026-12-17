@@ -67,3 +67,51 @@ glass:
   source: Freesound — kyles, «window break with axe glass shatter in trailer», https://freesound.org/people/kyles/sounds/452667/
   license: Creative Commons 0
   sha256: 125694a797df4810e39bc3d4e7de35d2c310d810cf9022f1eda7e11a15810315
+
+blizzard:
+  file: blizzard.wav
+  source: "Freesound — DBlover, «Howling winter storm ambient sounds», https://freesound.org/people/DBlover/sounds/505999/"
+  license: "Creative Commons 0 — по выдаче поиска 17.12.2026, скачал владелец"
+  sha256: 614d7bc424c4745f884768dfd867df732504a77f3b15a8664f3bf82659bf9181
+
+fireplace:
+  file: fireplace.mp3
+  source: "Freesound — pater.marek.op, «Fire crackles in the fireplace», https://freesound.org/people/pater.marek.op/sounds/545637/"
+  license: "Creative Commons 0 — по выдаче поиска 17.12.2026, скачал владелец"
+  sha256: 013e4d686f195cd1bab4dc576b5eadfc98b3a3fac68475f9dfea06c2513f31a0
+
+murmur:
+  file: murmur.mp3
+  source: "zvukipro.com — «Атмосферный звук в кафе или в забегаловке (интершум)», https://zvukipro.com/atmosphera/496-zvuki-kofejni-bara-stolovoj-kafe-i-td.html; звуки на сайте «собирались пользователями из свободного интернета», исходный источник не указан"
+  license: "условия zvukipro.com (https://zvukipro.com/uslovija-ispolzovanija.html, 17.12.2026): публикация на YouTube разрешена, просят указать Zvukipro.com источником; о коммерческом использовании не сказано, права на файлы сайт не гарантирует. Файл выбрал владелец (17.12.2026)"
+  sha256: a08bca6072bdcbd7bc779207a1002ae790b73ba1b69ffd21ccb5b3559e2447d9
+
+jewel-box:
+  file: jewel-box.wav
+  source: "Freesound — randbsoundbites, «Wooden jewellery box», https://freesound.org/people/randbsoundbites/sounds/795444/"
+  license: "Creative Commons 0 — по выдаче поиска 17.12.2026, скачал владелец"
+  sha256: 60fd2cf086a9017d8e1e3dad7bf70d70cacc5835a186d2c3ef945e883bb353e6
+
+chair:
+  file: chair.wav
+  source: "Freesound — SpliceSound, «Wooden chair, slide scrape on wood floor», https://freesound.org/people/SpliceSound/sounds/188204/"
+  license: "Creative Commons 0 — по выдаче поиска 17.12.2026, скачал владелец"
+  sha256: 8165df94ad136873643b87817399487a9098c240255a6507b2f8ab7cf2648335
+
+door:
+  file: door.wav
+  source: "Freesound — TheBuilder15, «Wooden door creaking», https://freesound.org/people/TheBuilder15/sounds/367052/"
+  license: "Creative Commons 0 — по выдаче поиска 17.12.2026, скачал владелец"
+  sha256: 50d62e00b6795440a03a3c7764a1520d1efd8107e3fb6360b25ba6e24a39a7d6
+
+cutlery:
+  file: cutlery.wav
+  source: "Freesound — OwlStorm, «Ceramic Tink» (прибор звякнул о посуду), https://freesound.org/people/OwlStorm/sounds/209014/"
+  license: "Creative Commons 0 — по выдаче поиска 17.12.2026, скачал владелец"
+  sha256: 25c3898c253e39089f4b969db5f1b99527cd90c5cde0084b8145e37bcc6f3cda
+
+stairs-walk:
+  file: stairs-walk.wav
+  source: "Freesound — RutgerMuller, «Footsteps Wooden Stairs 3», https://freesound.org/people/RutgerMuller/sounds/51151/"
+  license: "Creative Commons 0 — по выдаче поиска 17.12.2026, скачал владелец"
+  sha256: 8b954c557f993a1fbf50c6279f7a3a6a20ac84f092047f560a0c878185fcd5a4
