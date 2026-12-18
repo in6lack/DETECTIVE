@@ -44,11 +44,6 @@
   show: {view: picture, picture: dining-room, zoom: [1.0, 1.06]}
   must: [длинный стол накрыт, за окном ночь без снега]
 
-- name: lazar-kira
-  at: "Kira, my photographer"
-  show: {view: picture, picture: lazar-kira, zoom: [1.0, 1.06]}
-  must: [красный галстук, Кира рядом]
-
 - name: pass
   at: "The inn stood at the very top"
   show: {view: picture, picture: inn-evening, zoom: [1.0, 1.06]}
@@ -81,6 +76,13 @@
   at: "Or so we said"
   show: {view: picture, picture: supper-all, zoom: [1.06, 1.1]}
   must: [снова весь стол]
+  never: [нож крупно]
+
+# Задание зрителю на весь ужин: камера идёт дальше по тому же столу.
+- name: watch
+  at: "Watch closely"
+  show: {view: picture, picture: supper-all, zoom: [1.1, 1.2]}
+  must: [весь стол, все за ним]
   never: [нож крупно]
 
 - name: groom

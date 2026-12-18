@@ -32,11 +32,11 @@ scenes:
   1:
     # Метель — только до заставки: накануне вечером на перевале тихо (PLAN.md). Кусок ровный: порыв заглушил бы слова.
     - {play: blizzard, at: start, to: {remark: "Titles.", plus_s: 0.8}, from_s: 22, begin: fade, level: -9}
-    - {play: theme, at: {remark: "Titles."}, to: "Kira, my photographer", level: -3}
+    - {play: theme, at: {remark: "Titles."}, to: "so they fed us all", level: -3}
     # Камин — под всем ужином; когда лорд уводит невесту, остаются шаги.
     - {play: fireplace, at: {remark: "The evening before. A long table, candles, the clink of dishes, voices."}, to: "And he took her upstairs", begin: fade, level: -22}
     # Гул за столом: файл 20 с, четыре куска внахлёст. До первых слов громче; со щелчком шкатулки все смолкают.
-    - {play: murmur, at: {remark: "The evening before. A long table, candles, the clink of dishes, voices."}, to: {quote: "I am a private detective", plus_s: 1.0}, begin: fade, level: -10}
+    - {play: murmur, at: {remark: "The evening before. A long table, candles, the clink of dishes, voices."}, to: {quote: "The inn stood at the very top", plus_s: 1.0}, begin: fade, level: -10}
     - {play: murmur, at: {remark: "The evening before. A long table, candles, the clink of dishes, voices."}, to: {quote: "so they fed us all", plus_s: 1.5}, begin: fade, level: -16}
     - {play: murmur, at: "so they fed us all", to: {quote: "The groom was Lord Ellerby", plus_s: 0.5}, begin: fade, level: -16}
     - {play: murmur, at: {quote: "The groom was Lord Ellerby", plus_s: -1.0}, to: "I'm afraid we had to trouble", begin: fade, level: -16}
