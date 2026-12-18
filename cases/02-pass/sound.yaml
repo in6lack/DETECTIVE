@@ -26,6 +26,8 @@ pauses:                        # сколько тишины озвучка ос
                                        # бьют часы, с 1,8 с коридор выходит на свет, всплеск — и слова (владелец, 18.12.2026)
   "The hall clock ticks.": 2.2         # оба молчат: два-три хода часов слышны целиком
   "Footsteps. The baby coos softly.": 2.0  # шаги и ребёнок — до слов Лазара, лорд уже замолчал
+  "Silence. Far below, an engine hums. Headlights sweep across the ceiling.": 2.5  # мотор внизу и свет по
+                                       # потолку — до слов Лазара; за секунду, что была, не успевали ни то ни другое
 
 lines:                         # реплики, которые звучат не как остальные у своей роли; громкость — к записи, дБ
   "No! No, NO!": {gain_db: -5.9, wall: true}  # крик будит Лазара через стену (владелец, 17.12.2026)
@@ -162,3 +164,14 @@ scenes:
     # Вдова входит: шаги из глубины холла к окну, на середине пути ребёнок гулит.
     - {play: widow-steps, at: {remark: "Footsteps. The baby coos softly.", plus_s: 0.1}, level: -10}
     - {play: baby-coo, at: {remark: "Footsteps. The baby coos softly.", plus_s: 1.1}, level: -14}
+  10:
+    # Та же столовая, что в сцене 8: ветер за окном; на паузе остаются только часы.
+    - {play: wind-room, at: start, to: {remark: "All the cards on the board. A clock ticking.", plus_s: 1.0}, begin: fade, level: -20}
+    # Горничная гремит чашками на подносе — под рассказом Лазара, громче всего на «making more noise»; под её словами ещё
+    # два стука.
+    - {play: tea-tray, at: start, level: -10}
+    - {play: tea-tray, at: "Oh, she took it all right", to: "I carried her water up", from_s: 1.1, level: -16}
+    # Его недопитую чашку снимают с блюдца.
+    - {play: teacups, at: {quote: "She took my cup away", plus_s: 0.3}, to: {quote: "She took my cup away", plus_s: 1.0}, from_s: 0.0, level: -12}
+    # Далеко внизу подъезжает машина: в тишине и под словами о фарах, уходит на листе.
+    - {play: car-far, at: {remark: "Silence. Far below, an engine hums. Headlights sweep across the ceiling."}, to: {remark: "All the cards on the board. A clock ticking.", plus_s: 1.5}, level: -14}

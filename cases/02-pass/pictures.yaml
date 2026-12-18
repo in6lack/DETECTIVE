@@ -1654,3 +1654,129 @@ widow-pass:
     the black stone wall. Nobody else, nothing in her hands but the baby.
   take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
   faces: none
+
+# ------------------------------------------------------------------------------------------------ сцена 10
+# Та же столовая и та же точка, что apart-all, поздним вечером: все разошлись, ночь за окном, на столе лампа и чашки.
+# Кира и Лазар — на своих местах справа у ближнего конца стола, горничная — по ту сторону стола у окна, собирает чашки
+# на жестяной поднос. Сначала общий план question-all: остальные рисуются по нему (AGENTS.md, «Одно место»). Крупные
+# планы горничной — от Лазара: за ней тёмное окно; Киры и Лазара — как в сцене 8. Вчерашний вечер — дальняя спальня
+# невесты из bedrooms: лорда в кадре нет. Фары — по road-night. Ножей, ключа и драгоценностей нет.
+question-all:
+  about: Общий план — та же столовая с той же точки, что apart-all, поздним вечером; все разошлись; Кира с открытым
+    блокнотом и Лазар на своих местах, горничная по ту сторону стола у окна собирает чашки на поднос.
+  draw: >-
+    Scene: {dining-room}, the same room, the same table, the same lamp and the same viewpoint as in the attached
+    apart-all, later in the evening: behind the window in the left wall it is black night, the snow has stopped; the
+    big fireplace at the far end is dead; the one paraffin lamp in the middle of the table is the only light. Everybody
+    has gone to bed, the chairs stand empty and pushed back. {kira-indoors} sits in the same place on the right side
+    near us, her small notebook open on the cloth in front of her, a pencil in her hand, waiting. {lazar-indoors} sits
+    in the same place beside her, nearest to us, one cup of tea in front of him. On the far side of the table, near
+    the window, {maid} bends over the cloth and sweeps the plain white cups onto a big tin tray, noisily, not looking
+    at anybody. Exactly three people, nobody else, no knives, no key, no jewels, no fire, no readable words.
+  take: 1  # ретушь агента по дублю ChatGPT: галстук подкрашен до красного серии (scene-09/tie.py)
+  faces: none
+maid-clatter:
+  about: Горничная сгребает чашки на поднос — со стуком, больше шума, чем нужно; на Лазара не смотрит; за ней тёмное окно.
+  draw: >-
+    Scene: the same room and the same light as in question-all, seen close from the detective's place across the
+    table. One single person, seen from the waist up: {maid}, bending over the white cloth on the far side of the
+    table, banging the plain white cups down onto a big tin tray one after another with more noise than she needs, her
+    mouth set, her eyes down on the cups, not looking at us. Behind her the deep-set window with small panes, black
+    night behind the glass; warm lamplight from the table on her face, her bare forearms and the tray. Nobody else.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+maid-offended:
+  about: Горничная выпрямилась над столом с полным подносом — обижена, подбородок вверх, «а кто меня спрашивал?».
+  draw: >-
+    Scene: the same view and the same light as in maid-clatter. {maid} has straightened up behind the table with the
+    loaded tin tray of cups held in both hands against her apron, offended: her chin up, her lips pursed, her eyes
+    looking down at us, at the gentleman across the table, sharp and wounded at once. Behind her the deep-set window
+    with small panes and black night; warm lamplight from below on her face. Nobody else.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+cup-taken:
+  about: Рука горничной уносит со стола недопитую чашку Лазара на поднос к пустым; у края — рукав и рука Лазара.
+  draw: >-
+    Scene: the same table and the same light as in question-all, close view on the white cloth under the lamp. One
+    plump strong hand of {maid}, her black sleeve rolled up above the elbow, lifts one plain white cup still half full
+    of tea off its saucer and carries it towards the big tin tray beside it, crowded with empty cups. At the right
+    edge, cut off by it, the dark charcoal sleeve and the still hand of the detective, resting on the cloth beside the
+    empty saucer. One hand of hers, one hand of his, five fingers each; no faces, nobody else, no knives.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+ceiling-lights:
+  about: Тишина — та же столовая с той же точки, что question-all; горничная ушла, Лазар и Кира одни за столом; по
+    балкам потолка проходит бледная полоса света фар из окна.
+  draw: >-
+    Scene: the same room, the same lamp and the same viewpoint as in question-all, a minute later. The maid has gone;
+    {kira-indoors} and {lazar-indoors} sit alone in the same places, quite still, not looking at each other. From the
+    black window in the left wall one long pale band of cold light sweeps slantwise across the heavy black ceiling
+    beams and the top of the far wall, the headlights of a car far below on the road; everything else is dark, only
+    the small warm pool of the lamp on the cloth. Exactly two people, nobody else, no fire, no readable words.
+  take: 1  # ретушь агента по дублю ChatGPT: галстук подкрашен до красного серии (scene-09/tie.py)
+  faces: none
+kira-fit:
+  about: Кира подняла глаза от блокнота на Лазара — карандаш на странице, спокойна и серьёзна — «одно не сходится».
+  draw: >-
+    Scene: the same view and the same light as in kira-writes. {kira-indoors} sits at the table with her small open
+    notebook on the cloth, the tip of her pencil resting on one line of the page; she has raised her eyes from it and
+    looks at somebody just beyond the right edge of the picture, calm, serious and thoughtful, a faint line between her
+    brows. Behind her the bare rough stone wall in darkness; warm lamplight from the table on her face and hands. At
+    the right edge, cut off by it, only the dark sleeve and shoulder of the detective. Nobody else, no readable words.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+kira-even:
+  about: Кира смотрит прямо на Лазара — ровно и спокойно, без торжества — «что она жива, сказали мне вы».
+  draw: >-
+    Scene: the same view and the same light as in kira-writes, a little closer, from the chest up. {kira-indoors} has
+    turned her head and looks straight at the man just beyond the right edge of the picture, level and quiet, her face
+    perfectly still, no smile, no triumph, her pencil lying across the open notebook under her hand. Behind her the bare
+    rough stone wall in darkness; warm lamplight from the table on her face. At the right edge, cut off by it, only the
+    dark sleeve and shoulder of the detective. Nobody else, no readable words.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+lazar-sure:
+  about: Лазар уверенно отвечает Кире — чуть нетерпеливо, открытая ладонь над столом — «невесте; вы же сами сказали».
+  draw: >-
+    Scene: the same view and the same light as in lazar-dusk, later at night. {lazar-indoors} sits at the near end of
+    the table, turned a little towards the young woman beyond the left edge of the picture, answering her with easy
+    confidence and a touch of impatience: one hand lifted a little above the cloth, palm open, as if stating the
+    obvious, his eyebrows raised. One raised hand with five fingers, the other forearm on the table. Behind him the
+    bare rough stone wall in darkness; warm lamplight on his face from below. At the left edge, cut off by it, only the
+    tweed shoulder of {kira-indoors}. Nobody else.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+lazar-caught:
+  about: Лазар замер с приоткрытым ртом — хотел возразить, и слова не идут, до него дошло.
+  draw: >-
+    Scene: the same view and the same light as in lazar-sure, a little closer, from the chest up. {lazar-indoors} sits
+    quite still, looking at the young woman beyond the left edge of the picture: his lips just parted as if to answer,
+    and no words come; his eyes fixed and a little widened, his brows drawn together, the confidence gone from his face
+    as something dawns on him. His hands rest on the cloth. Behind him the bare rough stone wall in darkness; warm
+    lamplight on his face from below. At the left edge, cut off by it, only the tweed shoulder of {kira-indoors}.
+    Nobody else.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+bride-powder:
+  about: Вчерашний вечер со слов горничной — дальняя спальня, невеста живая сидит в постели в ночной рубашке и морщится,
+    допивая порошок из стакана; горничная с подносом у кровати. Лорда нет.
+  draw: >-
+    Scene: the far, smaller bedroom of {bedrooms}, the same room as in the attached bedrooms picture, the evening
+    before, late: the window in the end wall is black, one small candle on the bedside table gives a warm dim light.
+    {bride-morning} sits up in the iron bed against the pillows, alive, and has just swallowed the last of a glass of
+    water with a sleeping powder in it: she holds the empty glass away from her in one hand and pulls a face of
+    disgust, her lips twisted, her eyes screwed up, as if she had been given poison. Beside the bed stands {maid},
+    holding a small tin tray with a folded white paper sachet on it, watching her flatly. Exactly two women, nobody
+    else, no man, no wedding dress, no jewels, no key, no knife, no blood.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+road-headlights:
+  about: То же окно и та же белая дорога, что в road-night, — далеко внизу две маленькие фары ползут вверх.
+  draw: >-
+    Scene: the same window and the same view as in the attached road-night, the same night: under a black sky the
+    empty white road winds steeply down the snowy mountain between two white slopes into the dark valley. Far below,
+    at the lowest visible bend, two tiny points of white light side by side, the headlights of one small car climbing
+    towards us, throwing a short pale glow on the snow ahead of them; the car itself is too far and too dark to see.
+    Nobody there, no other lights, no moon, no writing.
+  take: 1  # ретушь агента по дублю ChatGPT: свечение фар, точки были по 3 пикселя (scene-10/lights.py)
+  faces: none

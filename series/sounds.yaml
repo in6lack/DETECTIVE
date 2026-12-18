@@ -265,3 +265,15 @@ baby-coo:
   source: "Freesound — FunWithSound, «Baby Gibberish 21.wav», https://freesound.org/people/FunWithSound/sounds/416653/; тихая фраза лепета 3,3–4,1 с, края плавные (sounds/source/make.py)"
   license: "Creative Commons 0 — по выдаче поиска 18.12.2026, скачал владелец"
   sha256: 7388ae6858f27aef869531eebd08ab0d459757a6a021e8c400ceba89dd95b516
+
+tea-tray:
+  file: tea-tray.wav
+  source: "Freesound — Nickh69, «tea tray down.WAV» (поднос с чашками ставят несколько раз), https://freesound.org/people/Nickh69/sounds/472741/; восемь стуков подряд за 8,5 с, самый громкий — на 4,4 с (sounds/source/make.py)"
+  license: "Creative Commons 0 — по выдаче поиска 18.12.2026, скачал владелец"
+  sha256: 1c7d4db397a34f832b5b03ecb0536212568d74fbbd083656622e2a80c5b247d1
+
+car-far:
+  file: car-far.wav
+  source: "Freesound — chiasso, «car approaching.WAV» (старый дизель подъезжает), https://freesound.org/people/chiasso/sounds/353186/; 40,5–48,5 с записи, верх срезан, эхо долины, вход и уход по 2 с (sounds/source/make.py)"
+  license: "Creative Commons 0 — по выдаче поиска 18.12.2026, скачал владелец"
+  sha256: 9a5220f793d43debd6928e4a01e3ec4b25d8f7a06012d5c87621c504c3f490e2

@@ -1,0 +1,132 @@
+# Сцена 10, «The Question». Та же столовая и та же точка, что apart-all, поздним вечером: все разошлись, на столе лампа и
+# чашки. Кира на своём месте с открытым блокнотом, Лазар рядом, горничная собирает чашки на поднос по ту сторону стола,
+# у окна (общий план question-all). Как невеста выпила порошок — вчерашний вечер со слов горничной: та же лестница, что в
+# сцене 7, и спальня невесты; лорда в кадре нет — он не видел. Записи Киры словами свидетелей (`notes` в sheet.yaml)
+# впервые видны здесь: под слова горничной о «мисс» Кира дописывает порошок (PLAN.md, «Тесное место»). «Кому?» — та же
+# страница списка Киры, что в сцене 4, подчёркнута её строка про «Не вставайте» (10.3, канал «оба»). Пауза — лист целиком:
+# девять карточек и семь записей, все равны, красного нет (PLAN.md, «Пауза»), часы идут десять секунд, как в первой
+# серии. Красное до паузы — только галстук Лазара и черта под строкой, которую назвала Кира.
+
+- name: waiting
+  at: start
+  show: {view: picture, picture: question-all, zoom: [1.0, 1.05]}
+  must: [та же столовая с той же точки, что apart-all, ночь, лампа и чашки на столе, Кира на своём месте с открытым блокнотом, Лазар рядом, горничная у окна собирает чашки на поднос, больше никого]
+  never: [другие люди, огонь в камине, ножи, ключ, драгоценности, читаемые слова]
+
+- name: noise
+  at: "The maid was collecting the cups"
+  show: {view: picture, picture: maid-clatter, zoom: [1.0, 1.05]}
+  must: [горничная сгребает чашки на жестяной поднос, со стуком, на Лазара не смотрит, за ней тёмное окно]
+
+# Кира пишет, не поднимая глаз, — тот же кадр, что в сцене 8.
+- name: powder
+  at: "The bride took her powder"
+  show: {view: picture, picture: kira-writes, zoom: [1.0, 1.05]}
+  must: [та же Кира с блокнотом, что в сцене 8, пишет, совершенно серьёзна]
+  never: [читаемые слова]
+
+- name: poured
+  at: "Lord Ellerby says she may have poured it away"
+  show: {view: picture, picture: lazar-dusk, zoom: [1.0, 1.04]}
+  must: [тот же Лазар за столом, что в сцене 6, спрашивает через стол, красный галстук]
+
+- name: took-it
+  at: "Oh, she took it all right"
+  show: {view: picture, picture: maid-clatter, zoom: [1.08, 1.14], focus: [0.5, 0.35]}
+  must: [та же горничная с подносом, крупнее, на Лазара не смотрит]
+
+# «Носила ей воду» — тот же кадр, что в сцене 7: ключ на гвозде видели с пятой сцены.
+- name: water
+  at: "I carried her water up"
+  show: {view: picture, picture: water-up, zoom: [1.0, 1.05]}
+  must: [та же картинка, что в сцене 7, горничная несёт стакан воды вверх по лестнице]
+
+- name: swallowed
+  at: "Swallowed it right in front of me"
+  show: {view: picture, picture: bride-powder, zoom: [1.0, 1.06]}
+  must: [вчерашний вечер, дальняя спальня, невеста живая в ночной рубашке сидит в постели и морщится над стаканом, горничная с подносом у кровати]
+  never: [лорд, вдова, нож, ключ, драгоценности, кровь]
+
+- name: say-so
+  at: "Then why didn't you say so?"
+  show: {view: picture, picture: lazar-dusk, zoom: [1.08, 1.12], focus: [0.5, 0.35]}
+  must: [тот же Лазар, крупнее]
+
+- name: who-asked
+  at: "And who asked me?"
+  show: {view: picture, picture: maid-offended, zoom: [1.0, 1.05]}
+  must: [горничная выпрямилась над столом с подносом в руках, обижена, подбородок вверх]
+
+# Что горничная сказала «мисс», Кира записала: лист с карточками и записями свидетелей, порошок пишется под её слова.
+- name: notes
+  at: "Yon miss asked"
+  show:
+    view: sheet
+    cards: [bride, lord, skier, sister, widow, maid, kira, wife, clerk]
+    notes: [after-wedding, knife, key, good-night, will, edward]
+  cues:
+    - {at: "Yon miss asked", to: "what would the likes of me know?", note: powder}
+  must: [лист Киры целиком, девять карточек равны, слева записи словами свидетелей, последняя — про порошок — пишется под слова горничной, все записи читаются на телефоне]
+  never: [красное, нити, обводки, отмеченная карточка, отмеченная запись]
+
+- name: cup
+  at: "She took my cup away"
+  show: {view: picture, picture: cup-taken, zoom: [1.0, 1.05]}
+  must: [рука горничной уносит со стола недопитую чашку Лазара на поднос к пустым, у края — рукав Лазара]
+  never: [нож, ключ]
+
+- name: doesnt-fit
+  at: "There is one thing that doesn't fit"
+  show: {view: picture, picture: kira-fit, zoom: [1.0, 1.05]}
+  must: [Кира подняла глаза от блокнота на Лазара, карандаш на странице, спокойна и серьёзна]
+  never: [читаемые слова]
+
+# Слова вдовы — та же страница списка Киры, что в сцене 4; подчёркнута строка, которую Кира называет.
+- name: to-whom
+  at: "The widow said"
+  show: {view: document, document: night}
+  cues:
+    - {at: "The widow said", to: "To whom?", underline: doorway}
+  must: [та же страница блокнота Киры, что в сцене 4, неподвижна, красным подчёркнута строка про «Don’t get up», после вопроса Киры черта бледнеет]
+  never: [обводка, наезд, другая строка подчёркнута]
+
+- name: to-bride
+  at: "To the bride"
+  show: {view: picture, picture: lazar-sure, zoom: [1.0, 1.04]}
+  must: [Лазар уверенно отвечает Кире, чуть нетерпеливо, красный галстук]
+
+- name: what-heard
+  at: "I told you what I heard"
+  show: {view: picture, picture: kira-even, zoom: [1.0, 1.05]}
+  must: [Кира смотрит прямо на Лазара, ровно и спокойно, без торжества]
+  never: [улыбка, читаемые слова]
+
+- name: closed
+  at: "I opened my mouth"
+  show: {view: picture, picture: lazar-caught, zoom: [1.0, 1.05]}
+  must: [Лазар с приоткрытым ртом замер, слова не идут, красный галстук]
+
+# Тишина: по потолку столовой проходит свет фар снизу, с дороги.
+- name: lights
+  at: {remark: "Silence. Far below, an engine hums. Headlights sweep across the ceiling."}
+  show: {view: picture, picture: ceiling-lights, zoom: [1.0, 1.05], focus: [0.5, 0.35]}
+  must: [та же столовая с той же точки, что question-all, Лазар и Кира одни за столом, по балкам потолка идёт бледная полоса света из окна]
+  never: [горничная, другие люди]
+
+- name: road
+  at: "Down on the road"
+  show: {view: picture, picture: road-headlights, zoom: [1.0, 1.3], focus: [0.535, 0.6]}
+  must: [та же белая дорога вниз, что в сцене 9, ночь, далеко внизу две маленькие фары ползут вверх]
+  never: [люди, автомобиль крупно]
+
+# Пауза: лист целиком, все карточки и все записи; часы — десять секунд, с «Ten seconds» до конца сцены.
+- name: board
+  at: {remark: "All the cards on the board. A clock ticking."}
+  show:
+    view: sheet
+    cards: [bride, lord, skier, sister, widow, maid, kira, wife, clerk]
+    notes: [after-wedding, knife, key, good-night, will, edward, powder]
+  cues:
+    - {at: {remark: "Ten seconds. The clock."}, to: {remark: "The last seconds. The clock."}, clock: true}
+  must: [тот же лист целиком, невеста в середине, девять карточек равны, семь записей слева, все надписи читаются на телефоне, часы идут десять секунд]
+  never: [красное, нити, обводки, отмеченная карточка, отмеченная запись]
