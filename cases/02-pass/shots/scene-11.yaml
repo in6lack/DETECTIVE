@@ -1,0 +1,329 @@
+# Сцена 11, «The Answer». Полиция в холле отряхивает снег; Лазар собирает всех в столовой. Та же столовая и та же точка,
+# что question-all, той же ночью: все на ногах, стулья пусты, смотрят на Лазара (общий план answer-all). Лазар стоит у
+# ближнего конца стола; вдова с ребёнком — у двери в бар, в правой стене близко к нам (та дверь, что в door-held, и та,
+# что на плане дома); Кира рядом с ней, поэтому в конце берёт ребёнка. Красное теперь можно: развязка обводит слова
+# свидетелей на листе Киры, гвоздь и вазу на плане, тянет нить к вдове. Путь вдовы по плану — мимо гвоздя наверх, к
+# себе, в номер мимо полной шкатулки, назад к вазе (PLAN.md, сцена 11). Вдова на картинках — та же, что за ужином: ни
+# торжества, ни злобы; «calm, almost tender».
+
+- name: police
+  at: start
+  show: {view: picture, picture: hall-police, zoom: [1.0, 1.05]}
+  must: [тот же холл, что hall, ночь, входная дверь открыта в темноту, двое полицейских в шинелях с пелеринами и шлемах в снегу, один отряхивается, другой держит зажжённый фонарь]
+  never: [лица крупно, читаемые номера и надписи, Лазар, другие люди]
+
+- name: gathered
+  at: "I gathered everyone in the dining room"
+  show: {view: picture, picture: answer-all, zoom: [1.0, 1.05]}
+  must: [та же столовая с той же точки, что question-all, ночь, все на ногах, стулья пусты, Лазар у ближнего конца стола спиной к нам, вдова с ребёнком у двери в правой стене, Кира рядом с ней, лорд в пледе у окна, конторщик и жена порознь у камина]
+  never: [полицейские, ножи, ключ, драгоценности, огонь в камине, красное кроме галстука]
+
+- name: clerk
+  at: "The clerk was brought from the storeroom"
+  show: {view: picture, picture: clerk-brought, zoom: [1.0, 1.05]}
+  must: [конторщик стоит у мёртвого камина, помятый после кладовой, плечи опущены, жена на шаг в стороне на него не смотрит]
+
+# «Слушал, что говорят» — слова свидетелей на листе, как на паузе: всё равно, красного ещё нет.
+- name: what-said
+  at: "It occurred to me"
+  show:
+    view: sheet
+    cards: [bride, lord, skier, sister, widow, maid, kira, wife, clerk]
+    notes: [after-wedding, knife, key, good-night, will, edward, powder]
+  must: [тот же лист, что на паузе, девять карточек и семь записей, все равны]
+  never: [красное, нити, обводки]
+
+- name: thief
+  at: "You are a thief, Mr Tully"
+  show: {view: picture, picture: clerk-brought, zoom: [1.1, 1.16], focus: [0.4, 0.38]}
+  must: [тот же конторщик крупнее]
+
+# Ключ сняли, пока конторщик сидел в баре: его точка в углу бара, обведён гвоздь.
+- name: plan-bar
+  at: "But the key was taken"
+  show: {view: house, dots: {clerk: corner}}
+  cues:
+    - {at: "But the key was taken", circle: nail}
+  must: [план двух этажей, точка конторщика в углу бара, красным обведён гвоздь у лестницы]
+  never: [другие точки, пути, карточки]
+
+# Конторщик с женой ушли из-за стола раньше, чем заговорили о порошках, — тот же кадр, что в сцене 1.
+- name: left
+  at: "You left the table before anyone mentioned them"
+  show: {view: picture, picture: door-held, zoom: [1.0, 1.05]}
+  must: [та же картинка, что в сцене 1, Лазар держит дверь, конторщик уводит жену]
+
+- name: wife
+  at: "For the first time since we found the earring"
+  show: {view: picture, picture: wife-sees, zoom: [1.0, 1.05]}
+  must: [жена конторщика стоя медленно повернула голову и смотрит на мужа, без злобы, за ней мёртвый камин]
+
+- name: apology
+  at: "I turned to the sister"
+  show: {view: picture, picture: sister-apology, zoom: [1.0, 1.05]}
+  must: [сестра стоит, обхватив себя руками, глаза мокрые, смотрит на Лазара, не верит, за ней тёмное окно]
+
+# Сестра стучала в дверь уже мёртвой: тот же путь, что в сцене 6.
+- name: knocked
+  at: "But when you knocked on that door"
+  show: {view: house, dots: {sister: sister-room}}
+  cues:
+    - {at: "But when you knocked on that door", walk: sister-knock}
+  must: [точка сестры из своей комнаты к двери лорда и стоит]
+  never: [другие точки, карточки, обводки]
+
+- name: stirs
+  at: {remark: "The baby stirs softly in his blanket."}
+  show: {view: picture, picture: widow-blanket, zoom: [1.0, 1.05]}
+  must: [руки вдовы и младенец в белом одеяле крупно, младенец шевельнулся во сне]
+  never: [лицо вдовы, нож, ключ]
+
+- name: by-door
+  at: "The widow stood by the door"
+  show: {view: picture, picture: widow-door, zoom: [1.0, 1.05]}
+  must: [вдова стоит у закрытой тяжёлой двери, один младенец на руках, спокойна, смотрит на Лазара, рядом плечо Киры]
+
+- name: locked
+  at: "When you went to see them"
+  show: {view: picture, picture: lazar-accuses, zoom: [1.0, 1.04]}
+  must: [Лазар стоит у конца стола, спрашивает спокойно и твёрдо, красный галстук, за ним темнота]
+
+- name: knocked-sir
+  at: "It was, sir"
+  show: {view: picture, picture: widow-calm, zoom: [1.0, 1.04]}
+  must: [вдова крупно, спокойна, почти нежна, за ней дверь]
+
+- name: who-opened
+  at: "And who opened it?"
+  show: {view: picture, picture: lazar-accuses, zoom: [1.06, 1.1], focus: [0.5, 0.35]}
+  must: [тот же Лазар крупнее]
+
+- name: she-did
+  at: "She did. He was asleep by then"
+  show: {view: picture, picture: widow-calm, zoom: [1.06, 1.1], focus: [0.5, 0.35]}
+  must: [та же вдова крупнее]
+
+- name: got-up
+  at: "She got out of bed and came to the door?"
+  show: {view: picture, picture: lazar-accuses, zoom: [1.1, 1.13], focus: [0.5, 0.33]}
+  must: [тот же Лазар]
+
+- name: well-yes
+  at: "Well, yes."
+  show: {view: picture, picture: widow-calm, zoom: [1.1, 1.13], focus: [0.5, 0.33]}
+  must: [та же вдова]
+
+# «Не вставайте» — та же страница списка Киры, что в сценах 4 и 10, та же строка.
+- name: dont-get-up
+  at: "Then why did you say to her"
+  show: {view: document, document: night}
+  cues:
+    - {at: "Then why did you say to her", underline: doorway}
+  must: [та же страница блокнота Киры, что в сцене 10, неподвижна, красным подчёркнута строка про «Don’t get up»]
+  never: [обводка, наезд, другая строка подчёркнута]
+
+- name: falters
+  at: "She… she got back into bed"
+  show: {view: picture, picture: widow-falters, zoom: [1.0, 1.04]}
+  must: [вдова всё так же мягка, но глаза метнулись в сторону, пальцы сжали одеяло]
+
+- name: powder
+  at: "What, after that powder?"
+  show: {view: picture, picture: maid-sharp, zoom: [1.0, 1.05]}
+  must: [горничная у правой стены, руки скрещены, резко, презрительно, на вдову]
+
+- name: raised
+  at: "Lord Ellerby raised his head"
+  show: {view: picture, picture: lord-raises, zoom: [1.0, 1.04]}
+  must: [лорд в пледе у окна поднял голову и смотрит на вдову, медленно понимает, за ним чёрное окно]
+
+- name: asleep
+  at: "You say I was asleep by then"
+  show: {view: picture, picture: lord-raises, zoom: [1.06, 1.1], focus: [0.5, 0.35]}
+  must: [тот же лорд крупнее]
+
+# Лорд желал доброй ночи и не услышал ответа — запись Киры его словами обведена.
+- name: good-night
+  at: "But I was still awake when I wished her good night"
+  show:
+    view: sheet
+    cards: [bride, lord, skier, sister, widow, maid, kira, wife, clerk]
+    notes: [after-wedding, knife, key, good-night, will, edward, powder]
+  cues:
+    - {at: "But I was still awake when I wished her good night", circle: good-night}
+  must: [тот же лист, красным обведена запись лорда «Good night, my dear. No answer.»]
+  never: [нити, другие обводки]
+
+- name: betsy
+  at: "She was asleep before I was, Betsy"
+  show: {view: picture, picture: lord-raises, zoom: [1.12, 1.15], focus: [0.5, 0.33]}
+  must: [тот же лорд, ещё крупнее, тихо]
+
+- name: said-nothing
+  at: "The widow said nothing"
+  show: {view: picture, picture: widow-falters, zoom: [1.06, 1.1], focus: [0.5, 0.35]}
+  must: [та же вдова крупнее, молчит]
+
+- name: nobody-opened
+  at: "Nobody opened the door to you"
+  show: {view: picture, picture: lazar-accuses, zoom: [1.13, 1.16], focus: [0.5, 0.33]}
+  must: [тот же Лазар крупно]
+
+# Нож — тот же ряд с пустым местом, что в сцене 7.
+- name: knife
+  at: "The knife you took from the table at dinner"
+  show: {view: picture, picture: knives-row, zoom: [1.0, 1.06]}
+  must: [та же картинка, что в сцене 7, ряд ножей с пустым местом]
+
+# Ключ — по дороге наверх с ребёнком: точка вдовы от стола мимо гвоздя к себе.
+- name: plan-up
+  at: "The key you took off its nail"
+  show: {view: house, dots: {widow: table}}
+  cues:
+    - {at: "The key you took off its nail", circle: nail}
+    - {at: "The key you took off its nail", to: "Who would look?", walk: widow-up}
+  must: [точка вдовы из столовой через холл мимо гвоздя вверх по лестнице, по коридору мимо вазы к себе, гвоздь обведён красным]
+  never: [другие точки, карточки]
+
+# Вернулась одна: из своей комнаты в номер, мимо лорда к невесте.
+- name: plan-in
+  at: "You put your son to bed in your room"
+  show: {view: house, dots: {widow: widow-room}}
+  cues:
+    - {at: "and you came back, alone this time", to: "And you opened the door yourself", walk: widow-in}
+  must: [точка вдовы стоит у себя, потом идёт к двери лорда, через его комнату к невесте]
+  never: [другие точки, карточки, обводки]
+
+- name: box
+  at: "The jewel box was on the table, full"
+  show: {view: picture, picture: box-night, zoom: [1.0, 1.05]}
+  must: [ближняя спальня ночью при ночнике, закрытая шкатулка на письменном столе, лорд спит, проём в тёмную дальнюю комнату]
+  never: [люди на ногах, нож, кровь, общий ключ]
+
+- name: not-steal
+  at: "You hadn't come to steal"
+  show: {view: picture, picture: widow-falters, zoom: [1.1, 1.13], focus: [0.5, 0.33]}
+  must: [та же вдова, молчит]
+
+# Кира вышла на плач, вдова — в дверях номера: обе точки.
+- name: plan-out
+  at: "And then Kira came out into the corridor"
+  show: {view: house, dots: {widow: bride-room, kira: kira-room}}
+  cues:
+    - {at: "And then Kira came out into the corridor", walk: kira-out}
+    - {at: "your baby had woken up", walk: widow-out}
+  must: [точка Киры выходит из своей комнаты в коридор, точка вдовы от невесты через комнату лорда к его двери]
+  never: [другие точки, карточки, обводки]
+
+# То, что Кира видела из конца коридора: вдова в дверях на свету ночника, без ребёнка.
+- name: doorway
+  at: "So you said good night to a dead woman"
+  show: {view: picture, picture: goodnight-doorway, zoom: [1.0, 1.05]}
+  must: [тёмный коридор ночью, в открытой двери вдалеке вдова без ребёнка, тёмная на тёплом свете ночника, повернулась в комнату]
+  never: [младенец, лицо вдовы, нож, ключ, кровь]
+
+# Под Кириным взглядом не запереть и ключ не вернуть: ваза ближе.
+- name: plan-vase
+  at: "With Kira watching"
+  show: {view: house, dots: {widow: lord-door, kira: kira-out}}
+  cues:
+    - {at: "With Kira watching", circle: kira}
+    - {at: "You couldn't put the key back either", circle: nail}
+    - {at: "The vase was nearer", walk: widow-back}
+    - {at: "The vase was nearer", circle: vase}
+  must: [точка вдовы у двери лорда, точка Киры в конце коридора обведена, потом гвоздь внизу, потом вдова мимо вазы к себе и ваза обведена]
+  never: [другие точки, карточки]
+
+- name: why
+  at: "Why would I do that?"
+  show: {view: picture, picture: widow-calm, zoom: [1.13, 1.16], focus: [0.5, 0.33]}
+  must: [та же спокойная вдова]
+
+# «Мистер Эдвард» — её запись обведена, и только теперь нить к вдове.
+- name: edward
+  at: "You call your husband"
+  show:
+    view: sheet
+    cards: [bride, lord, skier, sister, widow, maid, kira, wife, clerk]
+    notes: [after-wedding, knife, key, good-night, will, edward, powder]
+  cues:
+    - {at: "You call your husband", circle: edward}
+    - {at: "He never married you", thread: widow}
+  must: [тот же лист, обведена запись «Mr Edward loved this pass», на «He never married you» красная нить от невесты к вдове]
+  never: [другие нити, другие обводки]
+
+- name: eyes-closed
+  at: "Lord Ellerby closed his eyes"
+  show: {view: picture, picture: lord-eyes, zoom: [1.0, 1.04]}
+  must: [лорд у окна закрыл глаза, лицо серое, рука на спинке стула]
+
+- name: will
+  at: "The boy can only have the house through the will"
+  show:
+    view: sheet
+    cards: [bride, lord, skier, sister, widow, maid, kira, wife, clerk]
+    notes: [after-wedding, knife, key, good-night, will, edward, powder]
+    threads: [widow]
+  cues:
+    - {at: "The boy can only have the house through the will", circle: will}
+  must: [тот же лист с нитью к вдове, обведена запись о завещании]
+  never: [другие нити, другие обводки]
+
+- name: blanket
+  at: "She straightened the baby's blanket"
+  show: {view: picture, picture: widow-blanket, zoom: [1.06, 1.1]}
+  must: [та же картинка, пальцы вдовы поправляют одеяло]
+
+- name: never-woke
+  at: "She never woke up"
+  show: {view: picture, picture: widow-calm, zoom: [1.0, 1.04]}
+  must: [та же вдова, мягко, почти утешает]
+
+- name: nobody
+  at: "Nobody answered"
+  show: {view: picture, picture: answer-all, zoom: [1.05, 1.08]}
+  must: [тот же общий план, все неподвижны]
+
+- name: chamber-pots
+  at: "Five years I emptied"
+  show: {view: picture, picture: widow-plain, zoom: [1.0, 1.05]}
+  must: [вдова говорит просто, без господского выговора, без злобы, смотрит в никуда, ребёнок на руках]
+
+- name: him-too
+  at: "And he'd have been emptying them too"
+  show: {view: picture, picture: widow-blanket, zoom: [1.1, 1.14], focus: [0.5, 0.45]}
+  must: [младенец спит в одеяле крупно]
+
+- name: to-lord
+  at: "She looked at Lord Ellerby"
+  show: {view: picture, picture: widow-to-lord, zoom: [1.0, 1.05]}
+  must: [вдова повернулась к лорду, смотрит на него без упрёка, как на хозяина]
+
+- name: no-house
+  at: "Betsy. There is no house"
+  show: {view: picture, picture: lord-no-house, zoom: [1.0, 1.05]}
+  must: [лорд у окна еле слышно говорит, сломлен, смотрит на неё, за ним чёрное окно]
+
+- name: silence
+  at: {remark: "A long silence. The wind."}
+  show: {view: picture, picture: answer-all, zoom: [1.08, 1.0]}
+  must: [тот же общий план, никто не двигается]
+
+- name: understood
+  at: "She didn't understand at once"
+  show: {view: picture, picture: widow-understands, zoom: [1.0, 1.06]}
+  must: [лицо вдовы медленно меняется, до неё дошло, кротость ушла, пусто]
+
+- name: cries
+  at: {remark: "The baby cries."}
+  show: {view: picture, picture: baby-cries, zoom: [1.0, 1.05]}
+  must: [младенец плачет на руках у вдовы, она не шевелится]
+
+# Конец сцены — затемнение: сцена 12 — той же ночью, но много позже (владелец, 19.12.2026). Кира с ребёнком — уже на
+# «began to cry», чтобы кадр постоял; с последним словом он гаснет до чёрного, плач уходит в темноту.
+- name: kira-takes
+  at: "The baby began to cry"
+  show: {view: picture, picture: kira-baby, zoom: [1.0, 1.05]}
+  cues:
+    - {at: {quote: "Kira took him in her arms", edge: end, plus_s: -0.3}, fade: out}
+  must: [Кира держит плачущего младенца на руках, прижимает к себе, рядом пустая рука вдовы, с последним словом кадр гаснет до чёрного]

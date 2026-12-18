@@ -664,4 +664,6 @@ And then Kira came out into the corridor: your baby had woken up, he was crying,
 
 *The notebook closes.*
 
+*End.*
+
 ---

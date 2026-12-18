@@ -170,7 +170,7 @@
     task: eddd550fb47dc5cb
 2:
   bar-all:
-    frames: 97708e424bc696de
+    frames: d10d43bf2c21bfe0
     task: 6c343b539e5f661b
   coins:
     frames: 51b7e1eeffa962bc
@@ -179,19 +179,19 @@
     frames: 59bf9d37e944cd56
     task: 789e4323aade7325
   eavesdropping:
-    frames: 45b47327623d6dfc
+    frames: ea99ef2fa0e2cf1a
     task: 6466a8e22ad32669
   glasses:
-    frames: 96e815bf32553b9a
+    frames: 0e366c531c7ae433
     task: 926acd790a68cc08
   just-met:
-    frames: 37490089c3e39fb4
+    frames: ee75ad7482590a02
     task: f0e8d1f173b3b532
   last-light:
     frames: 9eb3d411b3110d11
     task: 3aa004413fdf1146
   maid-leaves:
-    frames: 89d6c2c6d977e849
+    frames: b2407685928f571b
     task: 26d7135fe9fcaa47
   no-money:
     frames: b7546a7f12cf9915
@@ -203,16 +203,16 @@
     frames: 0cb304a6c947f623
     task: a90c142b18cc0777
   snow:
-    frames: cc333f2f5a4412e8
-    task: 01446f40eb2ddb85
+    frames: bb6bb871affaf27b
+    task: b48efb77ca3b1125
   teeth:
-    frames: 78a3825e591649d0
+    frames: 7cbe4979a62590da
     task: 7e062c0ddbdc4c77
   watch:
     frames: a565a8f39071ae47
     task: 056e6ceb849cfd3f
   what-for:
-    frames: f5e685b88e2e70c0
+    frames: e9c29d7d26a3b469
     task: 5bbad24621fc3524
   who-stayed:
     frames: 605584a86b4ffbf0
@@ -276,8 +276,8 @@
     frames: 8d1cd0af0f078041
     task: 13c82a14d8e4ca84
   window:
-    frames: b47ad27c5c2397b8
-    task: e7cef99518e99542
+    frames: 097cb80126b2d821
+    task: 3ba02b4b390d1dab
 4:
   afraid:
     frames: 7b4b45eebe977ab0
@@ -355,8 +355,8 @@
     frames: 5bfafab34d465162
     task: 5a9b5f6ca51c2ead
   lock:
-    frames: cf4d781fd7113bcc
-    task: 3f81a4920ead1166
+    frames: 12b44a8d2a437af8
+    task: 8176d298385a016a
   london:
     frames: 659459890b120dcd
     task: cf4346188fa0aab5
@@ -452,7 +452,7 @@
     frames: 564d73da2b9282d9
     task: 13a5451e2c46b677
   he-was:
-    frames: ca374af117b9c997
+    frames: 0045047daf696e87
     task: 77697b3ab21edb78
   how-long:
     frames: 007654763f042457
@@ -464,14 +464,14 @@
     frames: 760047df6708d4f1
     task: d7b770a5461a9479
   let-go:
-    frames: 6ad15dd8efe7a861
+    frames: 736027171512076e
     task: 60f7162fb43b98ad
   my-dad:
-    frames: 464713cd7010844d
+    frames: 179a73ef73a9bd74
     task: 4bbeac6b69ab52f9
   noon:
-    frames: 228cc7838d6b5f38
-    task: 9d4f66340c0f9279
+    frames: f3a6cb2bdf52a600
+    task: cc204e1003095b38
   our-key:
     frames: 345540052aa93432
     task: b9e4ad907ddd128b
@@ -479,25 +479,25 @@
     frames: 62a269adaadeae2e
     task: 3da32d7c2d6c9b94
   plan-stairs:
-    frames: 89c0421be0dbada4
+    frames: 7707086623a34c65
     task: e18b1b461286d8b2
   plan-vase:
     frames: af9c651b31ff1721
     task: 140c3513d19da371
   pour:
-    frames: 2470d9416aa877fa
+    frames: d7d57cf45f4a9c65
     task: 40be1e1b5e34cec9
   skier-door:
-    frames: 5c810f3ff96d5058
+    frames: bb62807736c1c951
     task: 58c1acab27d49642
   sound-lock:
     frames: 221db58edfa3b3f1
     task: 8700207d4c8a3e5e
   trading:
-    frames: 64e127eebfb59c0e
+    frames: 8b891615dae627e5
     task: b2b3165d344b77fa
   watch:
-    frames: b6d9a40d4710be8a
+    frames: e8f09fb276e8868c
     task: 19dd7308963f5f0a
 6:
   all-day:
@@ -918,3 +918,167 @@
   who-asked:
     frames: ec367b9d1b184ed1
     task: 45a34c13f72ef509
+11:
+  apology:
+    frames: 2cb0a1ad7c13cc56
+    task: b075d888326f5569
+  asleep:
+    frames: 53ee07a817361c0b
+    task: 9dd88d2e8872bce5
+  betsy:
+    frames: 649783696e336fe7
+    task: 0f5326536df006a7
+  blanket:
+    frames: 692dd3b0662acfee
+    task: 11eacec34f489c18
+  box:
+    frames: 445d8009b9261a42
+    task: 727600b8f66b8021
+  by-door:
+    frames: 9d9fae30b7da60eb
+    task: 7337249aa32a86c8
+  chamber-pots:
+    frames: 6860cb810fd8fe78
+    task: f891af9b2385d157
+  clerk:
+    frames: 7d762e90715944e6
+    task: 85094e93b3dadb39
+  cries:
+    frames: 6f097ecfa66fb8cc
+    task: e8c2a4afa4631e33
+  dont-get-up:
+    frames: 6d9c3a61c802dd25
+    task: 516e9b4faedbb2bd
+  doorway:
+    frames: 3cd1e24ee28abe9a
+    task: 368c6dff0633ed00
+  edward:
+    frames: 5eb408927e4e7f12
+    task: 43fcb75994261cb2
+  eyes-closed:
+    frames: 0c263e74ac9e9b43
+    task: 17e0140146f1044c
+  falters:
+    frames: 835296959cdd4413
+    task: e8e463da77a83ada
+  gathered:
+    frames: c98e331383b174f7
+    task: 5d0fcaadcb03bc16
+  good-night:
+    frames: bf362f36285ba029
+    task: 62365c4f455d70b4
+  got-up:
+    frames: a83439fc019a81d4
+    task: 0cec2ff55ed722f0
+  him-too:
+    frames: 95c970edb4f004e8
+    task: bce43fced3ec6b67
+  kira-takes:
+    frames: 85dc55e17f12f45a
+    task: c6ada6db298e8d06
+  knife:
+    frames: 4e28ae1ff6e5b91a
+    task: 7102e16f2fd73b24
+  knocked:
+    frames: 6aaaeb0c9927b6a8
+    task: ff2716011b844788
+  knocked-sir:
+    frames: 4a36c242fc298c8f
+    task: 2a63cd46e456b49e
+  left:
+    frames: f03dc96c8455d055
+    task: bb0f9a6ee7314381
+  locked:
+    frames: 4c37481d85dc382d
+    task: abb12a937a55ad03
+  never-woke:
+    frames: 91039b4b5c86b58f
+    task: 405d0e8045cad8d9
+  no-house:
+    frames: ca874c020257e07f
+    task: 35e6ae4df0cd747d
+  nobody:
+    frames: 1b5175ba57084182
+    task: f9aab728f45383f7
+  nobody-opened:
+    frames: b586f8f2b4a70530
+    task: e8f01ef1d1e2b787
+  not-steal:
+    frames: 972b2a53115cca14
+    task: 84e53a5f7e02dfa0
+  plan-bar:
+    frames: 9b5e0e4b74df3d8c
+    task: 830387c903db150f
+  plan-in:
+    frames: 820ba2e7f8f2c944
+    task: 9ca55cf164ca7b3e
+  plan-out:
+    frames: fcb7b4cf3532be9a
+    task: b5964aace94f4bc8
+  plan-up:
+    frames: d86a9ac2e702465e
+    task: 2d7a435fef7c655a
+  plan-vase:
+    frames: e062e12b55923534
+    task: 7a70c154bbfe7bfb
+  police:
+    frames: a550943d696d2719
+    task: 3d240ce1f8f7b9a9
+  powder:
+    frames: 53a9380b8657db0c
+    task: 164ce0ec3205aa91
+  raised:
+    frames: 0e0d62b0747038ca
+    task: 0bed222e3632b949
+  said-nothing:
+    frames: a735f4fbd48e9b7f
+    task: 3802ad83e4981041
+  she-did:
+    frames: 52129fbf8bf81c2a
+    task: 503038daf44552f7
+  silence:
+    frames: 0cfbc4d1b245834b
+    task: f963e1d6a42fbece
+  stirs:
+    frames: 15089a620a6908a6
+    task: fff9453f06497291
+  thief:
+    frames: 767eeeca05e8c5e7
+    task: 703caffc9a0f10d2
+  to-lord:
+    frames: e95444df89409e78
+    task: e7b8a50815255336
+  understood:
+    frames: ffdb5951dcddbf46
+    task: a85e8275165341bf
+  well-yes:
+    frames: 3523ced213ce3f77
+    task: 8f70b9142a14f6af
+  what-said:
+    frames: ac9e6328dcab3c5e
+    task: 5375e297c3ca49e3
+  who-opened:
+    frames: f960f46ea87774d7
+    task: 9b768a3e212bf363
+  why:
+    frames: a0afcfa0fab1e2e7
+    task: dd332eeca45b1769
+  wife:
+    frames: af4ec062f1621140
+    task: 6adab581d65b4a66
+  will:
+    frames: c4ad3cf882e4cb87
+    task: 7c2e45a18b241d30
+12:
+  closes:
+    frames: 6cefaac5594d234b
+    task: 5df155ac71fc1d7c
+  end:
+    frames: 526612098f140402
+    task: 63e11c3fda4c87d7
+  known:
+    frames: 5663b51ab18aa3b3
+    task: dfeb783f19481443
+  late:
+    frames: 331cecb903f31f8c
+    task: 8c29e0b0906cbccb

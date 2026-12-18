@@ -107,7 +107,9 @@ places:
   clerk-room: {floor: first, at: [22, 24.8]}
   widow-door: {floor: first, at: [20, 13.5]}
   widow-room: {floor: first, at: [22, 15.5]}
-  kira-out: {floor: first, at: [18.5, 4.5]}         # вышла в коридор: от неё видна дверь лорда
+  kira-room: {floor: first, at: [22, 4.5]}
+  kira-door: {floor: first, at: [20, 4.5]}
+  kira-out: {floor: first, at: [17.5, 2]}           # вышла в коридор: от неё видна дверь лорда; выше надписи «Kira»
 
 people:
   widow: The widow
@@ -132,3 +134,5 @@ routes:
   widow-in: {who: widow, through: [widow-room, widow-door, lord-door, lord-room, bride-door, bride-room]}
   widow-out: {who: widow, through: [bride-room, bride-door, lord-room, lord-door]}
   widow-back: {who: widow, through: [lord-door, by-vase, widow-door, widow-room]}
+  # Там же: Кира выходит на плач ребёнка и видит вдову в дверях номера.
+  kira-out: {who: kira, through: [kira-room, kira-door, kira-out]}

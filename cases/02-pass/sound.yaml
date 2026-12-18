@@ -11,7 +11,7 @@ pauses:                        # сколько тишины озвучка ос
   "The catch of a jewel box clicks. The voices die down.": 1.8  # щелчок, и за столом становится тихо
   "The clicking of a watch being wound.": 2.4  # три оборота головки слышны целиком: по этим часам помнят лыжника
   "The hall clock strikes twelve. The crying dies away.": 4.5  # бой часов, Лазар смотрит на тех, кто остался
-  "Darkness. The wind.": 2.3             # гаснет 1,2 с, дальше чёрный экран — и ещё 1,5 с тишины между сценами
+  "Darkness. The wind.": 2.3             # гаснет 2 с, дальше чёрный экран — и ещё 1,5 с тишины между сценами
   "Darkness.": 0.5                       # перед этим — ещё 3,8 с тишины и темноты от конца прежней сцены
   "A white window, snow up to the sill.": 1.8  # крик отзвучал; картинка выходит на свет до слов Лазара
   "Ten seconds. The clock.": 4.95      # часы от 10; около 5 — «Tick-tock», фраза длится 4 с
@@ -22,12 +22,20 @@ pauses:                        # сколько тишины озвучка ос
   "A card: the widow. The baby whimpers softly.": 1.8  # младенец хнычет до слов Лазара
   "A spoon clatters. Then another. A card: the maid.": 1.8  # обе ложки слышны до слов
   "Doors open along the corridor, one after another.": 2.5  # три двери одна за другой
-  "The corridor, vases of wedding flowers. The splash of water.": 4.0  # сцена 4 гаснет, прошло полдня: в темноте
-                                       # бьют часы, с 1,8 с коридор выходит на свет, всплеск — и слова (владелец, 18.12.2026)
+  "The corridor, vases of wedding flowers. The splash of water.": 4.0  # сцена 4 погасла, прошло полдня: с ударом часов
+                                       # коридор выходит на свет, всплеск — и слова (владелец, 18.12.2026)
   "The hall clock ticks.": 2.2         # оба молчат: два-три хода часов слышны целиком
   "Footsteps. The baby coos softly.": 2.0  # шаги и ребёнок — до слов Лазара, лорд уже замолчал
   "Silence. Far below, an engine hums. Headlights sweep across the ceiling.": 2.5  # мотор внизу и свет по
                                        # потолку — до слов Лазара; за секунду, что была, не успевали ни то ни другое
+  "The entrance hall: snow on greatcoats, lanterns. The dining room, everyone on their feet.": 1.5  # метель в
+                                       # открытую дверь и топот полицейских — до первых слов
+  "The baby stirs softly in his blanket.": 1.5  # ребёнок шевельнулся — свой план; было столько и без паузы, по дублю
+  "The baby cries.": 1.5               # плач слышен до слов Лазара
+  "Night, the snow has stopped. A fire in the grate. On the table, film, number tags, an open notebook.": 3.0  # сцена
+                                       # 11 погасла, прошло несколько часов: с ударом часов выходит бар и камин
+  "The notebook closes.": 2.5          # блокнот закрывается, и только потом плакат конца
+  "End.": 8.0                          # тема под плакатом конца, как в первой серии
 
 lines:                         # реплики, которые звучат не как остальные у своей роли; громкость — к записи, дБ
   "No! No, NO!": {gain_db: -5.9, wall: true}  # крик будит Лазара через стену (владелец, 17.12.2026)
@@ -112,11 +120,11 @@ scenes:
     - {play: door, at: {remark: "Doors open along the corridor, one after another.", plus_s: 0.8}, level: -13}
     - {play: door, at: {remark: "Doors open along the corridor, one after another.", plus_s: 1.6}, level: -16}
   5:
-    # Между сценами прошло полдня: чёрный экран после сцены 4 и один удар часов в холле, пока темно.
+    # Между сценами прошло полдня: чёрный экран после сцены 4, и с ударом часов в холле коридор выходит на свет.
     - {play: hall-clock, at: {remark: "The corridor, vases of wedding flowers. The splash of water."}, to: {remark: "The corridor, vases of wedding flowers. The splash of water.", plus_s: 2.2}, from_s: 0.1, level: -8}
     # Коридор в обед: ветер за дальним окном тише, чем у окна столовой. Вода из вазы в ведро — сначала одна, когда
     # коридор выходит на свет, потом та, где звякнет ключ; в записи хороший кусок с 18 с (владелец).
-    - {play: wind-room, at: {remark: "The corridor, vases of wedding flowers. The splash of water.", plus_s: 1.8}, from_s: 20, begin: fade, level: -24}
+    - {play: wind-room, at: {remark: "The corridor, vases of wedding flowers. The splash of water."}, from_s: 20, begin: fade, level: -24}
     - {play: bucket-pour, at: {remark: "The corridor, vases of wedding flowers. The splash of water.", plus_s: 2.2}, to: {remark: "The corridor, vases of wedding flowers. The splash of water.", plus_s: 4.3}, from_s: 18, level: -8}
     - {play: bucket-pour, at: {quote: "She emptied a vase", plus_s: 0.3}, to: {remark: "Metal clinks against tin."}, from_s: 18.5, level: -14}
     # Звяк в записи начинается на 6,2 с (владелец: «на 6 секунде»).
@@ -175,3 +183,25 @@ scenes:
     - {play: teacups, at: {quote: "She took my cup away", plus_s: 0.3}, to: {quote: "She took my cup away", plus_s: 1.0}, from_s: 0.0, level: -12}
     # Далеко внизу подъезжает машина: в тишине и под словами о фарах, уходит на листе.
     - {play: car-far, at: {remark: "Silence. Far below, an engine hums. Headlights sweep across the ceiling."}, to: {remark: "All the cards on the board. A clock ticking.", plus_s: 1.5}, level: -14}
+  11:
+    # Холл: входная дверь открыта, метель врывается, полицейские топают по камню; в столовой — ветер за окном, как в
+    # сценах 8–10 (файл 2:13, два куска внахлёст).
+    - {play: blizzard, at: start, to: {quote: "I asked them to wait", plus_s: 0.5}, from_s: 22, begin: fade, level: -13}
+    - {play: widow-steps, at: {remark: "The entrance hall: snow on greatcoats, lanterns. The dining room, everyone on their feet.", plus_s: 0.2}, level: -12}
+    - {play: door, at: "and I gathered everyone", level: -12}
+    - {play: wind-room, at: {quote: "and I gathered everyone", plus_s: -1.0}, to: "Nobody opened the door to you", begin: fade, level: -20}
+    - {play: wind-room, at: {quote: "Nobody opened the door to you", plus_s: -2.0}, from_s: 10, begin: fade, level: -20}
+    - {play: door, at: "The clerk was brought from the storeroom", level: -14}
+    # Ребёнок шевельнулся во сне.
+    - {play: baby-coo, at: {remark: "The baby stirs softly in his blanket.", plus_s: 0.2}, level: -14}
+    # Долгое молчание: ветер за окном налегает сильнее.
+    - {play: wind-room, at: {remark: "A long silence. The wind."}, to: {quote: "She didn't understand at once", plus_s: 1.0}, from_s: 50, begin: fade, level: -16}
+    # Ребёнок плачет: в паузе громко, под словами Лазара тише, до конца сцены. Ровный громкий плач — с 11 с записи.
+    - {play: baby-near, at: {remark: "The baby cries."}, to: {quote: "The baby began to cry", plus_s: 0.3}, from_s: 11.3, level: -8}
+    - {play: baby-near, at: {quote: "The baby began to cry", plus_s: -0.3}, from_s: 12.0, begin: fade, level: -15}
+  12:
+    # Между сценами прошло несколько часов (владелец, 19.12.2026): с ударом часов в холле бар выходит из чёрного, как
+    # коридор между сценами 4 и 5, и с ним — огонь в камине.
+    - {play: hall-clock, at: {remark: "Night, the snow has stopped. A fire in the grate. On the table, film, number tags, an open notebook."}, to: {remark: "Night, the snow has stopped. A fire in the grate. On the table, film, number tags, an open notebook.", plus_s: 2.2}, from_s: 0.1, level: -8}
+    - {play: fireplace, at: {remark: "Night, the snow has stopped. A fire in the grate. On the table, film, number tags, an open notebook."}, to: {remark: "End."}, begin: fade, level: -22}
+    - {play: theme, at: {remark: "End."}, level: -3}
