@@ -1408,3 +1408,92 @@ clerk-sleeve:
     sniffing, his eyes red and watery. Nobody else.
   take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
   faces: none
+# ------------------------------------------------------------------------------------------------- сцена 8
+# Та же столовая и та же точка, что dusk-all, часом позже: за окном почти ночь, на столе лампа и чашки. Конторщик заперт
+# в кладовой, его стул пуст; все сидят порознь. Сначала общий план apart-all, крупные — по нему (AGENTS.md, «Одно
+# место»). Разговор с Кирой — в пустом баре у окна: в столовой сидят все, а Лазар называет имя; общий план — kira-window.
+# Вдова ничем не выделена, сестра тоже (PLAN.md, «Последнее имя»). Ножей, ключа и драгоценностей нет.
+apart-all:
+  about: Общий план — та же столовая с той же точки, что dusk-all, часом позже; стул конторщика пуст, все сидят порознь и
+    не смотрят друг на друга; на столе лампа и чашки.
+  draw: >-
+    Scene: {dining-room}, the same room, the same table, the same lamp and the same viewpoint as in the attached
+    dusk-all, an hour later: behind the window in the left wall it is almost night, dark blue-black, a little snow still
+    falling; the big fireplace at the far end is dead; the one paraffin lamp in the middle of the table is the only
+    light, and plain white cups of tea stand here and there on the cloth, most of them untouched. Everybody sits apart
+    and nobody looks at anybody. {lazar-indoors} and {kira-indoors} sit in the same places on the right side near us:
+    he looks slowly round the room, her small notebook lies open on the cloth in front of her. Behind the far end of the
+    table {wife} sits alone, bolt upright, the empty {muff} on the cloth in front of her, and the chair beside her,
+    where her husband sat, is empty and pushed back. {sister} sits on the left side of the table, her back to the
+    window, hugging herself, her eyes down. {lord-blanket} sits on his chair right at the window, looking out. {skier}
+    sits by himself on a chair against the far wall to the left of the fireplace, his elbows on his knees, looking at
+    the floor. {widow} sits by the cold fireplace with one baby asleep in her arms, her head bowed over it. {maid}
+    stands by the right wall with her arms folded. The clerk is not in the room. No knives, no key, no jewels, no fire,
+    nobody else.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+lazar-sigh:
+  about: Лазар откинулся на стуле, обводит глазами столовую и тяжело вздыхает — шутка про дворецких; свет лампы снизу.
+  draw: >-
+    Scene: the same room and the same light as in apart-all. One single person, close to us, seen from the chest up:
+    {lazar-indoors}, sitting at the near end of the table, leaning back in his chair, his eyes going slowly round the
+    room past us, his chest lifted in a heavy weary sigh, dry and unsmiling; one cup of tea on the cloth in front of
+    him. Behind him the bare rough stone wall in darkness; warm lamplight on his face from below. At the left edge, cut
+    off by it, only the tweed shoulder of {kira-indoors}. Nobody else.
+  take: 2  # ретушь агента по дублю 1 ChatGPT: галстук подкрашен до красного серии, как у lazar-dusk
+  faces: none
+kira-writes:
+  about: Кира записывает шутку в блокнот — совершенно серьёзно; свет лампы.
+  draw: >-
+    Scene: the same room and the same light as in apart-all. One single person, close to us, seen from the waist up:
+    {kira-indoors}, sitting at the table on its right side, bent a little over her small open notebook on the cloth,
+    writing in it with a short pencil, her face perfectly serious, not a trace of a smile. Behind her the bare rough
+    stone wall in darkness; warm lamplight from the table on her face and hands. At the right edge, cut off by it, only
+    the dark sleeve and shoulder of the detective. Nobody else, no readable words on the page.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+lazar-thinks:
+  about: Лазар склонился над столом, подбородок на сцепленных руках, смотрит на огонь лампы — перебирает имена.
+  draw: >-
+    Scene: the same view and the same light as in lazar-sigh. {lazar-indoors} sits bent forward over the table, his
+    elbows on the cloth, his chin on his clasped hands, his eyes down on the lamp flame, thinking hard, a deep line
+    between his brows. Behind him the bare rough stone wall in darkness. Nobody else.
+  take: 2  # ретушь агента по дублю 1 ChatGPT: галстук подкрашен до красного серии, как у lazar-dusk
+  faces: none
+widow-apart:
+  about: Вдова у холодного камина, в стороне от стола — младенец спит у неё на руках, голова опущена.
+  draw: >-
+    Scene: the same room and the same light as in apart-all, by the cold fireplace. Exactly one woman with one baby,
+    seen from the knees up: {widow}, sitting on a plain wooden chair beside the dead fireplace, a little away from the
+    table, holding one single tiny baby asleep in her arms, tightly swaddled in one smooth plain white bundle, only its
+    little round head bare; her head is bowed over the baby, her eyes down, quiet and tired. Behind her the black mouth
+    of the fireplace with grey ash and the rough stone wall; faint warm lamplight from the table on one side of her
+    face. Nobody else, nothing in her hands but the baby.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+kira-window:
+  about: Общий план разговора — пустой тёмный бар, Кира у окна с закрытым блокнотом смотрит в темноту; Лазар рядом,
+    вполоборота к ней, говорит тихо.
+  draw: >-
+    Scene: {bar}, the same bar as in the attached bar-all, early in the evening, empty and unlit, the far wall with the
+    small window seen closer: the fire is out, the hanging lamp above the counter is not lit, nobody sits at the small
+    table under the window. The only light is the cold blue-grey glimmer of the snow through the small panes and a dim
+    warm glow from an open door somewhere behind us. At the window stands {kira-indoors}, seen from the side, her face
+    in profile towards the glass, looking out into the dark, holding her small closed notebook against her chest with
+    both hands. Beside her, on the right, stands {lazar-indoors}, half turned towards her, his hands in his trouser
+    pockets, his head a little bent, speaking to her in a low voice. Behind the glass the night is dark blue-black and
+    a few last snowflakes fall. Nobody else, no glasses, no key, no clock, no writing.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+kira-asks:
+  about: Кира у окна бара крупно — вполоборота от стекла, задумчиво спрашивает, глаза скошены в сторону Лазара; блокнот закрыт.
+  draw: >-
+    Scene: the same window, the same light and the same two people as in kira-window, seen close. One single person,
+    only her head and shoulders: {kira-indoors}, standing at the small-paned window, her face turned halfway from the
+    dark glass towards somebody on the right beyond the picture, her eyes thoughtful, not looking at him, her lips just
+    parted to ask a quiet question; the closed notebook held against her chest. The cold blue-grey light of the snow on
+    one side of her face, a dim warm light on the other. Behind her the deep-set window with small panes, black night
+    and a few snowflakes behind the glass, and the rough wall. At the right edge, cut off by it, only the dark shoulder
+    of the detective. Nobody else.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none

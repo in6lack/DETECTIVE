@@ -1,0 +1,150 @@
+# Сцена 8, «The Last Name». Та же столовая и та же точка, что dusk-all, часом позже: за окном почти ночь, на столе лампа
+# и чашки; конторщик заперт в кладовой, его стул пуст, все сидят порознь (общий план apart-all). Лазар перебирает имена:
+# лист Киры целиком, все девять карточек равны, ничья не отмечена — последнее имя не названо, и карточка сестры ничем не
+# выделена (PLAN.md, «Последнее имя»). Каждого, кого он называет, показываем сегодняшним и тем, что зритель уже видел;
+# блокнота Киры со строкой про «Не вставайте» здесь нет — она возвращается в сцене 10 (PLAN.md, 8.2 и 10.3). Разговор с
+# Кирой — в пустом баре у окна (общий план kira-window): в столовой сидят все, а Лазар называет имя. Сцена 9 начинается
+# в холле сразу, без затемнения. Красное — только галстук Лазара.
+
+- name: apart
+  at: start
+  show: {view: picture, picture: apart-all, zoom: [1.0, 1.05]}
+  must: [та же столовая с той же точки, что dusk-all, почти ночь, лампа и чашки на столе, все сидят порознь и не смотрят друг на друга, стул конторщика пуст]
+  never: [конторщик, огонь в камине, ножи, ключ, драгоценности]
+
+- name: butlers
+  at: "What a pity that inns"
+  show: {view: picture, picture: lazar-sigh, zoom: [1.0, 1.05]}
+  must: [Лазар откинулся на стуле, обводит глазами столовую, тяжело вздыхает, красный галстук, свет лампы]
+
+# Жена конторщика одна у дальнего конца стола, рядом пустой стул.
+- name: nobody-laughed
+  at: "Nobody laughed"
+  show: {view: picture, picture: apart-all, zoom: [1.25, 1.3], focus: [0.6, 0.45]}
+  must: [та же столовая крупнее, дальний конец стола, никто не улыбается]
+  never: [конторщик]
+
+- name: wrote
+  at: "Kira wrote it down"
+  show: {view: picture, picture: kira-writes, zoom: [1.0, 1.05]}
+  must: [Кира пишет в блокноте, совершенно серьёзно, свет лампы]
+  never: [читаемые слова]
+
+- name: one-by-one
+  at: "I began to go through them"
+  show: {view: sheet, cards: [bride, lord, skier, sister, widow, maid, kira, wife, clerk], close: cards}
+  must: [лист Киры целиком, невеста в середине, все девять карточек равны]
+  never: [красное, нити, обводки, заметки, отмеченная карточка]
+
+# Конторщик — там, где Лазар его оставил: в кладовой у свечи.
+- name: clerk
+  at: "The clerk. Either he wasn't lying"
+  show: {view: picture, picture: clerk-candle, zoom: [1.0, 1.05]}
+  must: [тот же конторщик у свечи в кладовой, что в сцене 7]
+
+- name: the-first
+  at: "I preferred the first"
+  show: {view: picture, picture: lazar-thinks, zoom: [1.0, 1.04]}
+  must: [Лазар склонился над столом, подбородок на сцепленных руках, думает, красный галстук]
+
+- name: widow
+  at: "The widow. The bride had threatened"
+  show: {view: picture, picture: widow-apart, zoom: [1.0, 1.04]}
+  must: [вдова у холодного камина, младенец спит на руках, голова опущена, ничем не выделена]
+  never: [нож, ключ]
+
+# Угроза за ужином — тот же кадр, что в сцене 1 под «All that will be ending soon».
+- name: threatened
+  at: "The bride had threatened"
+  show: {view: picture, picture: bride-scorn, zoom: [1.05, 1.1]}
+  must: [та же невеста за ужином, что в сцене 1]
+  never: [украшения]
+
+- name: left-them
+  at: "But when the widow left them"
+  show: {view: picture, picture: widow-apart, zoom: [1.08, 1.14], focus: [0.5, 0.4]}
+  must: [та же вдова у камина, крупнее]
+  never: [нож, ключ]
+
+# Кира читала свой список в сцене 4: тот же блокнот в её руках, записей не разобрать.
+- name: heard
+  at: "Kira had heard them say good night"
+  show: {view: picture, picture: kira-notebook, zoom: [1.0, 1.05]}
+  must: [тот же блокнот в руках Киры, что в сцене 4, записей не разобрать]
+  never: [читаемые слова]
+
+- name: hmm
+  at: "Hmm."
+  show: {view: picture, picture: lazar-thinks, zoom: [1.04, 1.08], focus: [0.5, 0.4]}
+  must: [тот же Лазар, крупнее]
+
+- name: lord
+  at: "Lord Ellerby himself?"
+  show: {view: picture, picture: lord-window, zoom: [1.0, 1.05]}
+  must: [тот же лорд в пледе у окна, что в конце сцены 6]
+
+# Возможность и орудие — тем, что зритель уже видел: две комнаты одна за другой, ужин, ряд ножей.
+- name: next-room
+  at: "He slept in the next room"
+  show: {view: picture, picture: bedrooms, zoom: [1.05, 1.1]}
+  must: [те же две комнаты одна за другой, пустые, ключ лорда на тумбочке]
+  never: [люди, общий ключ]
+
+- name: same-table
+  at: "he dined at the same table"
+  show: {view: picture, picture: lord-table, zoom: [1.0, 1.05]}
+  must: [тот же лорд за ужином, что в сцене 1]
+  never: [нож крупно]
+
+- name: opportunity
+  at: "He had the opportunity"
+  show: {view: picture, picture: bedrooms, zoom: [1.2, 1.28], focus: [0.5, 0.55]}
+  must: [тот же открытый проём между двумя комнатами, крупнее]
+  never: [люди, общий ключ]
+
+- name: weapon
+  at: "he had the weapon"
+  show: {view: picture, picture: knives-row, zoom: [1.08, 1.14]}
+  must: [тот же ряд ножей с пустым местом, что в сцене 7]
+  never: [кровь, руки]
+
+- name: why
+  at: "But why?"
+  show: {view: picture, picture: lazar-thinks, zoom: [1.08, 1.12], focus: [0.5, 0.4]}
+  must: [тот же Лазар, крупнее]
+
+# Как его будили — тот же кадр, что в сцене 3: через четверть минуты о том же спросит Кира.
+- name: slept-through
+  at: "Without a motive"
+  show: {view: picture, picture: maid-shakes, zoom: [1.0, 1.06]}
+  must: [та же картинка, что в сцене 3, горничная трясёт спящего лорда за плечо]
+  never: [ключ, тело]
+
+- name: last-name
+  at: "I went on down the list"
+  show: {view: sheet, cards: [bride, lord, skier, sister, widow, maid, kira, wife, clerk], close: cards}
+  must: [тот же лист целиком, все девять карточек равны, карточка сестры ничем не отмечена]
+  never: [красное, нити, обводки, заметки, отмеченная карточка]
+
+- name: fitted
+  at: "I didn't like it"
+  show: {view: picture, picture: lazar-thinks, zoom: [1.12, 1.18], focus: [0.5, 0.4]}
+  must: [тот же Лазар, ещё крупнее, хмурится]
+
+# Общий план разговора: пустой бар, окно.
+- name: to-kira
+  at: "I took it to Kira"
+  show: {view: picture, picture: kira-window, zoom: [1.0, 1.06]}
+  must: [пустой тёмный бар, Кира у окна с закрытым блокнотом смотрит в темноту, Лазар рядом вполоборота к ней]
+  never: [другие люди, огонь в камине, открытый блокнот]
+
+- name: fifteen
+  at: "Fifteen minutes to wake him"
+  show: {view: picture, picture: kira-asks, zoom: [1.0, 1.06]}
+  must: [Кира у окна крупно, вполоборота от стекла, задумчиво спрашивает, глаза скошены в сторону Лазара, блокнот закрыт]
+
+# Что услышал в её вопросе Лазар: старик у окна.
+- name: sorry
+  at: "I decided that she was sorry"
+  show: {view: picture, picture: lord-window, zoom: [1.1, 1.0]}
+  must: [тот же лорд в пледе у окна, камера отходит]

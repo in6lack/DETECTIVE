@@ -693,3 +693,76 @@
   where:
     frames: 5a3ed14a07128945
     task: ae3854b51d336176
+8:
+  apart:
+    frames: 6fe0714d9e609b74
+    task: a3f56980680cd7c4
+  butlers:
+    frames: 97469cce57a3c808
+    task: dc8713ec31b23c7b
+  clerk:
+    frames: aeef04518e591dfb
+    task: a42f0e7fae6a24ee
+  fifteen:
+    frames: 3b470cad46e05ca2
+    task: c755afbe75ddc6f4
+  fitted:
+    frames: 34e72d4947751d6d
+    task: b5b78034ebfd8905
+  heard:
+    frames: cf041683a8b3cda0
+    task: 5647bbf33fd4616a
+  hmm:
+    frames: bec8235039746b5f
+    task: cb6bd38f7a407b41
+  last-name:
+    frames: 1fc316610ab2613e
+    task: f8bebb9093fd90f3
+  left-them:
+    frames: 7715f7b80b662938
+    task: d40d7786f36d6f73
+  lord:
+    frames: 50d3f42595664f24
+    task: 387823db29d5916f
+  next-room:
+    frames: a25182f220bf181d
+    task: 08a9cad3821d79bb
+  nobody-laughed:
+    frames: 99d7f52e6b4f9afd
+    task: 24414c4222ddb4b0
+  one-by-one:
+    frames: 801fe0d824fa4399
+    task: 1d3d124aa6fc5eb8
+  opportunity:
+    frames: 4a401b606689dc83
+    task: b5239ce37433a859
+  same-table:
+    frames: 38b2c75c618469ae
+    task: 5d6c3e49d58b8ff9
+  slept-through:
+    frames: 74b9206eaf58ec3d
+    task: 2d9a5b91db5694ae
+  sorry:
+    frames: 903b625bea9e6f19
+    task: 1750fc06447bb7a5
+  the-first:
+    frames: 11d47bc1c95dd453
+    task: 88ace60bc5ed1a3f
+  threatened:
+    frames: 250fcbe507a8654c
+    task: 3ff53af67f6a5445
+  to-kira:
+    frames: 890650933db46766
+    task: 7cfeb08fcf871eae
+  weapon:
+    frames: 4ebe2e6a00176e04
+    task: 5064c7e559437633
+  why:
+    frames: 169b35ee0de93fb8
+    task: 3026dd23de552e90
+  widow:
+    frames: 0b457b7f665172d5
+    task: 53860a401b97a3ac
+  wrote:
+    frames: 35e8d0cbb1f5ea1b
+    task: cb54a162323a2944

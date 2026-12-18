@@ -144,3 +144,11 @@ scenes:
     - {play: fireplace, at: {remark: "The candle flame grows: black walls after a fire, a man with a folder among the cinders."}, to: {remark: "The storeroom again, the candle."}, from_s: 30, begin: fade, level: -24}
     # «Гений» шмыгает носом — в паузе после слов, под ними не слышно; самое отчётливое шмыганье записи, с 3,3 с.
     - {play: sniff, at: {quote: "wiping his nose on his sleeve", edge: end, plus_s: 0.15}, to: {quote: "wiping his nose on his sleeve", edge: end, plus_s: 0.75}, from_s: 3.28, end: cut, level: -8}
+  8:
+    # Та же столовая, что в сценах 6 и 7: ветер за окном, камина нет. В пустом баре у окна — тот же ветер тише.
+    - {play: wind-room, at: start, to: {quote: "I took it to Kira", plus_s: 0.5}, begin: fade, level: -20}
+    - {play: wind-room, at: {quote: "I took it to Kira", plus_s: -0.5}, from_s: 30, begin: fade, level: -24}
+    # Кира записывает шутку: тот же карандаш серии, которым пишутся её опись и заметки (звук кода, sound.code.pencil),
+    # под её словами и в паузе после них. Громче, чем на листе (−12), и без затухания в конце: там под карандашом
+    # тишина, а здесь ветер — при −12 и с затуханием штрихи в паузе с ветром сливались (замер сведённого звука).
+    - {play: pencil, at: {quote: "Kira wrote it down", plus_s: 0.4}, to: {quote: "Kira wrote it down", edge: end, plus_s: 1.0}, end: cut, level: -9}
