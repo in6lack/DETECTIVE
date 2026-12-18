@@ -1,5 +1,8 @@
 # Планы, сверенные со сценарием. Пишет detective accept; руками не править.
 1:
+  all-night:
+    frames: 9c7ea13b2ef4e611
+    task: d0110b2c52691176
   archbishop:
     frames: 7d384d6a50c49ce2
     task: c9d7a82a6d6c4967
@@ -24,6 +27,9 @@
   door-held:
     frames: 23acf9433c5b8b0b
     task: 13ba84443c11abd5
+  door-open:
+    frames: 03159f7108967d33
+    task: 07c7be0bc521d21e
   ending-soon:
     frames: 3307b4df754a5159
     task: 98d9df9701016803
@@ -45,6 +51,9 @@
   jewels:
     frames: e64833f8081035a5
     task: 8897476d01b59eb8
+  key-inside:
+    frames: 0c48aadeda59bae2
+    task: 0f86c96b446a109d
   lady-ellerby:
     frames: a666e7a42fba84a3
     task: d259f2c8044119f2
@@ -52,14 +61,23 @@
     frames: 7591e96e37757974
     task: b5614ee49c34c1b2
   lazar-kira:
-    frames: a7450604a69e3379
-    task: 02ee1e052ff0dbf4
+    frames: e86c9c5305ef60c4
+    task: 9ac6d5f808a1f56f
+  lock-whole:
+    frames: 6e4e127821ad2562
+    task: f55d7850cabe7196
+  locked:
+    frames: 5f3431c9efa8dd8f
+    task: 5c102c6506e8b8cd
   looked-at-plate:
     frames: 38868468624837ec
     task: 8c36e5cca728a004
   maid-answers:
     frames: f0d03c2ac6d9d771
     task: 354e215bc339b074
+  nine:
+    frames: 163f84cf173a16bf
+    task: 7a252599468cbcfe
   ninth:
     frames: a9a88d6467a8a78b
     task: 4670087da736fba2
@@ -97,8 +115,8 @@
     frames: a187642653b39640
     task: 48ed0f68a21663b6
   snow-three:
-    frames: ae5c8e225ac9f1cc
-    task: b2791baa73cbc775
+    frames: cee095c394d4c8ca
+    task: 0675ca8f2df156c9
   so-we-said:
     frames: dd3eafe3cd399314
     task: aa5cf992282efec0
@@ -135,6 +153,9 @@
   village-road:
     frames: e757b16c78e195d6
     task: 568d88f8900ec715
+  watch:
+    frames: 3b216b277b44169c
+    task: 3afce4bd95057f59
   wedding-flowers:
     frames: e43dab94c8787ebd
     task: 1f5959d34142f594
@@ -144,6 +165,9 @@
   widow:
     frames: a830ab223ddefa59
     task: 8af67ab453d18d5b
+  wrong-name:
+    frames: 8a24e6c91a504a08
+    task: eddd550fb47dc5cb
 2:
   bar-all:
     frames: 97708e424bc696de
@@ -240,11 +264,11 @@
     frames: 13582ee3bfa9d562
     task: 881d839fffa4b380
   to-the-table:
-    frames: 9791d3ac54a31813
-    task: bfa6b47bc987ef3d
+    frames: 9a2463675df690b8
+    task: e28a6e6ee0bba83d
   two-rooms:
-    frames: 58b9da32492bd81d
-    task: d38d2e53ed9cc4cd
+    frames: 28c9e0ba122f5150
+    task: 10fe45cd96175f03
   wearing-them:
     frames: 2e8a44f64ae3db31
     task: cd0b672beea999d3
@@ -327,6 +351,9 @@
   jewels:
     frames: 5ddc3285e22adb36
     task: 440d68327eecc4df
+  key-table:
+    frames: 5bfafab34d465162
+    task: 5a9b5f6ca51c2ead
   lock:
     frames: cf4d781fd7113bcc
     task: 3f81a4920ead1166
@@ -343,8 +370,8 @@
     frames: 9fb169595a2318cf
     task: 4bc2b5fedb83f50c
   lord-powder:
-    frames: 6cc48e5772fb69d9
-    task: 1611db0e7a2d308d
+    frames: acf94c7605dc2ed5
+    task: 1c0326efb42ce4c1
   lord-tender:
     frames: b585694ca1dd150a
     task: 6212239a88c392a9
@@ -415,8 +442,8 @@
     frames: aea2786e31de1e2e
     task: 9545439cbe17d8a2
   woke-up:
-    frames: 84b3171a2145a681
-    task: 698a3151c8521d8e
+    frames: f272eae07f0b7cb8
+    task: 78f0ec37910deb95
   write-it-down:
     frames: 427f7a0061f51b49
     task: 700cc49fdd8dfce2

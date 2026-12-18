@@ -41,7 +41,7 @@
   at: {remark: "Two rooms, one behind the other. In the far one, the lord's silhouette by the bed. On a chair, a wedding dress."}
   show: {view: picture, picture: rooms-lord, zoom: [1.0, 1.25], focus: [0.5, 0.42]}
   must: [две комнаты одна за другой, силуэт лорда у кровати, свадебное платье, закрытая шкатулка на столе в ближней]
-  never: [нож, кровь, лицо невесты, ключ]
+  never: [нож, кровь, лицо невесты, общий ключ]
 
 - name: she-lay
   at: "She lay dead"
@@ -101,7 +101,7 @@
   at: "Then he got up"
   show: {view: picture, picture: lord-to-box, zoom: [1.0, 1.06]}
   must: [лорд в ближней комнате идёт к столу, шкатулка закрыта]
-  never: [ключ]
+  never: [общий ключ]
 
 - name: wearing-them
   at: "I should like… I should"
