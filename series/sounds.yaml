@@ -199,3 +199,21 @@ page-turn:
   source: "Freesound — bdunis4, «Turning pages.wav», https://freesound.org/people/bdunis4/sounds/271459/; листают блокнот, отдельные страницы около 5,6, 16,0, 19,5, 23,2 и 26,8 с"
   license: "Creative Commons 0 — проверил и скачал владелец, 18.12.2026"
   sha256: 6da2b92506fafd910b4aa6708688b204afab91b95127b6d2c830e461dbf09c2c
+
+bucket-pour:
+  file: bucket-pour.wav
+  source: "Freesound — rsn267, «pouring water into the bucket.wav», https://freesound.org/people/rsn267/sounds/275370/"
+  license: "Creative Commons 0 — проверил и скачал владелец, 18.12.2026"
+  sha256: 0e0d87f67051d613b35064093102e91b85e1dbbae2e5a989efa43af460f1c4e6
+
+key-tin:
+  file: key-tin.wav
+  source: "Freesound — vibe_crc, «metal_clank.wav» (звяки металла; ключ о жесть — с 6,1 с), https://freesound.org/people/vibe_crc/sounds/59317/"
+  license: "Creative Commons 0 — проверил и скачал владелец, 18.12.2026"
+  sha256: 716d9768a4f5c9c3aba2820c6b8b8f7d00d9a3462dbdcf4637157c5a8b59280a
+
+stair-creak:
+  file: stair-creak.wav
+  source: "Freesound — Rudmer_Rotteveel, «Wood Creak Single V2», https://freesound.org/people/Rudmer_Rotteveel/sounds/502504/"
+  license: "Creative Commons 0 — проверил и скачал владелец, 18.12.2026"
+  sha256: 920a9e9b07bba0a83216941ee88dfadb09eadf5681f5620a34b39107273f730f

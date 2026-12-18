@@ -87,7 +87,7 @@ places:
   hall-bar: {floor: ground, at: [18.5, 37.8]}
   bar-middle: {floor: ground, at: [18.5, 22]}
   kitchen-door: {floor: ground, at: [18.5, 13]}
-  kitchen: {floor: ground, at: [16, 9]}
+  kitchen: {floor: ground, at: [18.5, 9]}        # посреди кухни, под её подписью: рядом есть место для имени
   by-nail: {floor: ground, at: [21.8, 37.2]}
   stairs-turn: {floor: ground, at: [28.3, 37.8]}
   stairs-foot: {floor: ground, at: [28.3, 42.8]}

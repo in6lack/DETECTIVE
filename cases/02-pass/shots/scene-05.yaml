@@ -1,0 +1,112 @@
+# Сцена 5, «The Watch». Коридор в обед, за торцевым окном метель. Горничная выносит свадебные цветы и у первой двери
+# справа — двери лыжника — выливает вазу в ведро: там ключ. Разговор с сестрой — у той же двери: она стоит на пороге
+# номера лыжника, он сидит внутри на кровати, горничная с ведром за спиной Лазара (общий план skier-door).
+# Общий вид коридора — только с людьми и только у двери лыжника: левая дверь на картинке нарисована дальше вазы, а
+# дверь лорда стоит напротив лыжника (PLAN.md, «План этажа»), поэтому под «выбросил на бегу» — замок, а не коридор.
+# На плане этажа обведена только ваза: что вдова проходит мимо неё, никто не отмечает; карточек рядом с планом нет —
+# девять не ложатся в восемь мест. Часы — те же старые серебряные, что лыжник заводил в баре. Кира в сцене не видна.
+# Красное — только галстук Лазара и карандаш на плане.
+
+# Выход из чёрного: в темноте бьют часы (конец сцены 4), с 1,8 с коридор выходит на свет, потом всплеск.
+- name: noon
+  at: start
+  show: {view: picture, picture: corridor-noon, zoom: [1.0, 1.06]}
+  cues:
+    - {at: {remark: "The corridor, vases of wedding flowers. The splash of water.", plus_s: 1.8}, fade: in}
+  must: [до 1,8 с экран чёрный, потом тот же коридор днём, четыре вазы, горничная с ведром у вазы за первой дверью справа, Лазар смотрит]
+  never: [ключ, другие люди]
+
+- name: pour
+  at: "She emptied a vase"
+  show: {view: picture, picture: vase-pour, zoom: [1.0, 1.08]}
+  must: [руки горничной выливают белую вазу в жестяное ведро, вода и стебли]
+  never: [ключ]
+
+- name: key
+  at: {remark: "Metal clinks against tin."}
+  show: {view: picture, picture: key-bucket, zoom: [1.04, 1.14]}
+  must: [на дне ведра под водой и стеблями — большой старый железный ключ]
+
+- name: our-key
+  at: "Opens every door in the house"
+  show: {view: picture, picture: maid-key, zoom: [1.0, 1.05]}
+  must: [горничная держит мокрый ключ, удивлена]
+
+- name: how-long
+  at: "How long has it been missing?"
+  show: {view: picture, picture: lazar-corridor, zoom: [1.0, 1.04]}
+  must: [Лазар в коридоре спрашивает, красный галстук]
+
+- name: out-on-my-ear
+  at: "How should I know?"
+  show: {view: picture, picture: maid-scared, zoom: [1.0, 1.05]}
+  must: [горничная испугана, отмахивается, ключ в кулаке]
+
+# «Выбросил на бегу» — от двери лорда мимо вазы: коридор этого не покажет (PLAN.md, «План этажа»), поэтому тот же замок,
+# что в конце сцены 4.
+- name: sound-lock
+  at: "So that was why the lock was sound"
+  show: {view: picture, picture: lock, zoom: [1.1, 1.2]}
+  must: [тот же целый замок двери лорда]
+  never: [ключ, ваза]
+
+# План появляется впервые: ключ уже нашли, гвоздь ничего не выдаёт (PLAN.md). Обведена ваза, двери не выделены.
+- name: plan-vase
+  at: {remark: "A plan of the floor: the vase, the skier's door next to it, then three more doors."}
+  show: {view: house}
+  cues:
+    - {at: {remark: "A plan of the floor: the vase, the skier's door next to it, then three more doors."}, circle: vase}
+  must: [план двух этажей, обведена ваза у двери лыжника, дальше по коридору три двери]
+  never: [точки людей, пути, карточки, обведённая дверь вдовы]
+
+# Второй общий план — у двери лыжника: по нему рисуются все крупные планы разговора (AGENTS.md, «Одно место»).
+- name: skier-door
+  at: "I began with the nearest door"
+  show: {view: picture, picture: skier-door, zoom: [1.0, 1.05]}
+  must: [открытая дверь номера лыжника, сестра на пороге, лыжник внутри на кровати, Лазар напротив неё, горничная с ведром за ним]
+  never: [часы, ключ в руках]
+
+- name: he-was
+  at: "Your friend was not with you all night"
+  show: {view: picture, picture: sister-stubborn, zoom: [1.0, 1.05]}
+  must: [сестра на пороге упрямо, руки скрещены, за ней тёмная комната]
+
+- name: dont-miss
+  at: "Don't, miss."
+  show: {view: picture, picture: maid-decides, zoom: [1.0, 1.05]}
+  must: [горничная решилась, достаёт часы из кармана фартука, ведро у ног]
+
+- name: watch
+  at: "A good watch, an old one"
+  show: {view: picture, picture: watch-palm, zoom: [1.0, 1.1]}
+  must: [старые серебряные часы, как в баре, на ладони горничной]
+
+# Лыжник ночью спускается к горничной в кухню и возвращается: ступенька скрипит дважды (CASE.md, У11).
+- name: plan-stairs
+  at: "He came down to me, half past twelve"
+  show: {view: house, dots: {skier: skier-room}}
+  cues:
+    - {at: "He came down to me, half past twelve. That were him on that stair.", walk: skier-down}
+    - {at: "I gave him four pound for it, it's all I had", walk: skier-up}
+  must: [точка лыжника из номера вниз по лестнице мимо бара в кухню и обратно]
+  never: [другие точки, карточки, красное]
+
+- name: trading
+  at: "If landlord finds out"
+  show: {view: picture, picture: maid-guilty, zoom: [1.0, 1.05]}
+  must: [горничная виновато, скороговоркой, часы в руке]
+
+- name: my-dad
+  at: "It was my dad's"
+  show: {view: picture, picture: skier-ashamed, zoom: [1.0, 1.05]}
+  must: [лыжник на краю кровати опустил голову, стыдно]
+
+- name: i-thought
+  at: "I thought it was you"
+  show: {view: picture, picture: sister-skier-door, zoom: [1.0, 1.06]}
+  must: [сестра обернулась к лыжнику, голос дрожит; он смотрит на неё мягко]
+
+- name: let-go
+  at: "A man who has just stolen a necklace"
+  show: {view: picture, picture: watch-palm, zoom: [1.1, 1.2], focus: [0.5, 0.5]}
+  must: [те же часы на ладони, крупнее]

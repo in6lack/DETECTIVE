@@ -107,3 +107,13 @@ scenes:
   5:
     # Между сценами прошло полдня: чёрный экран после сцены 4 и один удар часов в холле, пока темно.
     - {play: hall-clock, at: {remark: "The corridor, vases of wedding flowers. The splash of water."}, to: {remark: "The corridor, vases of wedding flowers. The splash of water.", plus_s: 2.2}, from_s: 0.1, level: -8}
+    # Коридор в обед: ветер за дальним окном тише, чем у окна столовой. Вода из вазы в ведро — сначала одна, когда
+    # коридор выходит на свет, потом та, где звякнет ключ; в записи хороший кусок с 18 с (владелец).
+    - {play: wind-room, at: {remark: "The corridor, vases of wedding flowers. The splash of water.", plus_s: 1.8}, from_s: 20, begin: fade, level: -24}
+    - {play: bucket-pour, at: {remark: "The corridor, vases of wedding flowers. The splash of water.", plus_s: 2.2}, to: {remark: "The corridor, vases of wedding flowers. The splash of water.", plus_s: 4.3}, from_s: 18, level: -8}
+    - {play: bucket-pour, at: {quote: "She emptied a vase", plus_s: 0.3}, to: {remark: "Metal clinks against tin."}, from_s: 18.5, level: -14}
+    # Звяк в записи начинается на 6,2 с (владелец: «на 6 секунде»).
+    - {play: key-tin, at: {remark: "Metal clinks against tin."}, to: {remark: "Metal clinks against tin.", plus_s: 0.9}, from_s: 6.1, level: -6}
+    # Ступенька скрипит дважды, когда точка лыжника проходит лестницу на плане: вниз и обратно (CASE.md, У11).
+    - {play: stair-creak, at: {quote: "He came down to me, half past twelve. That were him on that stair.", plus_s: 1.5}, level: -8}
+    - {play: stair-creak, at: {quote: "I gave him four pound for it, it's all I had", plus_s: 1.35}, level: -8}

@@ -940,3 +940,123 @@ lock:
     scratch. No key, nothing else.
   take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
   faces: none
+# ------------------------------------------------------------------------------------------------- сцена 5
+# Коридор в обед, за торцевым окном метель. Сначала два общих плана, corridor-noon и skier-door: остальные рисуются по
+# ним (AGENTS.md, «Одно место»). Ваза с ключом — на полу у правой стены сразу за первой дверью, дверью лыжника.
+# Коридор целиком — только с этой точки: левая дверь на картинке нарисована дальше вазы (PLAN.md, «План этажа»).
+corridor-noon:
+  about: Общий план — тот же коридор в обед; горничная у вазы за первой дверью справа, у ног жестяное ведро; Лазар
+    стоит ближе к нам и смотрит на неё.
+  draw: >-
+    Scene: {corridor}, the same corridor, the same four vases, the same mirror and the same viewpoint as in the attached
+    corridor, at midday on a dark day in a blizzard: behind the small window at the far end nothing but driving white
+    snow, its dim grey light is the only light. On the right, just beyond the first door, {maid} bends over the white
+    vase on the floor, both hands on it, ready to tip it; at her feet stands one plain battered tin bucket. In the
+    middle of the corridor, nearer to us, {lazar-indoors} stands with his hands in his pockets, turned three-quarters
+    away from us, watching her. Nobody else, no key, no lamps, no writing.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+vase-pour:
+  about: Руки горничной выливают белую вазу в ведро — вода, стебли, цветы.
+  draw: >-
+    Scene: close view on the floorboards of the corridor in dim grey daylight. The strong bare forearms of {maid}, her
+    sleeves rolled up above the elbows, tip one plain white china vase upside down over one plain battered tin bucket:
+    water and a tangle of white flowers and green stalks pour out into it, splashing. Only her hands, forearms and the
+    edge of her white apron are seen. No key, nobody else.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+key-bucket:
+  about: На дне ведра под водой и стеблями — большой старый железный ключ.
+  draw: >-
+    Scene: extreme close view looking down into the same plain battered tin bucket: a little dark water, a few white
+    flowers and broken green stalks, and on the tin bottom, half under the stalks, one big old black iron key with a
+    plain round bow and a long shank. Nothing else, no hands.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+maid-key:
+  about: Горничная выпрямилась и держит мокрый ключ двумя пальцами — удивлена; за спиной дверь лыжника.
+  draw: >-
+    Scene: the same corridor and the same light as in corridor-noon. One single person, seen from the waist up: {maid},
+    straightened up, holding up the same big old wet black iron key between her finger and thumb and staring at it in
+    surprise, her mouth open. Behind her the rough plastered wall and the dark wooden frame of the first door on the
+    right. Nobody else.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+lazar-corridor:
+  about: Лазар в коридоре спрашивает горничную — спокойно, пристально; за спиной стена с картиной.
+  draw: >-
+    Scene: the same corridor and the same light as in corridor-noon. One single person, seen from the chest up:
+    {lazar-indoors}, standing, looking down a little at somebody just beyond the picture, calm and keen, asking a
+    question. Behind him the bare rough plastered wall of the corridor and a corner of the dark frame of the landscape
+    picture. Nobody else, no key.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+maid-scared:
+  about: Горничная испугалась и отмахивается — ключ зажат в кулаке, глаза бегают.
+  draw: >-
+    Scene: the same view as in maid-key. {maid} has turned half away, frightened and cross, waving one hand to brush the
+    question off; the iron key is clenched tight in her other fist against her apron, her eyes dart aside. Nobody else.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+skier-door:
+  about: Второй общий план — у открытой двери лыжника; сестра на пороге, лыжник в номере на кровати, Лазар напротив
+    сестры, горничная с ведром у него за спиной.
+  draw: >-
+    Scene: the same corridor and the same light as in corridor-noon, seen closer, along the right wall: the first door
+    on the right stands wide open into a small bare guest room with one narrow iron bed, its window white with driving
+    snow. On the threshold stands {sister}, her arms folded tight, her chin up, blocking the doorway. Behind her inside
+    the room {skier} sits on the edge of the iron bed, leaning forward, his elbows on his knees. On the left, facing
+    her across the corridor, {lazar-indoors} stands, seen from the side. A step behind him {maid} holds the tin bucket
+    with both hands. The emptied white vase stands on the floor by the wall beyond the door. Nobody else, no watch,
+    no key in anybody's hand.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+sister-stubborn:
+  about: Сестра на пороге — руки скрещены, упрямо смотрит на Лазара; за ней тёмная комната.
+  draw: >-
+    Scene: the same doorway as in skier-door. One single person, close to us, seen from the waist up: {sister},
+    standing on the threshold, her arms folded tight, her chin up, her eyes red, looking stubbornly at somebody just
+    beyond the picture. Behind her, dim and soft, the small bare room and its snow-white window. Nobody else.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+maid-decides:
+  about: Горничная решилась — глаза опущены, рука достаёт из кармана фартука старые часы; ведро у ног.
+  draw: >-
+    Scene: the same corridor and the same light as in skier-door. One single person, seen from the waist up: {maid},
+    the tin bucket standing at her feet, her eyes lowered, her lips pressed, having made up her mind; with one hand she
+    is pulling an old worn silver pocket watch out of the front pocket of her white apron. Behind her the bare plastered
+    wall of the corridor. Nobody else.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+watch-palm:
+  about: Те же часы, что лыжник заводил в баре, — на раскрытой ладони горничной.
+  draw: >-
+    Scene: extreme close view of the rough broad open palm of {maid}, held out, the rolled-up black sleeve and the edge
+    of her white apron behind it. On the palm lies the same old worn silver pocket watch as in the attached skier-watch,
+    with a plain round bow and crown, its back cover turned to us, scratched and dull with age. No chain, nothing else.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+maid-guilty:
+  about: Горничная виновато, скороговоркой — часы в кулаке у груди, не смотрит в глаза.
+  draw: >-
+    Scene: the same view as in maid-decides. {maid} clutches the silver pocket watch to her chest with both hands,
+    guilty and flustered, talking fast, her eyes fixed on the floor. Nobody else.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+skier-ashamed:
+  about: Лыжник на краю кровати — опустил голову, стыдно; за ним окно с метелью.
+  draw: >-
+    Scene: the small bare guest room of skier-door, seen from the doorway. One single person, seen from the waist up:
+    {skier}, sitting on the edge of the narrow iron bed, his elbows on his knees, his head hanging low, ashamed. Behind
+    him the small window white with driving snow. No watch, nobody else.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+sister-skier-door:
+  about: Сестра обернулась к лыжнику — голос дрожит, слёзы; он поднял на неё глаза, мягко.
+  draw: >-
+    Scene: the same small guest room and the same light as in skier-ashamed. Two people: in the foreground on the left
+    {sister}, in the doorway, turned away from us towards him, seen over her shoulder, her face in profile wet with
+    tears; on the right {skier}, sitting on the edge of the iron bed, has raised his eyes to her, gentle and sad.
+    Nobody else, no watch.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
