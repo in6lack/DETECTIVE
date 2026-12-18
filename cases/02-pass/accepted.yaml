@@ -566,3 +566,103 @@
   wished:
     frames: d3373655b01a5bd6
     task: 697f0991ce8ff523
+7:
+  at-dinner:
+    frames: a9de20ec25c1b8c4
+    task: 2cbf0e0046fd1d8a
+  begun:
+    frames: f875a9bab534c34d
+    task: 1b3c74c8058ac8d0
+  belgrade:
+    frames: 4d7b942a9f9bbf67
+    task: a914cd8b149a8e1d
+  believed:
+    frames: 8805a19704c66aff
+    task: de874c95d5b2a7bd
+  clearing:
+    frames: 45deff524d9befcc
+    task: bd5b599a7ae228df
+  corner:
+    frames: 7fa4c77f05466462
+    task: 1d723fec97554c6d
+  didnt-start:
+    frames: 709a01e9e61ea558
+    task: d7e0faa3a0258c24
+  dishes:
+    frames: b561a7458780996c
+    task: f4ef042b48633e06
+  flame:
+    frames: 49f26b123b4e6dd8
+    task: 74cc650d0d27c385
+  from-your-table:
+    frames: 2da9b2c34600a52b
+    task: a6837f722501fc34
+  fur-coat:
+    frames: f725c407c4879b62
+    task: 237a0b5a87f1623b
+  genius:
+    frames: 66adfc73fc837e7a
+    task: fa9a45555bbe5406
+  got-key:
+    frames: 5ef4d54c1e61f353
+    task: e2f9102eb49614a7
+  grumbles:
+    frames: e17a60fa374f289d
+    task: c67172991b3a258a
+  held-door:
+    frames: 120989056d053833
+    task: 10d2bf8d1f99aed4
+  her-dead:
+    frames: 12020abd995349cf
+    task: e728b01ed14daacc
+  knives:
+    frames: 4470b7658440e899
+    task: 7b393dfddbd731fd
+  money:
+    frames: ec1590db98a05a0f
+    task: c7e97ed2707901ed
+  muff:
+    frames: 39fadcfe97d08584
+    task: 629f004af856d053
+  nail-empty:
+    frames: b273a91e7947c8e0
+    task: 7200833f99eaffa5
+  of-course:
+    frames: dbfaac785fb7e9e6
+    task: 814db0cd9ac98868
+  panic:
+    frames: 8a039903eb1be153
+    task: 8359061a879be429
+  right-hour:
+    frames: 5bb4abd0a8d823ac
+    task: 83fd1acf621d99c6
+  scorn:
+    frames: 8edbbe66366182eb
+    task: 289c706dd2f37067
+  silver:
+    frames: df4cf1ee7aad6119
+    task: f9e9275a0e6d0a44
+  sleeve:
+    frames: 06afbbf35c12fdf2
+    task: 6ccdb86666ddf335
+  storeroom:
+    frames: d31f57ddb3e5899d
+    task: df52ae02cefb9f1c
+  tea:
+    frames: ae7145aee673d3cc
+    task: 6a91a989b4625e7b
+  thief:
+    frames: c5d14661930cb477
+    task: df125191bfb0364b
+  took-knife:
+    frames: 7d62fd8d26a6390c
+    task: 55da12c086a6e449
+  two-crimes:
+    frames: f6f7633951ea8542
+    task: 4d320d9ebd038a18
+  water-up:
+    frames: 0ce5fba600681431
+    task: 37f583132b0e3d7e
+  where:
+    frames: 5a3ed14a07128945
+    task: ae3854b51d336176

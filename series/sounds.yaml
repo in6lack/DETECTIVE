@@ -247,3 +247,9 @@ teacups:
   source: "Freesound — megashroom, «Teacup on Saucer 170504_1507.wav», https://freesound.org/people/megashroom/sounds/391497/; чашку ставят на блюдце, удары на 0,05, 1,05, 8,5, 11,4 с"
   license: "Creative Commons 0 — проверил и скачал владелец, 18.12.2026"
   sha256: af390cbe6f39248455239286d281792fd3f27f9e00d1fea23278caa303d215aa
+
+sniff:
+  file: sniff.wav
+  source: "Freesound — ThunderQuads, «Sniffles.wav» (простуженный нос), https://freesound.org/people/ThunderQuads/sounds/467203/; пять шмыганий с 0,45, 1,6, 3,3, 4,65 и 5,7 с"
+  license: "Creative Commons 0 — по выдаче поиска 18.12.2026, скачал владелец"
+  sha256: 56e54c1b684f713632df7342d473b985b38eeb803923a2db182a44f987b1a65a

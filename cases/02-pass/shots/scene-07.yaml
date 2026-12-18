@@ -1,0 +1,186 @@
+# Сцена 7, «The Knife». Та же столовая в сумерках, что в конце сцены 6, все пьют чай; горничная у правой стены. Её
+# рассказ — вчерашним вечером: стол после ужина, лестница с ключом на гвозде (ключ уже нашли в сцене 5, гвоздь ничего не
+# выдаёт), пустой гвоздь, бар; ужин и дверь, которую Лазар держал конторщику, — те же картинки, что в сцене 1. Кладовая:
+# конторщик на мешках, напротив на ящике Лазар, между ними свеча (общий план storeroom-clerk). Белград — без лиц и
+# примет, без красного. Рассуждение о двух преступлениях — тем, что зритель уже видел: ужин, ножи, пустой гвоздь, ночной
+# коридор, муфта. Сцена 8 начинается в столовой сразу, без затемнения. Красное — только галстук Лазара.
+
+- name: tea
+  at: start
+  show: {view: picture, picture: tea-steam, zoom: [1.0, 1.06]}
+  must: [та же столовая в сумерках, чашки чаю на скатерти под лампой, пар]
+  never: [ножи, руки, люди]
+
+- name: knives
+  at: "if it hadn't been for the knife"
+  show: {view: picture, picture: knives-row, zoom: [1.02, 1.1]}
+  must: [ряд одинаковых столовых ножей на скатерти, одного места не хватает]
+  never: [кровь, ключ, руки]
+
+- name: from-your-table
+  at: "The knife came from your table"
+  show: {view: picture, picture: lazar-dusk, zoom: [1.0, 1.04]}
+  must: [тот же Лазар в сумерках спрашивает через стол]
+
+- name: grumbles
+  at: "Last night, when I were clearing"
+  show: {view: picture, picture: maid-tray, zoom: [1.0, 1.05]}
+  must: [горничная у правой стены в сумерках ворчит, пустой поднос у бедра]
+
+# Вчерашний вечер её словами.
+- name: clearing
+  at: "I thought it had got under the cloth"
+  show: {view: picture, picture: clearing, zoom: [1.0, 1.06]}
+  must: [тот же стол после ужина, свечи догорели, грязная посуда, горничная приподняла край скатерти и заглядывает]
+  never: [нож в руке, ключ]
+
+- name: water-up
+  at: "When I took the bride her water up"
+  show: {view: picture, picture: water-up, zoom: [1.0, 1.06]}
+  must: [та же лестница, что в сцене 1, у подножия на гвозде в каменной стене висит тот же большой железный ключ, горничная со стаканом воды поднимается]
+
+- name: nail-empty
+  at: "When I shut the bar"
+  show: {view: picture, picture: nail-empty, zoom: [1.02, 1.1]}
+  must: [тот же гвоздь у подножия лестницы, пустой, ночь, тёплый свет сбоку]
+  never: [ключ, часы]
+
+- name: at-dinner
+  at: "So the knife was taken at dinner"
+  show: {view: picture, picture: supper-all, zoom: [1.0, 1.04]}
+  must: [тот же ужин, что в сцене 1, все за одним столом]
+
+- name: held-door
+  at: "And the clerk was the first to leave the table"
+  show: {view: picture, picture: door-held, zoom: [1.0, 1.05]}
+  must: [та же картинка, что в сцене 1, Лазар держит дверь, конторщик уводит жену]
+
+- name: where
+  at: "Mr Tully left before everyone else"
+  show: {view: picture, picture: lazar-dusk, zoom: [1.06, 1.1], focus: [0.5, 0.4]}
+  must: [тот же Лазар, крупнее]
+
+- name: scorn
+  at: "To the bar, where else?"
+  show: {view: picture, picture: maid-snorts, zoom: [1.0, 1.05]}
+  must: [та же горничная у стены, руки скрещены, фыркает]
+
+- name: dishes
+  at: "I were carrying dishes past them"
+  show: {view: picture, picture: dishes-bar, zoom: [1.0, 1.05]}
+  must: [тот же бар ночью, горничная проносит поднос с грязной посудой, в углу под чёрным окном конторщик с женой, одна чашка]
+  never: [сестра, лыжник]
+
+# Тот же угол бара, что в сцене 2.
+- name: corner
+  at: "They sat down in that corner"
+  show: {view: picture, picture: clerk-coins, zoom: [1.0, 1.06]}
+  must: [та же картинка, что в сцене 2, конторщик с женой в углу бара, одна чашка на двоих]
+
+- name: storeroom
+  at: {remark: "The bolt clanks. The storeroom: sacks, shelves, a single candle."}
+  show: {view: picture, picture: storeroom-clerk, zoom: [1.0, 1.05]}
+  must: [та же кладовая, что storeroom, одна свеча на ящике, конторщик на мешках, напротив на ящике Лазар, дверь закрыта]
+
+- name: thief
+  at: "I'm a thief. All right"
+  show: {view: picture, picture: clerk-candle, zoom: [1.0, 1.05]}
+  must: [конторщик на мешках у свечи, устал, не спорит, свет снизу]
+
+# Пламя растёт — и уходит в пожарище.
+- name: flame
+  at: {remark: "The candle flame grows: black walls after a fire, a man with a folder among the cinders."}
+  show: {view: picture, picture: flame, zoom: [1.0, 1.25]}
+  must: [свеча крупно, пламя растёт]
+
+- name: belgrade
+  at: "and they paid me to believe nobody"
+  show: {view: picture, picture: belgrade-ashes, zoom: [1.0, 1.08]}
+  must: [выгоревший изнутри дом, чёрные стены, угли, человек в шляпе с папкой со спины]
+  never: [лица, красное, надписи]
+
+- name: fur-coat
+  at: "About the fur coat"
+  show: {view: picture, picture: wardrobe-ash, zoom: [1.0, 1.06]}
+  must: [обгоревший шкаф, внутри пустые плечики]
+  never: [шуба, красное]
+
+- name: silver
+  at: "About the silver service"
+  show: {view: picture, picture: sideboard-ash, zoom: [1.0, 1.06]}
+  must: [закопчённый буфет, полки пусты]
+  never: [серебро, красное]
+
+- name: didnt-start
+  at: "And then the man would say"
+  show: {view: picture, picture: man-ashes, zoom: [1.0, 1.06]}
+  must: [погорелец на остове кровати, голова в руках, рядом человек с папкой со спины]
+  never: [лица, красное]
+
+- name: believed
+  at: {remark: "The storeroom again, the candle."}
+  show: {view: picture, picture: clerk-candle, zoom: [1.04, 1.1], focus: [0.5, 0.4]}
+  must: [тот же конторщик у свечи, крупнее]
+
+- name: two-crimes
+  at: "There were two crimes"
+  show: {view: picture, picture: lazar-candle, zoom: [1.0, 1.05]}
+  must: [Лазар на ящике в кладовой смотрит через свечу, думает, красный галстук]
+
+# Убийца — тем, что зритель уже видел; никого не выделяем.
+- name: begun
+  at: "The killer had begun at dinner"
+  show: {view: picture, picture: supper-all, zoom: [1.04, 1.08]}
+  must: [тот же ужин]
+  never: [выделенный человек, нож крупно]
+
+- name: took-knife
+  at: "Took the knife."
+  show: {view: picture, picture: knives-row, zoom: [1.08, 1.14]}
+  must: [тот же ряд ножей с пустым местом, крупнее]
+
+- name: got-key
+  at: "Got hold of the key."
+  show: {view: picture, picture: nail-empty, zoom: [1.08, 1.14]}
+  must: [тот же пустой гвоздь, крупнее]
+
+- name: right-hour
+  at: "Waited for the right hour"
+  show: {view: picture, picture: corridor-night, zoom: [1.0, 1.08]}
+  must: [тот же коридор ночью, почти черно, луна в торцевом окне, все двери закрыты]
+  never: [люди, свет под дверью, ключ, снег]
+
+- name: muff
+  at: "But the thief grabbed what he saw"
+  show: {view: picture, picture: lining, zoom: [1.0, 1.06]}
+  must: [те же драгоценности из подкладки муфты]
+
+- name: panic
+  at: "That isn't how people plan"
+  show: {view: picture, picture: clerk-candle, zoom: [1.0, 1.04], focus: [0.5, 0.45]}
+  must: [тот же конторщик у свечи]
+
+- name: of-course
+  at: "Of course, he could have killed her"
+  show: {view: picture, picture: lazar-candle, zoom: [1.04, 1.08], focus: [0.5, 0.4]}
+  must: [тот же Лазар, крупнее]
+
+- name: genius
+  at: "But in that case I was sitting opposite a genius"
+  show: {view: picture, picture: storeroom-clerk, zoom: [1.0, 1.04]}
+  must: [та же кладовая, оба сидят друг против друга через свечу]
+
+- name: sleeve
+  at: "I looked again"
+  show: {view: picture, picture: clerk-sleeve, zoom: [1.0, 1.05]}
+  must: [конторщик вытирает нос рукавом]
+
+- name: money
+  at: "All day we had been looking"
+  show: {view: picture, picture: lazar-candle, zoom: [1.0, 1.04]}
+  must: [тот же Лазар у свечи]
+
+- name: her-dead
+  at: "We should have been looking for someone who needed her dead"
+  show: {view: picture, picture: flame, zoom: [1.0, 1.12]}
+  must: [та же свеча крупно]

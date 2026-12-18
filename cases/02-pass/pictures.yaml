@@ -1238,3 +1238,161 @@ lord-window:
     cup of tea. Behind the glass the dark blue-grey evening and the snow. Nobody else.
   take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
   faces: none
+# ------------------------------------------------------------------------------------------------- сцена 7
+# Начало — та же столовая в сумерках, что в сцене 6 (dusk-all), чай. Вчерашний вечер со слов горничной: стол после
+# ужина, лестница с ключом на гвозде, пустой гвоздь, бар. Кладовая — сначала общий план storeroom-clerk, крупные — по
+# нему (AGENTS.md, «Одно место»). Белград — вставки без лиц и примет, без красного (PROGRESS, «Осознанно не делаем»).
+# Ключ на гвозде теперь можно: его нашли в сцене 5 (PLAN.md). Крови нет.
+tea-steam:
+  about: Чашки чаю на скатерти под лампой, над ними пар.
+  draw: >-
+    Scene: the same room and the same light as in dusk-all, close view on the table: four plain white cups of tea on
+    their saucers on the white cloth under the paraffin lamp, thin steam rising from them into the dark. Behind them
+    the table runs on into shadow. Only the cups, the lamp and the cloth; no hands, no people, no knives.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+knives-row:
+  about: Ряд одинаковых столовых ножей на скатерти, одно место пустое.
+  draw: >-
+    Scene: the same table and the same lamplight as in dusk-all, close view looking down on the white cloth: a neat row
+    of identical plain old table knives with dark wooden handles, laid side by side for counting, nine knives, and in
+    the row between the sixth and the seventh one empty place where a tenth knife should lie. Only the knives and the
+    cloth; no cups, no hands, no blood, no key.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+maid-tray:
+  about: Горничная у стены в сумерках ворчит, пустой поднос у бедра.
+  draw: >-
+    Scene: the same room and the same light as in dusk-all, by the right wall. One single person, seen from the waist
+    up: {maid}, standing against the rough stone wall, the empty tin tray held against her hip, grumbling, her mouth
+    turned down, looking off to one side. Behind her the rough stone wall in shadow; lamplight from the table on her
+    face. Nobody else.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+clearing:
+  about: Вчера после ужина — горничная убирает со стола, свечи догорели; приподняла край скатерти и заглядывает под неё.
+  draw: >-
+    Scene: {dining-room}, late the night before, after dinner, the same long table and the same viewpoint as in
+    supper-all, now deserted: the candles have burnt down to stubs, dirty plates, crumpled napkins and empty glasses
+    stand along the cloth, the chairs pushed back. {maid} stands at the table stacking dirty plates on a big tin tray,
+    and with her other hand lifts the edge of the white tablecloth and peers under it, looking for something. Behind
+    her the fire in the big fireplace has burnt low; the window is black. Nobody else, nothing in her hand, no key.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+water-up:
+  about: Вчера вечером горничная несёт невесте стакан воды вверх по лестнице; у подножия на гвозде висит ключ.
+  draw: >-
+    Scene: {staircase}, the same staircase as in the attached bride-stairs, late in the evening, a dim lamp at the top
+    of the stairs. On the bare rough stone wall on the left, at the foot of the stairs, at the height of a man's
+    shoulder, one big old black iron nail is driven into the stone, and on it hangs the same big old black iron key as
+    in the attached key-bucket, with a plain round bow and a long shank; the key is clearly seen. {maid} climbs the
+    stairs past it, seen from behind and a little from the side, carrying one glass of water on a small tray. Nobody
+    else.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+nail-empty:
+  about: Тот же гвоздь у лестницы после полуночи — пустой; тёплый свет сбоку, из двери бара.
+  draw: >-
+    Scene: the same wall at the foot of the same staircase as in water-up, seen closer, past midnight: the stairs are
+    empty and almost dark, only a dim warm light falls from the side, from an open door we cannot see. In the middle of
+    the picture, on the bare rough stone wall, the same big old black iron nail, and nothing hangs on it. Nobody there,
+    no key, no clock, no writing.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+dishes-bar:
+  about: Вчера в баре — горничная проносит поднос с грязной посудой; в углу под окном конторщик с женой, один чай.
+  draw: >-
+    Scene: {bar}, the same bar and the same light as in the attached bar-all, late at night; the far corner under the
+    black window seen closer. At the small table in the corner sit {clerk} and {wife}, her hands inside {muff} in her
+    lap, one single cup of tea between them, both silent. In front, close to us, {maid} passes across the picture with
+    a big tin tray piled high with dirty plates and glasses, seen from the side, her face turned to where she is going.
+    Nobody else.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+corridor-night:
+  about: Тот же коридор глубокой ночью — лампа погасла, почти черно; за торцевым окном луна; двери закрыты.
+  draw: >-
+    Scene: {corridor}, the same corridor, the same four vases, the same mirror and the same viewpoint as in the
+    attached corridor, deep in the night: the lamp is out and the corridor is almost solid black; only the small
+    window at the far end is a pale square of clear moonlight, no snow, and its faint light just picks out the edges of
+    the doors, the floorboards and the white flowers. Every door is shut, no light under any door. Nobody there,
+    nobody in the mirror, no key, no writing.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+storeroom-clerk:
+  about: Общий план кладовой — конторщик на мешках, напротив на ящике Лазар, между ними свеча; дверь закрыта.
+  draw: >-
+    Scene: {storeroom}, the same storeroom as in the attached storeroom, in the evening. The one candle on the upturned
+    crate in the middle of the floor is the only light. On the left of the candle {clerk} sits slumped on a heap of
+    sacks; opposite him on the right, on another low crate, sits {lazar-indoors}, leaning forward with his forearms on
+    his knees, seen in three-quarter view from behind. The candle between them throws huge shadows up the walls; the
+    plank door is shut. Nobody else.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+clerk-candle:
+  about: Конторщик на мешках у свечи — устал, уже не спорит; свет снизу.
+  draw: >-
+    Scene: the same storeroom and the same light as in storeroom-clerk. One single person, close to us, seen from the
+    chest up: {clerk}, sitting hunched on the sacks, worn out, no longer arguing, his eyes on the candle flame low in
+    front of him, the light from below on his face. Behind him shelves with jars and the heaped sacks sink into black.
+    Nobody else.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+flame:
+  about: Свеча на ящике крупно — высокое ровное пламя, вокруг чернота.
+  draw: >-
+    Scene: extreme close view of the same single candle burning on the upturned wooden crate in the storeroom: a tall
+    still flame, a drop of wax running down the side, everything around solid black. Nothing else.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+belgrade-ashes:
+  about: Белград — выгоревший изнутри дом наутро после пожара; среди углей человек в шляпе с папкой, со спины.
+  draw: >-
+    Scene: the inside of a burned-out town house in a European city of the 1920s, the morning after the fire: black
+    scorched walls with the plaster gone, a collapsed ceiling, charred beams, a floor deep in grey ash and cinders,
+    grey daylight through an empty window hole, thin wisps of smoke. Among the cinders, small in the middle, stands a
+    man in a dark overcoat and a hat with a cardboard folder under his arm, seen strictly from behind. Nobody else, no
+    face, no writing, nothing red.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026; подпись в углу убрана ретушью агента (sign.py)
+  faces: none
+wardrobe-ash:
+  about: Белград — обгоревший шкаф, дверца на одной петле, внутри пустые плечики.
+  draw: >-
+    Scene: the same burned-out room as in belgrade-ashes, close view: a charred wardrobe with its door hanging open on
+    one hinge, inside it only bare wire hangers, all empty; grey ash on the floor below. Nothing else, no clothes, no
+    fur, no people, nothing red.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+sideboard-ash:
+  about: Белград — закопчённый буфет, стёкла треснули, полки пусты.
+  draw: >-
+    Scene: the same burned-out room as in belgrade-ashes, close view: a scorched old sideboard with its glass doors
+    cracked and hanging open, its shelves bare and empty; ash and cinders all round. No silver, no dishes, no people,
+    nothing red.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+man-ashes:
+  about: Белград — погорелец сидит на остове кровати, голова в руках; рядом человек с папкой, со спины.
+  draw: >-
+    Scene: the same burned-out room as in belgrade-ashes. A man in shirtsleeves and braces sits on the charred iron
+    frame of a bed among the cinders, bent forward, his head in his hands, his face hidden. Beside him stands the same
+    man in the dark overcoat and hat with the folder under his arm, seen from behind, looking down at him. Grey morning
+    light. Nobody else, no faces, nothing red.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+lazar-candle:
+  about: Лазар в кладовой на ящике смотрит через свечу на конторщика — думает; свет снизу.
+  draw: >-
+    Scene: the same storeroom and the same light as in storeroom-clerk. One single person, close to us, seen from the
+    chest up: {lazar-indoors}, sitting on a low crate, leaning forward, looking hard and thoughtfully across the candle
+    at somebody beyond the picture; candlelight from below on his face. Behind him the shut plank door and the rough
+    stone wall in black. Nobody else.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+clerk-sleeve:
+  about: Конторщик вытирает нос рукавом — жалкий, шмыгает.
+  draw: >-
+    Scene: the same view as in clerk-candle. {clerk} wipes his nose on the sleeve of his jacket, miserable and
+    sniffing, his eyes red and watery. Nobody else.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
