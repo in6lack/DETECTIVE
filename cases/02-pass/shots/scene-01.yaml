@@ -1,16 +1,18 @@
 # Сцена 1, «Dinner». Ножи за ужином не крупно, ключа и гвоздя у лестницы в кадре нет, вдова ничем не выделена
-# (PLAN.md, «Чего картинка не должна выдать…»). Метель — только до заставки: накануне вечером перевал ещё чист.
+# (PLAN.md, «Чего картинка не должна выдать…»). Метель — только звуком и только до заставки: накануне вечером перевал ещё чист.
 
-- name: inn
+# До заставки — без гостиницы: она появляется после, на словах о ней (владелец, 18.12.2026).
+- name: nine
   at: start
-  show: {view: picture, picture: inn-storm, zoom: [1.0, 1.08]}
-  must: [метель, окна светятся вразнобой]
-  never: [люди, следы на снегу]
+  show: {view: picture, picture: supper-all, zoom: [1.0, 1.06]}
+  must: [общий длинный стол, все девять за ужином]
+  never: [нож крупно]
 
-- name: ninth
+- name: locked
   at: "In the morning one of us"
-  show: {view: picture, picture: inn-storm, zoom: [1.6, 1.7], focus: [0.4, 0.55]}
-  never: [нож, кровь, тело]
+  show: {view: picture, picture: maid-knocks, zoom: [1.0, 1.08]}
+  must: [закрытая дверь номера, утро]
+  never: [нож, кровь, тело, ключ]
 
 # Невозможность дела — тем, что зритель увидит в сценах 3 и 4: целый замок и дверь, открывшаяся под ладонью.
 - name: lock-whole
@@ -45,11 +47,7 @@
   at: {remark: "Titles."}
   show: {view: title, above: "Detective Vidak", title: "Nine at Dinner"}
 
-- name: table-laid
-  at: {remark: "The evening before. A long table, candles, the clink of dishes, voices."}
-  show: {view: picture, picture: dining-room, zoom: [1.0, 1.06]}
-  must: [длинный стол накрыт, за окном ночь без снега]
-
+# Заставка держится до слов о гостинице: за две с половиной секунды название не успевали прочесть (владелец, 18.12.2026).
 - name: pass
   at: "The inn stood at the very top"
   show: {view: picture, picture: inn-evening, zoom: [1.0, 1.06]}

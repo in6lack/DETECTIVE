@@ -5,8 +5,8 @@
 aloud_s: 1.5
 
 pauses:                        # сколько тишины озвучка оставляет на ремарке, с
-  "A mountain pass, a blizzard, a lone three-storey inn, its windows lit here and there. The wind howls.": 1.0  # ветер
-  "Titles.": 2.5                       # заставка — 2–3 с (cases/README.md, принцип 19)
+  "A long table, nine people at dinner, candles. Outside, the wind howls.": 1.0  # ветер
+  "Titles.": 2.5                       # заставка держится и следующую ремарку: вместе около 4 с (принцип 19)
   "The evening before. A long table, candles, the clink of dishes, voices.": 1.5  # стол и звон посуды до первых слов
   "The catch of a jewel box clicks. The voices die down.": 1.8  # щелчок, и за столом становится тихо
   "The clicking of a watch being wound.": 2.4  # три оборота головки слышны целиком: по этим часам помнят лыжника
