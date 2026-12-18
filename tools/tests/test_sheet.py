@@ -288,6 +288,39 @@ def test_notebook_refuses_writing_out_of_turn(cues: list[dict[str, Any]], why: s
     assert why in refusal(shot("a", "start", *cues, show=COLUMNS))
 
 
+def test_underline_is_red_drawn_while_its_row_is_read_and_only_under_a_row_that_is_there() -> None:
+    """Кира читает запись: красный карандаш подчёркивает строку, пока она звучит, и черта бледнеет (владелец,
+    18.12.2026: внимание — на строку, а блокнот не исписан красным)."""
+    cues: list[dict[str, Any]] = [
+        {"at": "It was", "note": "ann-wet"},
+        {"at": {"remark": "A knock."}, "to": "Who is there?", "underline": "ann-wet"},
+    ]
+    (plan,) = sheet_plans(shot("a", "start", *cues, show=COLUMNS))
+    _, under = plan.events
+    assert (under.red, under.end - under.start) == (True, frames(2.0))  # до конца «Who is there?»
+
+
+@pytest.mark.parametrize(
+    ("cue", "why"),
+    [
+        ({"at": "It was", "underline": "cat"}, "в документе columns нет строки cat"),
+        ({"at": {"quote": "It was", "plus_s": -0.2}, "underline": "ann-cold"}, "красное выдаёт разгадку"),
+    ],
+)
+def test_underline_of_no_row_or_before_its_words_is_refused(cue: dict[str, Any], why: str) -> None:
+    assert why in refusal(shot("a", "start", cue, show=COLUMNS))
+
+
+def test_underline_is_not_drawn_under_a_row_not_yet_written() -> None:
+    cues = [{"at": "It was", "underline": "ann-wet"}, {"at": "Who", "note": "ann-wet"}]
+    assert "подчеркнуть ann-wet нельзя: её ещё не написали" in refusal(shot("a", "start", *cues, show=COLUMNS))
+
+
+def test_underline_is_only_for_documents() -> None:
+    cue = {"at": "It was", "underline": "x"}
+    assert "у вида sheet не бывает события underline" in refusal(shot("a", "start", cue, show=SHEET))
+
+
 @pytest.mark.parametrize(
     "rows",
     [
@@ -369,6 +402,17 @@ def test_clock_in_the_job_ticks_with_the_clock_heard(tmp_path: Path) -> None:
     view, _ = view_of(SHEET, {"at": {"remark": "A knock."}, "clock": True}, root=tmp_path)
     (clock,) = view["events"]
     assert (clock["kind"], clock["tick"]) == ("clock", round(TICK_S * FPS))
+
+
+def test_underline_in_the_job_knows_how_long_it_is_drawn_and_fades(tmp_path: Path) -> None:
+    view, _ = view_of(COLUMNS, {"at": "It was", "underline": "ann-wet"}, root=tmp_path)
+    (under,) = view["events"]
+    effects = CONFIG.effects
+    assert (under["kind"], under["draw"], under["fade"]) == (
+        "underline",
+        frames(effects.underline_s),
+        frames(effects.underline_fade_s),
+    )
 
 
 def test_nickname_that_is_not_turned_needs_no_portrait(tmp_path: Path) -> None:

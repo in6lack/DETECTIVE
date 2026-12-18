@@ -36,10 +36,11 @@ type Share = Annotated[float, Field(ge=0, le=1)]  # доля кадра
 type Zoom = Annotated[float, Field(ge=1)]  # меньше единицы картинка не закрыла бы кадр
 type ActionKind = Literal[
     "write", "circle", "tick", "flash", "pin", "note", "thread", "snap", "turn", "clock", "walk", "timer", "paper",
-    "fade",
+    "fade", "underline",
 ]
-# События, что идут, пока звучит место: строка и заметка пишутся, часы идут, точка движется; с to — до конца другого.
-WHILE_SOUNDING: tuple[ActionKind, ...] = ("write", "note", "clock", "walk")
+# События, что идут, пока звучит место: строка и заметка пишутся, часы идут, точка движется, строка подчёркнута; с to —
+# до конца другого.
+WHILE_SOUNDING: tuple[ActionKind, ...] = ("write", "note", "clock", "walk", "underline")
 type Hand = Literal["kira", "jimmy", "hale", "typed", "print"]  # чьей рукой: у каждой руки свой шрифт
 type Point = tuple[float, float]  # точка плана дома, в футах от левого верхнего угла этажа
 type Box = tuple[float, float, float, float]  # слева, сверху, ширина, высота
@@ -142,15 +143,16 @@ type Value = int | str | tuple[float, float] | bool
 
 class Cue(Strict):
     """Что случается внутри плана: пишется строка описи или заметка, красный карандаш обводит место, ставится галочка,
-    вспышка, картинка гаснет до чёрного экрана или выходит из него; на листе Киры ещё ложится карточка, тянется и
-    рвётся нить, переворачивается прозвище, идут часы; на плане дома идёт точка; у загадки — секундомер и бумага
-    сводки."""
+    вспышка, картинка гаснет до чёрного экрана или выходит из него; в документе красный карандаш подчёркивает строку,
+    пока её читают; на листе Киры ещё ложится карточка, тянется и рвётся нить, переворачивается прозвище, идут часы; на
+    плане дома идёт точка; у загадки — секундомер и бумага сводки."""
 
     at: Place
     to: Place | None = None  # до конца какого места длится событие, что идёт, пока звучит место (WHILE_SOUNDING)
     write: int | None = None
     circle: str | None = None
     tick: str | None = None
+    underline: str | None = None  # строка документа: подчёркнута, пока звучит место, потом черта бледнеет
     flash: tuple[Share, Share] | None = None  # где вспыхивает на картинке
     fade: Literal["out", "in"] | None = None  # картинка гаснет до чёрного экрана или выходит из него
     pin: str | None = None  # карточка или прозвище
@@ -186,7 +188,7 @@ class Cue(Strict):
         yield from (("write", self.write), ("circle", self.circle), ("tick", self.tick), ("flash", self.flash))
         yield from (("pin", self.pin), ("note", self.note), ("thread", self.thread), ("snap", self.snap))
         yield from (("turn", self.turn), ("clock", self.clock), ("walk", self.walk), ("timer", self.timer))
-        yield from (("paper", self.paper), ("fade", self.fade))
+        yield from (("paper", self.paper), ("fade", self.fade), ("underline", self.underline))
 
 
 class Shot(Strict):

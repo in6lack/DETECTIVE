@@ -110,6 +110,8 @@ class Artist:
         настройки загадки; у дела их нет."""
         self._root = root
         self._tick = round(tick_s * config.frame.fps)
+        effects, fps = config.effects, config.frame.fps  # черта: за сколько кадров проведена и за сколько бледнеет
+        self._underline = {"draw": round(effects.underline_s * fps), "fade": round(effects.underline_fade_s * fps)}
         self._out = out
         self._board = board
         self._config = config
@@ -174,6 +176,7 @@ class Artist:
             "events": [
                 {"kind": kind, "value": value, "start": event.start, "end": event.end}
                 | ({"tick": self._tick} if kind == "clock" else {})
+                | (self._underline if kind == "underline" else {})
                 for event in plan.events
                 for kind, value in [event.cue.action]
             ],
@@ -195,7 +198,8 @@ class Artist:
         effects = self._config.effects.model_dump()
         kinds: set[str] = {event.cue.action[0] for event in plan.events}
         pace = {kind: effects[name] for kind in kinds if (name := f"{kind}_s") in effects}
-        return pace | ({"clock": self._tick} if "clock" in kinds else {})
+        fade = {"underline_fade": effects["underline_fade_s"]} if "underline" in kinds else {}
+        return pace | fade | ({"clock": self._tick} if "clock" in kinds else {})
 
     def _view(self, plan: Plan, time: SceneTime, pictures: list[str], missing: list[str]) -> dict[str, Any]:
         """Что нарисовать; pictures пополняется отпечатками картинок, что есть, missing — именами тех, которых нет."""

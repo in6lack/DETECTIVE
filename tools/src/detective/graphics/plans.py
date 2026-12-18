@@ -41,11 +41,11 @@ ALLOWED: dict[str, tuple[ActionKind, ...]] = {
     "scene": ("timer", "circle", "paper"),
     "inventory": ("write", "circle", "tick"),
     "sheet": ("pin", "write", "note", "thread", "snap", "turn", "circle", "clock"),
-    "document": ("circle", "tick", "note"),
+    "document": ("circle", "tick", "note", "underline"),
     "house": ("pin", "walk", "circle"),
     "hours": ("circle",),
 }
-RED: tuple[ActionKind, ...] = ("circle", "thread", "snap")  # что рисуется красным (ФТ-8)
+RED: tuple[ActionKind, ...] = ("circle", "thread", "snap", "underline")  # что рисуется красным (ФТ-8)
 FRAME_EPSILON = 1e-6  # доля кадра: сбой округления, а не опоздание
 HALF_FRAME = 0.5  # расхождение меньше полукадра на экране не видно: кадр тот же
 
@@ -748,7 +748,7 @@ def _document_references(show: Document, cues: tuple[Cue, ...], board: Storyboar
         yield f"нет документа {show.document} в documents.yaml"
         return
     entry = board.documents[show.document]
-    rows = [show.close, *(cue.circle or cue.tick or cue.note for cue in cues)]
+    rows = [show.close, *(cue.circle or cue.tick or cue.note or cue.underline for cue in cues)]
     if unknown := sorted({name for name in rows if name is not None and entry.row(name) is None}):
         yield f"в документе {show.document} нет строки {', '.join(unknown)}"
         return
@@ -762,9 +762,9 @@ def _document_references(show: Document, cues: tuple[Cue, ...], board: Storyboar
             if cue.note in done:
                 yield f"строку {cue.note} пишут не один раз"
             done.add(cue.note)
-        for name in (cue.circle, cue.tick):
+        for name, act in ((cue.circle, "обвести"), (cue.tick, "отметить"), (cue.underline, "подчеркнуть")):
             if name in written and name not in done:
-                yield f"обвести {name} нельзя: её ещё не написали"
+                yield f"{act} {name} нельзя: её ещё не написали"
 
 
 def _house_references(show: House, cues: tuple[Cue, ...], board: Storyboard) -> Iterator[str]:

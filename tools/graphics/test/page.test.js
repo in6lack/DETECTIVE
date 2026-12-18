@@ -8,7 +8,7 @@ import { MOST_FACES, ovals } from '../page/drawing.js';
 import { SLICE, aim } from '../page/camera.js';
 import { fit, passed, random } from '../page/kit.js';
 import { wrap } from '../page/views/card.js';
-import { LEDGER_PAGE, LIST, NOTEBOOK, ledgerRows, placeColumns, placeLedger, placeList, printed } from '../page/views/document.js';
+import { LEDGER_PAGE, LIST, NOTEBOOK, ledgerRows, placeColumns, placeLedger, placeList, fainter, printed, underRows, underlined } from '../page/views/document.js';
 import { current, layout, strokes } from '../page/views/inventory.js';
 import { blackout, darkness, framing, light } from '../page/views/picture.js';
 import { around } from '../page/views/faces.js';
@@ -383,6 +383,34 @@ test('записи списка блокнота идут с новой лине
   assert.throws(() => placeList({ rows: Array.from({ length: 20 }, () => row('Lamp')), smallest: 36 }, measure), /не помещается/);
   assert.throws(() => placeList({ rows: [row('W'.repeat(90))], smallest: 36 }, measure), /не помещается на странице/); // одно слово шире строки
   assert.throws(() => placeList({ rows: [row('Lamp')], smallest: 180 }, measure), /не помещается на странице/);
+});
+
+test('черта под записью списка — под каждой её строкой, по тексту, ниже букв', () => {
+  /** @param {string} text */
+  const row = (text) => ({ text, head: null, right: null, scrawl: false, name: text, column: null });
+  const measure = (/** @type {string} */ text, /** @type {number} */ size) => text.length * size * 0.5;
+  const long = 'The widow in their doorway said good night to them';
+  const [, placed] = placeList({ rows: [row('Lamp'), row(long)], smallest: 36 }, measure);
+  const under = underRows(placed, 'notebook', measure);
+  assert.equal(under.length, 2);
+  under.forEach(([[ax, ay], [bx]], i) => {
+    const base = placed.box.y + placed.size * 0.85 + i * LIST.step;
+    assert.ok(ay > base && ay < base + LIST.step / 2, 'под буквами, но не на следующей строке');
+    assert.ok(Math.abs(bx - ax - measure(placed.lines[i], placed.size)) <= 12, 'длиной в текст строки');
+  });
+  assert.equal(under[1][0][0] - under[0][0][0], LIST.indent, 'продолжение записи — с отступом');
+});
+
+test('черта проводится, держится, пока строку читают, и бледнеет после её слов', () => {
+  /** @type {Event} */
+  const event = { kind: 'underline', value: 'lamp', start: 100, end: 200, draw: 10, fade: 20 };
+  assert.deepEqual(underlined(event, 100), { drawn: 0, strength: 1 });
+  assert.ok(underlined(event, 105).drawn > 0 && underlined(event, 105).drawn < 1);
+  assert.deepEqual(underlined(event, 150), { drawn: 1, strength: 1 });
+  assert.deepEqual(underlined(event, 200), { drawn: 1, strength: 1 });
+  assert.equal(underlined(event, 210).strength, 0.5);
+  assert.equal(underlined(event, 220).strength, 0, 'черты больше нет: блокнот не исписан красным');
+  assert.deepEqual([fainter('#b3121d', 1), fainter('#b3121d', 0.5), fainter('#b3121d', 0)], ['#b3121dff', '#b3121d80', '#b3121d00']);
 });
 
 test('строка книги с суммой обводится вместе с суммой у правого края страницы', () => {

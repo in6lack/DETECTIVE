@@ -1,11 +1,13 @@
 // Задание: что и на каких кадрах рисовать. Его пишет tools/src/detective/graphics/jobs.py.
 
 export interface Event {
-  kind: 'write' | 'circle' | 'tick' | 'flash' | 'pin' | 'note' | 'thread' | 'snap' | 'turn' | 'clock' | 'walk' | 'timer' | 'paper' | 'fade';
+  kind: 'write' | 'circle' | 'tick' | 'flash' | 'pin' | 'note' | 'thread' | 'snap' | 'turn' | 'clock' | 'walk' | 'timer' | 'paper' | 'fade' | 'underline';
   value: number | string | [number, number] | boolean;
   start: number; // кадры от начала плана
   end: number;
   tick?: number; // у часов: кадров между тиками, стрелка прыгает на каждом
+  draw?: number; // у черты под строкой: за сколько кадров её проводят
+  fade?: number; // и за сколько кадров она бледнеет после end
 }
 
 // Лицо на картинке, в долях её размера.

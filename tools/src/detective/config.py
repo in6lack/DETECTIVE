@@ -116,6 +116,8 @@ class EffectConfig(Strict):
     thread_s: float = Field(gt=0)
     snap_s: float = Field(gt=0)
     turn_s: float = Field(gt=0)
+    underline_s: float = Field(gt=0)
+    underline_fade_s: float = Field(gt=0)
 
 
 class TextConfig(Strict):

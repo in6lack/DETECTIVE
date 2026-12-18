@@ -1,13 +1,13 @@
 // Документ дела во весь кадр: книга-разворот в линейку, страница печатной книги или страница блокнота — в два столбца
 // или сплошным списком.
-// Строки по имени можно обвести, отметить и взять крупно; в блокнот их ещё и дописывают.
+// Строки по имени можно обвести, отметить, подчеркнуть, пока их читают, и взять крупно; в блокнот их ещё и дописывают.
 import { aim, look } from '../camera.js';
 import { column as stacked } from '../column.js';
-import { GRAPHITE, H, HANDS, INK, W, clamp, fit, lerp, makeCanvas, measurer, passed, random, smooth } from '../kit.js';
-import { handwriting, inkTick, loadPaper, oldFilm, paper, pencilCircle } from '../paper.js';
+import { GRAPHITE, H, HANDS, INK, RED, W, clamp, fit, lerp, makeCanvas, measurer, passed, random, smooth } from '../kit.js';
+import { handwriting, inkTick, loadPaper, oldFilm, paper, pencilCircle, pencilLine } from '../paper.js';
 import { wrap } from './card.js';
 
-/** @import { DocumentRow, DocumentView, Draw } from '../types.js' */
+/** @import { DocumentRow, DocumentView, Draw, Event } from '../types.js' */
 /** @import { Box } from '../camera.js' */
 /** @import { Measure } from '../kit.js' */
 /** @typedef {{ row: DocumentRow, box: Box, lines: string[], size: number }} Placed */
@@ -34,6 +34,7 @@ export const LIST = { left: 490, width: 950, top: 130, bottom: 1010, step: 74, s
 const PAGE_FACE = { color: 'rgba(246,239,222,0.82)', shadow: 'rgba(40,28,15,0.4)', blur: 40 }; // светлее бумаги листа, зерно просвечивает
 const SCRAWL = { words: 4, loops: 5, strokes: 2 }; // зачёркнутая строка: «слова» петлями и штрихи поверх
 const ROW_ROOM = 16; // поля строки, когда её обводят или берут крупно
+const UNDER = 0.2; // черта под строкой: на столько кеглей ниже её линии
 
 /**
  * @param {DocumentView} view
@@ -46,7 +47,8 @@ export async function open(view, fps) {
   const measure = measurer(font);
   const placed = view.paper === 'ledger' ? placeLedger(view, measure) : view.paper === 'print' ? printed(view, measure) : listed(view) ? placeList(view, measure) : placeColumns(view, measure);
   const written = listed(view) ? item : column;
-  const boxes = new Map(placed.filter((p) => p.row.name !== null).map((p) => [/** @type {string} */ (p.row.name), p.box]));
+  const named = new Map(placed.filter((p) => p.row.name !== null).map((p) => [/** @type {string} */ (p.row.name), p]));
+  const boxes = new Map([...named].map(([name, p]) => [name, p.box]));
   const camera = view.close === null ? null : boxes.get(view.close) ?? null;
   if (view.close !== null && camera === null) throw new Error(`в документе нет строки ${view.close}`);
   /** @param {Placed} p */
@@ -79,10 +81,54 @@ export async function open(view, fps) {
       const k = passed(frame, event.start, event.end);
       if (event.kind === 'circle') pencilCircle(g, [box.x + box.width / 2, box.y + box.height / 2, box.width * 0.56, box.height * 0.7], smooth(k), 17 + i);
       if (event.kind === 'tick') inkTick(g, [box.x + box.width + ROW_ROOM, box.y + box.height / 2], k);
+      if (event.kind === 'underline') {
+        const { drawn, strength } = underlined(event, frame);
+        const row = /** @type {Placed} */ (named.get(String(event.value)));
+        if (strength > 0) underRows(row, view.paper, measure).forEach(([a, b], line) => pencilLine(g, a, b, drawn, 41 + i * 7 + line, fainter(RED, strength)));
+      }
     });
     g.restore();
     oldFilm(g, frame, fps);
   };
+}
+
+/**
+ * Черта под строкой: проводится за draw кадров от начала события, держится, пока строку читают, и за fade кадров после
+ * end бледнеет до бумаги.
+ * @param {Event} event
+ * @param {number} frame
+ * @returns {{ drawn: number, strength: number }}
+ */
+export function underlined(event, frame) {
+  const drawn = smooth(clamp((frame - event.start) / Math.max(1, event.draw ?? 1)));
+  const strength = 1 - clamp((frame - event.end) / Math.max(1, event.fade ?? 1));
+  return { drawn, strength };
+}
+
+/**
+ * Цвет #rrggbb, видный лишь на долю strength: бледнеющая черта карандаша.
+ * @param {string} colour
+ * @param {number} strength
+ */
+export function fainter(colour, strength) {
+  return colour + Math.round(clamp(strength) * 255).toString(16).padStart(2, '0');
+}
+
+/**
+ * Где проходит черта под каждой строкой записи: от её начала до конца текста, чуть ниже линии букв. Строки записи
+ * стоят так, как их пишет своя бумага: печатная — через межстрочье, список блокнота — по линейке и с отступом.
+ * @param {Placed} placed
+ * @param {DocumentView['paper']} kind
+ * @param {Measure} measure
+ * @returns {[[number, number], [number, number]][]}
+ */
+export function underRows({ box, lines, size }, kind, measure) {
+  const [base, step, indent] = kind === 'print' ? [size, size * PRINT_PAGE.leading, 0] : [size * 0.85, LIST.step, LIST.indent];
+  return lines.map((line, i) => {
+    const x = box.x + ROW_ROOM + (i ? indent : 0);
+    const y = box.y + base + i * step + size * UNDER;
+    return [[x - 6, y], [x + measure(line, size) + 6, y + 2]];
+  });
 }
 
 /**
