@@ -8,9 +8,32 @@
   never: [люди, следы на снегу]
 
 - name: ninth
-  at: "The ninth, by a knife"
+  at: "In the morning one of us"
   show: {view: picture, picture: inn-storm, zoom: [1.6, 1.7], focus: [0.4, 0.55]}
   never: [нож, кровь, тело]
+
+# Невозможность дела — тем, что зритель увидит в сценах 3 и 4: целый замок и дверь, открывшаяся под ладонью.
+- name: lock-whole
+  at: "The lock was whole"
+  show: {view: picture, picture: lock, zoom: [1.0, 1.06]}
+  must: [замок цел, ни царапины]
+  never: [ключ]
+
+- name: door-open
+  at: "And the door was open"
+  show: {view: picture, picture: door-opens, zoom: [1.0, 1.06]}
+  must: [дверь приоткрыта, за ней темно]
+  never: [ключ, тело]
+
+- name: all-night
+  at: "I am a detective"
+  show: {view: picture, picture: lazar-fire, zoom: [1.0, 1.05]}
+  must: [Лазар у камина, красный галстук]
+
+- name: wrong-name
+  at: "By evening I had a name"
+  show: {view: picture, picture: lazar-dusk, zoom: [1.0, 1.05]}
+  must: [Лазар в сумерках, красный галстук]
 
 - name: titles
   at: {remark: "Titles."}

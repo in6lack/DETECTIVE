@@ -12,9 +12,15 @@ Episode two, English script. This is what is voiced. The Russian text of the epi
 
 *A mountain pass, a blizzard, a lone three-storey inn, its windows lit here and there. The wind howls.*
 
-**LAZAR.** There were nine of us at dinner. In the morning, nobody left the inn. Eight of us were stopped by the snow. The ninth, by a knife.
+**LAZAR.** There were nine of us at dinner. In the morning one of us lay with a knife in the chest, in a suite that had been locked from the inside. The lock was whole. The key lay inside, where it had been left. And the door was open.
+
+I am a detective, and I was in that house all night, but it did not help the victim. By evening I had a name, but not the right one.
+
+You will see and hear everything I did. Before the police arrive, I shall ask you for a name. Get there before I do.
 
 *Titles.*
+
+**LAZAR.** So: the evening before. Watch closely. The killer is in this room. And so is the reason.
 
 *The evening before. A long table, candles, the clink of dishes, voices.*
 
