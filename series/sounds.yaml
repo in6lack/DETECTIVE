@@ -217,3 +217,33 @@ stair-creak:
   source: "Freesound — Rudmer_Rotteveel, «Wood Creak Single V2», https://freesound.org/people/Rudmer_Rotteveel/sounds/502504/"
   license: "Creative Commons 0 — проверил и скачал владелец, 18.12.2026"
   sha256: 920a9e9b07bba0a83216941ee88dfadb09eadf5681f5620a34b39107273f730f
+
+muff-shake:
+  file: muff-shake.wav
+  source: "Freesound — IENBA, «Fabric Flapping», https://freesound.org/people/IENBA/sounds/701647/; встряхивают ткань, ровные взмахи с 3,8 с"
+  license: "Creative Commons 0 — проверил и скачал владелец, 18.12.2026"
+  sha256: cc5da0ec94d0191bd9a9c70f73f8deb3cd8f75e4fbd750f332f4c9a50ec93f2e
+
+earring-tap:
+  file: earring-tap.wav
+  source: "Freesound — nicktermer, «small metal object fall», https://freesound.org/people/nicktermer/sounds/259553/; падение с 0,036 с (владелец), два отскока"
+  license: "Creative Commons 0 — проверил и скачал владелец, 18.12.2026"
+  sha256: 82cd8f7888fa4b05a76dd01736c1db0c8a3064527544c75bf3f828cd1f1ee0a3
+
+jewels:
+  file: jewels.wav
+  source: "Freesound — MaGs_007, «Jewelry-003.wav», https://freesound.org/people/MaGs_007/sounds/349363/; украшения перебирают, громче всего 2,0–2,5 с"
+  license: "Creative Commons 0 — проверил и скачал владелец, 18.12.2026"
+  sha256: c46857f0097945653be0487adee18f420f8614e727755cd7f44cd441c07e2102
+
+bolt:
+  file: bolt.wav
+  source: "Freesound — FenrirFangs, «door bolt 4.wav», https://freesound.org/people/FenrirFangs/sounds/213989/; засов задвигают: удар на 0,3 с"
+  license: "Creative Commons 0 — проверил и скачал владелец, 18.12.2026"
+  sha256: 71ab7bf54df4863e00a0af5f3a873fbbef0266b3485ff8b804af8f08c9f60978
+
+teacups:
+  file: teacups.wav
+  source: "Freesound — megashroom, «Teacup on Saucer 170504_1507.wav», https://freesound.org/people/megashroom/sounds/391497/; чашку ставят на блюдце, удары на 0,05, 1,05, 8,5, 11,4 с"
+  license: "Creative Commons 0 — проверил и скачал владелец, 18.12.2026"
+  sha256: af390cbe6f39248455239286d281792fd3f27f9e00d1fea23278caa303d215aa

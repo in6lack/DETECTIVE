@@ -451,6 +451,9 @@
   out-on-my-ear:
     frames: 62a269adaadeae2e
     task: 3da32d7c2d6c9b94
+  plan-stairs:
+    frames: 89c0421be0dbada4
+    task: e18b1b461286d8b2
   plan-vase:
     frames: af9c651b31ff1721
     task: 140c3513d19da371
@@ -469,3 +472,97 @@
   watch:
     frames: b6d9a40d4710be8a
     task: 19dd7308963f5f0a
+6:
+  all-day:
+    frames: b3690f624a2c130f
+    task: bc5e93d1f6109844
+  asleep:
+    frames: 9df7237aa08774fb
+    task: 243ed1ae18120bce
+  believed:
+    frames: 602554668b5e725e
+    task: 80128d6cf0ac4ea0
+  bolt:
+    frames: bba33c8ad8c4524a
+    task: 3eb3c475f84682e8
+  cold-hands:
+    frames: 6dacb4c6daabd47b
+    task: 92648143048d045d
+  dusk:
+    frames: e1fb00018b9f8db7
+    task: 6992574f4220d264
+  earring:
+    frames: 98581710e3c72af5
+    task: efd2aabdf1a3cbad
+  found:
+    frames: a2f6ff8dc09590dd
+    task: 708048f5536e35fb
+  handle:
+    frames: 62dc368221984da1
+    task: d67b5e77e43fa90f
+  his-lordship:
+    frames: d1d90e008fb746d1
+    task: efadd57f7496eb5f
+  key-vase:
+    frames: 3c9a95ab91b957cf
+    task: 7c7c757cbf9eb75f
+  lining:
+    frames: 5fb81d43f0677f1f
+    task: 94de95961cd3be81
+  lord-window:
+    frames: d8e30c069b9152bd
+    task: 1f5d30641a118544
+  my-room:
+    frames: aebf32aa606701f1
+    task: 9413103ee542645e
+  never-went-in:
+    frames: 4bd3c79a0d50fb0a
+    task: 447af6578a9c7686
+  ow:
+    frames: 6326d1824bdf92af
+    task: 627d3c1791b55ba3
+  plan-door:
+    frames: a5fe427fe13dfa60
+    task: 86d74294a9a57972
+  plan-knock:
+    frames: 1550469008d14c92
+    task: 9da793e6bb3495ad
+  points:
+    frames: 6162820e77fabecd
+    task: f1c7e4262a7d0e25
+  say-nothing:
+    frames: 9f8c88f54af84981
+    task: 4f9c4a87a18f253f
+  say-what:
+    frames: 318345f4608b0fbb
+    task: 5755e49ddb4ebfca
+  shake:
+    frames: a7e2f1eca76dad48
+    task: 435d7729506c4f3f
+  she-was:
+    frames: f6cd0ca2bf57503b
+    task: 664ecba603cc4e31
+  snorted:
+    frames: ff7e33c7b4dfb809
+    task: ab7f46403d907580
+  stares:
+    frames: d1f1002c649f9624
+    task: 7b2d688509041707
+  straight:
+    frames: 241e52f3f070d335
+    task: 58bf7496f405d8cd
+  tea:
+    frames: 8e07c7a9ab89a95c
+    task: 0a5c551d0476fe95
+  the-box:
+    frames: c28deb33839508ba
+    task: 28de6b5e65cdb615
+  went-white:
+    frames: 7ee96a1a5969db1c
+    task: 8d3b667fff9b4723
+  what-key:
+    frames: 10f116e22a63aa58
+    task: e0a6c63225d7308f
+  wished:
+    frames: d3373655b01a5bd6
+    task: 697f0991ce8ff523

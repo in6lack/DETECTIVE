@@ -117,3 +117,16 @@ scenes:
     # Ступенька скрипит дважды, когда точка лыжника проходит лестницу на плане: вниз и обратно (CASE.md, У11).
     - {play: stair-creak, at: {quote: "He came down to me, half past twelve. That were him on that stair.", plus_s: 1.5}, level: -8}
     - {play: stair-creak, at: {quote: "I gave him four pound for it, it's all I had", plus_s: 1.35}, level: -8}
+  6:
+    # Столовая в сумерках: камин погас, слышен только ветер за окном, как на допросе в сцене 4.
+    - {play: wind-room, at: start, begin: fade, level: -20}
+    # Муфту встряхивают над скатертью; серёжка падает и дважды отскакивает (начало записи — 0,036 с, владелец).
+    - {play: muff-shake, at: {quote: "She shook the muff out", plus_s: 0.2}, to: {quote: "She shook the muff out over the table", edge: end, plus_s: 0.3}, from_s: 3.75, begin: fade, level: -12}
+    - {play: earring-tap, at: {remark: "Something small taps on the table."}, from_s: 0.036, level: -6}
+    # Подкладку распороли, остальное высыпают на скатерть.
+    - {play: jewels, at: {quote: "We found the rest in the lining", plus_s: 0.3}, to: {quote: "We found the rest in the lining", edge: end, plus_s: 0.4}, from_s: 1.95, begin: fade, level: -10}
+    # Конторщик вскакивает и показывает на сестру.
+    - {play: chair, at: {quote: "He looked round at all of us", plus_s: 0.2}, to: {quote: "He looked round at all of us", plus_s: 1.4}, from_s: 16.8, end: cut, level: -14}
+    - {play: bolt, at: {remark: "A bolt clanks."}, from_s: 0.1, level: -6}
+    # Горничная расставляет чашки: два удара о блюдца.
+    - {play: teacups, at: {quote: "The maid brought tea", plus_s: 0.3}, to: {quote: "The maid brought tea", plus_s: 1.9}, level: -12}

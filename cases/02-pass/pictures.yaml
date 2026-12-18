@@ -156,7 +156,7 @@ storeroom:
     Scene: {storeroom}. Night. One single candle burns on an upturned wooden crate in the middle of the floor and is the
     only light: it catches the nearest sacks and the edges of the shelves and throws huge shadows up the walls, the rest
     is solid black. The door is shut. Nobody there, no labels, no writing.
-  take: 3  # выбрал владелец, 17.12.2026
+  take: 5  # ChatGPT, перерисовал владелец по дублю 3 в манере серии, 18.12.2026
 
 # --------------------------------------------------------------------------------------------------- сцена 1
 # Стол один: общий план supper-all нарисован первым, крупные планы за столом — по нему и по листу людей, в ChatGPT.
@@ -1058,5 +1058,183 @@ sister-skier-door:
     {sister}, in the doorway, turned away from us towards him, seen over her shoulder, her face in profile wet with
     tears; on the right {skier}, sitting on the edge of the iron bed, has raised his eyes to her, gentle and sad.
     Nobody else, no watch.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+# ------------------------------------------------------------------------------------------------- сцена 6
+# Столовая в сумерках с той же точки, что all-day. Камин погас, за окном темнеет и идёт снег, на столе одна керосиновая
+# лампа. Сначала общий план dusk-all: остальные рисуются по нему (AGENTS.md, «Одно место»). Конторщик с женой сидят за
+# дальним концом стола лицом к нам, за ними мёртвый камин; сестра — слева, спиной к окну; лорд в пледе у окна; Лазар —
+# справа у ближнего конца, за ним каменная стена. Серёжка и остальное — те же, что в шкатулке (jewel-box). Крови нет.
+dusk-all:
+  about: Общий план — та же столовая и та же точка, что all-day, в сумерках; камин погас, на столе одна лампа; все на
+    своих местах, лорд в пледе у окна, жена конторщика с муфтой на коленях.
+  draw: >-
+    Scene: {dining-room}, the same room, the same table and the same viewpoint as in all-day. Now it is dusk and cold:
+    behind the window in the left wall the evening is dark blue-grey and snow is falling; the big fireplace at the far
+    end is dead, only grey ash in it; one paraffin lamp with a glass chimney burns in the middle of the table and is the
+    only warm light, the corners sink into black. {lazar-indoors} and {kira-indoors} sit in the same places on the right
+    side near us; {clerk} and {wife} sit side by side behind the far end of the table facing us, the cold fireplace
+    behind them, her forearms deep in {muff} in her lap; {sister} sits on the left side of the table further along, her
+    back to the window; {lord-blanket} sits on a chair right at the window, looking out; {skier} leans against the wall
+    to the left of the fireplace; {widow} sits by the cold fireplace with one baby in her arms; {maid} stands by the
+    right wall. No knives, no key, no jewels, no fire, nobody else.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+wife-cold:
+  about: Жена конторщика зябнет за столом — плечи подняты, руки глубже в муфту; за ней холодный камин.
+  draw: >-
+    Scene: the same room and the same light as in dusk-all. One single person, close to us, seen from the waist up:
+    {wife}, sitting at the far end of the table, hunched against the cold, her shoulders raised, pushing both forearms
+    deeper into {muff} in her lap. Behind her the dead fireplace with grey ash; warm lamplight from below. Nobody else,
+    no jewels.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+wife-ow:
+  about: Жена вздрогнула и выдернула руку из муфты — смотрит на палец в заштопанной перчатке.
+  draw: >-
+    Scene: the same view as in wife-cold. {wife} has jerked one hand out of the muff with a start and stares at the
+    fingertip of her glove, {gloves}; her other forearm is still inside the fur. No blood, nothing in her hand, nobody
+    else, no jewels.
+  take: 2  # ретушь агента по дублю 1 ChatGPT: штопка приглушена, как на остальных картинках сцены
+  faces: none
+muff-shake:
+  about: Руки в заштопанных перчатках трясут муфту над скатертью.
+  draw: >-
+    Scene: close view on the white tablecloth in lamplight at dusk: two hands in {gloves} hold {muff} upside down by its
+    ends and shake it out over the cloth. Only the hands, the cuffs of a dark knitted cardigan and the muff are seen.
+    Nothing falling yet, no jewels, nobody else.
+  take: 1  # ChatGPT, перерисовал владелец; штопка приглушена ретушью агента, 18.12.2026
+  faces: none
+earring:
+  about: На скатерти одна длинная серёжка — та же, что в шкатулке за ужином; свет лампы.
+  draw: >-
+    Scene: extreme close view on the white tablecloth in warm lamplight, everything around sinking into dark: one single
+    long old-fashioned drop earring of pale sparkling stones, the same as in the attached jewel-box, lies on the cloth.
+    The stones catch the light. Nothing else, no hands.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+couple-earring:
+  about: Жена смотрит на серёжку перед собой; конторщик рядом застыл, глаз не поднимает.
+  draw: >-
+    Scene: the same room and the same light as in dusk-all. Two people side by side behind the far end of the table,
+    close to us, seen from the waist up: on the left {clerk}, frozen, his eyes on the cloth; on the right {wife}, her
+    gloved hands still holding the empty muff, staring down at something small on the cloth in front of her. Behind them
+    the dead fireplace. Nobody else, no jewels in sight.
+  take: 2  # ретушь агента по дублю 1 ChatGPT: штопка приглушена, как на остальных картинках сцены
+  faces: none
+wife-turns:
+  about: Жена повернулась к мужу — тихо и горько; он сидит, опустив голову.
+  draw: >-
+    Scene: the same view as in couple-earring. On the right {wife} has turned her head slowly to her husband, quiet and
+    bitter; on the left {clerk} sits with his head hanging, not looking at her. Nobody else, no jewels in sight.
+  take: 2  # ретушь агента по дублю 1 ChatGPT: штопка приглушена, как на остальных картинках сцены
+  faces: none
+lining:
+  about: Муфта вывернута на скатерти, подкладка распорота — из неё ожерелье, браслет и вторая серёжка, те же, что в
+    шкатулке.
+  draw: >-
+    Scene: close view on the white tablecloth in warm lamplight at dusk: {muff} lies turned half inside out, its old
+    dark silk lining slit open along a seam, and out of the slit spill the same heavy necklace, the same narrow bracelet
+    and the second drop earring as in the attached jewel-box; the first earring lies a little apart. No hands, no
+    people, no knife, no key.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+lazar-dusk:
+  about: Лазар за столом в сумерках спрашивает через стол — свет лампы снизу, за спиной каменная стена.
+  draw: >-
+    Scene: the same room and the same light as in dusk-all. One single person, close to us, seen from the chest up:
+    {lazar-indoors}, sitting at the near end of the table, leaning forward on his forearms, looking down the table at
+    somebody beyond the picture, calm and hard, asking a question. Behind him the bare rough stone wall in darkness;
+    warm lamplight on his face from below. At the left edge, cut off by it, only the tweed shoulder of {kira-indoors}.
+    Nobody else.
+  take: 2  # ретушь агента по дублю 1 ChatGPT: галстук подкрашен до красного серии (просил владелец, 18.12.2026)
+  faces: none
+clerk-dull:
+  about: Конторщик сидит обмякший, говорит глухо, глаза в стол; за ним холодный камин.
+  draw: >-
+    Scene: the same room and the same light as in dusk-all. One single person, close to us, seen from the waist up:
+    {clerk}, sitting slumped behind the far end of the table, his hands lying limp on the cloth, his eyes on the cloth,
+    speaking dully. Behind him the dead fireplace. At the right edge, cut off by it, only the dark knitted shoulder of
+    his wife. Nobody else, no jewels.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+clerk-stumbles:
+  about: Конторщик говорит быстро и сбивчиво — руки ходят, смотрит то на одного, то на другого.
+  draw: >-
+    Scene: the same view as in clerk-dull. {clerk} sits forward, talking fast and stumbling over his words, both hands
+    up and moving helplessly, his eyes darting from one listener to another. Nobody else, no jewels.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+clerk-pleads:
+  about: Конторщик привстал, рука на груди — «я туда не входил!», в отчаянии.
+  draw: >-
+    Scene: the same view as in clerk-dull. {clerk} has half risen from his chair, one hand pressed flat to his chest,
+    the other hand on the cloth, desperate, swearing he is telling the truth. Nobody else, no jewels.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+maid-snorts:
+  about: Горничная у стены, руки скрещены — фыркнула.
+  draw: >-
+    Scene: the same room and the same light as in dusk-all, by the right wall. One single person, seen from the waist
+    up: {maid}, standing against the rough stone wall with her arms folded, her nose wrinkled, snorting with scorn.
+    Nobody else.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+clerk-points:
+  about: Конторщик вскочил за дальним концом стола и показывает через стол налево, на сестру; жена сидит прямо и на
+    него не смотрит.
+  draw: >-
+    Scene: the same room and the same light as in dusk-all, the far end of the table seen closer. {clerk} has jumped up
+    behind the table and points with his whole arm across the room to the left, his face twisted, shouting; beside him
+    {wife} sits bolt upright and does not look at him, the empty muff in front of her. Behind them the dead fireplace.
+    Nobody else, no jewels in sight.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+sister-white:
+  about: Сестра побелела и застыла — рука у горла; за ней окно в сумерках.
+  draw: >-
+    Scene: the same room and the same light as in dusk-all, the left side of the table. One single person, close to
+    us, seen from the waist up: {sister}, sitting at the table, gone white as a sheet, frozen, one hand at her throat,
+    her eyes wide. Behind her the deep-set window, dark blue-grey dusk and falling snow. Nobody else.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+wife-flat:
+  about: Жена сидит прямо и смотрит перед собой, не на мужа; говорит ровно; перед ней пустая муфта.
+  draw: >-
+    Scene: the same room and the same light as in dusk-all. One single person, close to us, seen from the waist up:
+    {wife}, sitting bolt upright behind the far end of the table, staring straight ahead at nobody, her face hard and
+    flat; her gloved hands lie folded on the empty muff in front of her. Behind her the dead fireplace. Nobody else, no
+    jewels.
+  take: 1  # ChatGPT, перерисовал владелец; штопка приглушена ретушью агента, 18.12.2026
+  faces: none
+sister-pleads:
+  about: Сестра испугана и оправдывается — руки сжаты у груди, слёзы; за ней окно в сумерках.
+  draw: >-
+    Scene: the same view as in sister-white. {sister} leans forward, frightened, pleading to be believed, both hands
+    clasped at her chest, tears in her eyes. Nobody else.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+storeroom-bolt:
+  about: Дверь кладовой снаружи — тяжёлая дверь из досок, задвинут железный засов; в коридоре почти темно.
+  draw: >-
+    Scene: close view of one heavy plank door in a rough stone wall of an old inn at dusk, seen from outside: a big old
+    iron bolt has just been shot home across it. Almost dark, one dim light from the side. Nobody there, no key, no
+    padlock, no writing.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+maid-tea:
+  about: Горничная ставит чашки на стол под лампой — поднос, большой чайник.
+  draw: >-
+    Scene: the same room and the same light as in dusk-all, close to the table. {maid} sets plain white cups on their
+    saucers along the cloth from a big tin tray with a brown teapot, under the paraffin lamp. Only her and the table,
+    nobody else, no knives.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+lord-window:
+  about: Лорд в пледе сидит у окна и смотрит на снег; чашка чаю рядом нетронута; за стеклом почти темно.
+  draw: >-
+    Scene: the same window of the dining room as in dusk-all, seen close, at dusk. {lord-blanket} sits on a chair at the
+    window in profile, looking out at the falling snow, still and old; beside him on the deep sill stands one untouched
+    cup of tea. Behind the glass the dark blue-grey evening and the snow. Nobody else.
   take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
   faces: none

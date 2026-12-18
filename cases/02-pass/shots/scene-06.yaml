@@ -1,0 +1,184 @@
+# Сцена 6, «The Earring». Столовая в сумерках, камин холодный, за окном темнеет и идёт снег; на столе горит одна
+# керосиновая лампа. Все на тех же местах, что в all-day, с той же точки: Лазар справа у ближнего конца стола, Кира
+# рядом; конторщик с женой — за дальним концом стола лицом к нам, за ними мёртвый камин; сестра — слева за столом,
+# спиной к окну; лорд в пледе сидит у окна; лыжник у стены слева от камина; вдова с ребёнком у камина; горничная у
+# правой стены (общий план dusk-all). Серёжка — та же, что в шкатулке за ужином (jewel-box). Крови нет: укол через
+# перчатку. Сестра у двери — только на плане дома, со слов конторщика и с её слов. Сцена 7 начинается чаем в той же
+# столовой, поэтому конец без затемнения. Красное — только галстук Лазара.
+
+- name: dusk
+  at: start
+  show: {view: picture, picture: dusk-all, zoom: [1.0, 1.05]}
+  must: [та же столовая с той же точки, что all-day, сумерки, камин погас, одна лампа на столе, все на своих местах, жена конторщика с муфтой на коленях]
+  never: [огонь в камине, серёжка, драгоценности, ключ, ножи]
+
+- name: cold-hands
+  at: "The clerk's wife pushed her hands"
+  show: {view: picture, picture: wife-cold, zoom: [1.0, 1.05]}
+  must: [жена конторщика за столом зябнет, руки глубже в муфту, за ней холодный камин]
+  never: [серёжка]
+
+- name: ow
+  at: "Ow!"
+  show: {view: picture, picture: wife-ow, zoom: [1.02, 1.06]}
+  must: [жена вздрогнула, выдернула руку в заштопанной перчатке из муфты, смотрит на палец]
+  never: [кровь, красное, серёжка]
+
+- name: shake
+  at: "She shook the muff out"
+  show: {view: picture, picture: muff-shake, zoom: [1.0, 1.06]}
+  must: [руки в перчатках трясут муфту над скатертью]
+  never: [серёжка в воздухе, другие драгоценности]
+
+- name: earring
+  at: {remark: "Something small taps on the table."}
+  show: {view: picture, picture: earring, zoom: [1.04, 1.14]}
+  must: [на белой скатерти одна длинная серёжка с подвеской, та же, что в шкатулке за ужином, свет лампы]
+
+- name: stares
+  at: "She looked at it for a long time"
+  show: {view: picture, picture: couple-earring, zoom: [1.0, 1.05]}
+  must: [жена смотрит на серёжку перед собой, конторщик рядом застыл и не поднимает глаз]
+
+# Накануне за ужином она шептала мужу про одну такую серёжку: та же картинка, что в сцене 1.
+- name: wished
+  at: "The night before, she had wished"
+  show: {view: picture, picture: clerk-couple, zoom: [1.0, 1.05]}
+  must: [та же картинка ужина, что в сцене 1, жена шепчет мужу на ухо, свечи]
+
+- name: asleep
+  at: "You were asleep."
+  show: {view: picture, picture: wife-turns, zoom: [1.0, 1.05]}
+  must: [жена повернулась к мужу, горько и тихо; он сидит, опустив голову]
+
+- name: lining
+  at: "We found the rest in the lining"
+  show: {view: picture, picture: lining, zoom: [1.0, 1.08]}
+  must: [муфта вывернута на скатерти, подкладка распорота, из неё ожерелье, браслет и вторая серёжка — те же, что в шкатулке]
+  never: [кровь, ключ]
+
+# Весь день муфта была у неё на руках: та же картинка, что на допросе в сцене 4.
+- name: all-day
+  at: "but she'd had her hands in that muff all day"
+  show: {view: picture, picture: wife-muff, zoom: [1.0, 1.05]}
+  must: [та же жена с муфтой днём, что на допросе в сцене 4]
+
+- name: say-nothing
+  at: "Why did you say nothing?"
+  show: {view: picture, picture: lazar-dusk, zoom: [1.0, 1.04]}
+  must: [Лазар за столом в сумерках спрашивает через стол, красный галстук, свет лампы]
+
+- name: say-what
+  at: "And say what?"
+  show: {view: picture, picture: clerk-dull, zoom: [1.0, 1.05]}
+  must: [конторщик сидит, обмяк, говорит глухо, глаза в стол, за ним холодный камин]
+  never: [драгоценности в руках]
+
+- name: his-lordship
+  at: "I went to ask his lordship"
+  show: {view: picture, picture: clerk-stumbles, zoom: [1.0, 1.06]}
+  must: [конторщик говорит быстро и сбивчиво, руки ходят, смотрит то на одного, то на другого]
+
+# Его рассказ — тем, что зритель уже видел: целый замок двери лорда (сцены 4–5) и шкатулка с ужина. Номер изнутри не
+# показываем: ночью за проёмом уже лежала мёртвая невеста (CASE.md, Д5).
+- name: handle
+  at: "I knocked, nobody answered"
+  show: {view: picture, picture: lock, zoom: [1.1, 1.2]}
+  must: [тот же целый замок двери лорда]
+  never: [ключ, ваза]
+
+- name: the-box
+  at: "He was asleep"
+  show: {view: picture, picture: jewel-box, zoom: [1.0, 1.06]}
+  must: [та же раскрытая шкатулка с ужина]
+
+- name: never-went-in
+  at: "But I never went in there"
+  show: {view: picture, picture: clerk-pleads, zoom: [1.0, 1.05]}
+  must: [конторщик привстал, рука на груди, в отчаянии]
+
+- name: key-vase
+  at: "Then why did you throw the key"
+  show: {view: picture, picture: lazar-dusk, zoom: [1.06, 1.1], focus: [0.5, 0.4]}
+  must: [тот же Лазар, крупнее]
+
+- name: what-key
+  at: "What key?"
+  show: {view: picture, picture: clerk-pleads, zoom: [1.08, 1.14], focus: [0.5, 0.4]}
+  must: [тот же конторщик, крупнее]
+
+- name: snorted
+  at: "The maid snorted"
+  show: {view: picture, picture: maid-snorts, zoom: [1.0, 1.05]}
+  must: [горничная у стены, руки скрещены, фыркнула]
+
+- name: points
+  at: "He looked round at all of us"
+  show: {view: picture, picture: clerk-points, zoom: [1.0, 1.05]}
+  must: [конторщик вскочил за дальним концом стола и показывает рукой через стол налево, на сестру; жена сидит прямо и не смотрит на него]
+
+# Конторщик с женой поднимаются из бара, сестра стоит у двери лорда (CASE.md, У16). Точка конторщика — за обоих.
+- name: plan-door
+  at: "We came up from the bar"
+  show: {view: house, dots: {clerk: corner, sister: lord-door}}
+  cues:
+    - {at: "We came up from the bar, and there she was, standing at their door!", walk: clerk-up}
+  must: [план двух этажей, точка сестры стоит у двери лорда, точка конторщика из бара вверх по лестнице в коридор]
+  never: [другие точки, карточки, обводки, красное]
+
+- name: went-white
+  at: "The sister went white"
+  show: {view: picture, picture: sister-white, zoom: [1.0, 1.05]}
+  must: [сестра побелела и застыла, рука у горла, за ней окно в сумерках]
+
+- name: she-was
+  at: "She was. This morning"
+  show: {view: picture, picture: wife-flat, zoom: [1.0, 1.05]}
+  must: [жена сидит прямо и смотрит перед собой, не на мужа, говорит ровно; перед ней пустая муфта]
+
+- name: straight
+  at: "You told me you went straight"
+  show: {view: picture, picture: lazar-dusk, zoom: [1.02, 1.06], focus: [0.45, 0.45]}
+  must: [тот же Лазар]
+
+- name: my-room
+  at: "I did go to my room!"
+  show: {view: picture, picture: sister-pleads, zoom: [1.0, 1.05]}
+  must: [сестра испугана, оправдывается, руки сжаты у груди]
+
+# Сестра выходит из своей комнаты к двери лорда и возвращается — с её слов.
+- name: plan-knock
+  at: "And then I came back and knocked"
+  show: {view: house, dots: {sister: sister-room}}
+  cues:
+    - {at: "And then I came back and knocked", walk: sister-knock}
+    - {at: "She didn't open the door, and I went away", walk: sister-back}
+  must: [точка сестры из своей комнаты к двери лорда, стоит, и обратно]
+  never: [другие точки, карточки, обводки, красное]
+
+- name: believed
+  at: "Why didn't you tell me?"
+  show: {view: picture, picture: sister-pleads, zoom: [1.08, 1.14], focus: [0.5, 0.4]}
+  must: [та же сестра крупнее]
+
+- name: bolt
+  at: {remark: "A bolt clanks."}
+  show: {view: picture, picture: storeroom-bolt, zoom: [1.0, 1.06]}
+  must: [дверь кладовой из досок снаружи, задвинут железный засов, тёмный коридор]
+  never: [конторщик, ключ]
+
+- name: tea
+  at: "The maid brought tea"
+  show: {view: picture, picture: maid-tea, zoom: [1.0, 1.05]}
+  must: [горничная ставит чашки на стол под лампой, поднос, чайник]
+  never: [ножи]
+
+- name: lord-window
+  at: "Lord Ellerby didn't touch his"
+  show: {view: picture, picture: lord-window, zoom: [1.0, 1.1]}
+  must: [лорд в пледе сидит у окна и смотрит на снег, рядом нетронутая чашка, за стеклом почти темно]
+
+- name: found
+  at: "We had found our thief"
+  show: {view: picture, picture: lining, zoom: [1.08, 1.16]}
+  must: [те же драгоценности из подкладки на скатерти, крупнее]
