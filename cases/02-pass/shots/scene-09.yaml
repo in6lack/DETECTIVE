@@ -1,0 +1,186 @@
+# Сцена 9, «The Will». Холл поздним вечером: одна лампа на столике между двумя креслами, за окном чёрное небо и белая
+# нетронутая дорога вниз. Лорд в пледе — в правом кресле, Лазар — в левом (общий план hall-two). Что лорд вспоминает,
+# показываем тем, что зритель уже видел: две комнаты одна за другой, отодвинутый бокал, шкатулка, невеста рядом с ним
+# за ужином. Завещания, бумаг и поверенного на экране нет — они только названы, и под словами «to Betsy and me» вдовы
+# тоже нет: У23 идёт голосом (PLAN.md, 9.3). Вдова входит в конце и встаёт у окна; её «Mr Edward» ничем не отмечено
+# (CASE.md, У24). Часов холла не видно, их слышно. Сцена 10 начинается в столовой сразу, без затемнения. Красное — только
+# галстук Лазара.
+
+- name: dark
+  at: start
+  show: {view: picture, picture: road-night, zoom: [1.0, 1.06]}
+  must: [окно холла изнутри, чёрное небо, белая нетронутая дорога вниз, снег не идёт]
+  never: [люди, колеи, автомобиль, огни внизу]
+
+- name: hall
+  at: "Lord Ellerby was sitting in the hall now"
+  show: {view: picture, picture: hall-two, zoom: [1.0, 1.05]}
+  must: [тот же холл с той же точки, что hall, одна лампа между креслами, лорд в пледе в правом кресле смотрит в окно, Лазар в левом лицом к нему]
+  never: [другие люди, часы, лестница, ключ, бумаги]
+
+- name: watching
+  at: "watching the road this time"
+  show: {view: picture, picture: lord-road, zoom: [1.0, 1.05]}
+  must: [лорд в пледе в кресле, в профиль к окну, смотрит на дорогу, за ним окно с белой дорогой, свет лампы снизу]
+
+# «Из своей комнаты» — те же две комнаты одна за другой, что в сценах 3 и 8: его кровать ближе, её — за проёмом.
+- name: called
+  at: "I called to her from my room"
+  show: {view: picture, picture: bedrooms, zoom: [1.05, 1.1]}
+  must: [те же две комнаты одна за другой, пустые, ключ лорда на тумбочке]
+  never: [люди, общий ключ]
+
+- name: no-answer
+  at: "And she didn't answer"
+  show: {view: picture, picture: lord-road, zoom: [1.1, 1.14], focus: [0.62, 0.35]}
+  must: [тот же лорд, крупнее]
+
+# За что она, по его словам, обиделась — тот же кадр, что в сцене 1: он отодвигает её бокал.
+- name: cross
+  at: "She was cross with me"
+  show: {view: picture, picture: glass-moved, zoom: [1.0, 1.05]}
+  must: [та же картинка, что в сцене 1, лорд отодвигает бокал невесты, она недовольна]
+  never: [нож крупно]
+
+- name: home
+  at: "Will you go home now?"
+  show: {view: picture, picture: lazar-hall, zoom: [1.0, 1.04]}
+  must: [Лазар в другом кресле, подался вперёд, спрашивает негромко, красный галстук, за ним тёмный холл и дверь]
+
+- name: no-home
+  at: "I'm afraid there won't be a home"
+  show: {view: picture, picture: lord-bitter, zoom: [1.0, 1.05]}
+  must: [лорд повернулся к Лазару, горькая усталая усмешка]
+
+- name: mortgaged
+  at: "This past year it's all been mortgaged"
+  show: {view: picture, picture: lord-bitter, zoom: [1.08, 1.14], focus: [0.62, 0.32]}
+  must: [тот же лорд, крупнее]
+
+- name: her-father
+  at: "Her father had promised"
+  show: {view: picture, picture: lazar-hall, zoom: [1.06, 1.1], focus: [0.5, 0.3]}
+  must: [тот же Лазар, крупнее, слушает]
+
+# Оба молчат, тикают часы холла: лампа между креслами. Самих часов в кадре нет.
+- name: clock
+  at: {remark: "The hall clock ticks."}
+  show: {view: picture, picture: hall-two, zoom: [1.3, 1.36], focus: [0.5, 0.6]}
+  must: [тот же холл крупнее, лампа на столике между двумя креслами, оба молчат]
+  never: [часы, другие люди]
+
+- name: ashamed
+  at: "I haven't told a soul"
+  show: {view: picture, picture: lord-ashamed, zoom: [1.0, 1.06]}
+  must: [лорд опустил голову, глаза вниз, плечи опущены под пледом]
+
+# Шкатулка — та, что зритель видел за ужином, полная.
+- name: jewels
+  at: "And the jewels?"
+  show: {view: picture, picture: jewel-box, zoom: [1.0, 1.05]}
+  must: [та же шкатулка с драгоценностями, что в сцене 1]
+  never: [руки, нож]
+
+- name: wife-things
+  at: "Those were my wife's things"
+  show: {view: picture, picture: lord-firm, zoom: [1.0, 1.04]}
+  must: [лорд выпрямился в кресле, смотрит прямо, мягко и твёрдо]
+  never: [драгоценности]
+
+- name: bridge
+  at: "I wouldn't part with them"
+  show: {view: picture, picture: lord-firm, zoom: [1.08, 1.14], focus: [0.62, 0.32]}
+  must: [тот же лорд, крупнее]
+  never: [драгоценности]
+
+- name: grandson
+  at: "And your grandson?"
+  show: {view: picture, picture: lazar-hall, zoom: [1.1, 1.13], focus: [0.5, 0.3]}
+  must: [тот же Лазар, ещё крупнее]
+
+- name: the-boy
+  at: "I've left the boy everything"
+  show: {view: picture, picture: lord-warm, zoom: [1.0, 1.04]}
+  must: [лорд потеплел, мягкая улыбка под усами, глаза ожили]
+  never: [ребёнок, вдова, бумаги]
+
+- name: will
+  at: "I made my will long ago"
+  show: {view: picture, picture: lord-warm, zoom: [1.08, 1.13], focus: [0.62, 0.32]}
+  must: [тот же лорд, крупнее]
+  never: [ребёнок, вдова, бумаги]
+
+- name: why
+  at: "Why? Surely your grandson"
+  show: {view: picture, picture: lazar-why, zoom: [1.0, 1.08]}
+  must: [Лазар неподвижен в кресле, голова чуть набок, брови сведены, смотрит внимательно, красный галстук]
+
+- name: looked-away
+  at: "Lord Ellerby looked away"
+  show: {view: picture, picture: lord-away, zoom: [1.0, 1.05]}
+  must: [лорд отвернулся от Лазара и от окна в темноту холла, глаза опущены, улыбки нет]
+
+- name: hardly-matters
+  at: "It hardly matters"
+  show: {view: picture, picture: lord-away, zoom: [1.08, 1.14], focus: [0.7, 0.35]}
+  must: [тот же лорд, крупнее]
+
+# «Нам с Бетси» — только голосом: в кадре двое в тёмном холле, вдовы нет.
+- name: solicitor
+  at: "The solicitor explained it"
+  show: {view: picture, picture: hall-two, zoom: [1.12, 1.2], focus: [0.55, 0.55]}
+  must: [тот же холл крупнее, двое в креслах у лампы]
+  never: [вдова, ребёнок, бумаги, часы]
+
+- name: new-one
+  at: "And I couldn't have made a new one"
+  show: {view: picture, picture: lord-ashamed, zoom: [1.08, 1.14], focus: [0.62, 0.4]}
+  must: [тот же лорд с опущенной головой, крупнее]
+
+# «Нашим детям. Моим и…» — та, кого он не называет: тот же кадр за ужином, что в сцене 1.
+- name: our-children
+  at: "the house goes to our children"
+  show: {view: picture, picture: lord-bride, zoom: [1.05, 1.1]}
+  must: [та же картинка, что в сцене 1, лорд и невеста рядом за ужином]
+  never: [нож крупно, украшения]
+
+- name: gesture
+  at: "He made a small, helpless gesture"
+  show: {view: picture, picture: lord-gesture, zoom: [1.0, 1.05]}
+  must: [лорд не договорил, одна худая кисть из-под пледа бессильно падает, голова опущена, пять пальцев, кольца нет]
+
+- name: footsteps
+  at: {remark: "Footsteps. The baby coos softly."}
+  show: {view: picture, picture: widow-comes, zoom: [1.0, 1.04]}
+  must: [вдова с одним младенцем на руке выходит из тёмной глубины холла, ребёнок не спит, свет лампы едва достаёт до неё]
+  never: [лестница, ключ, нож, часы, другие люди]
+
+- name: came-in
+  at: "The widow came in with the baby"
+  show: {view: picture, picture: widow-comes, zoom: [1.1, 1.16], focus: [0.5, 0.4]}
+  must: [та же вдова с ребёнком, крупнее]
+  never: [лестница, ключ, нож, часы, другие люди]
+
+- name: stood
+  at: "She stood by the window"
+  show: {view: picture, picture: widow-window, zoom: [1.0, 1.04]}
+  must: [тот же холл с той же точки, вдова с ребёнком у окна между креслами — тёмный силуэт на белой дороге, лорд молчит и смотрит в колени, Лазар поднял на неё глаза]
+  never: [часы, лестница, ключ, нож]
+
+- name: mr-edward
+  at: "Mr Edward loved this pass"
+  show: {view: picture, picture: widow-pass, zoom: [1.0, 1.05]}
+  must: [вдова у окна в профиль к стеклу, смотрит на дорогу с тихой теплотой, один младенец на руке не спит]
+  never: [нож, ключ, красное]
+
+- name: england
+  at: "He used to say you could see"
+  show: {view: picture, picture: road-night, zoom: [1.1, 1.0]}
+  must: [то же окно и та же белая дорога вниз, камера отходит]
+  never: [люди, колеи, автомобиль, огни внизу]
+
+- name: husband
+  at: "Mr Edward was her late husband"
+  show: {view: picture, picture: widow-window, zoom: [1.16, 1.08], focus: [0.55, 0.5]}
+  must: [тот же общий план крупнее, силуэт вдовы с ребёнком у окна, камера отходит]
+  never: [часы, лестница, ключ, нож]

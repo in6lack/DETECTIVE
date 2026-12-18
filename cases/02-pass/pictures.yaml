@@ -1497,3 +1497,160 @@ kira-asks:
     of the detective. Nobody else.
   take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
   faces: none
+
+# ------------------------------------------------------------------------------------------------- сцена 9
+# Холл поздним вечером с той же точки, что hall: тяжёлая дверь слева, под окном два кресла друг против друга, между ними
+# столик с лампой — единственный свет; за окном чёрное небо и белая нетронутая дорога вниз, снег перестал. Сначала общий
+# план hall-two: остальные рисуются по нему (AGENTS.md, «Одно место»). Лорд в пледе — в правом кресле, Лазар — в левом,
+# лицом к нему. Крупные планы лорда — со стороны Лазара: за плечом лорда слева окно с дорогой, лампа слева внизу; крупные
+# планы Лазара — со стороны лорда: окно за ним справа, лампа справа внизу, в темноте за спиной дверь. Вдова входит из
+# глубины дома и встаёт у окна между креслами, за столиком. Часов не видно, их только слышно; ключа, ножа, драгоценностей
+# и бумаг нет: завещание только названо. Вдова ничем не отмечена (CASE.md, У24: Лазар её слов вслух не отмечает).
+road-night:
+  about: Окно холла изнутри крупно — тёмный переплёт, за стеклом чёрное небо и белая нетронутая дорога с перевала вниз.
+  draw: >-
+    Scene: the window of the hall of the attached picture, seen close from inside, late in the evening. The deep-set
+    wide window with its dark wooden frame fills the picture; the stone wall around it is solid black. Behind the glass,
+    under a black sky, an empty white untouched road winds steeply down the snowy mountain between two white slopes and
+    is lost in the dark valley far below; it is not snowing any more. A faint warm glow of a small lamp from below on
+    the sill and the frame. Nobody there, no wheel tracks, no cars, no lights in the valley, no moon, no writing.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+hall-two:
+  about: Общий план — тот же холл с той же точки, что hall; лорд в пледе в правом кресле смотрит через плечо в окно на
+    дорогу, Лазар в левом кресле лицом к нему; между ними лампа.
+  draw: >-
+    Scene: {hall}, the same hall, the same door, the same two armchairs, the same lamp, the same window and the same
+    viewpoint as in the attached hall picture. Late evening, almost complete darkness: the one small shaded table lamp
+    between the armchairs gives a little pool of warm light, the rest of the hall is solid black. Through the window,
+    under a black sky, the empty white untouched road winds steeply down the snowy mountain. In the right armchair sits
+    {lord-blanket}, sunk deep into the chair, his head turned over his shoulder to the window, watching the road. In the
+    left armchair, facing him, sits {lazar-indoors}, leaning a little forward, his forearms on his knees, looking at
+    the old man. Exactly two people, nobody else, nothing hanging on the walls, no clock, no stairs, no keys, no cups,
+    no papers, no writing.
+  take: 1  # ретушь агента по дублю 1 ChatGPT: галстук подкрашен до красного серии (scene-09/tie.py)
+  faces: none
+lord-road:
+  about: Лорд в кресле крупно — в профиль к окну, смотрит на дорогу, говорит тихо; за ним окно с белой дорогой.
+  draw: >-
+    Scene: the same hall, the same armchair and the same light as in hall-two, seen close from the other armchair. One
+    single person, seen from the chest up: {lord-blanket}, sunk in the deep old armchair, his face in profile to the
+    left, towards the window, his eyes on the road, his lips just parted, speaking very quietly, old and still. On the
+    left side of the picture the window with the white road under the black sky; warm lamplight from the lower left on
+    his face and the blanket; behind him the high dark back of the armchair and the black stone wall. Nobody else.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+lord-bitter:
+  about: Лорд повернулся к Лазару — горькая усмешка, «дома скоро не будет».
+  draw: >-
+    Scene: the same view and the same light as in lord-road. {lord-blanket} has turned his face from the window to us,
+    to the man in the other armchair: a small bitter, tired smile under the white moustache, his eyebrows raised, his
+    eyes sad. On the left side of the picture the window with the white road; behind him the high dark back of the
+    armchair and the black stone wall. Nobody else.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+lord-ashamed:
+  about: Лорд опустил голову, глаза вниз — «стыдно, знаете ли»; говорит ещё тише.
+  draw: >-
+    Scene: the same view and the same light as in lord-road. {lord-blanket} sits with his head bowed, his eyes down on
+    his own knees, his shoulders sunk under the blanket, ashamed, speaking almost in a whisper, not looking at anybody.
+    On the left side of the picture the window with the white road; behind him the high dark back of the armchair and
+    the black stone wall. Nobody else.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+lord-firm:
+  about: Лорд смотрит прямо на Лазара — мягко, но твёрдо, вещи жены он не продал бы и под мостом.
+  draw: >-
+    Scene: the same view and the same light as in lord-road. {lord-blanket} has straightened himself in the armchair
+    and looks straight at us, at the man in the other armchair: gentle but quite firm, his chin lifted, his mouth
+    closed, the quiet dignity of an old gentleman. On the left side of the picture the window with the white road;
+    behind him the high dark back of the armchair and the black stone wall. Nobody else, no jewels.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+lord-warm:
+  about: Лорд теплеет, говоря о внуке, — мягкая улыбка, глаза ожили.
+  draw: >-
+    Scene: the same view and the same light as in lord-road. {lord-blanket} looks at us, at the man in the other
+    armchair, and his whole face has warmed: a soft fond smile under the white moustache, his eyes alive for the first
+    time, the wrinkles at their corners gathered, as he speaks of his little grandson. On the left side of the picture
+    the window with the white road; behind him the high dark back of the armchair and the black stone wall. Nobody
+    else, no baby.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+lord-away:
+  about: Лорд отвёл глаза — отвернулся от Лазара и от окна, в темноту холла; улыбки нет, отвечает уклончиво.
+  draw: >-
+    Scene: the same view and the same light as in lord-road. {lord-blanket} has turned his face away from us to the
+    right, away from the window and from the man in the other armchair, into the dark of the hall: we see him in
+    three-quarter view from behind his cheek, his eyes lowered and aside, the smile gone, his mouth tight, evasive and
+    uneasy. On the left side of the picture the window with the white road; behind him the high dark back of the
+    armchair and the black stone wall. Nobody else.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+lord-gesture:
+  about: Лорд махнул рукой — худая кисть поднялась из-под пледа и бессильно падает; он не договорил.
+  draw: >-
+    Scene: the same view and the same light as in lord-road, seen from the waist up. {lord-blanket} has not finished
+    his sentence: one thin old hand has come out from under the blanket and hangs in the air above the arm of the chair
+    in a small helpless wave, the fingers loose, already dropping; his head is bowed, his eyes down. One hand only, five
+    fingers, no ring. On the left side of the picture the window with the white road; behind him the high dark back of
+    the armchair and the black stone wall. Nobody else.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+lazar-hall:
+  about: Лазар в левом кресле крупно — подался вперёд, спрашивает негромко и слушает; за ним тёмный холл и дверь.
+  draw: >-
+    Scene: the same hall and the same light as in hall-two, seen close from the old man's armchair. One single person,
+    seen from the chest up: {lazar-indoors}, sitting in the other deep old armchair, leaning a little forward, his
+    forearms on his knees, his hands loosely clasped, looking straight at us with quiet attention and sympathy, asking
+    a gentle question in a low voice. Warm lamplight from the lower right on his face; on the right edge of the picture
+    the edge of the window with a strip of the white road; behind him the high dark back of his armchair, the black
+    stone wall and, deep in the dark, the heavy closed wooden door. Nobody else.
+  take: 1  # ретушь агента по дублю 1 ChatGPT: галстук подкрашен до красного серии (scene-09/tie.py)
+  faces: none
+lazar-why:
+  about: Лазар — «Зачем?»; голова чуть набок, брови сведены, смотрит на лорда внимательно, что-то не сходится.
+  draw: >-
+    Scene: the same view and the same light as in lazar-hall, a little closer. {lazar-indoors} sits quite still in the
+    armchair, his head a little to one side, his brows drawn together, his eyes narrowed and fixed on us, puzzled and
+    very attentive: something does not add up. Warm lamplight from the lower right on his face; behind him the high
+    dark back of his armchair, the black stone wall and, deep in the dark, the heavy closed wooden door. Nobody else.
+  take: 1  # ретушь агента по дублю 1 ChatGPT: галстук подкрашен до красного серии (scene-09/tie.py)
+  faces: none
+widow-comes:
+  about: Вдова с ребёнком на руках входит в холл из тёмной глубины дома — ребёнок не спит; свет лампы едва достаёт до неё.
+  draw: >-
+    Scene: the same hall and the same hour as in hall-two, seen the other way, from the armchairs towards the inner end
+    of the hall: rough bare stone walls, black beams, a stone floor and in the far wall a low open doorway into a black
+    passage. Exactly one woman with one baby, seen from head to foot: {widow}, walking quietly out of the dark towards
+    us, carrying on her left arm one single tiny baby, swaddled in one smooth plain white bundle, only its little round
+    head bare, awake, its head against her shoulder. The small lamp somewhere in front of her lights her face and the
+    white bundle faintly and warmly from below; everything behind her is solid black. Nobody else, nothing in her hands
+    but the baby, no stairs, no key, no clock, no writing.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+widow-window:
+  about: Общий план — вдова с ребёнком встала у окна между креслами, тёмный силуэт на белой дороге; лорд замолчал и
+    смотрит в колени, Лазар поднял на неё глаза.
+  draw: >-
+    Scene: the same hall, the same viewpoint, the same light and the same two men in the same armchairs as in hall-two.
+    Between the armchairs, behind the little lamp table, right at the window, stands {widow}, her back half turned to
+    us, looking out at the road: a small dark figure against the white road behind the glass, holding on her left arm
+    one single tiny baby, swaddled in one smooth plain white bundle, only its little round head bare above her
+    shoulder. In the right armchair {lord-blanket} has fallen silent, his head bowed, his eyes on his knees. In the
+    left armchair {lazar-indoors} sits back and looks up at her. Exactly three people and one baby, nobody else,
+    nothing hanging on the walls, no clock, no stairs, no keys, no writing.
+  take: 1  # ретушь агента по дублю 1 ChatGPT: галстук подкрашен до красного серии (scene-09/tie.py)
+  faces: none
+widow-pass:
+  about: Вдова у окна крупно — в профиль к стеклу, смотрит на дорогу с тихой теплотой; ребёнок на руке не спит.
+  draw: >-
+    Scene: the same window, the same light and the same people as in widow-window, seen close from the side. Exactly
+    one woman with one baby, seen from the waist up: {widow}, standing at the window, her face in profile to the left,
+    towards the glass, looking down at the white road with a soft, warm, far-away half-smile, speaking quietly. On her
+    arm, on the side nearer to us, one single tiny baby, swaddled in one smooth plain white bundle, only its little
+    round head bare, awake and calm, its cheek against her shoulder. On the left side of the picture the window, the
+    black sky and the white road winding down; warm lamplight from below on her face and the white bundle; behind her
+    the black stone wall. Nobody else, nothing in her hands but the baby.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none

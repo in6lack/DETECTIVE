@@ -253,3 +253,15 @@ sniff:
   source: "Freesound — ThunderQuads, «Sniffles.wav» (простуженный нос), https://freesound.org/people/ThunderQuads/sounds/467203/; пять шмыганий с 0,45, 1,6, 3,3, 4,65 и 5,7 с"
   license: "Creative Commons 0 — по выдаче поиска 18.12.2026, скачал владелец"
   sha256: 56e54c1b684f713632df7342d473b985b38eeb803923a2db182a44f987b1a65a
+
+widow-steps:
+  file: widow-steps.wav
+  source: "Freesound — qubodup, «FPS Footsteps Loop» (шаги по камню), https://freesound.org/people/qubodup/sounds/816019/; шесть шагов расставлены через 0,6 с, нарастают, верх срезан (sounds/source/make.py)"
+  license: "Creative Commons 0 — по выдаче поиска 18.12.2026, скачал владелец"
+  sha256: f495719d39e64c2160f80e0707fc8ea2781cae4924732d4d559e018dbf5f3b3a
+
+baby-coo:
+  file: baby-coo.wav
+  source: "Freesound — FunWithSound, «Baby Gibberish 21.wav», https://freesound.org/people/FunWithSound/sounds/416653/; тихая фраза лепета 3,3–4,1 с, края плавные (sounds/source/make.py)"
+  license: "Creative Commons 0 — по выдаче поиска 18.12.2026, скачал владелец"
+  sha256: 7388ae6858f27aef869531eebd08ab0d459757a6a021e8c400ceba89dd95b516

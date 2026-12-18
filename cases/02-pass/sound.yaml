@@ -24,6 +24,8 @@ pauses:                        # сколько тишины озвучка ос
   "Doors open along the corridor, one after another.": 2.5  # три двери одна за другой
   "The corridor, vases of wedding flowers. The splash of water.": 4.0  # сцена 4 гаснет, прошло полдня: в темноте
                                        # бьют часы, с 1,8 с коридор выходит на свет, всплеск — и слова (владелец, 18.12.2026)
+  "The hall clock ticks.": 2.2         # оба молчат: два-три хода часов слышны целиком
+  "Footsteps. The baby coos softly.": 2.0  # шаги и ребёнок — до слов Лазара, лорд уже замолчал
 
 lines:                         # реплики, которые звучат не как остальные у своей роли; громкость — к записи, дБ
   "No! No, NO!": {gain_db: -5.9, wall: true}  # крик будит Лазара через стену (владелец, 17.12.2026)
@@ -152,3 +154,11 @@ scenes:
     # под её словами и в паузе после них. Громче, чем на листе (−12), и без затухания в конце: там под карандашом
     # тишина, а здесь ветер — при −12 и с затуханием штрихи в паузе с ветром сливались (замер сведённого звука).
     - {play: pencil, at: {quote: "Kira wrote it down", plus_s: 0.4}, to: {quote: "Kira wrote it down", edge: end, plus_s: 1.0}, end: cut, level: -9}
+  9:
+    # Холл у окна: тот же ветер за стеклом, что в столовой, чуть тише; снег перестал, поэтому без метели.
+    - {play: wind-room, at: start, from_s: 20, begin: fade, level: -22}
+    # Часы холла: самих часов не видно, их слышно в тишине и под стыдом лорда (звук кода, sound.code.clock).
+    - {play: clock, at: {remark: "The hall clock ticks."}, to: {quote: "One is rather ashamed, you know", edge: end, plus_s: 0.5}}
+    # Вдова входит: шаги из глубины холла к окну, на середине пути ребёнок гулит.
+    - {play: widow-steps, at: {remark: "Footsteps. The baby coos softly.", plus_s: 0.1}, level: -10}
+    - {play: baby-coo, at: {remark: "Footsteps. The baby coos softly.", plus_s: 1.1}, level: -14}
