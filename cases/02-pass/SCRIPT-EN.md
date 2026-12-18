@@ -20,7 +20,7 @@ I am a detective, and I was in that house all night, but it did not help the vic
 
 *The evening before. A long table, candles, the clink of dishes, voices.*
 
-**LAZAR.** The inn stood at the very top of the pass. The restaurant was closed for repairs until spring, so they fed us all in the staff dining room, at one long table. We were not friends. Four had come for a wedding, the very next day. Two had come without an invitation. And three of us had come for snow and peace. Or so we said.
+**LAZAR.** The inn stood at the very top of the pass. The restaurant was closed for repairs until spring, so they fed us all in the staff dining room, at one long table. We were not friends. Four had come for a wedding, the very next day. Two had come without an invitation. And three of us — my photographer Kira, a young skier and I — had come for snow and peace. Or so we said.
 
 Watch closely: the killer is in this room. And so is the reason.
 

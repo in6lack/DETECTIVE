@@ -127,3 +127,6 @@ things:
     a big old-fashioned winter hand muff, one fat round barrel of shabby dark fur as wide as her waist
   gloves: >-
     dark knitted wool gloves with pale darning at the fingertips
+  # Ключ лорда от его номера. Не общий ключ из вазы: тот большой, чёрный, железный, и до сцены 5 его на экране нет.
+  lord-key: >-
+    one small plain brass room key on a short ring with a little blank oval brass tag

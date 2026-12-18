@@ -19,6 +19,12 @@
   must: [замок цел, ни царапины]
   never: [ключ]
 
+- name: key-inside
+  at: "The key lay inside"
+  show: {view: picture, picture: lord-key, zoom: [1.0, 1.06]}
+  must: [маленький латунный ключ с биркой на тумбочке у кровати]
+  never: [большой чёрный ключ, шкатулка, люди]
+
 - name: door-open
   at: "And the door was open"
   show: {view: picture, picture: door-opens, zoom: [1.0, 1.06]}
@@ -67,8 +73,13 @@
   show: {view: picture, picture: clerk-couple, zoom: [1.0, 1.04]}
   must: [конторщик с женой]
 
+- name: lazar-kira
+  at: "And three of us"
+  show: {view: picture, picture: lazar-kira, zoom: [1.0, 1.06]}
+  must: [красный галстук, Кира рядом]
+
 - name: snow-three
-  at: "And three of us had come"
+  at: "a young skier and I"
   show: {view: picture, picture: skier-table, zoom: [1.0, 1.04]}
   must: [лыжник]
 

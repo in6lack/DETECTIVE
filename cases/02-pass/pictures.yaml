@@ -940,6 +940,14 @@ lock:
     scratch. No key, nothing else.
   take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
   faces: none
+lord-key:
+  about: Ключ лорда на тумбочке у его кровати — маленький, латунный, с биркой; лежит, где лорд оставил его с вечера
+    (владелец, 18.12.2026). Под «The key lay inside» в начале серии и под слова лорда в сцене 4.
+  draw: >-
+    Scene: {bedrooms}, extreme close view of the top of the small wooden bedside cabinet between the head of the iron
+    bed and the open doorway, in cold grey morning light; the edge of the pillow is at the left edge of the picture.
+    On the bare wooden top lies {lord-key}. Nothing else on the cabinet, no hands, nobody there, no jewel box, no lamp,
+    no writing.
 # ------------------------------------------------------------------------------------------------- сцена 5
 # Коридор в обед, за торцевым окном метель. Сначала два общих плана, corridor-noon и skier-door: остальные рисуются по
 # ним (AGENTS.md, «Одно место»). Ваза с ключом — на полу у правой стены сразу за первой дверью, дверью лыжника.

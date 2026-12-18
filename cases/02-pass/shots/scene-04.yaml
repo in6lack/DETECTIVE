@@ -44,6 +44,12 @@
   must: [лорд в пледе напротив Лазара, сонный, за спиной окно с метелью]
   never: [ключ]
 
+- name: key-table
+  at: "I put the key on the side table"
+  show: {view: picture, picture: lord-key, zoom: [1.0, 1.05]}
+  must: [маленький латунный ключ с биркой на тумбочке у кровати]
+  never: [большой чёрный ключ, шкатулка, люди]
+
 - name: lord-ask
   at: "And she took her powder too?"
   show: {view: picture, picture: lazar-asks, zoom: [1.0, 1.04]}
@@ -58,8 +64,8 @@
 - name: woke-up
   at: "So that was why she woke up"
   show: {view: picture, picture: bedrooms, zoom: [1.05, 1.15]}
-  must: [те же две комнаты, пустые]
-  never: [люди, порошок, стакан, ключ]
+  must: [те же две комнаты, пустые, ключ лорда на тумбочке]
+  never: [люди, порошок, стакан, общий ключ]
 
 - name: card-skier
   at: {remark: "A card: the skier."}
