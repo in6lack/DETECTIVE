@@ -675,3 +675,268 @@ lazar-silent:
     colour is his red tie. Nobody else.
   take: 1  # ChatGPT, нарисовал владелец, 17.12.2026
   faces: none
+# ------------------------------------------------------------------------------------------------- сцена 4
+# Показания днём в метель. Сначала два общих плана, statements-room и all-day, с одной точки: остальные рисуются по ним
+# (AGENTS.md, «Одно место»). Кого допрашивают, сидит в левом ряду у ближнего конца стола, спиной к окну; Лазар —
+# напротив, лицом к окну, Кира рядом с ним. Ножей на столе нет, ключа нет нигде, у лыжника нет часов (PLAN.md).
+lazar-phone:
+  about: Лазар у телефона в холле — трубка у уха, за окном метель.
+  draw: >-
+    Scene: {hall}, a dark grey day in a blizzard. An old black wall telephone with a separate earpiece on a cord hangs
+    on the bare stone wall beside the window. {lazar-indoors} stands at it, seen from the side, the earpiece pressed to
+    his ear, leaning towards the mouthpiece and frowning. Behind the window nothing but driving white snow. Nobody else,
+    no stairs, no keys, no clock, no writing.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+statements-room:
+  about: Общий план допроса — столовая днём, за окном метель; Лазар справа за столом лицом к окну, Кира рядом с
+    блокнотом; напротив, спиной к окну, пустой стул. Камин в дальнем конце почти погас.
+  draw: >-
+    Scene: {dining-room}, the same room and the same viewpoint as in the attached dining room: the long table runs away
+    from us to the fireplace, the window in the left wall. Now it is a grey day in a blizzard: behind the window nothing
+    but driving white snow, and its cold grey light is the only strong light; the fire in the far fireplace is low. The
+    table is bare: only the white cloth, no plates, no glasses, no candles, no knives. On the right side of the table,
+    near us, {lazar-indoors} sits turned towards the window, his forearms on the cloth; beside him, a little further
+    along, {kira-indoors} sits upright with a small closed notebook on her knee. On the left side, right opposite
+    Lazar, one empty chair stands pulled out from the table with its back to the window. Nobody else.
+  take: 3  # ChatGPT, перерисовал владелец по дублю 1, 18.12.2026: галстук красный; ретушь агента (дубль 2) дала пятна и ореол
+  faces: none
+all-day:
+  about: Второй общий план — все в столовой; Лазар спрашивает, кто был на лестнице, никто не отвечает. Лыжник у окна,
+    лорда нет; вдова среди всех ничем не выделена.
+  draw: >-
+    Scene: {dining-room}, the same room, the same light and the same viewpoint as in statements-room, with
+    {lazar-indoors} and {kira-indoors} sitting in the same places. Now the others are here, scattered about the room,
+    and none of them looks at Lazar: {skier} stands at the window with his back to us; {sister} sits on the left side of
+    the table further along, her eyes lowered; {clerk} and {wife} sit side by side on the right side near the fireplace,
+    her hands inside {muff} in her lap; {widow} sits on a chair by the low fire with one baby in her arms, rocking him;
+    {maid} stands by the far wall with her arms folded. Nobody looks at anybody. No knives, no key, no clock, nobody else.
+  take: 2  # ретушь агента по дублю 1 ChatGPT: галстук Лазара подкрашен до красного серии, как в statements-room
+  faces: none
+road-buried:
+  about: Перевал замело — от крыльца гостиницы вниз уходит ровный снег, дороги не видно, следов нет.
+  draw: >-
+    Scene: a grey day in a howling blizzard, seen from under the small stone porch of {inn}: the dark edge of the open
+    front door at the left edge of the picture, the stone step at the bottom. Beyond it deep smooth untouched snow falls
+    away down the mountain, where the road used to be; driving white snow blurs everything into white. No tracks, no
+    footprints, no people, no cars, no posts, no writing.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+lord-blanket:
+  about: Лорд напротив Лазара — в пледе поверх халата, сонный, тяжело говорит; за спиной окно с метелью.
+  draw: >-
+    Scene: {across-window}. One single person, close to us, seen from the chest up: {lord-blanket}, sitting at the
+    table and sagging in his chair, the blanket clutched at his throat with one hand, his eyelids heavy, his mouth half
+    open, still not quite awake. Nobody else, no key, no glass, no powder.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+lazar-asks:
+  about: Лазар за столом спрашивает того, кто напротив, — наклонился вперёд; за спиной каменная стена.
+  draw: >-
+    Scene: {across-wall}. One single person, close to us, seen from the chest up: {lazar-indoors}, sitting at the table
+    and leaning forward on his forearms, looking straight across the table at somebody beyond the picture, calm and
+    keen, asking a question. At the left edge, cut off by it, only the tweed shoulder of {kira-indoors}. Nobody else.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+lord-tender:
+  about: Лорд с грустной нежностью — опустил глаза, говорит о невесте.
+  draw: >-
+    Scene: {across-window}, the same as in lord-blanket. One single person, close to us, only his head and shoulders:
+    {lord-blanket}, his eyes lowered, the faint sad smile of an old man remembering somebody he loved. Nobody else, no
+    key, no glass, no powder.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+skier-seated:
+  about: Лыжник напротив Лазара — настороже, руки на груди; за спиной окно с метелью.
+  draw: >-
+    Scene: {across-window}. One single person, close to us, seen from the waist up: {skier}, sitting at the table, his
+    arms folded tight across his chest, leaning back, wary, his eyes fixed on somebody across the table. No watch, no
+    chain, nobody else.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+skier-pocket:
+  about: Лыжник вынул руку из кармана брюк — часов там нет; растерян.
+  draw: >-
+    Scene: {across-window}, the same as in skier-seated. {skier} has half stood up from the table and has just pulled
+    his hand out of the pocket of his ski trousers: the open hand is empty, and he looks down at it, at a loss. No
+    watch, no chain, nothing in his hand, nobody else.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+skier-boots:
+  about: Под столом — новые лыжные ботинки лыжника, ни царапины.
+  draw: >-
+    Scene: close view under the long dining table of an old stone inn on a grey day: the edge of the white tablecloth
+    hangs at the top of the picture, the worn stone floor below. A pair of heavy brand-new black leather ski boots with
+    thick soles and new laces, the bottoms of loose dark ski trousers gathered over them; the leather is smooth and
+    shining, without a single scratch or crease. Nobody else's feet.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+sister-in:
+  about: Сестра без стука распахнула дверь столовой — глаза красные, коса через плечо.
+  draw: >-
+    Scene: the dining room of an old stone mountain inn on a grey day, seen from inside towards its door: a heavy dark
+    wooden door in a rough stone wall has just been flung wide open. On the threshold stands {sister}, her eyes swollen
+    and red from crying, her chin up, defiant, her long plait over her shoulder. Nobody else.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+sister-defiant:
+  about: Сестра стоит у стола, упёрлась в него руками, с вызовом; за спиной окно с метелью.
+  draw: >-
+    Scene: {across-window}. One single person, close to us, seen from the waist up: {sister}, standing at the table and
+    leaning on it with both hands, her eyes red from crying, her chin up, defiant, speaking to somebody across the table.
+    Nobody else.
+  take: 2  # ChatGPT, перерисовал владелец, 18.12.2026: в дубле 1 сестра выглядела на 35
+  faces: none
+kira-listens:
+  about: Кира с блокнотом подняла глаза — слушает спокойно, без улыбки.
+  draw: >-
+    Scene: {across-wall}. One single person, close to us, seen from the chest up: {kira-indoors}, sitting upright with a
+    small closed notebook and a pencil in her hands, her eyes raised to somebody across the table, cool and attentive,
+    one eyebrow slightly lifted. Nobody else.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+sister-looks:
+  about: Сестра смотрит не на Лазара, а на лыжника у камина, — и боится. Столовая с той же точки, что statements-room,
+    тот же стол, Лазар и Кира на своих местах справа (владелец, 18.12.2026 — в дубле 1 стол огромный, а их нет).
+  draw: >-
+    Scene: {dining-room}, the same room, the same table and the same viewpoint as in statements-room, with
+    {lazar-indoors} and {kira-indoors} sitting in the same places on the right side of the table, Lazar looking at the
+    girl. In the foreground on the left, close to us, {sister} stands at the near left corner of the table, seen from the
+    side, her head turned away from Lazar towards the far end of the room, afraid. At the far end, to the right of the low
+    fire, small and dark, {skier} stands with his hands in his pockets and looks back at her. No watch, nobody else.
+  take: 2  # ChatGPT, перерисовал владелец по общему плану statements-room, 18.12.2026
+  faces: none
+sister-tears:
+  about: Сестра сдерживает слёзы, перебирает конец косы.
+  draw: >-
+    Scene: {across-window}, the same as in sister-defiant. One single person, very close to us, only her head and
+    shoulders: {sister}, holding back tears, her lips pressed together, her fingers twisting the end of her long plait.
+    Nobody else.
+  take: 2  # ChatGPT, перерисовал владелец, 18.12.2026: в дубле 1 сестра выглядела на 35
+  faces: none
+widow-rocks:
+  about: Вдова напротив Лазара — качает младенца, отвечает тихо и просто; за спиной окно с метелью.
+  draw: >-
+    Scene: {across-window}. Exactly one woman with one baby, close to us, seen from the waist up: {widow}, sitting at
+    the table, gently rocking one single tiny baby in her arms, tightly swaddled in one smooth plain white bundle, only
+    its little round head bare; she looks across the table quietly and simply. Nobody else.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+widow-tired:
+  about: Вдова устала — младенец заснул у неё на плече.
+  draw: >-
+    Scene: {across-window}, the same as in widow-rocks. Exactly one woman with one baby, very close to us, only her head
+    and shoulders: {widow}, worn out, her eyes half closed, her cheek against the head of one single tiny baby asleep
+    on her shoulder in one smooth plain white bundle. Nobody else.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+maid-spoons:
+  about: Горничная ворчит и подбирает с пола две уроненные ложки.
+  draw: >-
+    Scene: the dining room of an old stone mountain inn on a grey day, by the long table with a bare white cloth.
+    {maid} bends down grumbling to pick up two spoons from the stone floor, an empty tray in her other hand. Nobody else,
+    no knives.
+  take: 2  # ретушь агента по дублю 1 ChatGPT: вторая ложка развёрнута (владелец, 18.12.2026: лежали как по линейке)
+  faces: none
+maid-grumbles:
+  about: Горничная у стола, руки в боки, ворчит и кивает в сторону Киры.
+  draw: >-
+    Scene: {across-window}. One single person, close to us, seen from the waist up: {maid}, standing by the table with
+    both fists on her hips, grumbling, jerking her chin sideways at somebody beyond the edge of the picture. Nobody else.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+lazar-kira-day:
+  about: Лазар повернулся к Кире — его черёд спросить и её; она невозмутима. Кира слева, она сидит по правую руку от
+    него (statements-room).
+  draw: >-
+    Scene: {across-wall}. Two people side by side, close to us, only their heads and shoulders: on the left
+    {kira-indoors}, upright and unruffled, a small closed notebook in her hands; on the right {lazar-indoors}, turned
+    towards her, a little apologetic. Nobody else.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+kira-notebook:
+  about: Кира открывает блокнот — руки и страница крупно, записей не разобрать.
+  draw: >-
+    Scene: close view on the white tablecloth on a grey day: the hands of {kira-indoors} open a small worn notebook with
+    a pencil in its spine; the page is covered with small handwriting too small and too faint to read. Nobody else, no
+    readable words.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+skier-window:
+  about: Лыжник отвернулся к окну — за стеклом метель.
+  draw: >-
+    Scene: the same window of the dining room as in statements-room, seen close: {skier} stands with his back to us,
+    looking out at the driving snow, his hands in his pockets. No watch, nobody else.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+fire-low:
+  about: Камин столовой догорает — дров почти нет.
+  draw: >-
+    Scene: the wide stone fireplace of the dining room of an old stone mountain inn, seen close on a grey day: a few
+    glowing embers and one half-burnt log on the hearth, an empty iron log basket beside it. Nobody there.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+wife-muff:
+  about: Жена конторщика напротив Лазара — прямая, руки в муфте на коленях, огрызается; муфта видна, но внизу кадра.
+  draw: >-
+    Scene: {across-window}. One single person, close to us, seen from the waist up: {wife}, sitting bolt upright at the
+    table, snapping at somebody across it; both her forearms disappear into {muff} in her lap, her hands are hidden
+    inside the fur. Nobody else, no earring, no jewels.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+clerk-couple-day:
+  about: Конторщик рядом с женой, голова опущена; она прямая, с муфтой на коленях.
+  draw: >-
+    Scene: {across-window}. Two people side by side, close to us, seen from the waist up: on the left {clerk}, his head
+    hanging, his eyes on the cloth, silent; on the right {wife}, bolt upright, both her forearms inside {muff} in her lap.
+    Nobody else, no jewels.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+lord-fire:
+  about: Лорд в пледе у камина, на стуле, придвинутом к огню; говорит нехотя.
+  draw: >-
+    Scene: the wide stone fireplace of the dining room of an old stone mountain inn on a grey day, the fire low. {lord-blanket}
+    sits on a high-backed wooden chair pulled up to the hearth, half turned towards us, speaking reluctantly with a sigh.
+    Nobody else, no key.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+wife-looks:
+  about: Жена конторщика повернулась к мужу — она не знала; он не поднимает головы.
+  draw: >-
+    Scene: {across-window}, the same as in clerk-couple-day. Two people side by side: on the left {clerk}, his head
+    hanging; on the right {wife}, turned towards him, staring at him in shock, her forearms still inside {muff}. Nobody
+    else, no jewels.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+corridor-search:
+  about: Обыск — тот же коридор, двери номеров справа открыты, дверь лорда закрыта, людей нет.
+  draw: >-
+    Scene: {corridor}, the same corridor, the same four vases, the same mirror and the same viewpoint as in the attached
+    corridor, on a dark snowy day. All four doors along the right wall stand wide open, grey light falls out of them
+    across the floorboards; the single door on the left stays shut. Nobody in the corridor, no key.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+suitcase:
+  about: Чемодан конторщика раскрыт на кровати — две рубашки и сложенное письмо.
+  draw: >-
+    Scene: close view on a narrow iron bed in a small bare room of an old stone inn on a grey day: one shabby old
+    suitcase lies open on the blanket. Inside, two worn white shirts, neatly folded, and one folded sheet of writing
+    paper with lines too small to read. Nothing else in it, no jewels, nobody there, no readable words.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+lord-door:
+  about: Лазар у двери номера лорда — та же дверь, что в сцене 3, наклонился к замку; коридора не видно.
+  draw: >-
+    Scene: the same door and the same wall as in the attached maid-knocks: one plain dark wooden door with a round
+    wooden knob and a small iron keyhole plate in a rough plastered wall, on a grey day. {lazar-indoors} bends to the
+    keyhole, seen from the side. Nobody else, no key, no vase, no flowers, no mirror, no window.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none
+lock:
+  about: Замок двери лорда крупно — цел, ни царапины.
+  draw: >-
+    Scene: extreme close view of the same door as in lord-door: a small old iron keyhole plate below a round wooden
+    knob, the dark wood around it smooth; the keyhole is empty, the iron and the wood are clean, without a single
+    scratch. No key, nothing else.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026
+  faces: none

@@ -122,6 +122,18 @@ baby-upstairs:
   license: "Creative Commons 0 — по выдаче поиска 17.12.2026, скачал владелец"
   sha256: 995606710b368ae3df4436dd3b833b3e30e1d529968d202da59036c20a2747ef
 
+baby-near:
+  file: baby-near.mp3
+  source: "Freesound — winsx87, «babys crying.mp3», https://freesound.org/people/winsx87/sounds/152007/; тот же файл, что baby-upstairs, без приглушения: младенец на руках; тихие куски — 22–25 и 61–70 с"
+  license: "Creative Commons 0 — по выдаче поиска 17.12.2026, скачал владелец"
+  sha256: 32cda592f55701a07b44604a08cabc09041f6c1b77070d787565a9f1e130c50a
+
+baby-whimper:
+  file: baby-whimper.wav
+  source: "Freesound — blaubeerbenno, «Newborn baby cry», https://freesound.org/people/blaubeerbenno/sounds/690629/; хныкать младенец начинает ровно с 17 с"
+  license: "Creative Commons 0 — проверил и скачал владелец, 18.12.2026"
+  sha256: f8711c8ada6cc0a494a46970ec786c13a94f585efeb794de5d97f522d05b0e46
+
 watch-winding:
   file: watch-winding.wav
   source: "Freesound — BMacZero, «SingleWind3.wav» (один щелчок завода маленьких часов), https://freesound.org/s/96151/; завод собран из этого щелчка, гул ниже 700 Гц срезан (sounds/source/make.py)"
@@ -169,3 +181,21 @@ slippers:
   source: "Freesound — sturmankin, «wood_03b_slippers_shuffle.wav» (шарканье домашних туфель по деревянному полу), https://freesound.org/people/sturmankin/sounds/273378/"
   license: "Creative Commons 0 — по выдаче поиска 17.12.2026, скачал владелец"
   sha256: 00803b8bf481f2b76030aefafd0ff897f4ad7d98e6f9ab8e2ada699bbadd8c91
+
+phone-line:
+  file: phone-line.flac
+  source: "Freesound — Timbre, «phone-intercom-noise-ep.flac», https://freesound.org/people/Timbre/sounds/550328/; ровный шип линии, 2 мин 44 с"
+  license: "Creative Commons 0 — проверил и скачал владелец, 18.12.2026"
+  sha256: 85701891bbb3cbd916e9eea463aaabeea4a484a45f99eb4bd1535e38f9b6bc07
+
+door-slam:
+  file: door-slam.wav
+  source: "Freesound — krnash, «Wooden Door Slamming Open.wav», https://freesound.org/people/krnash/sounds/389811/; удар о стену на 0,25 с"
+  license: "Creative Commons 0 — проверил и скачал владелец, 18.12.2026"
+  sha256: 3cfd8c9e4ba547f45f4575eb36118c0af4ecc8a0a3f80bae138e5c53e759c5fa
+
+page-turn:
+  file: page-turn.wav
+  source: "Freesound — bdunis4, «Turning pages.wav», https://freesound.org/people/bdunis4/sounds/271459/; листают блокнот, отдельные страницы около 5,6, 16,0, 19,5, 23,2 и 26,8 с"
+  license: "Creative Commons 0 — проверил и скачал владелец, 18.12.2026"
+  sha256: 6da2b92506fafd910b4aa6708688b204afab91b95127b6d2c830e461dbf09c2c

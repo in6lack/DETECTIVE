@@ -254,3 +254,169 @@
   window:
     frames: b47ad27c5c2397b8
     task: e7cef99518e99542
+4:
+  afraid:
+    frames: acbf1e947bac7c30
+    task: bce87f091ec7ff08
+  after-the-wedding:
+    frames: 980533c2f4dcb331
+    task: c67522fd293b3d37
+  ask-you-too:
+    frames: 0530fd689e372a99
+    task: 40a804c8d41bfd2c
+  asleep:
+    frames: 9d21f1c5890c2742
+    task: 377858e58cc49ab3
+  beside-his-wife:
+    frames: afc44e85ee69b5df
+    task: d43c71386751f8b9
+  boots:
+    frames: 62a723515b388510
+    task: f107d74cae8a9cbd
+  card-clerk:
+    frames: e117a1c35322d379
+    task: 4f4ed7aff9cb213b
+  card-kira:
+    frames: 2ee8581847f3abed
+    task: 9ca3c02158d62e5f
+  card-lord:
+    frames: 423d2fb85ad280eb
+    task: f0728ed9ac372265
+  card-maid:
+    frames: 0647ba1c2fac417c
+    task: c60114d18e569322
+  card-sister:
+    frames: f5474500311ee219
+    task: 5e8e4dbef090227d
+  card-skier:
+    frames: 323745fd2d551ce0
+    task: e1f3bcb0dd1f3962
+  card-widow:
+    frames: 3ea36109d51b91ac
+    task: 8593749d994dd0fb
+  card-wife:
+    frames: 416a383ede8b35ad
+    task: d412938aa86807fe
+  cash-box:
+    frames: 70a9b5a89d763d37
+    task: 368df4affcc69d64
+  debts:
+    frames: 79f4e46a3741cde8
+    task: 57e9113f712e1ff2
+  dining-room:
+    frames: 0fdce40a0e4a1148
+    task: 5542879170e2c5b4
+  dismissed:
+    frames: fbcb0e7d2c768abd
+    task: 5afc11f2ea0a5a68
+  earring:
+    frames: f77c1274b636e000
+    task: 781f0a55295f3ade
+  firewood:
+    frames: eda5d7e8d0f914b7
+    task: 0d8d12870d13aaa1
+  hardly-wake:
+    frames: df8c30c87484783f
+    task: 4e1931e4846d6c44
+  in-the-bar:
+    frames: 93c3864f69bab137
+    task: c0d534f23361f92a
+  insulted:
+    frames: 8fe98da9bf2ebccf
+    task: facd5557eff2aeee
+  jewels:
+    frames: 5ddc3285e22adb36
+    task: 440d68327eecc4df
+  lock:
+    frames: cf4d781fd7113bcc
+    task: 3f81a4920ead1166
+  london:
+    frames: 659459890b120dcd
+    task: cf4346188fa0aab5
+  lord-ask:
+    frames: 9ff8276720c5fa44
+    task: 24c3f1d0f081a303
+  lord-door:
+    frames: a6c366deb1549383
+    task: 8b2365c3b4dea23c
+  lord-fire:
+    frames: 9fb169595a2318cf
+    task: 4bc2b5fedb83f50c
+  lord-powder:
+    frames: 6cc48e5772fb69d9
+    task: 1611db0e7a2d308d
+  lord-tender:
+    frames: f73f43de8017dacd
+    task: 6212239a88c392a9
+  married:
+    frames: b744514a835855b4
+    task: dec34b49818a355e
+  money:
+    frames: 107d6f6d3f326a0b
+    task: c5d39f34378b4ff8
+  night:
+    frames: beeef366b33f5103
+    task: 8d8bfc303a0602c0
+  nineteen-thirty-three:
+    frames: d85a7f4573004410
+    task: f48a38e835efba14
+  nobody-answered:
+    frames: aba4c7a3378cf989
+    task: cd8baede58a5e21e
+  notebook:
+    frames: 0fb7c02db44e0275
+    task: a8cd05af6dcd67bd
+  pass-blocked:
+    frames: dcf10177825c40b2
+    task: 38bf0ee17274d693
+  photographer:
+    frames: 0c429b870adc7ef0
+    task: aa18c580ea7e1b01
+  plait:
+    frames: 9c8c74b66229c61e
+    task: a34fa71ac86f6e7d
+  pocket:
+    frames: ec7431d58a5387ae
+    task: 3fe4406c7d2abd58
+  search:
+    frames: 1ee1b3a864e963b5
+    task: 42dfdab60600f821
+  she-hadnt-known:
+    frames: 4e0ca8ac5dc9c77b
+    task: 093e8448387d9b55
+  sister-in:
+    frames: 132b7c93e51c36cd
+    task: 7296100efaf7ec44
+  skier-sits:
+    frames: 0a935f64d6842823
+    task: f8ee15a9eb6a643e
+  skier-window:
+    frames: b321d1ef6ba47de2
+    task: f70cd19205cf182e
+  spoons:
+    frames: 11830754f5d5f700
+    task: c95cfb6327d032c1
+  straight-to-my-room:
+    frames: 0d277ce6c298e9bf
+    task: c316946bb3c4fb17
+  suitcase:
+    frames: 1efaa1b49342653b
+    task: 9a1634302cede442
+  teeth:
+    frames: bfbf50d66acc130b
+    task: 204fd24399fadbf0
+  telephone:
+    frames: cbbdd0a61279f32c
+    task: 070548fc981d6974
+  tureen:
+    frames: a2e25f9f3798ab57
+    task: c2b82d598ab095f1
+  widow-rocks:
+    frames: 54667892df2f520c
+    task: 9545439cbe17d8a2
+  woke-up:
+    frames: 84b3171a2145a681
+    task: 698a3151c8521d8e
+  write-it-down:
+    frames: 427f7a0061f51b49
+    task: 700cc49fdd8dfce2

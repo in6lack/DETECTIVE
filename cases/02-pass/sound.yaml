@@ -17,6 +17,13 @@ pauses:                        # сколько тишины озвучка ос
   "Ten seconds. The clock.": 4.95      # часы от 10; около 5 — «Tick-tock», фраза длится 4 с
   "The last seconds. The clock.": 0.54 # часы до нуля: всего 10 с
   "A long silence. The wind.": 2.5     # «It's mortgaged, all of it» — до неё доходит не сразу
+  "A telephone receiver, a crackling line. Outside, the blizzard.": 1.5  # шип линии до первых слов
+  "The door flies open. A card: the bride's sister.": 1.3  # удар двери о стену
+  "A card: the widow. The baby whimpers softly.": 1.8  # младенец хнычет до слов Лазара
+  "A spoon clatters. Then another. A card: the maid.": 1.8  # обе ложки слышны до слов
+  "Doors open along the corridor, one after another.": 2.5  # три двери одна за другой
+  "The corridor, vases of wedding flowers. The splash of water.": 4.0  # сцена 4 гаснет, прошло полдня: в темноте
+                                       # бьют часы, с 1,8 с коридор выходит на свет, всплеск — и слова (владелец, 18.12.2026)
 
 lines:                         # реплики, которые звучат не как остальные у своей роли; громкость — к записи, дБ
   "No! No, NO!": {gain_db: -5.9, wall: true}  # крик будит Лазара через стену (владелец, 17.12.2026)
@@ -69,3 +76,34 @@ scenes:
     # Лорд в домашних туфлях бредёт к себе, к столу.
     - {play: slippers, at: "went back to his own room", to: {quote: "to the table", edge: end, plus_s: 0.3}, from_s: 2.0, begin: fade, level: -16}
     - {play: jewel-box, at: {remark: "The catch of the jewel box clicks.", plus_s: 0.3}, to: {remark: "The catch of the jewel box clicks.", plus_s: 0.9}, from_s: 1.25, end: cut, level: -6}
+  4:
+    # Холл: метель за дверью, в трубке шип линии — до первых слов громче, под ними уходит.
+    - {play: blizzard, at: start, to: {quote: "I sat down in the dining room", plus_s: 0.5}, from_s: 22, begin: fade, level: -13}
+    - {play: phone-line, at: start, to: {quote: "The telephone wheezed", plus_s: 0.2}, from_s: 5, level: -14}
+    - {play: phone-line, at: {quote: "The telephone wheezed", plus_s: -0.3}, to: {quote: "The police promised", plus_s: -0.3}, from_s: 6.5, begin: fade, level: -22}
+    # Столовая: ровный ветер за окном кусками внахлёст (файл 2:13) и камин; к «дрова кончались» огонь почти гаснет.
+    - {play: wind-room, at: {quote: "I sat down in the dining room", plus_s: -1.5}, to: "The widow was rocking the baby", begin: fade, level: -20}
+    - {play: wind-room, at: {quote: "The widow was rocking the baby", plus_s: -2.0}, to: "I asked them all", from_s: 10, begin: fade, level: -20}
+    - {play: wind-room, at: {quote: "I asked them all", plus_s: -2.0}, from_s: 5, begin: fade, level: -20}
+    - {play: fireplace, at: {quote: "I sat down in the dining room", plus_s: -1.5}, to: "I asked them all", begin: fade, level: -22}
+    - {play: fireplace, at: {quote: "I asked them all", plus_s: -2.0}, to: "We were running out of firewood", from_s: 100, begin: fade, level: -22}
+    - {play: fireplace, at: {quote: "We were running out of firewood", plus_s: -1.0}, to: {remark: "Doors open along the corridor, one after another."}, from_s: 130, begin: fade, level: -30}
+    - {play: door-slam, at: {remark: "The door flies open. A card: the bride's sister."}, level: -6}
+    # Хныканье начинается в файле ровно с 17 с.
+    - {play: baby-whimper, at: {remark: "A card: the widow. The baby whimpers softly.", plus_s: 0.1}, from_s: 17, level: 0}
+    # Младенец на руках у вдовы весь её допрос (владелец, 18.12.2026): под словами — тихая возня, тихие куски записи
+    # внахлёст, около −24 к голосу; после «It's his teeth» — хныканье в паузе. Хвост с 61 с на 11 дБ тише файла.
+    - {play: baby-near, at: {quote: "The widow was rocking the baby", plus_s: 0.5}, to: "And did you make it up?", from_s: 60.5, begin: fade, level: -13}
+    - {play: baby-near, at: {quote: "And did you make it up?", plus_s: -0.5}, to: {quote: "She insulted everybody", plus_s: 0.5}, from_s: 61, begin: fade, level: -13}
+    - {play: baby-near, at: "She insulted everybody", to: {quote: "It's his teeth", edge: end}, from_s: 64, begin: fade, level: -15}
+    - {play: baby-whimper, at: {quote: "It's his teeth", edge: end, plus_s: 0.15}, from_s: 17, level: 0}
+    - {play: cutlery, at: {remark: "A spoon clatters. Then another. A card: the maid.", plus_s: 0.1}, from_s: 0.18, level: -5}
+    - {play: cutlery, at: {remark: "A spoon clatters. Then another. A card: the maid.", plus_s: 0.8}, from_s: 0.18, level: -8}
+    - {play: page-turn, at: {quote: "She opened her notebook", plus_s: 0.2}, to: {quote: "She opened her notebook", plus_s: 1.4}, from_s: 26.4, level: -10}
+    # Обыск: двери вдоль коридора, каждая дальше и тише.
+    - {play: door, at: {remark: "Doors open along the corridor, one after another."}, level: -10}
+    - {play: door, at: {remark: "Doors open along the corridor, one after another.", plus_s: 0.8}, level: -13}
+    - {play: door, at: {remark: "Doors open along the corridor, one after another.", plus_s: 1.6}, level: -16}
+  5:
+    # Между сценами прошло полдня: чёрный экран после сцены 4 и один удар часов в холле, пока темно.
+    - {play: hall-clock, at: {remark: "The corridor, vases of wedding flowers. The splash of water."}, to: {remark: "The corridor, vases of wedding flowers. The splash of water.", plus_s: 2.2}, from_s: 0.1, level: -8}

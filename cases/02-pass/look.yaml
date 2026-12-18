@@ -63,6 +63,10 @@ people:
   wife-morning: >-
     a gaunt, upright, tired woman of fifty with greying hair falling out of a loose bun, in a thick dark knitted cardigan
     buttoned up to the neck, her bare hands empty
+  # Показания, сцена 4: лорд так и не оделся, остальные одеты, как всегда (предложил агент, 18.12.2026).
+  lord-blanket: >-
+    a tall, thin, stooping old gentleman of seventy with dishevelled white hair and a short white moustache, in a long
+    white nightshirt under a plain dark dressing gown, wrapped up to the chin in a thick dark plaid wool blanket
 places:
   # Только то, что не меняется от сцены к сцене; час, свет и погода — в описании картинки. Ключа на гвозде, часов и
   # надписей нет ни в одном месте: ключ до сцены 5 не показываем, часы бьют в холле (PLAN.md, «Чего картинка…»).
@@ -78,6 +82,17 @@ places:
     tablecloth of one very long table fills the bottom edge of the picture from the left edge to the right edge and runs
     on beyond both sides, no end and no corner of it can be seen; close behind there is nothing but a bare rough stone
     wall in deep darkness, an empty room without any other people and without any other tables
+  # Допрос, сцена 4: крупный план за столом днём в метель. Кого допрашивают, сидит в левом ряду у ближнего конца стола,
+  # спиной к окну; Лазар — напротив, спиной к стене, Кира рядом с ним (общий план statements-room).
+  across-window: >-
+    the dining room of an old stone mountain inn on a grey winter day in a blizzard; the plain white cloth of one long
+    table fills the bottom edge of the picture and runs on beyond both sides; close behind the sitter, a little to the
+    left, one deep-set window with small panes, nothing but driving white snow behind the glass, its cold grey light
+    falls from behind and leaves the face in soft shadow; to the right the rough stone wall darkens towards the fireplace
+  across-wall: >-
+    the dining room of an old stone mountain inn on a grey winter day; the plain white cloth of one long table fills the
+    bottom edge of the picture and runs on beyond both sides; close behind the sitter nothing but a bare rough stone wall
+    in darkness; cold grey daylight falls on the face from the front, from a window we cannot see
   bar: >-
     the small low bar of an old stone mountain inn in the north of England: black ceiling beams, a floor of worn slate
     flagstones, a big rough stone fireplace on the left with two worn leather armchairs in front of it, a short dark

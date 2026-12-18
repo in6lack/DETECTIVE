@@ -1,0 +1,348 @@
+# Сцена 4, «Statements». Столовая днём, за окном метель. Лазар сидит за столом спиной к стене, Кира рядом с блокнотом;
+# кого допрашивают, сидит напротив, спиной к окну. Остальные понемногу собираются у камина в дальнем конце: к концу
+# сцены там все (общий план all-day). Карточки ложатся на лист по одной, на ремарку «A card»: невеста в середине, ничья
+# карточка не отмечена. Список Киры — страница блокнота целиком, ни одна запись не выделена (PLAN.md, «Список Киры»).
+# Ключа нет нигде: ни на гвозде, ни на столике лорда, ни в вазе; ножей на столе нет; у лыжника нет часов; жена
+# конторщика — с муфтой, руки в ней. Красное — только галстук Лазара.
+
+- name: telephone
+  at: start
+  show: {view: picture, picture: lazar-phone, zoom: [1.0, 1.06]}
+  must: [Лазар у телефона в холле, за окном метель]
+  never: [ключ, гвоздь, часы, лестница]
+
+- name: pass-blocked
+  at: "The pass was blocked"
+  show: {view: picture, picture: road-buried, zoom: [1.0, 1.05]}
+  must: [дорога вниз занесена, снег нетронут, метель]
+  never: [следы, люди, машина]
+
+- name: jewels
+  at: "So the thief was still here"
+  show: {view: picture, picture: box-empty, zoom: [1.05, 1.12]}
+  must: [та же пустая шкатулка, что в сцене 3]
+  never: [серьга, ключ]
+
+# Общий план допроса: по нему рисуются все крупные планы сцены (AGENTS.md, «Одно место»).
+- name: dining-room
+  at: "I sat down in the dining room"
+  show: {view: picture, picture: statements-room, zoom: [1.0, 1.06]}
+  must: [столовая днём, метель в окне, Лазар и Кира за столом, напротив пустой стул спиной к окну]
+  never: [ножи, ключ, другие люди]
+
+- name: card-lord
+  at: {remark: "A card: the lord."}
+  show: {view: sheet, cards: [bride]}
+  cues:
+    - {at: {remark: "A card: the lord."}, pin: lord}
+  must: [невеста в середине, ложится карточка лорда]
+  never: [красное, нити]
+
+- name: lord-powder
+  at: "I took my powder"
+  show: {view: picture, picture: lord-blanket, zoom: [1.0, 1.06]}
+  must: [лорд в пледе напротив Лазара, сонный, за спиной окно с метелью]
+  never: [ключ]
+
+- name: lord-ask
+  at: "And she took her powder too?"
+  show: {view: picture, picture: lazar-asks, zoom: [1.0, 1.04]}
+  must: [Лазар спрашивает через стол, красный галстук]
+
+- name: lord-tender
+  at: "She was supposed to"
+  show: {view: picture, picture: lord-tender, zoom: [1.0, 1.05]}
+  must: [лорд с грустной нежностью опустил глаза]
+  never: [ключ, порошок, стакан]
+
+- name: woke-up
+  at: "So that was why she woke up"
+  show: {view: picture, picture: bedrooms, zoom: [1.05, 1.15]}
+  must: [те же две комнаты, пустые]
+  never: [люди, порошок, стакан, ключ]
+
+- name: card-skier
+  at: {remark: "A card: the skier."}
+  show: {view: sheet, cards: [bride, lord]}
+  cues:
+    - {at: {remark: "A card: the skier."}, pin: skier}
+  must: [ложится карточка лыжника]
+  never: [красное, нити]
+
+- name: money
+  at: "Last night in the bar"
+  show: {view: picture, picture: sister-skier, zoom: [1.05, 1.1]}
+  must: [вчерашний бар, лыжник с сестрой шепчутся]
+
+- name: skier-sits
+  at: "He was the one I really wanted"
+  show: {view: picture, picture: skier-seated, zoom: [1.0, 1.05]}
+  must: [лыжник напротив Лазара, настороже, за спиной окно с метелью]
+  never: [часы, сестра]
+
+- name: london
+  at: "And at once you decided"
+  show: {view: picture, picture: lazar-asks, zoom: [1.04, 1.08]}
+  must: [Лазар спрашивает сухо]
+
+- name: pocket
+  at: "He reached into his pocket"
+  show: {view: picture, picture: skier-pocket, zoom: [1.0, 1.06]}
+  must: [рука лыжника в кармане, часов нет]
+  never: [часы, цепочка]
+
+- name: boots
+  at: "His ski boots were new"
+  show: {view: picture, picture: skier-boots, zoom: [1.0, 1.06]}
+  must: [новые лыжные ботинки под столом, ни царапины]
+
+- name: card-sister
+  at: {remark: "The door flies open. A card: the bride's sister."}
+  show: {view: sheet, cards: [bride, lord, skier]}
+  cues:
+    - {at: {remark: "The door flies open. A card: the bride's sister."}, pin: sister}
+  must: [ложится карточка сестры]
+  never: [красное, нити]
+
+- name: sister-in
+  at: "Her eyes were red"
+  show: {view: picture, picture: sister-in, zoom: [1.0, 1.05]}
+  must: [сестра на пороге столовой, глаза красные, коса через плечо]
+
+- name: write-it-down
+  at: "He was with me"
+  show: {view: picture, picture: sister-defiant, zoom: [1.0, 1.05]}
+  must: [сестра у стола, с вызовом, за спиной окно с метелью]
+
+- name: nineteen-thirty-three
+  at: "In nineteen thirty-three"
+  show: {view: picture, picture: kira-listens, zoom: [1.0, 1.05]}
+  must: [Кира с блокнотом подняла глаза]
+
+- name: married
+  at: "We want to get married"
+  show: {view: picture, picture: sister-defiant, zoom: [1.06, 1.12], focus: [0.5, 0.4]}
+  must: [сестра торопится объяснить]
+
+- name: afraid
+  at: "She wasn't looking at me"
+  show: {view: picture, picture: sister-looks, zoom: [1.0, 1.05]}
+  must: [сестра смотрит на лыжника у стены, боится]
+  never: [часы]
+
+- name: plait
+  at: "She used to plait my hair"
+  show: {view: picture, picture: sister-tears, zoom: [1.0, 1.05]}
+  must: [сестра сдерживает слёзы, коса]
+
+- name: straight-to-my-room
+  at: "No. I came up"
+  show: {view: picture, picture: sister-defiant, zoom: [1.1, 1.14], focus: [0.5, 0.4]}
+  must: [сестра отвечает слишком быстро]
+
+- name: card-widow
+  at: {remark: "A card: the widow. The baby whimpers softly."}
+  show: {view: sheet, cards: [bride, lord, skier, sister]}
+  cues:
+    - {at: {remark: "A card: the widow. The baby whimpers softly."}, pin: widow}
+  must: [ложится карточка вдовы, ничем не отмечена]
+  never: [красное, нити]
+
+- name: widow-rocks
+  at: "After dinner, did anyone"
+  show: {view: picture, picture: widow-rocks, zoom: [1.0, 1.05]}
+  must: [вдова качает младенца, за спиной окно с метелью]
+  never: [ключ]
+
+- name: after-the-wedding
+  at: "We said we'd talk after the wedding"
+  show: {view: picture, picture: widow-rocks, zoom: [1.06, 1.12], focus: [0.5, 0.4]}
+  must: [вдова говорит просто, без выражения]
+
+# Вчерашняя обида — тот же кадр, что в сцене 1.
+- name: insulted
+  at: "She insulted you last night"
+  show: {view: picture, picture: widow-table, zoom: [1.0, 1.05]}
+  must: [вдова за вчерашним столом]
+
+- name: teeth
+  at: "She insulted everybody"
+  show: {view: picture, picture: widow-tired, zoom: [1.0, 1.05]}
+  must: [вдова устала, младенец на руках]
+
+- name: card-maid
+  at: {remark: "A spoon clatters. Then another. A card: the maid."}
+  show: {view: sheet, cards: [bride, lord, skier, sister, widow]}
+  cues:
+    - {at: {remark: "A spoon clatters. Then another. A card: the maid."}, pin: maid}
+  must: [ложится карточка горничной]
+  never: [красное, нити]
+
+- name: spoons
+  at: "I shut the bar at midnight"
+  show: {view: picture, picture: maid-spoons, zoom: [1.0, 1.06]}
+  must: [горничная нагнулась за ложками на полу]
+  never: [ножи, ключ]
+
+# Как будили лорда — тот же кадр, что в сцене 3.
+- name: hardly-wake
+  at: "His lordship, now"
+  show: {view: picture, picture: maid-shakes, zoom: [1.0, 1.05]}
+  must: [горничная трясёт спящего лорда]
+
+- name: photographer
+  at: "You want to ask that photographer"
+  show: {view: picture, picture: maid-grumbles, zoom: [1.0, 1.05]}
+  must: [горничная ворчит, кивает в сторону Киры]
+
+- name: card-kira
+  at: {remark: "A card: Kira."}
+  show: {view: sheet, cards: [bride, lord, skier, sister, widow, maid]}
+  cues:
+    - {at: {remark: "A card: Kira."}, pin: kira}
+  must: [ложится карточка Киры]
+  never: [красное, нити]
+
+- name: ask-you-too
+  at: "I shall have to ask you too"
+  show: {view: picture, picture: lazar-kira-day, zoom: [1.0, 1.05]}
+  must: [Лазар повернулся к Кире, она невозмутима]
+
+- name: notebook
+  at: "She opened her notebook"
+  show: {view: picture, picture: kira-notebook, zoom: [1.0, 1.06]}
+  must: [Кира открывает блокнот]
+
+# Список Киры: страница целиком и неподвижна; пока Кира читает запись, красный карандаш её подчёркивает, после слов
+# черта бледнеет — внимание на строку, а блокнот не исписан красным (владелец, 18.12.2026). Подчёркнута каждая запись
+# одинаково: главная лежит между луной и ступенькой и ничем не выделена (documents.yaml, night).
+- name: night
+  at: "The lamp in the corridor has burnt out"
+  show: {view: document, document: night}
+  cues:
+    - {at: "The lamp in the corridor has burnt out", to: "as dark as a darkroom", underline: lamp}
+    - {at: "The clock in the hall is four minutes slow", underline: clock}
+    - {at: "The moon set at ten minutes to ten", to: "two are blurred", underline: moon}
+    - {at: "The baby was crying, I went out to look", underline: baby}
+    - {at: "The bar downstairs was still noisy", to: "Lord Ellerby's room", underline: bar}
+    - {at: "the widow was standing in their doorway", to: "Good night", underline: doorway}
+    - {at: "Then the bride's sister came up, sniffing", underline: sister}
+    - {at: "After midnight a stair creaked", to: "down, and up", underline: stair}
+  must: [страница блокнота Киры целиком и неподвижна, красным подчёркнута та запись, которую Кира читает, после её слов черта бледнеет]
+  never: [обводка, наезд, запись выделена иначе других]
+
+- name: nobody-answered
+  at: "I asked them all"
+  show: {view: picture, picture: all-day, zoom: [1.0, 1.06]}
+  must: [все в столовой, никто не отвечает, вдова среди них ничем не выделена]
+  never: [ключ, ножи]
+
+- name: skier-window
+  at: "The skier looked out of the window"
+  show: {view: picture, picture: skier-window, zoom: [1.0, 1.05]}
+  must: [лыжник смотрит в окно, метель]
+  never: [часы]
+
+- name: card-wife
+  at: {remark: "A card: the clerk's wife."}
+  show: {view: sheet, cards: [bride, lord, skier, sister, widow, maid, kira]}
+  cues:
+    - {at: {remark: "A card: the clerk's wife."}, pin: wife}
+  must: [ложится карточка жены конторщика]
+  never: [красное, нити]
+
+- name: firewood
+  at: "We were running out of firewood"
+  show: {view: picture, picture: fire-low, zoom: [1.0, 1.06]}
+  must: [камин столовой догорает, дров почти нет]
+  never: [люди]
+
+- name: earring
+  at: "Last night you said something about an earring"
+  show: {view: picture, picture: wife-muff, zoom: [1.0, 1.05]}
+  must: [жена конторщика напротив Лазара, огрызается, руки в муфте, за спиной окно с метелью]
+  never: [серьга, руки, перчатки]
+
+# Супница — тот же кадр, что в сцене 1.
+- name: tureen
+  at: "I remembered the soup tureen"
+  show: {view: picture, picture: maid-tureen, zoom: [1.0, 1.05]}
+
+- name: card-clerk
+  at: {remark: "The last card: the clerk."}
+  show: {view: sheet, cards: [bride, lord, skier, sister, widow, maid, kira, wife]}
+  cues:
+    - {at: {remark: "The last card: the clerk."}, pin: clerk}
+  must: [ложится последняя карточка, конторщика; лист полон]
+  never: [красное, нити]
+
+# Долги — вчерашняя мелочь в баре, тот же кадр, что в сцене 2. Карточку конторщика крупно не взять: она у верхнего
+# края листа, и край кадра режет соседние.
+- name: debts
+  at: "A year without work"
+  show: {view: picture, picture: clerk-coins, zoom: [1.0, 1.06]}
+  must: [конторщик считает мелочь]
+
+- name: beside-his-wife
+  at: "He sat beside his wife"
+  show: {view: picture, picture: clerk-couple-day, zoom: [1.0, 1.05]}
+  must: [конторщик рядом с женой, молчит, она с муфтой]
+
+- name: lord-fire
+  at: "Lord Ellerby had come back down"
+  show: {view: picture, picture: lord-fire, zoom: [1.0, 1.05]}
+  must: [лорд в пледе у камина]
+
+- name: dismissed
+  at: "Why were you dismissed?"
+  show: {view: picture, picture: clerk-couple-day, zoom: [1.06, 1.12], focus: [0.4, 0.4]}
+  must: [конторщик не поднимает головы]
+
+- name: cash-box
+  at: "Not quite that"
+  show: {view: picture, picture: lord-fire, zoom: [1.06, 1.12], focus: [0.5, 0.4]}
+  must: [лорд говорит нехотя]
+
+- name: she-hadnt-known
+  at: "His wife looked at him"
+  show: {view: picture, picture: wife-looks, zoom: [1.0, 1.05]}
+  must: [жена смотрит на мужа, она не знала]
+
+# «I saw you there myself» — полночь в баре из-за спины Лазара, тот же кадр, что в сцене 2.
+- name: in-the-bar
+  at: "You were in the bar until midnight"
+  show: {view: picture, picture: bar-midnight, zoom: [1.0, 1.05]}
+  must: [полночь в баре, конторщик с женой в углу]
+
+- name: asleep
+  at: {quote: "Asleep.", role: CLERK}
+  show: {view: picture, picture: clerk-couple-day, zoom: [1.0, 1.04]}
+  must: [муж и жена рядом]
+
+- name: search
+  at: {remark: "Doors open along the corridor, one after another."}
+  show: {view: picture, picture: corridor-search, zoom: [1.0, 1.08]}
+  must: [тот же коридор, двери открыты одна за другой]
+  never: [ключ, люди у вазы]
+
+- name: suitcase
+  at: "In the clerk's suitcase"
+  show: {view: picture, picture: suitcase, zoom: [1.0, 1.06]}
+  must: [раскрытый чемодан, две рубашки, письмо]
+  never: [драгоценности, читаемый текст]
+
+- name: lord-door
+  at: "I went up to Lord Ellerby's door"
+  show: {view: picture, picture: lord-door, zoom: [1.0, 1.05]}
+  must: [дверь номера лорда крупно, без коридора]
+  never: [ключ, ваза]
+
+# Конец сцены — затемнение: к сцене 5 проходит полдня (владелец, 18.12.2026). Кадр гаснет на последних словах, дальше
+# тишина между сценами в темноте; сцена 5 выходит из чёрного.
+- name: lock
+  at: "The lock was sound"
+  show: {view: picture, picture: lock, zoom: [1.0, 1.1]}
+  cues:
+    - {at: {quote: "as if he lived there"}, fade: out}
+  must: [целый замок, ни царапины, на последних словах кадр гаснет до чёрного]
+  never: [ключ, ваза]
