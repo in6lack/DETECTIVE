@@ -5,7 +5,7 @@
 aloud_s: 1.5
 
 pauses:                        # сколько тишины озвучка оставляет на ремарке, с
-  "A long table, nine people at dinner, candles. Outside, the wind howls.": 1.0  # ветер
+  "A long table, nine people at dinner, candles, the murmur of voices.": 1.0  # гул стола до первых слов
   "Titles.": 2.5                       # заставка держится и следующую ремарку: вместе около 4 с (принцип 19)
   "The evening before. A long table, candles, the clink of dishes, voices.": 1.5  # стол и звон посуды до первых слов
   "The catch of a jewel box clicks. The voices die down.": 1.8  # щелчок, и за столом становится тихо
@@ -30,15 +30,18 @@ lines:                         # реплики, которые звучат н�
 
 scenes:
   1:
-    # Метель — только до заставки: накануне вечером на перевале тихо (PLAN.md). Кусок ровный: порыв заглушил бы слова.
-    - {play: blizzard, at: start, to: {remark: "Titles.", plus_s: 0.8}, from_s: 22, begin: fade, level: -9}
+    # До заставки — гул того же стола, а не метель: на экране ужин, а снег пошёл только после полуночи (владелец,
+    # 18.12.2026). Файл 20 с, начало идёт 29 с: два куска внахлёст.
+    - {play: murmur, at: start, to: {quote: "The key lay inside", plus_s: 1.5}, begin: fade, level: -16}
+    - {play: murmur, at: {quote: "The key lay inside", plus_s: -1.0}, to: {remark: "Titles.", plus_s: 0.8}, begin: fade, level: -16}
     - {play: theme, at: {remark: "Titles."}, to: "so they fed us all", level: -3}
     # Камин — под всем ужином; когда лорд уводит невесту, остаются шаги.
     - {play: fireplace, at: {remark: "The evening before. A long table, candles, the clink of dishes, voices."}, to: "And he took her upstairs", begin: fade, level: -22}
-    # Гул за столом: файл 20 с, четыре куска внахлёст. До первых слов громче; со щелчком шкатулки все смолкают.
+    # Гул за столом: файл 20 с, пять кусков внахлёст. До первых слов громче; со щелчком шкатулки все смолкают.
     - {play: murmur, at: {remark: "The evening before. A long table, candles, the clink of dishes, voices."}, to: {quote: "The inn stood at the very top", plus_s: 1.0}, begin: fade, level: -10}
     - {play: murmur, at: {remark: "The evening before. A long table, candles, the clink of dishes, voices."}, to: {quote: "so they fed us all", plus_s: 1.5}, begin: fade, level: -16}
-    - {play: murmur, at: "so they fed us all", to: {quote: "The groom was Lord Ellerby", plus_s: 0.5}, begin: fade, level: -16}
+    - {play: murmur, at: "so they fed us all", to: {quote: "And three of us", plus_s: 1.5}, begin: fade, level: -16}
+    - {play: murmur, at: {quote: "And three of us", plus_s: -1.0}, to: {quote: "The groom was Lord Ellerby", plus_s: 0.5}, begin: fade, level: -16}
     - {play: murmur, at: {quote: "The groom was Lord Ellerby", plus_s: -1.0}, to: "I'm afraid we had to trouble", begin: fade, level: -16}
     - {play: murmur, at: {quote: "I'm afraid we had to trouble", plus_s: -1.5}, to: {remark: "The catch of a jewel box clicks. The voices die down.", plus_s: 1.3}, begin: fade, level: -16}
     - {play: jewel-box, at: {remark: "The catch of a jewel box clicks. The voices die down.", plus_s: 0.3}, to: {remark: "The catch of a jewel box clicks. The voices die down.", plus_s: 0.9}, from_s: 1.25, end: cut, level: -6}

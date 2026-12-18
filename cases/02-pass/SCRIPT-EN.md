@@ -10,7 +10,7 @@ Episode two, English script. This is what is voiced. The Russian text of the epi
 
 ## 1. Dinner
 
-*A long table, nine people at dinner, candles. Outside, the wind howls.*
+*A long table, nine people at dinner, candles, the murmur of voices.*
 
 **LAZAR.** There were nine of us at dinner. In the morning one of us lay with a knife in the chest, in a suite that had been locked from the inside. The lock was whole. The key lay inside, where it had been left. And the door was open.
 
