@@ -7,7 +7,7 @@
     frames: 16d31bf18902840c
     task: 46fcabd67933e5fc
   bride-noon:
-    frames: f46c6c4a4c45225e
+    frames: 5e603fd21915b6ac
     task: d7971a8d2311e7c9
   cheque:
     frames: d599bc42ea603166
@@ -16,13 +16,13 @@
     frames: 478299328b331b0b
     task: aba38cd04ae156c8
   couple:
-    frames: 775f0bb95357bd7c
+    frames: 8de7c9a925675d1b
     task: 577376437c2f5d0e
   darned-gloves:
     frames: 9c24c88634d18c8f
     task: 823387d1cc16a78c
   door-held:
-    frames: 9ade08bce0149e2a
+    frames: 23acf9433c5b8b0b
     task: 13ba84443c11abd5
   ending-soon:
     frames: 3307b4df754a5159
@@ -31,7 +31,7 @@
     frames: 7bdbae9fac13c337
     task: dc27506ea1de092c
   glass:
-    frames: 10b7ef3be43ced1a
+    frames: 7cd48f1969a33630
     task: 1764d00d7ef34196
   groom:
     frames: efa8e50004cad0e3
@@ -46,7 +46,7 @@
     frames: e64833f8081035a5
     task: 8897476d01b59eb8
   lady-ellerby:
-    frames: 58448296d113f708
+    frames: a666e7a42fba84a3
     task: d259f2c8044119f2
   late-wife:
     frames: 7591e96e37757974
@@ -55,7 +55,7 @@
     frames: a7450604a69e3379
     task: 02ee1e052ff0dbf4
   looked-at-plate:
-    frames: f84367fa20c83442
+    frames: 38868468624837ec
     task: 8c36e5cca728a004
   maid-answers:
     frames: f0d03c2ac6d9d771
@@ -70,13 +70,13 @@
     frames: f7d1c4bff3a75c8a
     task: 825cccbe07bed313
   pass:
-    frames: 5eaed819e5383cb4
+    frames: 1e673d7cfc38196e
     task: 913dcf31f53c0204
   position:
-    frames: 0ea1ef174be4f5ae
+    frames: 59312a22471cdb81
     task: 0dbeedd237300d2e
   potatoes:
-    frames: b747b6fa7a1cf27b
+    frames: c269add74e504b10
     task: a010c3900ef857e7
   propriety:
     frames: f071d0ae8494ea93
@@ -88,31 +88,31 @@
     frames: 217004005a5f1e87
     task: 4c5818684349a38e
   sister-speaks:
-    frames: 8da5beeb774b5411
+    frames: 39a0940ffc70d01a
     task: cf8a906725d7c5c6
   sister-white:
     frames: 15a6fe5f624b1b17
     task: c9a3d7de51f64ee6
   skier:
-    frames: 62a4cb032a3c906c
+    frames: a187642653b39640
     task: 48ed0f68a21663b6
   snow-three:
     frames: ae5c8e225ac9f1cc
     task: b2791baa73cbc775
   so-we-said:
-    frames: 345e6f09fcfa49ac
+    frames: dd3eafe3cd399314
     task: aa5cf992282efec0
   table-laid:
     frames: 8be1ac002510863f
     task: b6945cb57fac102a
   tablecloth:
-    frames: 545e1ed70f6ae321
+    frames: 2e049b7899f66e13
     task: b3fdd55a506a7ad4
   take-care:
     frames: 9283da151ed6feaf
     task: 6c2813db9926af01
   till-then:
-    frames: 3f9f66f622e92736
+    frames: 4e38c98b22048a8c
     task: 6042f25829ccdc1d
   titles:
     frames: 82ce8b920261ad07
@@ -127,7 +127,7 @@
     frames: 139bc04ae8a82438
     task: d7b67f61d5c911c9
   uninvited-two:
-    frames: 7a1f09a5801e04a1
+    frames: 5427dc3d88d4ff20
     task: 6ab39fb304ce9212
   upstairs:
     frames: 1c29a90cab4f0902
@@ -195,28 +195,28 @@
     task: 2db965a904d87e5e
 3:
   a-thief:
-    frames: 2a5aeb8196221a61
+    frames: c4e23f8b8bef2a7f
     task: 248cbc936d63f95e
   augusta:
-    frames: 64034709481b8b6d
+    frames: 05482c4de585da72
     task: 43e87b5db4d3503b
   augusta-scream:
     frames: 96e556a071dadc60
     task: f03ade1d0932c788
   dress:
-    frames: 64dad75873db0bd2
+    frames: c272bd258986b1a8
     task: a97d466e95953599
   empty:
-    frames: 3726032ea3c392d1
+    frames: 4520966c2828e696
     task: c93f1bcaf1659714
   hair:
     frames: 5a06f40626e62b8b
     task: 1680be05e8069e5e
   hands:
-    frames: 6d234d7e368d8892
+    frames: 60d872c18fbc7118
     task: 483a07282203cb06
   in-the-doorway:
-    frames: 99356d468dd7f299
+    frames: edf947378a3a5873
     task: 016850e31c79d0c3
   knock:
     frames: a68d001934bca448
@@ -225,16 +225,16 @@
     frames: 4ebd632a7af20e9c
     task: 08629de5e9bf8171
   nobody-argued:
-    frames: 0305ab4c091decf2
+    frames: eb48d895a9be0110
     task: 2efd9ae14cf68d91
   not-locked:
-    frames: df740fee686e67f7
+    frames: 6d18312d6d1089c7
     task: c19687118bedced8
   shaking:
-    frames: 86369240c3cf9d4b
+    frames: b8b26dbb97810569
     task: 85fa65f12a16afdf
   she-lay:
-    frames: 6c8793a62d59f35d
+    frames: 0df79a641ac28b4a
     task: dcebd009f9e1a452
   so-looking-forward:
     frames: 13582ee3bfa9d562
@@ -246,7 +246,7 @@
     frames: 58b9da32492bd81d
     task: d38d2e53ed9cc4cd
   wearing-them:
-    frames: c02e6e8aedf435a6
+    frames: 2e8a44f64ae3db31
     task: cd0b672beea999d3
   went-in:
     frames: 8d1cd0af0f078041
@@ -256,7 +256,7 @@
     task: e7cef99518e99542
 4:
   afraid:
-    frames: acbf1e947bac7c30
+    frames: 7b4b45eebe977ab0
     task: bce87f091ec7ff08
   after-the-wedding:
     frames: 980533c2f4dcb331
@@ -271,19 +271,19 @@
     frames: afc44e85ee69b5df
     task: d43c71386751f8b9
   boots:
-    frames: 62a723515b388510
+    frames: 8d8de8636000e138
     task: f107d74cae8a9cbd
   card-clerk:
-    frames: e117a1c35322d379
+    frames: f2c3fffd8bfe8126
     task: 4f4ed7aff9cb213b
   card-kira:
     frames: 2ee8581847f3abed
     task: 9ca3c02158d62e5f
   card-lord:
-    frames: 423d2fb85ad280eb
+    frames: b5e5207b0b6459c6
     task: f0728ed9ac372265
   card-maid:
-    frames: 0647ba1c2fac417c
+    frames: 073bcfbe53f1525c
     task: c60114d18e569322
   card-sister:
     frames: f5474500311ee219
@@ -295,25 +295,25 @@
     frames: 3ea36109d51b91ac
     task: 8593749d994dd0fb
   card-wife:
-    frames: 416a383ede8b35ad
+    frames: b0e8faad07088961
     task: d412938aa86807fe
   cash-box:
-    frames: 70a9b5a89d763d37
+    frames: 7ca486f4ee7d5385
     task: 368df4affcc69d64
   debts:
-    frames: 79f4e46a3741cde8
+    frames: 66815afc5144df7b
     task: 57e9113f712e1ff2
   dining-room:
-    frames: 0fdce40a0e4a1148
+    frames: 9b307e0b1ca93963
     task: 5542879170e2c5b4
   dismissed:
-    frames: fbcb0e7d2c768abd
+    frames: 2fb3894627e2b8ae
     task: 5afc11f2ea0a5a68
   earring:
     frames: f77c1274b636e000
     task: 781f0a55295f3ade
   firewood:
-    frames: eda5d7e8d0f914b7
+    frames: a77ddf872bb5d68d
     task: 0d8d12870d13aaa1
   hardly-wake:
     frames: df8c30c87484783f
@@ -322,7 +322,7 @@
     frames: 93c3864f69bab137
     task: c0d534f23361f92a
   insulted:
-    frames: 8fe98da9bf2ebccf
+    frames: f55a0926c997a9ad
     task: facd5557eff2aeee
   jewels:
     frames: 5ddc3285e22adb36
@@ -346,19 +346,19 @@
     frames: 6cc48e5772fb69d9
     task: 1611db0e7a2d308d
   lord-tender:
-    frames: f73f43de8017dacd
+    frames: b585694ca1dd150a
     task: 6212239a88c392a9
   married:
-    frames: b744514a835855b4
+    frames: 3c608eec1d175337
     task: dec34b49818a355e
   money:
     frames: 107d6f6d3f326a0b
     task: c5d39f34378b4ff8
   night:
-    frames: beeef366b33f5103
+    frames: ada414ba00481fd3
     task: 8d8bfc303a0602c0
   nineteen-thirty-three:
-    frames: d85a7f4573004410
+    frames: ddcec4e1f111648f
     task: f48a38e835efba14
   nobody-answered:
     frames: aba4c7a3378cf989
@@ -367,7 +367,7 @@
     frames: 0fb7c02db44e0275
     task: a8cd05af6dcd67bd
   pass-blocked:
-    frames: dcf10177825c40b2
+    frames: 1ab0ca649e98b31e
     task: 38bf0ee17274d693
   photographer:
     frames: 0c429b870adc7ef0
@@ -376,7 +376,7 @@
     frames: 9c8c74b66229c61e
     task: a34fa71ac86f6e7d
   pocket:
-    frames: ec7431d58a5387ae
+    frames: be0c54077228e39a
     task: 3fe4406c7d2abd58
   search:
     frames: 1ee1b3a864e963b5
@@ -397,22 +397,22 @@
     frames: 11830754f5d5f700
     task: c95cfb6327d032c1
   straight-to-my-room:
-    frames: 0d277ce6c298e9bf
+    frames: 8b54180c647583a8
     task: c316946bb3c4fb17
   suitcase:
     frames: 1efaa1b49342653b
     task: 9a1634302cede442
   teeth:
-    frames: bfbf50d66acc130b
+    frames: aaa09d9617db8e8d
     task: 204fd24399fadbf0
   telephone:
-    frames: cbbdd0a61279f32c
+    frames: 8705cd46a4cedfbd
     task: 070548fc981d6974
   tureen:
     frames: a2e25f9f3798ab57
     task: c2b82d598ab095f1
   widow-rocks:
-    frames: 54667892df2f520c
+    frames: aea2786e31de1e2e
     task: 9545439cbe17d8a2
   woke-up:
     frames: 84b3171a2145a681

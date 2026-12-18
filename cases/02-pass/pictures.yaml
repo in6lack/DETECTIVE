@@ -132,15 +132,16 @@ inn-storm:
     tracks, no footprints, no trees, no walls, no other buildings, no people, no cars, no sign, no writing.
   take: 10  # ChatGPT, нарисовал владелец, 17.12.2026
 bedrooms:
-  about: Номер лорда и невесты утром — спальня лорда, за открытым проёмом дальняя, свадебное платье на стуле; шкатулка
-    на столе в ближней. Людей и ключа нет.
+  about: Номер лорда и невесты утром — спальня лорда, за открытым проёмом дальняя, свадебное платье у окна; шкатулка
+    на столе в ближней, ключ лорда на тумбочке у кровати. Людей и общего ключа нет.
   draw: >-
     Scene: {bedrooms}. A grey snowy early morning. We stand in the near bedroom, which is almost black, with its one
     bed, and look straight through the open doorway. One small closed jewel box stands on the writing table. In the far
     bedroom a long white wedding dress lies across a chair beside the window; the window shows nothing but blank white
-    sky, and its cold light coming through the doorway is the only light. Nobody in the rooms, the beds are empty, no
-    key, no clock, no pictures, no writing.
-  take: 8  # выбрал владелец, 17.12.2026
+    sky, and its cold light coming through the doorway is the only light. On the top of the small bedside cabinet between the head of the near bed and the doorway lies {lord-key}. Nobody in the rooms, the beds are
+    empty, no other key, no clock, no writing.
+  take: 9  # ChatGPT, нарисовал владелец, 18.12.2026, по rooms-lord; дубли 1–8 — нашего генератора, другой манеры
+  faces: none
 hall:
   about: Холл тёмным вечером — кресло у окна, за окном белая дорога вниз. Часов не видно, их только слышно, а циферблат
     показывал бы неверное время.
@@ -149,7 +150,8 @@ hall:
     little pool of light, the rest of the hall is solid black. Through the window, under a black sky, an empty white
     untouched road winds steeply down the snowy mountain. Nobody there, nothing hanging on the walls, no clock, no
     stairs, no keys, no writing.
-  take: 6  # выбрал владелец, 17.12.2026
+  take: 9  # ChatGPT, нарисовал владелец, 18.12.2026, по макету hall/6; дубли 1–8 — нашего генератора, другой манеры
+  faces: none
 storeroom:
   about: Кладовая, где заперли конторщика, — мешки, полки, одна свеча.
   draw: >-
@@ -531,8 +533,8 @@ rooms-lord:
     dress hangs by the far window, the closed jewel box stands on the writing table. Through the open doorway, small
     and dark against the white window, {lord-morning} sits on the edge of the far bed, bent over, holding a pale hand
     in both of his; the woman in the bed is hidden behind the wall, only her hand and the blanket over her knees can
-    be seen. The near bed is unmade. No knife, no blood, no key, nobody else.
-  take: 1  # ChatGPT, нарисовал владелец, 17.12.2026, по номеру и портрету лорда в халате
+    be seen. The near bed is unmade. On the top of the small bedside cabinet between the head of the near bed and the doorway lies {lord-key}. No knife, no blood, no other key, nobody else.
+  take: 2  # дубль 1 (ChatGPT, владелец, 17.12.2026) с ключом лорда на тумбочке — ретушь агента, 18.12.2026
   faces: none
 doorway-all:
   about: Все сбежались к двери номера и смотрят на нас — съёмка со стороны убитой (владелец, 17.12.2026). В узком проёме
@@ -639,9 +641,9 @@ lord-to-box:
   about: Лорд вернулся к себе и идёт к столу, на котором закрытая шкатулка.
   draw: >-
     Scene: {bedrooms}, the near bedroom. {lord-morning}, stooping, walks slowly from the bright open doorway to the
-    writing table against the right wall, his hand already stretched out to the closed jewel box on it. Nobody else,
-    no key.
-  take: 1  # ChatGPT, нарисовал владелец, 17.12.2026
+    writing table against the right wall, his hand already stretched out to the closed jewel box on it. On the top of the small bedside cabinet between the head of the near bed and the doorway lies {lord-key}.
+    Nobody else, no other key.
+  take: 2  # дубль 1 (ChatGPT, владелец, 17.12.2026) с ключом лорда на тумбочке — ретушь агента, 18.12.2026
   faces: none
 lord-box:
   about: Лорд держит ладонь на закрытой шкатулке и говорит с трудом.
@@ -948,6 +950,8 @@ lord-key:
     bed and the open doorway, in cold grey morning light; the edge of the pillow is at the left edge of the picture.
     On the bare wooden top lies {lord-key}. Nothing else on the cabinet, no hands, nobody there, no jewel box, no lamp,
     no writing.
+  take: 1  # ChatGPT, нарисовал владелец, 18.12.2026, по rooms-lord
+  faces: none
 # ------------------------------------------------------------------------------------------------- сцена 5
 # Коридор в обед, за торцевым окном метель. Сначала два общих плана, corridor-noon и skier-door: остальные рисуются по
 # ним (AGENTS.md, «Одно место»). Ваза с ключом — на полу у правой стены сразу за первой дверью, дверью лыжника.
