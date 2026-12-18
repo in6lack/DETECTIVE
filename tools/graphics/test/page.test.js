@@ -14,7 +14,8 @@ import { blackout, darkness, framing, light } from '../page/views/picture.js';
 import { around } from '../page/views/faces.js';
 import { layoutTag, layoutWords } from '../page/views/cover.js';
 import { CARD, sight } from '../page/cards.js';
-import { AREA, GRID, WIDE, along, gridAt, layout as house, screen, walls, whereabouts } from '../page/views/house.js';
+import { AREA, DOT, GRID, WIDE, along, gridAt, home, layout as house, obstacles, ringAround, screen, walls, whereabouts } from '../page/views/house.js';
+import { NAME, choose, cost, fading, inside, leaderOf, namer, spots } from '../page/views/names.js';
 import { AXIS, ROWS, inWindow, present, rowsAt, stagger, timeX } from '../page/views/hours.js';
 import { CLOCK, LINES, RING, TAGS, clockHand, fall, lineRoom, ringAt, rows, tagAt } from '../page/views/sheet.js';
 import { noise } from '../page/weather.js';
@@ -506,4 +507,230 @@ test('обложка: слова не заходят под плашку дли�
   assert.equal(layoutWords('Who did it', 90, badge, measure).text.mark, '', 'нет знака — нет красного');
   assert.throws(() => layoutWords('A QUESTION FAR TOO LONG TO BE READ IN A LITTLE THUMBNAIL?', 90, badge, measure), /мельче 90/);
   assert.throws(() => layoutTag('A tag far too long for its little red plate', measure), /длиннее плашки/);
+});
+
+// Имена точек плана дома: точка радиуса 13 в (500, 500), имя шириной 150 кеглем 38.
+/** @type {[number, number]} */
+const AT = [500, 500];
+const NAME_W = 150;
+/** @type {(walls?: [[number, number], [number, number]][], boxes?: [number, number, number, number][]) => import('../page/views/names.js').Obstacles} */
+const clearing = (wallsAt = [], boxes = []) => ({ walls: wallsAt, boxes, bounds: [0, 0, 1920, 1080] });
+/** @type {(box: [number, number, number, number], near: import('../page/views/names.js').Obstacles) => boolean} */
+const clean = (box, near) => {
+  const { covered, walls: hit } = cost(box, leaderOf(AT, box, DOT), near);
+  return covered === 0 && hit === 0;
+};
+
+test('имя ложится справа от точки, если там свободно', () => {
+  const near = clearing();
+  const at = choose(AT, NAME_W, DOT, near, null);
+  const [l, t, , b] = spots(AT, NAME_W, DOT)[at];
+  assert.equal(at, 0);
+  assert.ok(l > AT[0] + DOT.r && t < AT[1] && b > AT[1]);
+  assert.equal(leaderOf(AT, spots(AT, NAME_W, DOT)[at], DOT), null, 'вплотную — без выноски');
+});
+
+test('стена справа — имя уходит туда, где её нет, и стены не задевает', () => {
+  const near = clearing([[[560, 300], [560, 700]]]);
+  const at = choose(AT, NAME_W, DOT, near, null);
+  assert.notEqual(at, 0);
+  assert.ok(clean(spots(AT, NAME_W, DOT)[at], near));
+});
+
+test('имя не ложится на подпись комнаты, вещь или другую точку', () => {
+  const blocked = spots(AT, NAME_W, DOT).slice(0, 4);
+  const near = clearing([], blocked.map(([l, t, r, b]) => [l + 10, t + 5, r - 10, b - 5]));
+  const box = spots(AT, NAME_W, DOT)[choose(AT, NAME_W, DOT, near, null)];
+  assert.equal(cost(box, null, near).covered, 0);
+});
+
+test('тесно со всех сторон — имя относится дальше с выноской, а выноска не идёт ни через стены, ни через надписи', () => {
+  // Вплотную везде занято; надпись сверху разделена проходом, через него выноске и идти.
+  const blocked = spots(AT, NAME_W, DOT).slice(0, 8);
+  const [l, t, r, b] = blocked[2];
+  const gap = NAME.pad + 10;
+  const near = clearing([], [...blocked.filter((_, i) => i !== 2), [l, t, AT[0] - gap, b], [AT[0] + gap, t, r, b]]);
+  const box = spots(AT, NAME_W, DOT)[choose(AT, NAME_W, DOT, near, null)];
+  assert.ok(clean(box, near));
+  const line = leaderOf(AT, box, DOT);
+  assert.ok(line, 'отнесённое имя держится выноской');
+  assert.ok(Math.hypot(line[0][0] - AT[0], line[0][1] - AT[1]) - DOT.r < 1e-9, 'выноска начинается у края точки');
+});
+
+test('в коридоре уже имени чистого места нет — берётся место, где под ним меньше всего стены, и надписи не закрыты', () => {
+  const corridor = /** @type {[[number, number], [number, number]][]} */ ([[[440, 0], [440, 1080]], [[560, 0], [560, 1080]]]);
+  const near = clearing(corridor, [[600, 300, 800, 700]]);
+  const box = spots(AT, NAME_W, DOT)[choose(AT, NAME_W, DOT, near, null)];
+  const { covered, walls: hit } = cost(box, leaderOf(AT, box, DOT), near);
+  assert.equal(covered, 0);
+  const least = Math.min(...spots(AT, NAME_W, DOT).map((b) => cost(b, leaderOf(AT, b, DOT), near)).filter((c) => c.covered === 0).map((c) => c.walls));
+  assert.equal(hit, least);
+  assert.ok(hit > 0);
+});
+
+test('под прямоугольником лежит ровно та часть отрезка, что проходит через него', () => {
+  assert.equal(inside([[0, 5], [20, 5]], [5, 0, 10, 10]), 5);
+  assert.equal(inside([[7, -5], [7, 20]], [5, 0, 10, 10]), 10);
+  assert.equal(inside([[0, 15], [20, 15]], [5, 0, 10, 10]), 0);
+  assert.equal(inside([[12, -5], [12, 20]], [5, 0, 10, 10]), 0);
+});
+
+test('точка в дверном проёме: имя ложится над или под стеной, а не вдоль неё', () => {
+  const near = clearing([[[0, 500], [480, 500]], [[520, 500], [1920, 500]]]);
+  const box = spots(AT, NAME_W, DOT)[choose(AT, NAME_W, DOT, near, null)];
+  assert.ok(clean(box, near));
+  assert.ok(box[3] < 500 || box[1] > 500);
+});
+
+test('имя не встаёт вплотную к надписи: между ними зазор', () => {
+  const [l, t, r] = spots(AT, NAME_W, DOT)[0];
+  const near = clearing([], [[l, t - NAME.pad / 2 - 30, r, t - NAME.pad / 2]]);
+  assert.notEqual(choose(AT, NAME_W, DOT, near, null), 0);
+});
+
+test('прежнее место держится, пока оно чистое, даже если освободилось лучшее', () => {
+  const near = clearing();
+  assert.equal(choose(AT, NAME_W, DOT, near, 1), 1);
+  const wall = clearing([[[400, 300], [400, 700]]]);
+  assert.notEqual(choose(AT, NAME_W, DOT, wall, 1), 1, 'занятое место бросают');
+  assert.equal(choose(AT, NAME_W, DOT, near, 9), 0, 'освободилось ближнее — имя возвращается вплотную, без выноски');
+});
+
+test('идущая точка: имя перетекает на новое место — старое гаснет, новое проступает, и кадр один и тот же в любом порядке', () => {
+  const fps = 25;
+  /** @type {(frame: number) => import('../page/views/names.js').Mover[]} */
+  const movers = (frame) => [{ name: 'ann', at: [500 + Math.min(frame, 35) * 10, 500], width: NAME_W }];
+  const fixed = clearing([[[900, 0], [900, 1080]]]);
+  const first = namer(movers, DOT, fixed, fps);
+  const second = namer(movers, DOT, fixed, fps);
+  const late = first(40);
+  for (let f = 0; f <= 40; f++) second(f);
+  assert.deepEqual(second(40), late);
+  const fade = Math.round(NAME.move_s * fps);
+  const switched = Array.from({ length: 40 }, (_, f) => f).find((f) => (first(f).get('ann') ?? []).length === 2);
+  assert.ok(switched !== undefined, 'у стены имя меняет место');
+  const [old, fresh] = first(switched + 1).get('ann') ?? [];
+  assert.ok(old.alpha > 0 && old.alpha < 1 && fresh.alpha > 0 && Math.abs(old.alpha + fresh.alpha - 1) < 1e-9);
+  const after = first(switched + fade).get('ann') ?? [];
+  assert.equal(after.length, 1);
+  assert.equal(after[0].alpha, 1);
+  const end = first(40).get('ann')?.at(-1);
+  assert.ok(end && end.box[2] <= 500 + 35 * 10, 'у стены справа имя уже слева от точки');
+  for (let f = 0; f <= 40; f++) {
+    const at = movers(f)[0].at;
+    for (const { box, leader } of first(f).get('ann') ?? []) {
+      assert.ok(at && cost(box, leader, fixed).walls === 0, `кадр ${f}: имя уходит заранее и гаснет, не задев стены`);
+    }
+  }
+});
+
+test('быстрая точка мимо надписей: видимое имя ни в одном кадре не лежит на надписи, и яркость места не скачет', () => {
+  const fps = 30;
+  const fade = Math.round(NAME.move_s * fps);
+  /** @type {(frame: number) => import('../page/views/names.js').Mover[]} */
+  const movers = (frame) => [{ name: 'ann', at: [500, 200 + frame * 22], width: NAME_W }];
+  const fixed = clearing([], [[530, 400, 700, 440], [300, 560, 480, 600], [530, 700, 700, 740]]);
+  const named = namer(movers, DOT, fixed, fps);
+  /** @type {Map<string, number>} */
+  let was = new Map();
+  for (let f = 0; f <= 30; f++) {
+    const at = /** @type {[number, number]} */ (movers(f)[0].at);
+    const names = named(f).get('ann') ?? [];
+    /** @type {Map<string, number>} */
+    const now = new Map();
+    for (const { box, leader, alpha } of names) {
+      assert.equal(cost(box, leader, fixed).covered, 0, `кадр ${f}: имя на надписи`);
+      const place = `${box[0] - at[0]},${box[1] - at[1]}`;
+      now.set(place, alpha);
+      if (names.length > 1) assert.ok(alpha <= (was.get(place) ?? 0) + 1.5 / fade + 1e-9, `кадр ${f}: место ${place} вспыхнуло`);
+    }
+    was = now;
+  }
+});
+
+test('яркость мест: нынешнее проступает, прочие гаснут по шагу, задетое снимается сразу, одно — целиком', () => {
+  const fade = 4;
+  assert.deepEqual([...fading(new Map(), 2, fade, () => false, true)], [[2, 1]], 'точка появилась — имя сразу целиком');
+  const swap = fading(new Map([[0, 1]]), 2, fade, () => false, false);
+  assert.deepEqual([...swap], [[0, 0.75], [2, 0.25]], 'нынешнее — последним, поверх');
+  const back = fading(new Map([[0, 0.25], [2, 0.75]]), 0, fade, () => false, false);
+  assert.deepEqual([...back], [[2, 0.5], [0, 0.5]], 'вернулось на прежнее место — проступает оттуда, где было, а не вспыхивает');
+  assert.deepEqual([...fading(new Map([[0, 0.5], [2, 0.5]]), 2, fade, (place) => place === 0, false)], [[2, 0.75]], 'задетое снято, оставшееся проступает дальше');
+  assert.deepEqual([...fading(new Map([[0, 0.25], [2, 0.75]]), 2, fade, () => false, false)], [[2, 1]], 'догасшее уходит');
+  assert.deepEqual([...fading(new Map([[2, 1]]), null, fade, () => false, false)], [[2, 0.75]], 'имя не нужно — гаснет');
+  assert.deepEqual([...fading(new Map(), 2, fade, () => false, false)], [[2, 0.25]], 'погасшее имя проступает, а не вспыхивает');
+});
+
+test('выноска через надпись — тоже задетое', () => {
+  const box = /** @type {[number, number, number, number]} */ ([700, 481, 850, 519]);
+  const leader = leaderOf(AT, box, DOT);
+  assert.ok(leader);
+  assert.equal(cost(box, leader, clearing()).covered, 0);
+  assert.ok(cost(box, leader, clearing([], [[600, 490, 620, 510]])).covered > 0);
+});
+
+test('две точки рядом: имя второй не ложится на первую и её имя', () => {
+  /** @type {(frame: number) => import('../page/views/names.js').Mover[]} */
+  const movers = () => [{ name: 'ann', at: [500, 500], width: NAME_W }, { name: 'ben', at: [500, 540], width: NAME_W }];
+  const named = namer(movers, DOT, clearing(), 25)(0);
+  assert.equal(named.get('ann')?.length, 1, 'стоящая точка — имя на месте, одно');
+  const [ann, ben] = [named.get('ann')?.at(-1), named.get('ben')?.at(-1)];
+  assert.ok(ann && ben);
+  const hit = (/** @type {number[]} */ a, /** @type {number[]} */ b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+  assert.ok(!hit(ann.box, ben.box));
+  assert.ok(!hit(ben.box, [500 - DOT.r, 500 - DOT.r, 500 + DOT.r, 500 + DOT.r]));
+});
+
+test('точка у себя в комнате: имя гаснет, вышла — проступает снова', () => {
+  const fps = 30;
+  const fade = Math.round(NAME.move_s * fps);
+  /** @type {(frame: number) => import('../page/views/names.js').Mover[]} */
+  const movers = (frame) => [{ name: 'ann', at: [500, 500], width: NAME_W, quiet: frame >= 10 && frame < 30 }];
+  const named = namer(movers, DOT, clearing(), fps);
+  assert.equal(named(9).get('ann')?.[0].alpha, 1);
+  const alphas = Array.from({ length: 50 }, (_, f) => named(f).get('ann')?.[0]?.alpha ?? 0);
+  assert.ok(alphas[10] < 1 && alphas[10] > 0, 'гаснет, а не пропадает');
+  assert.equal(alphas[10 + fade], 0, 'за время перетекания погасло');
+  assert.ok(alphas[30] > 0 && alphas[30] < 1, 'проступает, а не вспыхивает');
+  assert.equal(alphas[30 + fade - 1], 1);
+});
+
+test('у себя — точка в комнате, подписанной её именем; в чужой комнате и в коридоре имя нужно', () => {
+  /** @type {Pick<import('../page/types.js').HouseView, 'rooms' | 'labels'>} */
+  const view = {
+    rooms: [{ floor: 'first', box: [0, 0, 10, 10] }, { floor: 'first', box: [10, 0, 10, 10] }, { floor: 'ground', box: [0, 0, 10, 10] }],
+    labels: [{ floor: 'first', at: [5, 5], text: 'The skier' }, { floor: 'first', at: [15, 5], text: 'The sister' }, { floor: 'ground', at: [5, 5], text: 'Bar' }],
+  };
+  const skier = { name: 'skier', label: 'The skier', at: null };
+  assert.ok(home(skier, view, { floor: 'first', at: [3, 8] }));
+  assert.ok(!home(skier, view, { floor: 'first', at: [13, 8] }), 'в чужой комнате');
+  assert.ok(!home(skier, view, { floor: 'ground', at: [3, 8] }), 'на другом этаже под тем же местом');
+  assert.ok(!home(skier, view, { floor: 'first', at: [25, 8] }), 'вне комнат');
+});
+
+test('красный овал обводит и точку, и её имя, где бы оно ни лежало', () => {
+  for (const box of spots(AT, NAME_W, DOT)) {
+    const [cx, cy, rx, ry] = ringAround(AT, box);
+    for (const [x, y] of [[box[0], box[1]], [box[2], box[3]], [box[0], box[3]], [box[2], box[1]], AT]) {
+      assert.ok(((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1 + 1e-9);
+    }
+  }
+  const [cx, cy, rx, ry] = ringAround(AT, null);
+  assert.deepEqual([cx, cy], AT, 'без имени — вокруг одной точки');
+  assert.ok(rx > DOT.r && rx === ry);
+});
+
+test('препятствия плана: стены без проёмов, подписи серединой в своей точке, граница — место плана', () => {
+  const view = {
+    ...FLOORS,
+    cards: [],
+    doors: [{ floor: 'ground', line: /** @type {[[number, number], [number, number]]} */ ([[0, 10], [0, 14]]) }],
+    things: [{ name: 'vase', floor: 'first', at: /** @type {[number, number]} */ ([5, 5]), kind: /** @type {'vase'} */ ('vase') }],
+  };
+  const plan = house(view);
+  const near = obstacles(view, plan, (text, size) => text.length * size * 0.5);
+  assert.equal(near.walls.length, 9, 'у нижнего этажа левая стена разорвана дверью');
+  const [x, y] = screen(plan, 'ground', [10, 39.5]);
+  assert.ok(near.boxes.some(([l, t, r, b]) => Math.abs((l + r) / 2 - x) < 1e-9 && Math.abs((t + b) / 2 - y) < 1e-9));
+  assert.deepEqual(near.bounds, [WIDE.x, WIDE.y, WIDE.x + WIDE.width, WIDE.y + WIDE.height]);
 });

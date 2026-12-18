@@ -5,8 +5,10 @@ import { cardFace, laid, signed } from '../cards.js';
 import { GRAPHITE, H, HAND, INK, W, clamp, fit, lerp, makeCanvas, measurer, passed, smooth } from '../kit.js';
 import limits from '../limits.json' with { type: 'json' };
 import { handwriting, loadPaper, oldFilm, paper, pencilCircle, pencilLine } from '../paper.js';
+import { NAME, grow, namer } from './names.js';
 
 /** @import { Dot, Draw, HouseThing, HouseView, Point, Rect, Spot } from '../types.js' */
+/** @import { Box, Name, Obstacles } from './names.js' */
 /** @import { Measure } from '../kit.js' */
 /** @typedef {[Point, Point]} Segment */
 /** @typedef {{ scale: number, origins: Map<string, Point>, titles: Map<string, Point> }} Layout */
@@ -28,7 +30,9 @@ const NAIL = { head: 0.32, shank: 0.95 }; // гвоздь: шляпка и то�
 const REACH = { vase: VASE.reach + VASE.petal, nail: NAIL.shank };
 const STAIRS_FT = 4; // переход на другой этаж по времени — как столько футов пути
 const APPEAR_FT = 1.5; // на этом отрезке пути входящая точка проступает
-const RING = { x: 1.5, y: 1.15 }; // красный овал вокруг точки с подписью, в долях её размера
+// Красный овал вокруг точки с подписью — в долях её размера; alone — вокруг точки без имени, в радиусах точки.
+const RING = { x: 1.5, y: 1.15, alone: 2.5 };
+const LEADER = 2; // выноска от точки к отнесённому имени, толщина
 
 /**
  * @param {HouseView} view
@@ -47,10 +51,26 @@ export async function open(view, fps) {
   ];
   for (const [text, size] of texts) fit(text, Infinity, size, view.smallest, measure); // не мельче порога
   const plan = layout(view);
-  const page = drawing(view, plan, measure);
+  const { page, signs } = drawing(view, plan, measure);
   /** @type {Map<string, HTMLCanvasElement>} */
   const faces = new Map();
   for (const card of view.cards) faces.set(card.name, await cardFace(card, measure, view.smallest));
+  const widths = new Map(view.dots.map((dot) => [dot.name, measure(dot.label, DOT.size)]));
+  const names = namer(
+    (frame) =>
+      view.dots.map((dot) => {
+        const where = whereabouts(dot, view, frame);
+        return {
+          name: dot.name,
+          at: where && screen(plan, where.floor, where.at),
+          width: /** @type {number} */ (widths.get(dot.name)),
+          quiet: where !== null && home(dot, view, where),
+        };
+      }),
+    DOT,
+    obstacles(view, plan, measure),
+    fps,
+  );
 
   return (g, frame) => {
     g.save();
@@ -61,9 +81,10 @@ export async function open(view, fps) {
       const k = pinned ? passed(frame, pinned.start, pinned.end) : 1;
       laid(g, /** @type {HTMLCanvasElement} */ (faces.get(card.name)), gridAt(card.slot, view.slots), k, card.slot + 60);
     }
+    const named = names(frame);
     for (const dot of view.dots) {
       const where = whereabouts(dot, view, frame);
-      if (where) mark(g, dot, screen(plan, where.floor, where.at), where.alpha);
+      if (where) mark(g, dot, screen(plan, where.floor, where.at), named.get(dot.name) ?? [], where.alpha, signs);
     }
     view.events.forEach((event, i) => {
       const thing = event.kind === 'circle' ? view.things.find((t) => t.name === event.value) : undefined;
@@ -75,10 +96,8 @@ export async function open(view, fps) {
       const dot = event.kind === 'circle' ? view.dots.find((d) => d.name === event.value) : undefined;
       const where = dot && whereabouts(dot, view, frame);
       if (!dot || !where) return;
-      const [x, y] = screen(plan, where.floor, where.at);
-      const width = 2 * DOT.r + DOT.gap + measure(dot.label, DOT.size);
-      const ring = /** @type {[number, number, number, number]} */ ([x - DOT.r + width / 2, y, (width / 2) * RING.x, DOT.size * RING.y]);
-      pencilCircle(g, ring, smooth(passed(frame, event.start, event.end)), 53 + i);
+      const name = home(dot, view, where) ? undefined : named.get(dot.name)?.at(-1);
+      pencilCircle(g, ringAround(screen(plan, where.floor, where.at), name?.box ?? null), smooth(passed(frame, event.start, event.end)), 53 + i);
     });
     g.restore();
     oldFilm(g, frame, fps);
@@ -86,28 +105,35 @@ export async function open(view, fps) {
 }
 
 /**
- * Неподвижное: бумага, подписи этажей, стены, лестницы, вещи и надписи.
+ * Неподвижное: page — бумага, стены, лестницы и поверх них signs — подписи этажей, вещи и надписи. signs отдельно на
+ * прозрачном: под именем точки бумага стирает стены, а надписи возвращаются.
  * @param {HouseView} view
  * @param {Layout} plan
  * @param {Measure} measure
  */
 function drawing(view, plan, measure) {
-  return makeCanvas(W, H, (g) => {
-    paper(g);
+  const signs = makeCanvas(W, H, (g) => {
     for (const floor of view.floors) {
       const [x, y] = /** @type {Point} */ (plan.titles.get(floor.name));
       signed(g, floor.title, x, y, TITLE.size, measure);
-      const boxes = view.rooms.filter((room) => room.floor === floor.name).map((room) => room.box);
-      const gaps = view.doors.filter((door) => door.floor === floor.name).map((door) => door.line);
-      walls(boxes, gaps).forEach(([a, b], i) => pencilLine(g, screen(plan, floor.name, a), screen(plan, floor.name, b), 1, 101 + i, GRAPHITE));
     }
-    for (const stairs of view.stairs) steps(g, plan, stairs);
     for (const thing of view.things) (thing.kind === 'vase' ? vase : nail)(g, plan, thing);
     for (const label of view.labels) {
       const [x, y] = screen(plan, label.floor, label.at);
       signed(g, label.text, x, y, LABEL, measure);
     }
   });
+  const page = makeCanvas(W, H, (g) => {
+    paper(g);
+    for (const floor of view.floors) {
+      const boxes = view.rooms.filter((room) => room.floor === floor.name).map((room) => room.box);
+      const gaps = view.doors.filter((door) => door.floor === floor.name).map((door) => door.line);
+      walls(boxes, gaps).forEach(([a, b], i) => pencilLine(g, screen(plan, floor.name, a), screen(plan, floor.name, b), 1, 101 + i, GRAPHITE));
+    }
+    for (const stairs of view.stairs) steps(g, plan, stairs);
+    g.drawImage(signs, 0, 0);
+  });
+  return { page, signs };
 }
 
 /**
@@ -328,6 +354,19 @@ export function whereabouts(dot, view, frame) {
 }
 
 /**
+ * Точка у себя: стоит в комнате, которую подпись плана называет её же именем, — тогда имя у точки не нужно.
+ * @param {Dot} dot
+ * @param {Pick<HouseView, 'rooms' | 'labels'>} view
+ * @param {Spot} where
+ */
+export function home(dot, view, where) {
+  /** @type {(box: Rect, at: Point) => boolean} */
+  const holds = ([x, y, w, h], [px, py]) => px >= x && px <= x + w && py >= y && py <= y + h;
+  const room = view.rooms.find((r) => r.floor === where.floor && holds(r.box, where.at));
+  return room !== undefined && view.labels.some((l) => l.floor === where.floor && l.text === dot.label && holds(room.box, l.at));
+}
+
+/**
  * Место на пути, пройденном на долю k. Переход на другой этаж — по лестнице: точка гаснет на одном этаже и проступает
  * на другом; входящая в дом точка проступает в начале пути.
  * @param {Spot[]} path
@@ -372,20 +411,94 @@ export function gridAt(slot, count) {
 }
 
 /**
- * Точка человека тушью и подпись справа от неё.
+ * Точка человека тушью и её имя там, где ему нашлось место (names.js): если имя легло на стену, стена под буквами
+ * стёрта настолько, насколько имя проступило, а надписи плана (signs) остаются; отнесённое имя держится за точку
+ * выноской.
  * @param {CanvasRenderingContext2D} g
  * @param {Dot} dot
  * @param {Point} at
+ * @param {Name[]} names
  * @param {number} alpha
+ * @param {HTMLCanvasElement} signs
  */
-function mark(g, dot, [x, y], alpha) {
+function mark(g, dot, [x, y], names, alpha, signs) {
   if (alpha <= 0) return;
   g.save();
+  for (const { box, leader, alpha: shown } of names) {
+    g.globalAlpha = alpha * shown;
+    // Стена под именем бледнеет, пока имя проступает: бумага поверх неё с той же яркостью, надписи возвращаются.
+    const [l, t, r, b] = grow(box, NAME.pad);
+    g.save();
+    g.beginPath();
+    g.roundRect(l, t, r - l, b - t, NAME.pad);
+    g.clip();
+    paper(g);
+    g.drawImage(signs, 0, 0);
+    g.restore();
+    if (leader) {
+      g.save();
+      g.globalCompositeOperation = 'multiply';
+      g.strokeStyle = GRAPHITE;
+      g.lineWidth = LEADER;
+      g.lineCap = 'round';
+      g.beginPath();
+      g.moveTo(...leader[0]);
+      g.lineTo(...leader[1]);
+      g.stroke();
+      g.restore();
+    }
+    handwriting(g, dot.label, box[0], (box[1] + box[3]) / 2 + DOT.size * 0.3, DOT.size, 1);
+  }
   g.globalAlpha = alpha;
   g.fillStyle = INK;
   g.beginPath();
   g.arc(x, y, DOT.r, 0, 2 * Math.PI);
   g.fill();
-  handwriting(g, dot.label, x + DOT.r + DOT.gap, y + DOT.size * 0.3, DOT.size, 1);
   g.restore();
+}
+
+/**
+ * Красный овал вокруг точки вместе с её именем, где бы оно ни лежало; box null — имени нет, овал вокруг одной точки.
+ * @param {Point} at
+ * @param {Box | null} box
+ * @returns {[number, number, number, number]}
+ */
+export function ringAround([x, y], box) {
+  if (box === null) return [x, y, DOT.r * RING.alone, DOT.r * RING.alone];
+  const [l, t, r, b] = [Math.min(x - DOT.r, box[0]), Math.min(y - DOT.r, box[1]), Math.max(x + DOT.r, box[2]), Math.max(y + DOT.r, box[3])];
+  return [(l + r) / 2, (t + b) / 2, ((r - l) / 2) * RING.x, (b - t) * RING.y];
+}
+
+/**
+ * Всё неподвижное, чего имя точки не должно задевать, в точках кадра: стены, подписи этажей и комнат, вещи,
+ * лестницы; и граница — место плана в кадре.
+ * @param {Pick<HouseView, 'floors' | 'rooms' | 'doors' | 'stairs' | 'things' | 'labels' | 'cards'>} view
+ * @param {Layout} plan
+ * @param {Measure} measure
+ * @returns {Obstacles}
+ */
+export function obstacles(view, plan, measure) {
+  /** @type {(x: number, y: number, text: string, size: number) => Box} */
+  const text = (x, y, words, size) => {
+    const half = measure(words, size) / 2;
+    return [x - half, y - size / 2, x + half, y + size / 2];
+  };
+  const walled = view.floors.flatMap((floor) => {
+    const boxes = view.rooms.filter((room) => room.floor === floor.name).map((room) => room.box);
+    const gaps = view.doors.filter((door) => door.floor === floor.name).map((door) => door.line);
+    return walls(boxes, gaps).map(([a, b]) => /** @type {Segment} */ ([screen(plan, floor.name, a), screen(plan, floor.name, b)]));
+  });
+  const titles = view.floors.map((floor) => {
+    const [x, y] = /** @type {Point} */ (plan.titles.get(floor.name));
+    return text(x, y, floor.title, TITLE.size);
+  });
+  const labels = view.labels.map((label) => text(...screen(plan, label.floor, label.at), label.text, LABEL));
+  const things = view.things.map(({ floor, at, kind }) => {
+    const [x, y] = screen(plan, floor, at);
+    const reach = REACH[kind] * plan.scale;
+    return /** @type {Box} */ (kind === 'vase' ? [x - reach, y - reach, x + reach, y + reach] : [x - reach, y - NAIL.head * plan.scale, x + NAIL.head * plan.scale, y + reach]);
+  });
+  const flights = view.stairs.map(({ floor, box: [x, y, w, h] }) => /** @type {Box} */ ([...screen(plan, floor, [x, y]), ...screen(plan, floor, [x + w, y + h])]));
+  const area = view.cards.length ? AREA : WIDE;
+  return { walls: walled, boxes: [...titles, ...labels, ...things, ...flights], bounds: [area.x, area.y, area.x + area.width, area.y + area.height] };
 }
