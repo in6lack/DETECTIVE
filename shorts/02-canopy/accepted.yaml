@@ -2,35 +2,35 @@
 1:
   street:
     frames: d30df9dc44731faa
-    task: 355a2136f5f11f51
+    task: 4e3aafc79bdad10a
 2:
   corner:
     frames: 05b82bd8e42b8769
-    task: 2d2260b5d6ed5e94
+    task: 432cd4edd9cdd15f
   doorway:
     frames: b350188de45538c4
-    task: f87110fc85ff8783
+    task: 901ca0be5d8217ca
   photo:
     frames: 4c7daa6932dd2d47
-    task: ffd90cc8331b79b5
+    task: e97065641e2da9e4
   shop:
     frames: 936b90f3a8ec0750
-    task: df2182819dcc59ac
+    task: 1a2a21f50f5680ad
   window:
     frames: cab1bf6a1025b729
-    task: 731118b81e66d253
+    task: 16e7dad9c5dc7ca1
 3:
   question:
     frames: 638d58b8a79fdf02
-    task: ef3eeac0b8c44558
+    task: 788779fd15af63b0
 4:
   alfie-eyes:
     frames: 17563ffe9e63f844
-    task: ad332527d4ddff1a
+    task: a766863943507d3b
   hollis-eyes:
     frames: f3ee23e789aefdce
-    task: ff679d4fcb0fd4f9
+    task: 4f8e4bacb8f3b651
 5:
   end:
     frames: 8a532267ad43881d
-    task: 6a188e24e9603f94
+    task: 73bc01fd5870a78f

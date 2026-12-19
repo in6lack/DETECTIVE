@@ -2,32 +2,32 @@
 1:
   window:
     frames: c15d866cb0e78d39
-    task: 06885388dc575813
+    task: fc6895473f52dcba
 2:
   constable:
     frames: c3d4e7a74b3ab568
-    task: ac5c746f87fd4f0c
+    task: e4e78312e4e9877f
   pell:
     frames: fdf3b4a9e9f29702
-    task: 6623ec10ba10c98e
+    task: 444645415f3acbcb
   photo:
     frames: 8d191df0b29e4a04
-    task: 3ff1b03db7fc42b4
+    task: 034da24748b1c4ce
   shop:
     frames: e1bc8a9985f607f6
-    task: 2812df0662e96f6e
+    task: 411ffacede4e5f83
 3:
   question:
     frames: e0944988e14e86d9
-    task: c7dedef166b185dd
+    task: 3dc8d928e984933a
 4:
   steps:
     frames: 3a078ef43db158c4
-    task: b2dc1c86ccc40bbf
+    task: a8acbe970d400c87
   under:
     frames: 6a7436a7607bbd3f
-    task: 79ce79e371b482cd
+    task: 6280521353ec967f
 5:
   end:
     frames: f8337d48aa7a5c77
-    task: 97708f1a04b43ddd
+    task: 8acaaddbabe1f0aa
