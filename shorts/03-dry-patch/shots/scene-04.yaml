@@ -1,0 +1,27 @@
+# Сцена 4, «The Answer». Камера спускается к месту «морриса» — сухое пятно, пятна масла, карандаш обводит его; потом
+# переходит к месту Гейла — плиты мокрые, блестят.
+
+- name: dry
+  at: start
+  show:
+    view: scene
+    picture: photo
+    camera:
+      from: {at: [200, 16, 12], look: [200, 0, 6.8], fov: 70}
+      to: {at: [198.9, 6.5, 10.8], look: [198.7, 0, 5.3], fov: 48}
+      until: "Where the Morris"
+  must: [сухое светлое пятно на месте «морриса», пятна масла, пятно обведено красным на словах]
+  cues:
+    - {at: "it's dry", circle: patch}
+
+- name: wet
+  at: {remark: "The camera moves to Gale's place: the flagstones shine, water in the cracks."}
+  show:
+    view: scene
+    picture: photo
+    camera:
+      from: {at: [198.9, 6.5, 10.8], look: [198.7, 0, 5.3], fov: 48}
+      to: {at: [201.5, 6.5, 10.8], look: [201.3, 0, 5.3], fov: 48}
+      until: "another hour"
+  must: [место Гейла мокрое, блестит, как всё вокруг]
+  never: [красное]

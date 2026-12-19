@@ -52,7 +52,7 @@ Short puzzle, "Kira's Snapshot". English script. Russian original: `SCRIPT-RU.md
 
 **LAZAR.** Whose story does the photograph back — Pike's or the doctor's?
 
-*The whole photograph, nothing circled. By the places, labels: "Gale left 5:00", "Morris taken 6:30"; above the photograph, "Rain 0:00–6:00", "Crash 1:00". A timer: ten seconds.*
+*The whole photograph, nothing circled. Four labels on it: "Gale left 5:00" at Gale's place, "Morris taken 6:30" where the Morris stood, "Rain 0:00–6:00" on the wet flagstones, "Crash 1:00" at the gate. A timer: ten seconds.*
 
 **LAZAR.** Tick-tock. Your time's running out.
 

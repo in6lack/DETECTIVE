@@ -1,0 +1,149 @@
+# Сцена загадки — Хай-стрит и двор доктора Марша в объёме (docs/TZ/shorts.md, docs/TZ/rain.md). Метры: x вдоль улиц,
+# y вверх, z от фасадов к улице; фасады — z = 0, земля — y = 0. Два места одной сцены далеко друг от друга, каждую
+# картинку видно со своего: Хай-стрит — у x = 0, двор — у x = 200 (ночной туман кончается на 34 м, дома заслоняют).
+# Предметы — из библиотеки tools/graphics/page/scenery/kinds/, фигурки — силуэты series/drawings/parts.svg.
+# Картинки (pictures.yaml) — состояния. У всех состояний snow: {lying: false}: лежащий снег — по умолчанию.
+
+objects:
+  # ===================================================================================================== Хай-стрит
+  # --- ряд лавок с квартирами над ними
+  - {id: high-row, kind: house, x: [-40, 40], height: 9.5, depth: 4, recess: 0.4, tone: 0.24,
+     cornice: {y: 9.5, height: 0.3, depth: 0.25, tone: 0.38}}
+  - {id: high-shop-1, kind: shopfront, x: [-9, -4], y: [0.6, 2.4], bars: [-6.5], tone: 0.2}
+  - {id: high-glass-1, kind: glass, x: [-9, -4], y: [0.6, 2.4], front: 0.04}
+  - {id: high-shop-2, kind: shopfront, x: [2, 7], y: [0.6, 2.4], bars: [4.5], tone: 0.2}
+  - {id: high-glass-2, kind: glass, x: [2, 7], y: [0.6, 2.4], front: 0.04}
+  - {id: high-window-1, kind: window, at: [-8.0, 4.4], size: [1.1, 1.5]}
+  - {id: high-window-2, kind: window, at: [-4.6, 4.4], size: [1.1, 1.5]}
+  - {id: high-window-3, kind: window, at: [-1.2, 4.4], size: [1.1, 1.5]}
+  - {id: high-window-4, kind: window, at: [2.2, 4.4], size: [1.1, 1.5]}
+  - {id: high-window-5, kind: window, at: [5.6, 4.4], size: [1.1, 1.5]}
+  - {id: high-window-6, kind: window, at: [9.0, 4.4], size: [1.1, 1.5]}
+
+  # --- улица: тротуар, мостовая, тротуар той стороны
+  - {id: high-pavement, kind: pavement, x: [-40, 40], z: [-0.5, 2.5], depth: 0.15, tone: 0.5}
+  - {id: high-kerb, kind: kerb, x: [-40, 40], z: [2.5, 2.62], top: 0, bottom: -0.2, tone: 0.42}
+  - {id: high-road, kind: road, x: [-40, 40], z: [2.62, 9.62], top: -0.15, depth: 0.2, tone: 0.45}
+  - {id: high-kerb-far, kind: kerb, x: [-40, 40], z: [9.62, 9.74], top: 0, bottom: -0.2, tone: 0.42}
+  - {id: high-pavement-far, kind: pavement, x: [-40, 40], z: [9.74, 12.5], depth: 0.15, tone: 0.5}
+  - {id: high-row-far, kind: house, x: [-40, 40], height: 10, depth: 4, recess: 0.4, front: 12, across: true, tone: 0.2,
+     cornice: {y: 10, height: 0.3, depth: 0.25, tone: 0.36}}
+  - {id: high-lamp, kind: lamp, at: [3.5, 2.2], height: 4.2}
+
+  # --- кэб Пайка у бордюра под фонарём, машина без огней, велосипед после наезда
+  - {id: cab, kind: car, style: cab, at: [5.0, 3.45], base: -0.15, turn: 0, tone: 0.14}
+  - {id: stranger, kind: car, hidden: true, at: [6.2, 5.4], base: -0.15, turn: 0, tone: 0.1, spare: 0.85}  # чехол светлый
+  - {id: bicycle, kind: bicycle, hidden: true, at: [0.5, 3.35], base: -0.15, turn: 0}
+  - {id: pike, kind: figure, hidden: true, silhouette: pike, at: [2.0, 2.3], height: 1.8, role: PIKE}
+
+  # ==================================================================================================== двор Марша
+  # --- две половины одного дома в глубине от улицы: слева доктор, справа мистер Гейл
+  - {id: marsh-house, kind: house, x: [192, 200], height: 7.6, depth: 7, recess: 0.3, tone: 0.3,
+     openings: [{x: [195.5, 196.5], y: [0, 2.2]}], cornice: {y: 7.6, height: 0.3, depth: 0.25, tone: 0.42}}
+  - {id: gale-house, kind: house, x: [200, 208], height: 7.6, depth: 7, recess: 0.3, tone: 0.34,
+     openings: [{x: [203.5, 204.5], y: [0, 2.2]}], cornice: {y: 7.6, height: 0.3, depth: 0.25, tone: 0.42}}
+  - {id: party-chimney, kind: box, box: [[199.4, 7.6, -4], [200.6, 9.0, -3]], tone: 0.22}
+  - {id: marsh-door, kind: door, x: [195.5, 196.5], height: 2.2, front: -0.25, back: -0.3}
+  - {id: marsh-door-open, kind: door, hidden: true, x: [195.5, 196.5], height: 2.2, front: -0.25, back: -0.3, open: true}
+  - {id: gale-door, kind: door, x: [203.5, 204.5], height: 2.2, front: -0.25, back: -0.3}
+  - {id: marsh-window-1, kind: window, at: [193.2, 0.9], size: [1.2, 1.5]}
+  - {id: marsh-window-2, kind: window, at: [197.6, 0.9], size: [1.2, 1.5]}
+  - {id: marsh-window-3, kind: window, at: [193.2, 4.3], size: [1.2, 1.5]}
+  - {id: marsh-window-4, kind: window, at: [197.6, 4.3], size: [1.2, 1.5]}
+  - {id: gale-window-1, kind: window, at: [201.2, 0.9], size: [1.2, 1.5]}
+  - {id: gale-window-2, kind: window, at: [205.6, 0.9], size: [1.2, 1.5]}
+  - {id: gale-window-3, kind: window, at: [201.2, 4.3], size: [1.2, 1.5]}
+  - {id: gale-window-4, kind: window, at: [205.6, 4.3], size: [1.2, 1.5]}
+
+  # --- открытый мощёный двор на две машины, общий; со двора вода уходит в сток у края, с улицы не течёт
+  - {id: yard, kind: pavement, x: [192, 208], z: [-0.3, 8.0], depth: 0.15, tone: 0.75}  # светлые плиты: мокрые — серые, сухие — бумага
+  - {id: drain, kind: box, box: [[206.9, 0, 7.2], [207.5, 0.01, 7.6]], tone: 0.08}
+  - {id: wall-left, kind: box, box: [[192, 0, 8.0], [197.6, 1.0, 8.3]], tone: 0.3}
+  - {id: wall-right, kind: box, box: [[202.4, 0, 8.0], [208, 1.0, 8.3]], tone: 0.3}
+  - {id: pier-left, kind: box, box: [[197.6, 0, 7.95], [198.0, 1.4, 8.35]], tone: 0.36}
+  - {id: pier-right, kind: box, box: [[202.0, 0, 7.95], [202.4, 1.4, 8.35]], tone: 0.36}
+  - {id: gate-lamp, kind: lamp, at: [197.7, 8.8], height: 3.8}                       # фонарь у въезда, горит до света
+
+  # --- улица за воротами и дома той стороны
+  - {id: lane-pavement, kind: pavement, x: [180, 220], z: [8.3, 10.3], depth: 0.15, tone: 0.5}
+  - {id: lane-kerb, kind: kerb, x: [180, 220], z: [10.3, 10.42], top: 0, bottom: -0.2, tone: 0.42}
+  - {id: lane-road, kind: road, x: [180, 220], z: [10.42, 16.0], top: -0.15, depth: 0.2, tone: 0.45}
+  - {id: lane-row-far, kind: house, x: [180, 220], height: 8, depth: 4, recess: 0.4, front: 18, across: true, tone: 0.22,
+     cornice: {y: 8, height: 0.3, depth: 0.25, tone: 0.36}}
+
+  # --- места машин: «моррис» доктора слева, «остин» Гейла справа; носом к дому, запасное колесо — к воротам
+  - {id: morris, kind: car, at: [198.7, 3.4], turn: 90, tone: 0.1, spare: 0.85}
+  - {id: austin, kind: car, hidden: true, at: [201.3, 3.4], turn: 90, tone: 0.3}
+  - {id: morris-out, kind: car, hidden: true, at: [200.0, 8.0], turn: 270, tone: 0.1, spare: 0.85}  # в воротах, носом на улицу
+  - {id: patch, kind: dry, hidden: true, top: 0, ragged: 0.14,                       # сухое место под «моррисом»
+     outline: [[198.15, 1.75], [199.25, 1.75], [199.25, 5.0], [198.15, 5.0]]}
+  - {id: oil-1, kind: cylinder, at: [198.7, 0, 2.3], radius: 0.16, height: 0.006, tone: 0.1}  # пятна масла под мотором
+  - {id: oil-2, kind: cylinder, at: [198.55, 0, 2.75], radius: 0.09, height: 0.006, tone: 0.1}
+
+  # --- люди утра
+  - {id: marsh, kind: figure, hidden: true, silhouette: marsh, at: [196.0, -0.12], height: 1.75, role: DR MARSH}
+  - {id: sergeant, kind: figure, hidden: true, silhouette: sergeant, at: [199.9, 2.9], height: 1.85, turn: 90}
+
+states:
+  street:                      # час ночи: ливень, машина без огней под фонарём, кэбмен у своего кэба
+    time: night
+    wet: true
+    rain: true
+    lit: [high-lamp]
+    show: [stranger, pike]
+    snow: {lying: false}
+  crash:                       # там же после наезда: велосипед у бордюра
+    time: night
+    wet: true
+    rain: true
+    lit: [high-lamp]
+    show: [bicycle]
+    snow: {lying: false}
+  night:                       # двор ночью под дождём: обе машины на местах
+    time: night
+    wet: true
+    rain: true
+    lit: [gate-lamp]
+    show: [austin]
+    snow: {lying: false}
+  morning:                     # половина седьмого: дождь кончился, доктор в дверях, сержант у дверцы «морриса»
+    time: dawn
+    wet: true
+    lit: [gate-lamp, marsh-door-open]
+    show: [marsh, sergeant, marsh-door-open]
+    hide: [marsh-door]
+    snow: {lying: false}
+  taken:                       # сержант выводит «моррис» в ворота; на его месте сухо
+    time: dawn
+    wet: true
+    lit: [gate-lamp]
+    show: [morris-out, patch]
+    hide: [morris]
+    snow: {lying: false}
+  photo:                       # снимок Киры в семь: двор пуст, место Гейла мокрое, место «морриса» сухое
+    time: dawn
+    wet: true
+    lit: [gate-lamp]
+    show: [patch]
+    hide: [morris]
+    snow: {lying: false}
+  question:                    # тот же снимок с метками времени — на вопросе и таймере (решение 3 в docs/TZ/rain.md)
+    time: dawn
+    wet: true
+    lit: [gate-lamp]
+    show: [patch]
+    hide: [morris]
+    snow: {lying: false}
+    pins:                      # подпись — в точке label, выноска — к месту at; точки подписей — под камеру плана 3.1
+      - {text: "Rain 0:00–6:00", at: [200.0, 0, 0.8], label: [195.85, 1.52, 1.54]}     # мокрые плиты у дома
+      - {text: "Gale left 5:00", at: [201.3, 0, 3.4], label: [199.73, 1.89, 0.41]}
+      - {text: "Morris taken 6:30", at: [198.7, 0, 3.4], label: [195.85, 0.72, 4.03]}
+      - {text: "Crash 1:00", at: [197.8, 1.4, 8.15], label: [195.85, 0.27, 5.39]}     # столб ворот
+
+summary:                       # сводка — двор сверху на бумаге: оба места и времена (docs/TZ/rain.md, допущение «Сводка»)
+  state: photo
+  notes:                       # точки подписей — под камеру плана 5.1; внизу слева — слова Лазара, поэтому схема выше
+    - {text: "Morris taken 6:30 — dry", at: [198.7, 0, 3.4], label: [195.71, 0.57, 4.48]}
+    - {text: "Gale left 5:00 — wet", at: [201.3, 0, 3.4], label: [202.41, 1.52, 1.54]}
+    - {text: "Rain 0:00–6:00", at: [200.0, 0, 0.8], label: [195.71, 1.52, 1.54]}     # мокрые плиты у дома
+    - {text: "Crash 1:00", at: [202.2, 1.4, 8.15], label: [201.61, 0.42, 4.93]}     # правый столб ворот

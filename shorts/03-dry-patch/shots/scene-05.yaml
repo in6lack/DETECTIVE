@@ -1,0 +1,16 @@
+# Сцена 5, «The End»: сводка. Камера от места Гейла поднимается к виду снимка Киры, макет бледнеет до бумаги, проступают подписи
+# мест и времени из scene.yaml (summary), карандаш обводит сухое место; готовая схема стоит под призывом.
+
+- name: end
+  at: start
+  show:
+    view: scene
+    picture: photo
+    caption: "Kira's Snapshot"
+    camera:
+      from: {at: [201.5, 6.5, 10.8], look: [201.3, 0, 5.3], fov: 48}
+      to: {at: [200, 16, 12], look: [200, 0, 6.8], fov: 70}
+      until: 2.0
+  cues:
+    - {at: {remark: "The yard, seen from above, fades to paper: the two places labelled, beneath them a strip of times — the rain, the crash, Gale leaving, the Morris taken. The rubric title above.", plus_s: 2.0}, paper: true}
+  must: [двор сверху, бумага и схема — подписи мест и времени, обводка сухого места, надпись рубрики]

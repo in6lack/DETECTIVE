@@ -1,0 +1,25 @@
+# Сцена 1, «The Hook». Сразу ливень на Хай-стрит: машина без огней под фонарём, светлый чехол сзади, кэбмен у кэба;
+# надпись рубрики поверх плана. Потом утро во дворе: доктор в дверях, сержант у «морриса».
+
+- name: street
+  at: start
+  show:
+    view: scene
+    picture: street
+    caption: "Kira's Snapshot"
+    camera:
+      from: {at: [-6.0, 1.7, 4.3], look: [5.0, 1.2, 4.0], fov: 65}
+      to: {at: [-5.4, 1.7, 4.3], look: [5.0, 1.2, 4.0], fov: 65}
+  must: [ливень, машина без огней под фонарём, светлый чехол запасного колеса, кэбмен у кэба, пузырь к нему, надпись рубрики]
+  never: [красное]
+
+- name: morning
+  at: {remark: "Morning, a wet yard in front of a house. The doctor in the doorway; a sergeant gets in behind the wheel of a Morris."}
+  show:
+    view: scene
+    picture: morning
+    camera:
+      from: {at: [202.5, 4.0, 9.5], look: [197.0, 1.0, 1.0], fov: 55}
+      to: {at: [202.0, 3.8, 9.2], look: [197.0, 1.0, 1.0], fov: 55}
+  must: [мокрый двор, доктор в дверях, сержант у «морриса», пузырь к доктору]
+  never: [красное]

@@ -1,0 +1,13 @@
+# Сцена 3, «The Question». Снимок целиком с метками времени, камера стоит; после вопроса — секундомер таймера, ровно timer_s.
+
+- name: question
+  at: start
+  show:
+    view: scene
+    picture: question
+    camera:
+      from: {at: [200, 16, 12], look: [200, 0, 6.8], fov: 70}
+  must: [снимок целиком, четыре метки времени, секундомер от 10 до 1]
+  never: [красное]
+  cues:
+    - {at: {remark: "The whole photograph, nothing circled. Four labels on it: \"Gale left 5:00\" at Gale's place, \"Morris taken 6:30\" where the Morris stood, \"Rain 0:00–6:00\" on the wet flagstones, \"Crash 1:00\" at the gate. A timer: ten seconds."}, timer: true}
