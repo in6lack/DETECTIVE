@@ -422,6 +422,7 @@ class State(Strict):
     hide: tuple[str, ...] = ()  # видимые предметы, которых здесь нет
     snow: Snow = Snow()
     wet: bool = False  # земля мокрая: мостовая, тротуар и бордюр темнее и блестят (docs/TZ/rain.md, ФТ-1)
+    rain: bool = False  # идёт дождь: косые струи, только на мокрой земле (ФТ-3)
     pins: tuple[Note, ...] = ()  # метки мест: на каждом плане с этой картинкой, весь план (docs/ARCHIVE/TZ-pins.md)
 
 
@@ -531,6 +532,10 @@ class Book(Strict):
         state, problems = self.states[name], []
         if state.wet and state.snow.lying:
             problems.append(f"состояние {name}: мокрая земля под снегом — у мокрой картинки snow: {{lying: false}}")
+        if state.rain and not state.wet:
+            problems.append(f"состояние {name}: дождь на сухой земле — так не бывает, нужно wet: true")
+        if state.rain and state.snow.falling:
+            problems.append(f"состояние {name}: дождь со снегом — его сцена не рисует")
         seen = {thing.id for thing in self.visible(name)}
         for thing in things.values():
             if not isinstance(thing, Dry) or thing.id not in seen:
@@ -1112,6 +1117,8 @@ def assemble(book: Book, state: str, silhouettes: Path, shorts: ShortsConfig) ->
     }
     if chosen.wet:  # сухая земля — сцена та же, что до мокрой: отпечатки прежних планов не меняются
         scene["wet"] = shorts.weather.wet.model_dump(mode="json")
+    if chosen.rain:  # без дождя сцена та же, что до него
+        scene["rain"] = shorts.weather.rain.model_dump(mode="json")
     if chosen.pins:  # без меток сцена та же, что до них: отпечаток и отметки сверки прежних планов не меняются
         scene["pins"] = [pin.model_dump(mode="json") for pin in chosen.pins]
     data = json.dumps(scene, ensure_ascii=False, sort_keys=True).encode()

@@ -11,7 +11,7 @@ import pytest
 import yaml
 from pydantic import ValidationError
 
-from detective.config import Config, WeatherConfig, WetConfig, load
+from detective.config import Config, RainConfig, WeatherConfig, WetConfig, load
 from detective.errors import DetectiveError
 from detective.graphics.colors import distance, is_red
 from detective.graphics.move import Camera, collide, ease, pose
@@ -25,7 +25,11 @@ FIGURE = (SHORTS.scene.figure.width, SHORTS.scene.figure.depth)
 CLEAR = SHORTS.camera.clear_m
 SAMPLE = REPO / "tools/graphics/test"  # сцена-образец и то, что из неё собирается для страницы
 SAMPLE_WARM = "#ffd9a0"  # огни образца: stage.json собран с ними, а не с тем, что сейчас в настройках
-SAMPLE_WEATHER = WeatherConfig(wet=WetConfig(darken=0.5, shine=0.6))  # и с этой мокрой землёй: stage-wet.json
+SAMPLE_WEATHER = WeatherConfig(  # и с этой погодой: stage-wet.json
+    wet=WetConfig(darken=0.5, shine=0.6),
+    rain=RainConfig(density=0.5, length=0.5, width_px=3, speed=8, slant=15, cell=4, reach=12, clear=1.5,
+                    height=10, tone=0.95),
+)
 NS = 'xmlns="http://www.w3.org/2000/svg"'
 PARTS = f"""<svg {NS}>
   <symbol id="lazar"><rect width="10" height="40" fill="#222"/><path d="M0 0h2v9z" fill="#b3121d"/></symbol>
@@ -555,3 +559,29 @@ def test_car_and_bicycle_stand_on_their_base() -> None:
     on_road = spread(parts_of(yard(CAB | {"base": -0.12}, states={"photo": WET}), "cab"))
     assert on_road[1] == pytest.approx(-0.12) and on_road[4] == pytest.approx(spread(car_parts(CAB))[4] - 0.12)
     assert spread(parts_of(yard(BIKE | {"base": -0.12}, states={"photo": WET}), "bike"))[1] == pytest.approx(-0.12)
+
+
+# ------------------------------------------------------------------------------------------------------------- дождь
+
+
+def test_rain_goes_into_the_scene_only_when_it_rains(tmp_path: Path) -> None:
+    """US-2.1, US-2.2: картинка с дождём несёт его настройки; мокрая без дождя (снимок Киры: дождь кончился) — без них,
+    и её сцена та же, что до дождя."""
+    states = {"night": WET | {"time": "night", "rain": True}, "photo": WET}
+    night = scene(assemble(yard(states=states), "night", parts(tmp_path), SHORTS).data)
+    photo = scene(assemble(yard(states=states), "photo", parts(tmp_path), SHORTS).data)
+    assert night["rain"] == SHORTS.weather.rain.model_dump(mode="json")
+    assert "rain" not in photo and photo["wet"] == night["wet"]
+
+
+@pytest.mark.parametrize(
+    ("state", "why"),
+    [
+        ({"time": "night", "rain": True, "snow": {"lying": False}}, "состояние s: дождь на сухой земле"),
+        (WET | {"rain": True, "snow": {"lying": False, "falling": True}}, "состояние s: дождь со снегом"),
+    ],
+)
+def test_rain_that_cannot_be_is_refused(state: dict[str, Any], why: str) -> None:
+    """Граничные случаи ТЗ: дождь идёт, а земля сухая, — так не бывает; снег с дождём — за рамками ТЗ."""
+    with pytest.raises(ValidationError, match=why):
+        yard(states={"s": state})

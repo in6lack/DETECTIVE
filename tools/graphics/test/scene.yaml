@@ -42,5 +42,6 @@ states:
   wet:
     time: dawn
     wet: true
+    rain: true
     show: [patch]
     snow: {lying: false}

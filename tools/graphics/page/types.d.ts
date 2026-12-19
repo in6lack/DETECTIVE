@@ -246,11 +246,26 @@ export interface Wet {
   shine: number;
 }
 
-// Сцена, собранная для страницы: время суток, снег, мокрая ли земля, цвет огней, видимые предметы.
+// Дождь картинки: косые струи кусками мира вокруг камеры (docs/TZ/rain.md; поля — tools/config.yaml, shorts.weather.rain).
+export interface Rain {
+  density: number;
+  length: number;
+  width_px: number;
+  speed: number;
+  slant: number;
+  cell: number;
+  reach: number;
+  clear: number;
+  height: number;
+  tone: number;
+}
+
+// Сцена, собранная для страницы: время суток, снег, мокрая ли земля, дождь, цвет огней, видимые предметы.
 export interface Stage {
   time: 'night' | 'dawn';
   snow: { lying: boolean; falling: boolean };
   wet?: Wet; // земля мокрая; нет — сухая
+  rain?: Rain; // идёт дождь; нет — не идёт
   warm: string;
   objects: Thing[];
   pins?: Pin[]; // метки мест картинки; нет — картинка без них

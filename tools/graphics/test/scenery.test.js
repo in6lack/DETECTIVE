@@ -17,7 +17,7 @@ const read = (/** @type {string} */ name) => JSON.parse(readFileSync(new URL(nam
 const MOVE = read('./move.json');
 /** @type {{ objects: Thing[] }} */
 const STAGE = read('./stage.json');
-/** @type {{ objects: Thing[], wet: { darken: number, shine: number } }} */
+/** @type {{ objects: Thing[], wet: { darken: number, shine: number }, rain: import('../page/types.js').Rain }} */
 const WET = read('./stage-wet.json'); // мокрая картинка образца: в ней видно сухое место
 const CLOSE = 1e-9;
 const MAPS = ['map', 'emissiveMap', 'alphaMap', 'roughnessMap', 'metalnessMap', 'normalMap', 'bumpMap']; // текстуры материала
@@ -175,6 +175,73 @@ test('запасное колесо: в чехле — тоном чехла, б
   assert.equal(await tone(morris), toned(Number(morris.spare)));
   assert.equal(cab.spare, null);
   assert.equal(await tone(cab), toned(INK));
+});
+
+/** Струи по одной: нижний конец и верхний, округлённые до миллиметра. @param {Float32Array} lines */
+const each = (lines) => Array.from({ length: lines.length / 6 }, (_, i) => [...lines.subarray(i * 6, i * 6 + 6)].map((v) => v.toFixed(3)).join(' '));
+/** @type {Pose} */
+const RAIN_POSE = { at: [2, 1.6, 10], look: [2, 1, 0], fov: 50 };
+
+test('дождь: струи движутся от кадра к кадру и при каждом прогоне те же (US-2.1, US-2.3)', async () => {
+  const { streaks } = await import('../page/scenery/rain.js');
+  const now = streaks(WET.rain, 0, 3, RAIN_POSE);
+  assert.ok(now.length / 6 > 1000, 'дождь густой');
+  assert.deepEqual(streaks(WET.rain, 0, 3, RAIN_POSE), now, 'тот же кадр — те же струи');
+  const later = new Set(each(streaks(WET.rain, 0, 3 + 1 / 30, RAIN_POSE)));
+  assert.ok(each(now).filter((line) => later.has(line)).length < now.length / 6 / 100, 'через кадр струи сдвинулись');
+});
+
+test('дождь лежит в мире: камера сдвинулась — струи, видные с обоих мест, на тех же местах', async () => {
+  const { streaks } = await import('../page/scenery/rain.js');
+  const { reach, cell, clear, length } = WET.rain;
+  /** @type {Pose} */
+  const moved = { ...RAIN_POSE, at: [RAIN_POSE.at[0] + 1.3, 1.6, 10.7] };
+  const there = new Set(each(streaks(WET.rain, 0, 3, moved)));
+  const both = each(streaks(WET.rain, 0, 3, RAIN_POSE)).filter((line) => {
+    const [x, y, z] = line.split(' ').map(Number);
+    const far = (/** @type {Pose} */ p) => Math.hypot(x - p.at[0], y - p.at[1], z - p.at[2]);
+    const inside = Math.abs(x - moved.at[0]) < reach - cell && Math.abs(z - moved.at[2]) < reach - cell;
+    return inside && far(moved) > clear + length && far(RAIN_POSE) > clear + length;
+  });
+  assert.ok(both.length > 500);
+  assert.deepEqual(both.filter((line) => !there.has(line)), []);
+});
+
+test('дождь: струи косые на slant к +x, длиной length, не ближе clear к камере и от низа сцены на height', async () => {
+  const { streaks } = await import('../page/scenery/rain.js');
+  const { length, slant, clear, height } = WET.rain;
+  const lines = streaks(WET.rain, -0.15, 2, RAIN_POSE);
+  const angle = (slant * Math.PI) / 180;
+  for (let i = 0; i < lines.length; i += 6) {
+    const [bx, by, bz, tx, ty, tz] = lines.subarray(i, i + 6);
+    assert.ok(Math.abs(bx - tx - length * Math.sin(angle)) < 1e-5 && Math.abs(ty - by - length * Math.cos(angle)) < 1e-5 && bz === tz);
+    const middle = Math.hypot((bx + tx) / 2 - RAIN_POSE.at[0], (by + ty) / 2 - RAIN_POSE.at[1], bz - RAIN_POSE.at[2]);
+    assert.ok(middle >= clear - 1e-5, 'в упор к камере струй нет');
+    assert.ok(by >= -0.15 - 1e-5 && by < -0.15 + height, 'нижний конец — в столбе дождя');
+  }
+});
+
+test('дождь: струя — полоска толщиной width_px точек кадра на любой дали, повёрнутая к камере, хлопья для комикса', async () => {
+  const { rainfall, streaks } = await import('../page/scenery/rain.js');
+  const { H } = await import('../page/kit.js');
+  const scene = new THREE.Scene();
+  const box = new THREE.Box3(new THREE.Vector3(-5, -0.15, -5), new THREE.Vector3(5, 3, 5));
+  const { mesh, update } = rainfall(scene, WET.rain, box);
+  update(2, RAIN_POSE);
+  assert.deepEqual(scene.children, [mesh], 'струи — в сцене');
+  assert.equal(mesh.userData.flake, true, 'струи — хлопья: бумага без контура, не предмет');
+  const corners = mesh.geometry.getAttribute('position');
+  const lines = streaks(WET.rain, -0.15, 2, RAIN_POSE);
+  assert.equal(mesh.geometry.drawRange.count, (lines.length / 6) * 6);
+  const pixel = (2 * Math.tan(((RAIN_POSE.fov / 2) * Math.PI) / 180)) / H;
+  for (let i = 0; i < lines.length / 6; i += 97) {
+    const [a, b] = [new THREE.Vector3().fromBufferAttribute(corners, i * 6), new THREE.Vector3().fromBufferAttribute(corners, i * 6 + 1)];
+    const axis = new THREE.Vector3(...RAIN_POSE.look).sub(new THREE.Vector3(...RAIN_POSE.at)).normalize();
+    const far = Math.abs(a.clone().add(b).multiplyScalar(0.5).sub(new THREE.Vector3(...RAIN_POSE.at)).dot(axis)); // даль вдоль оси камеры
+    const along = new THREE.Vector3(...lines.subarray(i * 6 + 3, i * 6 + 6)).sub(new THREE.Vector3(...lines.subarray(i * 6, i * 6 + 3)));
+    assert.ok(Math.abs(a.distanceTo(b) / (pixel * far) - WET.rain.width_px) < 0.2, `струя ${i}: ${a.distanceTo(b) / (pixel * far)} точек`);
+    assert.ok(Math.abs(b.clone().sub(a).dot(along)) < 1e-6, 'толщина — поперёк струи');
+  }
 });
 
 test('сухое место: плоское пятно на верху своего габарита, тона земли, матовое, с неровным краем от имени', async () => {

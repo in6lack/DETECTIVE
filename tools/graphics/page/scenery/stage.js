@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { H, W, makeCanvas } from '../kit.js';
 import { KEPT, FLAKE } from './comic.js';
 import { chance } from './common.js';
+import { rainfall } from './rain.js';
 
 /** @import { Passes, Pose, SceneView, Stage, Thing, Eye, Whom } from '../types.js' */
 /** @import { Kit } from './common.js' */
@@ -35,8 +36,10 @@ const SNOWFALL = { flakes: 4000, size: 0.045, fall: 0.9, height: 12, tone: 0xf2f
 let renderer;
 /** @type {THREE.Scene | undefined} */
 let world;
-/** @type {((seconds: number) => void) | undefined} */
-let weather;
+/** @type {((seconds: number, pose: Pose) => void) | undefined} */
+let weather; // снегопад или дождь: ставит хлопья и струи на секунду и камеру кадра
+/** @type {THREE.Object3D | undefined} */
+let unlit; // что прячется в проходе света: струи дождя
 /** @type {ReturnType<typeof flatten> | undefined} */
 let flat; // наряды комикса: заводятся с первым его кадром
 /** @type {ReturnType<typeof tagged> | undefined} */
@@ -92,7 +95,10 @@ export async function show(stage, view) {
   }
   if (stage.objects.length > WHOSE_MAX) throw new Error(`предметов в сцене ${stage.objects.length} — больше ${WHOSE_MAX}`);
   world.add(source(time.source, bounds(stage.objects)));
-  weather = stage.snow.falling ? snowfall(world, bounds(stage.objects)) : undefined;
+  const box = bounds(stage.objects);
+  const rain = stage.rain ? rainfall(world, stage.rain, box) : undefined;
+  weather = stage.snow.falling ? snowfall(world, box) : rain?.update;
+  unlit = rain?.mesh;
   renderer.toneMappingExposure = time.exposure;
   return {
     /**
@@ -104,9 +110,11 @@ export async function show(stage, view) {
      */
     passes(pose, seconds, passes) {
       if (!renderer || !world) throw new Error('сцена уже освобождена');
-      weather?.(seconds);
+      weather?.(seconds, pose);
       const camera = lens(pose, view.near);
+      if (unlit) unlit.visible = false;
       renderer.render(world, camera);
+      if (unlit) unlit.visible = true;
       read(passes.lit);
       const [background, fog] = [world.background, world.fog];
       world.background = new THREE.Color(0);
@@ -140,7 +148,7 @@ export async function show(stage, view) {
     /**
      * Проход «кто где» камерой pose на секунде seconds: что видно в каждой точке прямоугольника area кадра (слева,
      * сверху, справа, снизу — точки кадра) — номер предмета сцены с единицы (0 — пусто) и как он далеко, м. Падающий
-     * снег не в счёт: он не предмет.
+     * снег и дождь не в счёт: они не предметы.
      * @param {Pose} pose
      * @param {number} seconds
      * @param {[number, number, number, number]} area
@@ -148,7 +156,7 @@ export async function show(stage, view) {
      */
     whom(pose, seconds, area) {
       if (!renderer || !world) throw new Error('сцена уже освобождена');
-      weather?.(seconds);
+      weather?.(seconds, pose);
       const [left, top] = [Math.max(0, Math.floor(area[0])), Math.max(0, Math.floor(area[1]))];
       const [right, bottom] = [Math.min(W, Math.ceil(area[2])), Math.min(H, Math.ceil(area[3]))];
       const [width, height] = [Math.max(0, right - left), Math.max(0, bottom - top)];
@@ -206,20 +214,24 @@ function lens(pose, near) {
 
 /**
  * Наряды сцены для проходов комикса: своё; у каждой сетки свой плоский цвет, красная часть силуэта — чистый красный
- * (KEPT), хлопья — белые (FLAKE); нормали, хлопья спрятаны. Плоские цвета не бывают ни чёрными, как фон, ни белыми,
+ * (KEPT), хлопья снега и струи дождя — белые (FLAKE); нормали, они спрятаны. Плоские цвета не бывают ни чёрными, как фон, ни белыми,
  * ни чисто красными: каналы — в пределах FLAT.
  * @param {THREE.Scene} scene
  */
 function flatten(scene) {
   /** @type {[THREE.Mesh, THREE.Material | THREE.Material[], THREE.Material][]} */
   const meshes = [];
-  /** @type {[THREE.Points, THREE.Material | THREE.Material[], THREE.Material][]} */
+  /** @type {[THREE.Points | THREE.Mesh, THREE.Material | THREE.Material[], THREE.Material][]} */
   const flakes = [];
   const normals = new THREE.MeshNormalMaterial({ side: THREE.DoubleSide });
   /** @type {THREE.Material[]} */
   const made = [normals];
   scene.traverse((object) => {
-    if (object instanceof THREE.Mesh) {
+    if (object instanceof THREE.Mesh && object.userData.flake) {
+      const flat = new THREE.MeshBasicMaterial({ color: reserved(FLAKE), toneMapped: false, side: THREE.DoubleSide });
+      made.push(flat);
+      flakes.push([object, object.material, flat]); // струи дождя — хлопья: бумага без контура
+    } else if (object instanceof THREE.Mesh) {
       const n = Math.imul(meshes.length + 1, 2654435761) >>> 0;
       const channel = (/** @type {number} */ shift) => (FLAT[0] + (((n >>> shift) & 255) * (FLAT[1] - FLAT[0])) / 255) / 255;
       const color = object.userData.red ? reserved(KEPT) : new THREE.Color().setRGB(channel(16), channel(8), channel(0), THREE.SRGBColorSpace);
@@ -255,12 +267,13 @@ function flatten(scene) {
 function tagged(scene) {
   /** @type {[THREE.Mesh, THREE.Material | THREE.Material[], THREE.Material][]} */
   const meshes = [];
-  /** @type {THREE.Points[]} */
+  /** @type {THREE.Object3D[]} */
   const flakes = [];
   /** @type {Map<number, THREE.ShaderMaterial>} */
   const made = new Map();
   scene.traverse((object) => {
-    if (object instanceof THREE.Mesh) {
+    if (object.userData.flake) flakes.push(object); // струи дождя — не предмет
+    else if (object instanceof THREE.Mesh) {
       const who = /** @type {number} */ (object.userData.thing ?? 0);
       let material = made.get(who);
       if (!material) {
@@ -330,6 +343,7 @@ export function release() {
   for (const thing of owned(world)) thing.dispose();
   world = undefined;
   weather = undefined;
+  unlit = undefined;
 }
 
 /**
