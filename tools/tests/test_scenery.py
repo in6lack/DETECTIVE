@@ -11,7 +11,7 @@ import pytest
 import yaml
 from pydantic import ValidationError
 
-from detective.config import Config, RainConfig, WeatherConfig, WetConfig, load
+from detective.config import Config, LampConfig, RainConfig, RoomConfig, WeatherConfig, WetConfig, load
 from detective.errors import DetectiveError
 from detective.graphics.colors import distance, is_red
 from detective.graphics.move import Camera, collide, ease, pose
@@ -27,8 +27,15 @@ SAMPLE = REPO / "tools/graphics/test"  # сцена-образец и то, чт
 SAMPLE_WARM = "#ffd9a0"  # огни образца: stage.json собран с ними, а не с тем, что сейчас в настройках
 SAMPLE_WEATHER = WeatherConfig(  # и с этой погодой: stage-wet.json
     wet=WetConfig(darken=0.5, shine=0.6),
-    rain=RainConfig(density=0.5, length=0.5, width_px=3, speed=8, slant=15, cell=4, reach=12, clear=1.5,
-                    height=10, tone=0.95),
+    rain=RainConfig(
+        density=0.5, length=0.5, width_px=3, speed=8, slant=15, cell=4, reach=12, clear=1.5, height=10, tone=0.95
+    ),
+)
+SAMPLE_ROOM = RoomConfig(  # и с этой комнатой: свет лампы и тон шторы образцов не зависят от настроек
+    lamp=LampConfig(power=30, reach=9, decay=2, map=2048, bias=-0.00002, near=0.02, glow=4), blind=0.9
+)
+SAMPLE_SHORTS = SHORTS.model_copy(
+    update={"scene": SHORTS.scene.model_copy(update={"warm": SAMPLE_WARM}), "room": SAMPLE_ROOM}
 )
 NS = 'xmlns="http://www.w3.org/2000/svg"'
 PARTS = f"""<svg {NS}>
@@ -169,7 +176,7 @@ def test_pins_of_a_state_go_into_the_scene_and_its_digest(tmp_path: Path) -> Non
 def test_sample_assembles_to_what_the_page_builds() -> None:
     """Договор Python и страницы: из сцены-образца собирается ровно stage.json, из него строит test/scenery.test.js."""
     sample = load(SAMPLE / "scene.yaml", _Scene).root
-    shorts = SHORTS.model_copy(update={"scene": SHORTS.scene.model_copy(update={"warm": SAMPLE_WARM})})
+    shorts = SAMPLE_SHORTS
     made = assemble(sample, "night", REPO / CONFIG.shorts.parts, shorts)
     assert scene(made.data) == json.loads((SAMPLE / "stage.json").read_text(encoding="utf-8"))
 
@@ -449,7 +456,7 @@ def test_hidden_dry_patch_is_checked_only_where_it_is_seen() -> None:
 def test_wet_sample_assembles_to_what_the_page_builds() -> None:
     """Договор Python и страницы для мокрой картинки: из сцены-образца собирается ровно stage-wet.json."""
     sample = load(SAMPLE / "scene.yaml", _Scene).root
-    shorts = SHORTS.model_copy(update={"scene": SHORTS.scene.model_copy(update={"warm": SAMPLE_WARM})})
+    shorts = SAMPLE_SHORTS
     shorts = shorts.model_copy(update={"weather": SAMPLE_WEATHER})
     made = assemble(sample, "wet", REPO / CONFIG.shorts.parts, shorts)
     assert scene(made.data) == json.loads((SAMPLE / "stage-wet.json").read_text(encoding="utf-8"))
@@ -585,3 +592,92 @@ def test_rain_that_cannot_be_is_refused(state: dict[str, Any], why: str) -> None
     """Граничные случаи ТЗ: дождь идёт, а земля сухая, — так не бывает; снег с дождём — за рамками ТЗ."""
     with pytest.raises(ValidationError, match=why):
         yard(states={"s": state})
+
+
+# ------------------------------------------------------------------------------------- комната, лампа и штора
+
+
+ROOM: dict[str, Any] = {
+    "id": "study",
+    "kind": "room",
+    "x": [0, 6],
+    "depth": 5.6,
+    "height": 7,
+    "ceiling": 3.1,
+    "wall": 0.3,
+    "tone": 0.4,
+    "inside": 0.6,
+    "floor": 0.35,
+    "window": {"x": [2.3, 3.7], "y": [0.8, 2.6], "blind": True},
+}
+READING = {"id": "reading", "kind": "table-lamp", "at": [3, -4.5], "base": 0.5, "bulb": 1.0}
+ROOM_STATES = {"night": {"time": "night", "lit": ["reading"], "snow": {"lying": False}}}
+
+
+def study(*extra: dict[str, Any], room: dict[str, Any] = ROOM) -> Book:
+    return Book.model_validate({"objects": [room, READING, *extra], "states": ROOM_STATES})
+
+
+def test_room_wall_on_the_street_is_cut_by_its_window_and_the_blind_closes_it() -> None:
+    """ФТ-1, US-1.4: стена на улицу — кусками вокруг окна; штора — ровно в проёме, у его внутреннего края; над
+    потолком дом сплошной."""
+    room = parts_of(study(), "study")
+    (wx0, wx1), (sill, top) = ROOM["window"]["x"], ROOM["window"]["y"]
+    inner = -ROOM["wall"]
+    assert room["blind"][:2] == (wx0, sill) and room["blind"][3:5] == (wx1, top), "штора — на весь проём, не больше"
+    assert room["blind"][2] == inner, "штора — у внутреннего края проёма"
+    assert room["front-left"][3] == wx0 and room["front-right"][0] == wx1
+    assert room["front-below"][4] == sill and room["front-above"][1] == top
+    assert room["upper"][1] == ROOM["ceiling"] and room["upper"][4] == ROOM["height"]
+    assert room["back"][2] == -ROOM["depth"], "задняя стена — на глубине дома"
+    assert "blind" not in parts_of(study(room=ROOM | {"window": {"x": [2.3, 3.7], "y": [0.8, 2.6]}}), "study")
+
+
+@pytest.mark.parametrize(
+    ("change", "why"),
+    [
+        ({"window": {"x": [0.1, 1.5], "y": [0.8, 2.6]}}, "окно .* не внутри стены"),
+        ({"window": {"x": [2.3, 3.7], "y": [0.8, 3.2]}}, "окно .* не внутри стены"),
+        ({"window": {"x": [3.7, 2.3], "y": [0.8, 2.6]}}, "окно x"),
+        ({"ceiling": 7}, "потолок 7 не ниже дома 7"),
+        ({"wall": 3}, "не оставляют комнаты"),
+    ],
+)
+def test_room_that_cannot_be_is_refused(change: dict[str, Any], why: str) -> None:
+    with pytest.raises(ValidationError, match=why):
+        study(room=ROOM | change)
+
+
+def test_camera_stands_in_the_empty_room_but_not_in_its_walls() -> None:
+    """US-2.2: в пустой комнате камера стоит; в стену заходить ей нельзя."""
+    made = study()
+    inside = camera([0.8, 1.6, -0.9], [1.0, 1.6, -1.2], look=[3, 1, -4])
+    assert collide(inside, 30, 60, boxes(made, "night", FIGURE), CLEAR) is None
+    through = camera([3, 1.6, -2], [-1, 1.6, -2], look=[-3, 1.6, -2])
+    found = collide(through, 30, 60, boxes(made, "night", FIGURE), CLEAR)
+    assert found is not None and "study" in found.what
+
+
+def test_table_lamp_burns_when_lit_and_carries_its_light(tmp_path: Path) -> None:
+    """ФТ-3: лампа — огонь картинки; свет её — из настроек, а штора — тона из настроек; без них сцена прежняя."""
+    entry = {thing["id"]: thing for thing in scene(assemble(study(), "night", parts(tmp_path), SHORTS).data)["objects"]}
+    assert entry["reading"]["lit"] is True
+    assert entry["reading"]["light"] == SHORTS.room.lamp.model_dump(mode="json")
+    assert entry["study"]["cloth"] == SHORTS.room.blind
+    dark = Book.model_validate({"objects": [ROOM, READING], "states": {"night": ROOM_STATES["night"] | {"lit": []}}})
+    entry = {thing["id"]: thing for thing in scene(assemble(dark, "night", parts(tmp_path), SHORTS).data)["objects"]}
+    assert entry["reading"]["lit"] is False
+    plain = ROOM | {"window": {"x": [2.3, 3.7], "y": [0.8, 2.6]}}
+    bare = Book.model_validate({"objects": [plain], "states": ROOM_STATES | {"night": {"time": "night"}}})
+    assert "cloth" not in scene(assemble(bare, "night", parts(tmp_path), SHORTS).data)["objects"][0]
+
+
+def test_table_lamp_has_its_bulb_under_the_shade() -> None:
+    """Лампочка — на bulb; колпак над ней узкий: сбоку она открыта."""
+    lamp = parts_of(study(), "reading")
+    bulb, shade, foot = lamp["bulb"], lamp["shade"], lamp["foot"]
+    assert (bulb[1] + bulb[4]) / 2 == pytest.approx(READING["bulb"])
+    assert shade[1] > bulb[4], "колпак — над лампочкой, а не вокруг неё"
+    assert foot[1] == READING["base"], "стоит на столике"
+    with pytest.raises(ValidationError, match="не над подставкой"):
+        study(READING | {"id": "low", "bulb": 0.52})

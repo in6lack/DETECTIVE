@@ -483,6 +483,26 @@ class WeatherConfig(Strict):
     rain: RainConfig
 
 
+class LampConfig(Strict):
+    """Настольная лампа комнаты (`docs/TZ/room.md`, ФТ-3): точечный свет из лампочки с картой теней. Свой раздел, как
+    погода: доходит до плана собранной сценой, и только там, где лампа есть."""
+
+    power: float = Field(gt=0)  # сила света, кд
+    reach: float = Field(gt=0)  # дальше света нет, м
+    decay: float = Field(ge=0)  # как гаснет с расстоянием: 2 — как в жизни
+    map: int = Field(gt=0)  # сторона карты теней, точек: чем больше, тем чётче край тени
+    bias: float  # сдвиг глубины тени в единицах карты теней (перспективная глубина), не в метрах
+    near: float = Field(gt=0)  # ближе к лампочке тени не бросает ничто, м: колпак над ней ещё ближе обычного
+    glow: float = Field(gt=0)  # как светится сама горящая лампочка
+
+
+class RoomConfig(Strict):
+    """Комната загадки (`docs/TZ/room.md`)."""
+
+    lamp: LampConfig
+    blind: float = Field(ge=0, le=1)  # тон шторы: светлое полотно
+
+
 class ShortsConfig(Strict):
     """Короткие загадки (`docs/TZ/shorts.md`)."""
 
@@ -498,6 +518,7 @@ class ShortsConfig(Strict):
     red: RedConfig
     scene: SceneConfig
     weather: WeatherConfig
+    room: RoomConfig
     comic: ComicConfig
     stopwatch: StopwatchConfig
     camera: CameraConfig

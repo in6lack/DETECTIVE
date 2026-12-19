@@ -30,7 +30,7 @@ SCENE = "scene.yaml"
 NAME = r"^[a-z0-9]+(-[a-z0-9]+)*$"
 SVG = "http://www.w3.org/2000/svg"
 COLORED = ("fill", "stroke", "stop-color", "flood-color", "lighting-color", "color")  # атрибуты с цветом
-LIGHTS = ("lamp", "lantern", "window", "door")  # что горит, когда состояние его зажжёт
+LIGHTS = ("lamp", "lantern", "window", "door", "table-lamp")  # что горит, когда состояние его зажжёт
 # Части предметов: страница строит их ровно по этим габаритам. Числа — пропорции библиотеки, не сцены.
 WINDOW_SILL, WINDOW_LINTEL, WINDOW_OUT, WINDOW_FRAME = 0.12, 0.14, 0.16, 0.1  # подоконник, перемычка, вынос, рама
 SHOP_RISER, SHOP_FRAME, SHOP_OUT = 0.1, 0.1, 0.16  # цоколь витрины от стены, рама, вынос подоконника
@@ -45,6 +45,12 @@ PRINT_DEPTH = 0.01  # след в снегу
 CRACK_OUT = 0.005  # трещины пробоины выступают перед стеклом (kinds/glass.js)
 CORNICE_OVERHANG = 0.15  # карниз шире дома с каждой стороны
 DRY_LIFT = 0.004  # сухое место — пласт над землёй, чтобы не мерцало с ней; тоньше следа
+BLIND = 0.01  # толщина шторы: полотно у внутреннего края проёма
+# Настольная лампа: подставка — радиус и высота, ножка — радиус, лампочка — радиус; колпак над лампочкой — от неё
+# до низа, радиус низа и высота (верх вдвое уже — kinds/table-lamp.js). Колпак узкий и сбоку лампочку открывает: к
+# головам людей, на 10–18° выше лампочки, свет идёт прямо (`shorts/04-blind/CASE.md`, «Пробные связки»).
+TABLE_FOOT, TABLE_STEM, TABLE_BULB = (0.09, 0.03), 0.012, 0.03
+TABLE_SHADE = (0.05, 0.07, 0.11)
 
 ET.register_namespace("", SVG)
 
@@ -316,6 +322,64 @@ class Bicycle(Thing):
     turn: Turn = 0
 
 
+class RoomWindow(Strict):
+    """Окно комнаты: проём в её стене на улицу от x[0] до x[1], от подоконника y[0] до верха y[1]; blind — проём
+    закрыт шторой."""
+
+    x: tuple[float, float]
+    y: tuple[float, float]
+    blind: bool = False
+
+
+class Room(Facade):
+    """Комната первого этажа изнутри (`docs/TZ/room.md`, ФТ-1): дом от x[0] до x[1] глубиной depth и высотой height,
+    в нём на полу y = 0 — комната под потолком ceiling, со стенами толщиной wall; стена на улицу — фасад front, в ней
+    окно. Выше потолка дом сплошной. Стены изнутри — тона inside, снаружи — tone, пол — floor. Камера стоит в пустой
+    комнате, а в стены не заходит: комната — части, а не одна коробка."""
+
+    kind: Literal["room"]
+    x: tuple[float, float]
+    depth: Size
+    height: Size
+    ceiling: Size
+    wall: Size
+    tone: Share
+    inside: Share
+    floor: Share
+    window: RoomWindow
+
+    @model_validator(mode="after")
+    def _fits(self) -> Self:
+        _range(self.x, f"{self.id}: x")
+        w, (wx0, wx1), (sill, top) = self.wall, self.window.x, self.window.y
+        if not (2 * w < self.x[1] - self.x[0] and 2 * w < self.depth):
+            raise ValueError(f"{self.id}: стены толщиной {w:g} не оставляют комнаты")
+        if not self.ceiling < self.height:
+            raise ValueError(f"{self.id}: потолок {self.ceiling:g} не ниже дома {self.height:g}")
+        _range(self.window.x, f"{self.id}: окно x")
+        _range(self.window.y, f"{self.id}: окно y")
+        if not (self.x[0] + w <= wx0 and wx1 <= self.x[1] - w and sill > 0 and top < self.ceiling):
+            raise ValueError(f"{self.id}: окно {self.window.x}×{self.window.y} не внутри стены комнаты")
+        return self
+
+
+class TableLamp(Thing):
+    """Настольная лампа (`docs/TZ/room.md`, ФТ-3): стоит в at на высоте base — на столике; лампочка — на высоте bulb
+    от пола, под узким колпаком, сбоку открыта. Горит, когда её зажжёт картинка: светит из лампочки во все стороны,
+    тени чёткие."""
+
+    kind: Literal["table-lamp"]
+    at: Flat
+    base: float = 0.0
+    bulb: Size
+
+    @model_validator(mode="after")
+    def _stands(self) -> Self:
+        if self.bulb - TABLE_BULB <= self.base + TABLE_FOOT[1]:
+            raise ValueError(f"{self.id}: лампочка на {self.bulb:g} — не над подставкой на {self.base:g}")
+        return self
+
+
 class Prints(Thing):
     """Цепочка следов: идёт по ломаной path шагом step, ступни расходятся на side от оси. who и time — подпись
     сводки: чьи и когда."""
@@ -379,6 +443,8 @@ type Object = Annotated[
     | Dry
     | Car
     | Bicycle
+    | Room
+    | TableLamp
     | Prints
     | Shards
     | Figure,
@@ -714,6 +780,10 @@ def _shape(thing: Object, figure: tuple[float, float]) -> dict[str, Box]:
             return _turned(CARS[thing.style], thing.at, thing.base, thing.turn)
         case Bicycle():
             return _turned(BICYCLE, thing.at, thing.base, thing.turn)
+        case Room():
+            return _room(thing)
+        case TableLamp():
+            return _table_lamp(thing)
         case Prints():
             xs, zs = [p[0] for p in thing.path], [p[1] for p in thing.path]
             pad = thing.side + max(thing.size)
@@ -858,6 +928,44 @@ def _house(house: House) -> dict[str, Box]:
     if (c := house.cornice) is not None:
         out["cornice"] = (x0 - CORNICE_OVERHANG, c.y, f, x1 + CORNICE_OVERHANG, c.y + c.height, f + c.depth)
     return out
+
+
+def _room(room: Room) -> dict[str, Box]:
+    """Комната из частей: пол, сплошной дом над потолком, задняя и боковые стены, стена на улицу — кусками вокруг
+    окна, подоконник и перемычка снаружи, как у окна фасада, и штора у внутреннего края проёма."""
+    (x0, x1), f, w = room.x, room.front, room.wall
+    back, c = f - room.depth, room.ceiling
+    (wx0, wx1), (sill, top) = room.window.x, room.window.y
+    inner = f - w
+    out: dict[str, Box] = {
+        "floor": (x0, -w, back, x1, 0.0, f),
+        "upper": (x0, c, back, x1, room.height, f),
+        "back": (x0, 0.0, back, x1, c, back + w),
+        "left": (x0, 0.0, back + w, x0 + w, c, inner),
+        "right": (x1 - w, 0.0, back + w, x1, c, inner),
+        "front-left": (x0, 0.0, inner, wx0, c, f),
+        "front-right": (wx1, 0.0, inner, x1, c, f),
+        "front-below": (wx0, 0.0, inner, wx1, sill, f),
+        "front-above": (wx0, top, inner, wx1, c, f),
+        "sill": (wx0 - WINDOW_FRAME, sill - WINDOW_SILL, f, wx1 + WINDOW_FRAME, sill, f + WINDOW_OUT),
+        "lintel": (wx0 - WINDOW_FRAME, top, f, wx1 + WINDOW_FRAME, top + WINDOW_LINTEL, f + WINDOW_FRAME),
+    }
+    if room.window.blind:
+        out["blind"] = (wx0, sill, inner, wx1, top, inner + BLIND)
+    return out
+
+
+def _table_lamp(lamp: TableLamp) -> dict[str, Box]:
+    """Настольная лампа из частей: подставка на base, ножка до лампочки, лампочка и колпак над ней."""
+    (x, z), y, b = lamp.at, lamp.base, lamp.bulb
+    (fr, fh), sr, br = TABLE_FOOT, TABLE_STEM, TABLE_BULB
+    gap, low, tall = TABLE_SHADE
+    return {
+        "foot": (x - fr, y, z - fr, x + fr, y + fh, z + fr),
+        "stem": (x - sr, y + fh, z - sr, x + sr, b - br, z + sr),
+        "bulb": (x - br, b - br, z - br, x + br, b + br, z + br),
+        "shade": (x - low, b + gap, z - low, x + low, b + gap + tall, z + low),
+    }
 
 
 def boxes(book: Book, state: str, figure: tuple[float, float]) -> list[tuple[str, Box]]:
@@ -1104,6 +1212,10 @@ def assemble(book: Book, state: str, silhouettes: Path, shorts: ShortsConfig) ->
         if isinstance(thing, Figure):
             entry["svg"], entry["red"] = _silhouette(symbols, thing.silhouette, silhouettes.name, shorts)
             entry["depth"] = look.figure.depth
+        if isinstance(thing, TableLamp):  # свет лампы — из настроек: без лампы сцена та же, что до комнат
+            entry["light"] = shorts.room.lamp.model_dump(mode="json")
+        if isinstance(thing, Room) and thing.window.blind:
+            entry["cloth"] = shorts.room.blind
         if isinstance(thing, Dry):
             under = ground(thing, book.objects)
             assert under is not None  # иначе сцена не прошла бы проверку

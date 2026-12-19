@@ -91,7 +91,7 @@ test('следы: шаг за шагом по ломаной, ступни по 
 
 test('каждый вид предмета строится из того, что собрал Python, и одинаково при каждой сборке', async () => {
   const kinds = new Set([...STAGE.objects, ...WET.objects].map((thing) => thing.kind));
-  assert.equal(kinds.size, 18, 'в образцах все виды, кроме фигурки');
+  assert.equal(kinds.size, 20, 'в образцах все виды, кроме фигурки');
   for (const [stage, kit] of SAMPLES)
     for (const thing of stage.objects) {
       const first = shape(await build(thing, kit));
@@ -989,4 +989,59 @@ test('сечения — заливкой без швов между частя�
   const before = recorder();
   drawSection(before.g, SECTIONED, fit, new Map(), 0, 50);
   assert.equal(before.marks.length, 0, 'до бумаги разреза нет');
+});
+
+test('комната: стены изнутри своего тона, снаружи — фасада; штора — полотно в проёме лицом в комнату (ФТ-1, ФТ-2)', async () => {
+  const thing = /** @type {Thing} */ (STAGE.objects.find((one) => one.kind === 'room'));
+  const built = await build(thing);
+  for (const name of ['front-left', 'front-below', 'back', 'upper']) assert.ok(fills(drawnPart(built, name), thing.parts[name]), name);
+  const tones = (/** @type {string} */ name) => {
+    const mesh = /** @type {THREE.Mesh} */ (built.getObjectByName(name));
+    return /** @type {THREE.MeshStandardMaterial[]} */ (mesh.material).map((material) => material.color.getHex());
+  };
+  const [outside, inside] = [toned(Number(thing.tone)), toned(Number(thing.inside))];
+  assert.deepEqual(tones('front-left').slice(4), [outside, inside], 'стена на улицу: +z — фасад, −z — комната');
+  assert.equal(tones('upper')[3], inside, 'потолок — изнутри');
+  assert.equal(tones('back')[5], outside, 'задняя стена снаружи — фасад');
+  const blind = /** @type {THREE.Mesh} */ (built.getObjectByName('blind'));
+  const box = drawnPart(built, 'blind');
+  const [x0, y0, z0, x1, y1, z1] = thing.parts.blind;
+  assert.ok(Math.abs(box.min.x - x0) < 1e-6 && Math.abs(box.max.y - y1) < 1e-6 && Math.abs(box.min.y - y0) < 1e-6 && Math.abs(box.max.x - x1) < 1e-6);
+  assert.ok(Math.abs(box.min.z - (z0 + z1) / 2) < 1e-6, 'полотно — посередине своего габарита');
+  const normal = new THREE.Vector3().fromBufferAttribute(/** @type {THREE.BufferAttribute} */ (blind.geometry.getAttribute('normal')), 0);
+  assert.deepEqual(normal.toArray().map((v) => Math.round(v)), [0, 0, -1], 'лицом в комнату');
+  const material = /** @type {THREE.MeshStandardMaterial} */ (blind.material);
+  assert.equal(material.side, THREE.DoubleSide);
+  assert.equal(material.color.getHex(), toned(Number(thing.cloth)));
+  assert.ok(blind.castShadow && blind.receiveShadow, 'свет на улицу — только сквозь штору; тени ложатся на неё');
+});
+
+test('штора считает свет одинаково с обеих сторон: нормаль к камере не разворачивается', async () => {
+  const { THROUGH, curtain } = await import('../page/scenery/kinds/room.js');
+  assert.ok(THREE.ShaderChunk.normal_fragment_begin.includes('normal *= faceDirection;'), 'three.js разворачивает нормаль');
+  assert.ok(!THROUGH.includes('normal *= faceDirection;'));
+  const material = /** @type {THREE.MeshStandardMaterial} */ (curtain([0, 0, 0, 1, 1, 0.01], 0.9).material);
+  const shader = { fragmentShader: 'a\n#include <normal_fragment_begin>\nb' };
+  material.onBeforeCompile(/** @type {any} */ (shader), /** @type {any} */ (null));
+  assert.equal(shader.fragmentShader, `a\n${THROUGH}\nb`);
+});
+
+test('настольная лампа: горящая светит из лампочки с чёткими тенями по настройкам; лампочка тени не бросает', async () => {
+  const thing = /** @type {Thing} */ (STAGE.objects.find((one) => one.kind === 'table-lamp'));
+  const light = /** @type {{ power: number, reach: number, map: number, bias: number, near: number }} */ (thing.light);
+  const built = await build(thing);
+  /** @type {THREE.PointLight[]} */
+  const lights = [];
+  built.traverse((object) => object instanceof THREE.PointLight && lights.push(object));
+  assert.equal(lights.length, 1);
+  const [point] = lights;
+  const [x0, y0, z0, x1, y1, z1] = thing.parts.bulb;
+  assert.deepEqual(point.position.toArray(), [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2], 'свет — из лампочки');
+  assert.ok(point.castShadow);
+  assert.deepEqual([point.intensity, point.distance, point.shadow.mapSize.x, point.shadow.bias, point.shadow.camera.near], [light.power, light.reach, light.map, light.bias, light.near]);
+  assert.equal(/** @type {THREE.Mesh} */ (built.getObjectByName('bulb')).castShadow, false);
+  const dark = await build({ ...thing, lit: false });
+  let shining = 0;
+  dark.traverse((object) => { if (object instanceof THREE.Light) shining += 1; });
+  assert.equal(shining, 0, 'не горит — не светит');
 });
