@@ -91,7 +91,7 @@ test('следы: шаг за шагом по ломаной, ступни по 
 
 test('каждый вид предмета строится из того, что собрал Python, и одинаково при каждой сборке', async () => {
   const kinds = new Set([...STAGE.objects, ...WET.objects].map((thing) => thing.kind));
-  assert.equal(kinds.size, 16, 'в образцах все виды, кроме фигурки');
+  assert.equal(kinds.size, 18, 'в образцах все виды, кроме фигурки');
   for (const [stage, kit] of SAMPLES)
     for (const thing of stage.objects) {
       const first = shape(await build(thing, kit));
@@ -140,6 +140,41 @@ test('мокрая земля: мостовая, тротуар и бордюр 
     assert.equal(dry.color.getHex(), toned(Number(thing.tone)), `${kind}: сухое — своего тона`);
     assert.deepEqual([dry.roughness, dry.metalness], [1, 0], `${kind}: сухое матовое, как до мокрого`);
   }
+});
+
+/** Габарит части name построенного предмета: меш с этим именем. @param {THREE.Object3D} root @param {string} name */
+function drawnPart(root, name) {
+  const mesh = root.getObjectByName(name);
+  assert.ok(mesh, `нет части ${name}`);
+  root.updateMatrixWorld(true);
+  return new THREE.Box3().setFromObject(mesh, true);
+}
+
+/** Совпадает ли нарисованное с габаритом части. @param {THREE.Box3} drawn @param {number[]} box */
+const fills = (drawn, box) => [...drawn.min.toArray(), ...drawn.max.toArray()].every((v, i) => Math.abs(v - box[i]) < 1e-6);
+
+test('машина и велосипед: колёса, крылья, фары и запасное колесо стоят ровно в своих габаритах при любом повороте', async () => {
+  const vehicles = STAGE.objects.filter((thing) => thing.kind === 'car' || thing.kind === 'bicycle');
+  assert.deepEqual(vehicles.map((thing) => thing.turn), [90, 270, 180], 'образец поворачивает их по-разному');
+  for (const thing of vehicles) {
+    const built = await build(thing);
+    const round = Object.keys(thing.parts).filter((name) => /^(wheel|wing|lamp|spare)/.test(name));
+    assert.ok(round.length >= 2, thing.id);
+    for (const name of round) assert.ok(fills(drawnPart(built, name), thing.parts[name]), `${thing.id}: ${name} не в габарите`);
+  }
+});
+
+test('запасное колесо: в чехле — тоном чехла, без чехла — шиной тушью', async () => {
+  const { INK } = await import('../page/scenery/common.js');
+  const morris = /** @type {Thing} */ (STAGE.objects.find((thing) => thing.id === 'morris'));
+  const cab = /** @type {Thing} */ (STAGE.objects.find((thing) => thing.id === 'cab'));
+  const tone = async (/** @type {Thing} */ thing) => {
+    const spare = /** @type {THREE.Mesh} */ ((await build(thing)).getObjectByName('spare'));
+    return /** @type {THREE.MeshStandardMaterial} */ (spare.material).color.getHex();
+  };
+  assert.equal(await tone(morris), toned(Number(morris.spare)));
+  assert.equal(cab.spare, null);
+  assert.equal(await tone(cab), toned(INK));
 });
 
 test('сухое место: плоское пятно на верху своего габарита, тона земли, матовое, с неровным краем от имени', async () => {

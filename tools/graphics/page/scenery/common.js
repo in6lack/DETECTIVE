@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { random } from '../kit.js';
 
-/** @import { Box, Wet } from '../types.js' */
+/** @import { Box, Thing, Wet } from '../types.js' */
 
 export const SNOW = 0.95; // тон снега
 export const SNOW_CAP = 0.06; // толщина снега на уступе, м
@@ -69,6 +69,36 @@ export function cap(group, box, kit) {
   if (!kit.lying) return;
   const [x0, , z0, x1, y1, z1] = box;
   group.add(block([x0, y1, z0, x1, y1 + SNOW_CAP, z1], grey(SNOW)));
+}
+
+/**
+ * Предмет, повёрнутый на прямой угол (машина, велосипед): его часть box в мире — в его собственных осях, перед к +x,
+ * середина в нуле, низ на y = 0. Обратное тому, что делает Python (scenery._turned).
+ * @param {Box} box
+ * @param {Thing} thing
+ * @returns {Box}
+ */
+export function unturn(box, thing) {
+  const [ax, az] = /** @type {[number, number]} */ (thing.at);
+  const base = /** @type {number} */ (thing.base);
+  const turn = THREE.MathUtils.degToRad(/** @type {number} */ (thing.turn));
+  const [c, s] = [Math.round(Math.cos(turn)), Math.round(Math.sin(turn))];
+  const [x0, y0, z0, x1, y1, z1] = box;
+  const xs = [(x0 - ax) * c - (z0 - az) * s, (x1 - ax) * c - (z1 - az) * s];
+  const zs = [(x0 - ax) * s + (z0 - az) * c, (x1 - ax) * s + (z1 - az) * c];
+  return [Math.min(...xs), y0 - base, Math.min(...zs), Math.max(...xs), y1 - base, Math.max(...zs)];
+}
+
+/**
+ * Поставить построенное в собственных осях на место: повернуть на turn, как фигурку, и сдвинуть в at и на base.
+ * @param {THREE.Object3D} built
+ * @param {Thing} thing
+ */
+export function turned(built, thing) {
+  const [x, z] = /** @type {[number, number]} */ (thing.at);
+  built.rotation.y = THREE.MathUtils.degToRad(/** @type {number} */ (thing.turn));
+  built.position.set(x, /** @type {number} */ (thing.base), z);
+  return built;
 }
 
 /**

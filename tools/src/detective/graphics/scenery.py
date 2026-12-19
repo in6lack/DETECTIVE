@@ -287,6 +287,35 @@ class Dry(Thing):
     ragged: float = Field(ge=0)
 
 
+type Turn = Literal[0, 90, 180, 270]  # части предметов — коробки по осям, поэтому поворот только на прямой угол
+
+
+class Car(Thing):
+    """Машина начала тридцатых (`docs/TZ/rain.md`, ФТ-4): середина в at, перед повёрнут на turn градусов, как у
+    фигурки и на странице: 0 — к +x, 90 — к −z, 180 — к −x, 270 — к +z; base — высота земли под колёсами: у мостовой —
+    её верх. style — седан или лондонский кэб: у кэба
+    открытое место шофёра с площадкой для багажа, сложенный верх над задним сиденьем и флажок счётчика. tone — тон
+    кузова; spare — тон чехла запасного колеса сзади, None — колесо без чехла. Фары не горят: ночью машина без огней."""
+
+    kind: Literal["car"]
+    at: Flat
+    base: float = 0.0
+    turn: Turn = 0
+    style: Literal["saloon", "cab"] = "saloon"
+    tone: Share
+    spare: Share | None = None
+
+
+class Bicycle(Thing):
+    """Велосипед, лежащий на боку: середина между осями колёс в at, перед — по turn, как у машины; рама — к +z при
+    turn 0, руль торчит вверх; base — высота земли под ним, как у машины."""
+
+    kind: Literal["bicycle"]
+    at: Flat
+    base: float = 0.0
+    turn: Turn = 0
+
+
 class Prints(Thing):
     """Цепочка следов: идёт по ломаной path шагом step, ступни расходятся на side от оси. who и time — подпись
     сводки: чьи и когда."""
@@ -348,6 +377,8 @@ type Object = Annotated[
     | Kerb
     | Road
     | Dry
+    | Car
+    | Bicycle
     | Prints
     | Shards
     | Figure,
@@ -674,6 +705,10 @@ def _shape(thing: Object, figure: tuple[float, float]) -> dict[str, Box]:
         case Dry():
             x0, z0, x1, z1 = _spread(thing)
             return {"patch": (x0, thing.top, z0, x1, thing.top + DRY_LIFT, z1)}
+        case Car():
+            return _turned(CARS[thing.style], thing.at, thing.base, thing.turn)
+        case Bicycle():
+            return _turned(BICYCLE, thing.at, thing.base, thing.turn)
         case Prints():
             xs, zs = [p[0] for p in thing.path], [p[1] for p in thing.path]
             pad = thing.side + max(thing.size)
@@ -687,6 +722,92 @@ def _shape(thing: Object, figure: tuple[float, float]) -> dict[str, Box]:
             half_x = h * ratio / 2
             half_z = depth / 2 if thing.turn == 0 else half_x
             return {"body": (x - half_x, y, z - half_z, x + half_x, y + h, z + half_z)}
+
+
+def _chassis(front: float, back: float, nose: float, tail: float, track: float) -> dict[str, Box]:
+    """Общее у седана и кэба: колёса на осях front и back, крылья над ними и подножки между, фары и бампер у носа
+    nose, запасное колесо за хвостом tail. Перед — к +x, левый борт — к −z."""
+    r, w = CAR_WHEEL
+    gap, half = CAR_WING
+    reach = r + gap
+    out: dict[str, Box] = {}
+    for i, (x, side) in enumerate([(front, -1), (front, 1), (back, -1), (back, 1)]):
+        z = side * track
+        out[f"wheel-{i}"] = (x - r, 0.0, z - w / 2, x + r, 2 * r, z + w / 2)
+        out[f"wing-{i}"] = (x - reach, r, z - half, x + reach, r + reach, z + half)  # дуга над колесом от оси
+    step = (back + reach, CAR_STEP[0], track - half, front - reach, CAR_STEP[1], track + half)
+    out["step-left"] = (step[0], step[1], -step[5], step[3], step[4], -step[2])
+    out["step-right"] = step
+    lx, ly, lz, lr = CAR_LAMP
+    out["lamp-left"] = (nose, ly - lr, -lz - lr, nose + lx, ly + lr, -lz + lr)
+    out["lamp-right"] = (nose, ly - lr, lz - lr, nose + lx, ly + lr, lz + lr)
+    bx, by0, by1, bz = CAR_BUMPER
+    out["bumper"] = (nose + lx, by0, -bz, nose + lx + bx, by1, bz)
+    sx, sy, sr = CAR_SPARE
+    out["spare"] = (tail - sx, sy - sr, -sr, tail, sy + sr, sr)
+    return out
+
+
+def _box_of(x: tuple[float, float], y: tuple[float, float], z: tuple[float, float]) -> Box:
+    return (x[0], y[0], z[0], x[1], y[1], z[1])
+
+
+# Седан начала тридцатых, вроде «морриса-каули»: 3,8 м в длину, 1,7 м в высоту. Перед — к +x, середина — в нуле.
+CAR_WHEEL = (0.34, 0.13)  # радиус и ширина колеса
+CAR_WING = (0.06, 0.13)  # крыло — полукруглая дуга над колесом от высоты оси: зазор до шины и полуширина
+CAR_STEP = (0.38, 0.44)  # подножка: низ и верх
+CAR_LAMP = (0.2, 1.06, 0.45, 0.11)  # фара: длина, высота середины, от оси вбок, радиус
+CAR_BUMPER = (0.07, 0.38, 0.48, 0.62)  # бампер: толщина, низ, верх, полуширина
+CAR_SPARE = (0.15, 0.65, 0.35)  # запасное колесо сзади: толщина, высота середины, радиус
+CARS: dict[str, dict[str, Box]] = {
+    "saloon": _chassis(front=1.05, back=-1.15, nose=1.55, tail=-1.8, track=0.62)
+    | {
+        "body": _box_of((-1.75, 0.55), (0.40, 1.05), (-0.52, 0.52)),
+        "bonnet": _box_of((0.55, 1.55), (0.55, 1.10), (-0.45, 0.45)),
+        "radiator": _box_of((1.48, 1.55), (0.50, 1.15), (-0.32, 0.32)),
+        "cabin": _box_of((-1.60, 0.55), (1.05, 1.70), (-0.60, 0.60)),
+        "glass-left": _box_of((-1.45, 0.40), (1.13, 1.55), (-0.61, -0.60)),
+        "glass-right": _box_of((-1.45, 0.40), (1.13, 1.55), (0.60, 0.61)),
+        "screen": _box_of((0.55, 0.56), (1.12, 1.62), (-0.55, 0.55)),
+    },
+    # Лондонский кэб, вроде «остина» с высокой крышей: длиннее и выше седана, шофёр сидит открыто справа, слева от него
+    # площадка для багажа, над задним сиденьем сложенный кожаный верх, у стекла — флажок счётчика.
+    "cab": _chassis(front=1.25, back=-1.25, nose=1.70, tail=-2.05, track=0.60)
+    | {
+        "body": _box_of((-2.00, 0.55), (0.42, 1.08), (-0.52, 0.52)),
+        "bonnet": _box_of((0.55, 1.70), (0.58, 1.15), (-0.45, 0.45)),
+        "radiator": _box_of((1.63, 1.70), (0.52, 1.22), (-0.33, 0.33)),
+        "cabin": _box_of((-1.90, -0.10), (1.08, 1.95), (-0.60, 0.60)),
+        "glass-left": _box_of((-1.55, -0.30), (1.20, 1.70), (-0.61, -0.60)),
+        "glass-right": _box_of((-1.55, -0.30), (1.20, 1.70), (0.60, 0.61)),
+        "canopy": _box_of((-0.10, 0.62), (1.85, 1.95), (-0.60, 0.60)),
+        "screen": _box_of((0.55, 0.56), (1.15, 1.85), (-0.55, 0.55)),
+        "platform": _box_of((-0.10, 0.50), (1.08, 1.16), (-0.60, -0.05)),
+        "hood": _box_of((-2.05, -1.50), (1.70, 2.02), (-0.64, 0.64)),
+        "flag": _box_of((0.40, 0.50), (1.16, 1.48), (-0.60, -0.54)),
+    },
+}
+# Велосипед на боку: колёса плашмя, оси — на линии z = 0 в ±0,53 м; рама, седло и руль — к +z, руль торчит вверх.
+BICYCLE: dict[str, Box] = {
+    "wheel-back": _box_of((-0.87, -0.19), (0.0, 0.04), (-0.34, 0.34)),
+    "wheel-front": _box_of((0.19, 0.87), (0.0, 0.04), (-0.34, 0.34)),
+    "frame": _box_of((-0.55, 0.55), (0.02, 0.06), (-0.02, 0.58)),
+    "saddle": _box_of((-0.35, -0.10), (0.02, 0.10), (0.55, 0.66)),
+    "bars": _box_of((0.33, 0.43), (0.0, 0.48), (0.58, 0.68)),
+    "pedal": _box_of((-0.06, 0.06), (0.0, 0.20), (-0.03, 0.08)),
+}
+
+
+def _turned(local: dict[str, Box], at: Flat, base: float, turn: int) -> dict[str, Box]:
+    """Части, построенные перед к +x вокруг нуля на земле y = 0, — повёрнутые на turn градусов, как rotation.y на
+    странице, и сдвинутые в at и на высоту base. Поворот на прямой угол оставляет коробки коробками."""
+    c, s = round(math.cos(math.radians(turn))), round(math.sin(math.radians(turn)))
+    out: dict[str, Box] = {}
+    for name, (x0, y0, z0, x1, y1, z1) in local.items():
+        xs = (x0 * c + z0 * s, x1 * c + z1 * s)
+        zs = (-x0 * s + z0 * c, -x1 * s + z1 * c)
+        out[name] = (min(xs) + at[0], y0 + base, min(zs) + at[1], max(xs) + at[0], y1 + base, max(zs) + at[1])
+    return out
 
 
 type Ground = Pavement | Kerb | Road

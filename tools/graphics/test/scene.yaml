@@ -26,6 +26,9 @@ objects:
   - {id: road, kind: road, x: [-2, 8], z: [3.2, 9], top: -0.15, depth: 0.1, tone: 0.8}
   - {id: steps, kind: prints, path: [[0, 2.5], [3, 2.5], [3, 1]], step: 0.6, side: 0.1, size: [0.28, 0.1], who: Pell, time: dawn}
   - {id: shards, kind: shards, area: [[3.2, 0.2], [4.8, 1]], count: 12, size: 0.06, hidden: true}
+  - {id: morris, kind: car, at: [2, 6], base: -0.15, turn: 90, tone: 0.15, spare: 0.85}
+  - {id: cab, kind: car, at: [6, 6], base: -0.15, turn: 270, style: cab, tone: 0.2}
+  - {id: bike, kind: bicycle, at: [-1, 1.5], turn: 180}
   - {id: patch, kind: dry, outline: [[5, 0.5], [7, 0.5], [7, 2.5], [5.5, 2.5]], top: 0, ragged: 0.1, hidden: true}
 marks:
   path: {prints: steps, along: [1, 3]}

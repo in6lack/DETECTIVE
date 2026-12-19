@@ -16,6 +16,7 @@ from detective.errors import DetectiveError
 from detective.graphics.colors import distance, is_red
 from detective.graphics.move import Camera, collide, ease, pose
 from detective.graphics.scenery import SCENE, Book, House, Opening, _house, _Scene, aim, assemble, boxes, load_scene
+from detective.graphics.scenery import parts as shape
 from fakes import REPO, write
 
 CONFIG = load(REPO / "tools/config.yaml", Config)
@@ -448,3 +449,109 @@ def test_wet_sample_assembles_to_what_the_page_builds() -> None:
     shorts = shorts.model_copy(update={"weather": SAMPLE_WEATHER})
     made = assemble(sample, "wet", REPO / CONFIG.shorts.parts, shorts)
     assert scene(made.data) == json.loads((SAMPLE / "stage-wet.json").read_text(encoding="utf-8"))
+
+
+# ---------------------------------------------------------------------------------------------- машины и велосипед
+
+
+MORRIS = {"id": "morris", "kind": "car", "at": [4, 6], "tone": 0.15, "spare": 0.85}
+CAB = {"id": "cab", "kind": "car", "at": [4, 10], "style": "cab", "tone": 0.2}
+BIKE = {"id": "bike", "kind": "bicycle", "at": [1, 3]}
+
+
+def spread(boxes: dict[str, Any]) -> tuple[float, float, float, float, float, float]:
+    """Охват частей: x0, y0, z0, x1, y1, z1."""
+    values = list(boxes.values())
+    low = [min(box[axis] for box in values) for axis in range(3)]
+    high = [max(box[axis + 3] for box in values) for axis in range(3)]
+    return (low[0], low[1], low[2], high[0], high[1], high[2])
+
+
+def car_parts(thing: dict[str, Any]) -> dict[str, Any]:
+    made = yard(thing, states={"photo": WET})
+    return parts_of(made, thing["id"])
+
+
+def parts_of(made: Book, name: str) -> dict[str, Any]:
+    (thing,) = [one for one in made.objects if one.id == name]
+    return dict(shape(thing, FIGURE))
+
+
+def test_car_has_body_wheels_lamps_and_a_spare_wheel_at_the_back() -> None:
+    """US-3.1: кузов, четыре колеса, две фары спереди, запасное колесо сзади; стоит на земле, перед — по turn."""
+    car = car_parts(MORRIS)
+    for name in ("body", "bonnet", "cabin", "radiator", "spare", "lamp-left", "lamp-right"):
+        assert name in car, name
+    assert sorted(name for name in car if name.startswith("wheel-")) == ["wheel-0", "wheel-1", "wheel-2", "wheel-3"]
+    x0, y0, z0, x1, y1, z1 = spread(car)
+    assert y0 == 0 and 1.5 < y1 < 1.9, "стоит на земле, ростом с машину начала тридцатых"
+    assert 3.4 < x1 - x0 < 4.2 and 1.4 < z1 - z0 < 1.8, "вдоль x — длина, поперёк — ширина"
+    assert car["spare"][3] <= min(box[0] for name, box in car.items() if name != "spare") + 1e-9, "колесо — сзади"
+    assert car["lamp-left"][0] > car["radiator"][0] - 0.2, "фары — спереди"
+
+
+@pytest.mark.parametrize(("turn", "front"), [(0, (1, 0)), (90, (0, -1)), (180, (-1, 0)), (270, (0, 1))])
+def test_car_turns_its_front_by_turn(turn: int, front: tuple[int, int]) -> None:
+    """Поворот как у фигурки и страницы (rotation.y): 0 — перед к +x, 90 — к −z, 180 — к −x, 270 — к +z."""
+    car = car_parts(MORRIS | {"turn": turn})
+    lamp, spare = car["lamp-left"], car["spare"]
+    middle = [(lamp[0] + lamp[3]) / 2 - (spare[0] + spare[3]) / 2, (lamp[2] + lamp[5]) / 2 - (spare[2] + spare[5]) / 2]
+    assert [round(value / max(map(abs, middle))) for value in middle] == list(front)
+    x0, _, z0, x1, _, z1 = spread(car)
+    assert ((x0 + x1) / 2, (z0 + z1) / 2) == pytest.approx((4, 6), abs=0.15), "середина — в at"
+
+
+def test_cab_is_told_from_a_saloon() -> None:
+    """US-3.2: у кэба свои части — открытое место шофёра с площадкой для багажа, сложенный верх, счётчик; он выше."""
+    saloon, cab = car_parts(MORRIS), car_parts(CAB)
+    assert {"hood", "platform", "flag"} <= cab.keys() and not {"hood", "platform", "flag"} & saloon.keys()
+    assert spread(cab)[4] > spread(saloon)[4] + 0.1, "кэб выше"
+
+
+def test_spare_cover_tone_goes_to_the_page(tmp_path: Path) -> None:
+    """Чехол запасного колеса — своим тоном; без чехла — колесо как есть."""
+    made = yard(MORRIS, CAB | {"at": [4, 2]}, states={"photo": WET})
+    entry = {thing["id"]: thing for thing in scene(assemble(made, "photo", parts(tmp_path), SHORTS).data)["objects"]}
+    assert (entry["morris"]["spare"], entry["cab"]["spare"]) == (0.85, None)
+    assert entry["morris"]["turn"] == 0 and "lit" not in entry["morris"], "фары не горят: машина не огонь"
+
+
+def test_bicycle_lies_on_the_ground() -> None:
+    bike = parts_of(yard(BIKE, states={"photo": WET}), "bike")
+    assert {"wheel-front", "wheel-back", "frame", "bars"} <= bike.keys()
+    x0, y0, _, x1, y1, _ = spread(bike)
+    assert y0 == 0 and y1 < 0.6, "лежит: над землёй только руль"
+    assert 1.5 < x1 - x0 < 2.1, "вдоль x — длина велосипеда"
+    turned = spread(parts_of(yard(BIKE | {"turn": 90}, states={"photo": WET}), "bike"))
+    assert turned[5] - turned[2] == pytest.approx(x1 - x0), "повёрнутый — длиной поперёк"
+
+
+@pytest.mark.parametrize(
+    ("thing", "why"),
+    [
+        (MORRIS | {"turn": 45}, "turn"),
+        (MORRIS | {"style": "lorry"}, "style"),
+        (MORRIS | {"spare": 1.2}, "spare"),
+        (BIKE | {"turn": 30}, "turn"),
+    ],
+)
+def test_car_or_bicycle_that_cannot_be_is_refused(thing: dict[str, Any], why: str) -> None:
+    with pytest.raises(ValidationError, match=why):
+        yard(thing)
+
+
+@pytest.mark.parametrize("thing", [MORRIS, CAB, BIKE])
+def test_camera_does_not_go_into_a_car_or_bicycle(thing: dict[str, Any]) -> None:
+    """US-3.3: камера в машине или велосипеде — отказ, как с любым предметом сцены."""
+    made = yard(thing, states={"photo": WET})
+    x, z = thing["at"]
+    into = camera([x, 0.4, z + 6], [x, 0.4, z], look=[x, 0.4, z - 3])  # выше земли больше clear_m, ниже руля
+    found = collide(into, 30, 60, boxes(made, "photo", FIGURE), CLEAR)
+    assert found is not None and thing["id"] in found.what
+
+
+def test_car_and_bicycle_stand_on_their_base() -> None:
+    """Кэб на мостовой стоит на её верхе, а не висит над ней на высоту бордюра."""
+    on_road = spread(parts_of(yard(CAB | {"base": -0.12}, states={"photo": WET}), "cab"))
+    assert on_road[1] == pytest.approx(-0.12) and on_road[4] == pytest.approx(spread(car_parts(CAB))[4] - 0.12)
+    assert spread(parts_of(yard(BIKE | {"base": -0.12}, states={"photo": WET}), "bike"))[1] == pytest.approx(-0.12)
