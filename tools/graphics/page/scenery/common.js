@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { random } from '../kit.js';
 
-/** @import { Box } from '../types.js' */
+/** @import { Box, Wet } from '../types.js' */
 
 export const SNOW = 0.95; // тон снега
 export const SNOW_CAP = 0.06; // толщина снега на уступе, м
@@ -10,8 +10,8 @@ export const INK = 0.03; // тон чёрного: рамы, столб, сил�
 export const STONE = 0.42; // тон камня: подоконники, перемычки
 
 /**
- * Что нужно предмету от сцены: тёплый цвет огней, лежит ли снег, ночь ли, холст для надписей.
- * @typedef {{ warm: THREE.Color, lying: boolean, night: boolean, canvas: (width: number, height: number) => HTMLCanvasElement }} Kit
+ * Что нужно предмету от сцены: тёплый цвет огней, лежит ли снег, ночь ли, мокрая ли земля, холст для надписей.
+ * @typedef {{ warm: THREE.Color, lying: boolean, night: boolean, wet: Wet | null, canvas: (width: number, height: number) => HTMLCanvasElement }} Kit
  */
 
 /**
@@ -25,6 +25,15 @@ export function grey(tone, shine = 0) {
     roughness: 1 - 0.9 * shine,
     metalness: 0.3 * shine,
   });
+}
+
+/**
+ * Земля — мостовая, тротуар, бордюр: камень тона tone; мокрая — темнее и блестит, огни дают на ней блики сами.
+ * @param {number} tone
+ * @param {Kit} kit
+ */
+export function ground(tone, kit) {
+  return kit.wet ? grey(tone * kit.wet.darken, kit.wet.shine) : grey(tone);
 }
 
 /**

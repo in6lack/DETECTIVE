@@ -240,10 +240,17 @@ export interface Thing {
   [field: string]: unknown;
 }
 
-// Сцена, собранная для страницы: время суток, снег, цвет огней, видимые предметы.
+// Мокрая земля картинки: тон камня — доля сухого, блеск от матового 0 (docs/TZ/rain.md).
+export interface Wet {
+  darken: number;
+  shine: number;
+}
+
+// Сцена, собранная для страницы: время суток, снег, мокрая ли земля, цвет огней, видимые предметы.
 export interface Stage {
   time: 'night' | 'dawn';
   snow: { lying: boolean; falling: boolean };
+  wet?: Wet; // земля мокрая; нет — сухая
   warm: string;
   objects: Thing[];
   pins?: Pin[]; // метки мест картинки; нет — картинка без них

@@ -44,6 +44,7 @@ ROOF_WIDE, ROOF_LOW, ROOF_HIGH = 1.6, 0.225, 0.025  # шапка фонаря: �
 PRINT_DEPTH = 0.01  # след в снегу
 CRACK_OUT = 0.005  # трещины пробоины выступают перед стеклом (kinds/glass.js)
 CORNICE_OVERHANG = 0.15  # карниз шире дома с каждой стороны
+DRY_LIFT = 0.004  # сухое место — пласт над землёй, чтобы не мерцало с ней; тоньше следа
 
 ET.register_namespace("", SVG)
 
@@ -275,6 +276,17 @@ class Road(Thing):
     tone: Share
 
 
+class Dry(Thing):
+    """Сухое место на мокрой земле — где ночью стояла машина (`docs/TZ/rain.md`, ФТ-2): контур outline на земле с верхом
+    top, край неровный на ragged метров в обе стороны. Тон — той земли, на которой оно лежит: сухой камень среди того
+    же камня, мокрого."""
+
+    kind: Literal["dry"]
+    outline: Annotated[tuple[Flat, ...], Field(min_length=3)]
+    top: float
+    ragged: float = Field(ge=0)
+
+
 class Prints(Thing):
     """Цепочка следов: идёт по ломаной path шагом step, ступни расходятся на side от оси. who и time — подпись
     сводки: чьи и когда."""
@@ -335,6 +347,7 @@ type Object = Annotated[
     | Pavement
     | Kerb
     | Road
+    | Dry
     | Prints
     | Shards
     | Figure,
@@ -377,6 +390,7 @@ class State(Strict):
     show: tuple[str, ...] = ()  # скрытые предметы, которые здесь видны
     hide: tuple[str, ...] = ()  # видимые предметы, которых здесь нет
     snow: Snow = Snow()
+    wet: bool = False  # земля мокрая: мостовая, тротуар и бордюр темнее и блестят (docs/TZ/rain.md, ФТ-1)
     pins: tuple[Note, ...] = ()  # метки мест: на каждом плане с этой картинкой, весь план (docs/ARCHIVE/TZ-pins.md)
 
 
@@ -456,6 +470,14 @@ class Book(Strict):
                     problems.append(f"состояние {name}: нет предметов {', '.join(unknown)}")
                 elif wrong := [one for one in listed if not fits(things[one])]:
                     problems.append(f"состояние {name}: {', '.join(wrong)} — не {what}")
+        for thing in self.objects:
+            if isinstance(thing, Dry) and ground(thing, self.objects) is None:
+                problems.append(
+                    f"{thing.id}: не на одной земле — контур с краем не лежит целиком на мостовой, тротуаре или "
+                    f"бордюре с верхом {thing.top:g}"
+                )
+        for name in self.states:
+            problems += self._weather(name, things)
         for name, mark in self.marks.items():
             if isinstance(mark, Trail):
                 trail = things.get(mark.prints)
@@ -472,6 +494,21 @@ class Book(Strict):
         if problems:
             raise ValueError("; ".join(problems))
         return self
+
+    def _weather(self, name: str, things: dict[str, Object]) -> list[str]:
+        """Мокрая земля — не под снегом; сухое место лежит на одной земле и видно только на ней, мокрой."""
+        state, problems = self.states[name], []
+        if state.wet and state.snow.lying:
+            problems.append(f"состояние {name}: мокрая земля под снегом — у мокрой картинки snow: {{lying: false}}")
+        seen = {thing.id for thing in self.visible(name)}
+        for thing in things.values():
+            if not isinstance(thing, Dry) or thing.id not in seen:
+                continue
+            if (under := ground(thing, self.objects)) is not None and under.id not in seen:
+                problems.append(f"состояние {name}: сухое место {thing.id} видно без земли {under.id}")
+            if not state.wet:
+                problems.append(f"состояние {name}: сухое место {thing.id} видно на сухой земле — их не отличить")
+        return problems
 
     def _summary(self, summary: Summary, things: dict[str, Object]) -> list[str]:
         if summary.state not in self.states:
@@ -634,6 +671,9 @@ def _shape(thing: Object, figure: tuple[float, float]) -> dict[str, Box]:
         case Road():
             (x0, x1), (z0, z1) = thing.x, thing.z
             return {"body": (x0, thing.top - thing.depth, z0, x1, thing.top, z1)}
+        case Dry():
+            x0, z0, x1, z1 = _spread(thing)
+            return {"patch": (x0, thing.top, z0, x1, thing.top + DRY_LIFT, z1)}
         case Prints():
             xs, zs = [p[0] for p in thing.path], [p[1] for p in thing.path]
             pad = thing.side + max(thing.size)
@@ -647,6 +687,27 @@ def _shape(thing: Object, figure: tuple[float, float]) -> dict[str, Box]:
             half_x = h * ratio / 2
             half_z = depth / 2 if thing.turn == 0 else half_x
             return {"body": (x - half_x, y, z - half_z, x + half_x, y + h, z + half_z)}
+
+
+type Ground = Pavement | Kerb | Road
+
+
+def ground(patch: Dry, objects: tuple[Object, ...]) -> Ground | None:
+    """Земля под сухим местом: мостовая, тротуар или бордюр с его верхом, на которых целиком лежит его контур вместе с
+    неровным краем; None — такой нет."""
+    x0, z0, x1, z1 = _spread(patch)
+    for thing in objects:
+        if isinstance(thing, Pavement | Kerb | Road):
+            top = 0.0 if isinstance(thing, Pavement) else thing.top
+            if top == patch.top and thing.x[0] <= x0 and x1 <= thing.x[1] and thing.z[0] <= z0 and z1 <= thing.z[1]:
+                return thing
+    return None
+
+
+def _spread(patch: Dry) -> tuple[float, float, float, float]:
+    """Сухое место на земле с неровным краем: x0, z0, x1, z1."""
+    xs, zs, r = [p[0] for p in patch.outline], [p[1] for p in patch.outline], patch.ragged
+    return min(xs) - r, min(zs) - r, max(xs) + r, max(zs) + r
 
 
 def _roof(x: float, z: float, top: float, tall: float, half: float) -> Box:
@@ -917,6 +978,10 @@ def assemble(book: Book, state: str, silhouettes: Path, shorts: ShortsConfig) ->
         if isinstance(thing, Figure):
             entry["svg"], entry["red"] = _silhouette(symbols, thing.silhouette, silhouettes.name, shorts)
             entry["depth"] = look.figure.depth
+        if isinstance(thing, Dry):
+            under = ground(thing, book.objects)
+            assert under is not None  # иначе сцена не прошла бы проверку
+            entry["tone"] = under.tone
         objects.append(entry)
     scene: dict[str, Any] = {
         "time": chosen.time,
@@ -924,6 +989,8 @@ def assemble(book: Book, state: str, silhouettes: Path, shorts: ShortsConfig) ->
         "warm": look.warm,
         "objects": objects,
     }
+    if chosen.wet:  # сухая земля — сцена та же, что до мокрой: отпечатки прежних планов не меняются
+        scene["wet"] = shorts.weather.wet.model_dump(mode="json")
     if chosen.pins:  # без меток сцена та же, что до них: отпечаток и отметки сверки прежних планов не меняются
         scene["pins"] = [pin.model_dump(mode="json") for pin in chosen.pins]
     data = json.dumps(scene, ensure_ascii=False, sort_keys=True).encode()

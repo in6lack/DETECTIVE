@@ -1,6 +1,6 @@
 # Сцена-образец: по предмету каждого вида, кроме фигурки (её силуэт разбирает браузер). Python собирает из неё
 # stage.json (tools/tests/test_scenery.py сверяет), страница строит из stage.json предметы (test/scenery.test.js):
-# так проверяется договор между ними.
+# так проверяется договор между ними. Сухое место видно только в мокрой картинке wet: из неё — stage-wet.json.
 objects:
   - {id: base, kind: box, box: [[-1, 0, -1], [0, 0.5, 0]], tone: 0.3, shine: 0.2}
   - {id: chimney, kind: cylinder, at: [1, 0, -2], radius: 0.2, height: 1, tone: 0.2}
@@ -26,6 +26,7 @@ objects:
   - {id: road, kind: road, x: [-2, 8], z: [3.2, 9], top: -0.15, depth: 0.1, tone: 0.8}
   - {id: steps, kind: prints, path: [[0, 2.5], [3, 2.5], [3, 1]], step: 0.6, side: 0.1, size: [0.28, 0.1], who: Pell, time: dawn}
   - {id: shards, kind: shards, area: [[3.2, 0.2], [4.8, 1]], count: 12, size: 0.06, hidden: true}
+  - {id: patch, kind: dry, outline: [[5, 0.5], [7, 0.5], [7, 2.5], [5.5, 2.5]], top: 0, ragged: 0.1, hidden: true}
 marks:
   path: {prints: steps, along: [1, 3]}
 states:
@@ -35,3 +36,8 @@ states:
     show: [shards]
     snow: {falling: true}
     pins: [{text: The lamp, at: [2, 3, 2], label: [2, 3.6, 3]}]
+  wet:
+    time: dawn
+    wet: true
+    show: [patch]
+    snow: {lying: false}

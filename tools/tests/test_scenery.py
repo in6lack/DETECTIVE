@@ -11,7 +11,7 @@ import pytest
 import yaml
 from pydantic import ValidationError
 
-from detective.config import Config, load
+from detective.config import Config, WeatherConfig, WetConfig, load
 from detective.errors import DetectiveError
 from detective.graphics.colors import distance, is_red
 from detective.graphics.move import Camera, collide, ease, pose
@@ -24,6 +24,7 @@ FIGURE = (SHORTS.scene.figure.width, SHORTS.scene.figure.depth)
 CLEAR = SHORTS.camera.clear_m
 SAMPLE = REPO / "tools/graphics/test"  # сцена-образец и то, что из неё собирается для страницы
 SAMPLE_WARM = "#ffd9a0"  # огни образца: stage.json собран с ними, а не с тем, что сейчас в настройках
+SAMPLE_WEATHER = WeatherConfig(wet=WetConfig(darken=0.5, shine=0.6))  # и с этой мокрой землёй: stage-wet.json
 NS = 'xmlns="http://www.w3.org/2000/svg"'
 PARTS = f"""<svg {NS}>
   <symbol id="lazar"><rect width="10" height="40" fill="#222"/><path d="M0 0h2v9z" fill="#b3121d"/></symbol>
@@ -372,3 +373,78 @@ def test_lantern_hangs_from_its_point_and_burns_when_lit(tmp_path: Path) -> None
     assert entry["porch"]["lit"] is True
     with pytest.raises(ValidationError, match="ниже земли"):
         book(lantern | {"hang": 0.4, "drop": 0.2})
+
+
+# ------------------------------------------------------------------------------------- мокрая земля и сухое место
+
+
+YARD = {"id": "yard", "kind": "pavement", "x": [0, 8], "z": [0, 6], "depth": 0.15, "tone": 0.7}
+STREET = {"id": "street", "kind": "road", "x": [0, 8], "z": [6, 12], "top": -0.12, "depth": 0.1, "tone": 0.5}
+PATCH = {"id": "patch", "kind": "dry", "outline": [[1, 1], [3, 1], [3, 4], [1, 4]], "top": 0, "ragged": 0.2}
+WET = {"time": "dawn", "wet": True, "snow": {"lying": False}}
+
+
+def yard(*extra: dict[str, Any], states: dict[str, Any] | None = None) -> Book:
+    chosen = states or {"photo": WET}
+    return Book.model_validate({"objects": [YARD, STREET, *extra], "states": chosen})
+
+
+def test_wet_ground_goes_into_the_scene_only_when_set(tmp_path: Path) -> None:
+    """US-1.1, US-1.3: мокрая картинка несёт тон и блеск мокрой земли из настроек; сухая собирается как до ТЗ — без
+    ключа wet, и отпечатки прежних картинок не меняются."""
+    states = {"photo": WET, "dry": WET | {"wet": False}}
+    wet = scene(assemble(yard(states=states), "photo", parts(tmp_path), SHORTS).data)
+    dry = scene(assemble(yard(states=states), "dry", parts(tmp_path), SHORTS).data)
+    assert wet["wet"] == SHORTS.weather.wet.model_dump(mode="json")
+    assert "wet" not in dry
+    assert {key: value for key, value in wet.items() if key != "wet"} == dry
+
+
+def test_dry_patch_lies_on_its_ground_and_takes_its_tone(tmp_path: Path) -> None:
+    """US-1.2: сухое место — тонкий пласт на земле под ним, шире контура на неровность края, тона самой земли: сухой
+    камень, а вокруг тот же камень мокрый."""
+    made = yard(PATCH)
+    ((_, body),) = [(name, box) for name, box in boxes(made, "photo", FIGURE) if name == "patch"]
+    assert body[:3] == pytest.approx((0.8, 0, 0.8)) and body[3] == pytest.approx(3.2) and body[5] == pytest.approx(4.2)
+    assert 0 < body[4] < 0.01, "пласт над землёй, но тоньше следа"
+    patch = {thing["id"]: thing for thing in scene(assemble(made, "photo", parts(tmp_path), SHORTS).data)["objects"]}
+    assert patch["patch"]["tone"] == YARD["tone"]
+    road = yard(PATCH | {"outline": [[1, 7], [2, 7], [2, 8]], "top": -0.12})
+    patch = {thing["id"]: thing for thing in scene(assemble(road, "photo", parts(tmp_path), SHORTS).data)["objects"]}
+    assert patch["patch"]["tone"] == STREET["tone"], "на мостовой — тон мостовой"
+
+
+@pytest.mark.parametrize(
+    ("patch", "states", "why"),
+    [
+        (PATCH | {"outline": [[1, 1], [3, 1], [3, 7]]}, None, "patch: не на одной земле"),
+        (PATCH | {"outline": [[0.1, 1], [3, 1], [3, 4]]}, None, "patch: не на одной земле"),  # край выходит за плиты
+        (PATCH | {"top": -0.12}, None, "patch: не на одной земле"),  # мостовая ниже, а контур над плитами
+        (PATCH | {"outline": [[1, 1], [3, 1]]}, None, "outline"),
+        (PATCH | {"ragged": -0.1}, None, "ragged"),
+        (PATCH, {"photo": WET | {"wet": False}}, "состояние photo: сухое место patch видно на сухой земле"),
+        (PATCH, {"photo": WET | {"hide": ["yard"]}}, "состояние photo: сухое место patch видно без земли yard"),
+        (PATCH, {"photo": {"time": "dawn", "wet": True}}, "состояние photo: мокрая земля под снегом"),
+    ],
+)
+def test_dry_patch_that_cannot_be_is_refused(patch: dict[str, Any], states: dict[str, Any] | None, why: str) -> None:
+    """Граничные случаи ТЗ: сухое место вне земли или на сухой картинке и мокрая земля под лежащим снегом — отказ при
+    чтении сцены."""
+    with pytest.raises(ValidationError, match=why):
+        yard(patch, states=states)
+
+
+def test_hidden_dry_patch_is_checked_only_where_it_is_seen() -> None:
+    """Сухое место скрыто, пока стоит машина (US-1.2): в сухой картинке, где его не видно, отказа нет."""
+    hidden = PATCH | {"hidden": True}
+    made = yard(hidden, states={"night": WET | {"wet": False}, "photo": WET | {"show": ["patch"]}})
+    assert [thing.id for thing in made.visible("night")] == ["yard", "street"]
+
+
+def test_wet_sample_assembles_to_what_the_page_builds() -> None:
+    """Договор Python и страницы для мокрой картинки: из сцены-образца собирается ровно stage-wet.json."""
+    sample = load(SAMPLE / "scene.yaml", _Scene).root
+    shorts = SHORTS.model_copy(update={"scene": SHORTS.scene.model_copy(update={"warm": SAMPLE_WARM})})
+    shorts = shorts.model_copy(update={"weather": SAMPLE_WEATHER})
+    made = assemble(sample, "wet", REPO / CONFIG.shorts.parts, shorts)
+    assert scene(made.data) == json.loads((SAMPLE / "stage-wet.json").read_text(encoding="utf-8"))

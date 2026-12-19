@@ -1,6 +1,6 @@
 // Сцена загадки без видеокарты: ход камеры — по общей с Python таблице, следы, повторяемость предметов
-// и освобождение сцены. Предметы строятся из stage.json — сцены, которую собрал Python (tools/tests/test_scenery.py
-// сверяет её с test/scene.yaml): так проверяется договор между ними.
+// и освобождение сцены. Предметы строятся из stage.json и stage-wet.json — картинок, которые собрал Python
+// (tools/tests/test_scenery.py сверяет их с test/scene.yaml): так проверяется договор между ними.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -17,6 +17,8 @@ const read = (/** @type {string} */ name) => JSON.parse(readFileSync(new URL(nam
 const MOVE = read('./move.json');
 /** @type {{ objects: Thing[] }} */
 const STAGE = read('./stage.json');
+/** @type {{ objects: Thing[], wet: { darken: number, shine: number } }} */
+const WET = read('./stage-wet.json'); // мокрая картинка образца: в ней видно сухое место
 const CLOSE = 1e-9;
 const MAPS = ['map', 'emissiveMap', 'alphaMap', 'roughnessMap', 'metalnessMap', 'normalMap', 'bumpMap']; // текстуры материала
 
@@ -27,14 +29,31 @@ function canvas(/** @type {number} */ width, /** @type {number} */ height) {
 }
 
 /** @type {Kit} */
-const KIT = { warm: new THREE.Color('#ffd9a0'), lying: true, night: true, canvas };
+const KIT = { warm: new THREE.Color('#ffd9a0'), lying: true, night: true, wet: null, canvas };
+/** @type {Kit} */
+const WET_KIT = { ...KIT, lying: false, night: false, wet: WET.wet };
+/** Оба образца, каждый со своим набором: ночная картинка со снегом и мокрая. */
+const SAMPLES = /** @type {const} */ ([[STAGE, KIT], [WET, WET_KIT]]);
 
-/** @param {Thing} thing */
-async function build(thing) {
+/** @param {Thing} thing @param {Kit} [kit] */
+async function build(thing, kit = KIT) {
   /** @type {{ build: (thing: Thing, kit: Kit) => THREE.Object3D }} */
   const library = await import(`../page/scenery/kinds/${thing.kind}.js`);
-  return library.build(thing, KIT);
+  return library.build(thing, kit);
 }
+
+/** Материалы предмета. @param {THREE.Object3D} root */
+function materials(root) {
+  /** @type {THREE.MeshStandardMaterial[]} */
+  const out = [];
+  root.traverse((object) => {
+    if (object instanceof THREE.Mesh) out.push(...[object.material].flat());
+  });
+  return out;
+}
+
+/** Серый тон tone так, как его записывает grey(). @param {number} tone */
+const toned = (tone) => new THREE.Color().setRGB(tone, tone, tone, THREE.SRGBColorSpace).getHex();
 
 /** Всё, из чего предмет состоит: вершины и места копий. @param {THREE.Object3D} root */
 function shape(root) {
@@ -71,13 +90,14 @@ test('следы: шаг за шагом по ломаной, ступни по 
 });
 
 test('каждый вид предмета строится из того, что собрал Python, и одинаково при каждой сборке', async () => {
-  const kinds = new Set(STAGE.objects.map((thing) => thing.kind));
-  assert.equal(kinds.size, 15, 'в образце все виды, кроме фигурки');
-  for (const thing of STAGE.objects) {
-    const first = shape(await build(thing));
-    assert.ok(first.length > 0, `${thing.id}: пустой предмет`);
-    assert.deepEqual(shape(await build(thing)), first, `${thing.id}: вторая сборка не та же`);
-  }
+  const kinds = new Set([...STAGE.objects, ...WET.objects].map((thing) => thing.kind));
+  assert.equal(kinds.size, 16, 'в образцах все виды, кроме фигурки');
+  for (const [stage, kit] of SAMPLES)
+    for (const thing of stage.objects) {
+      const first = shape(await build(thing, kit));
+      assert.ok(first.length > 0, `${thing.id}: пустой предмет`);
+      assert.deepEqual(shape(await build(thing, kit)), first, `${thing.id}: вторая сборка не та же`);
+    }
 });
 
 test('предмет той стороны улицы стоит там, где его видит Python: отражён по z в плоскости front', async () => {
@@ -95,17 +115,46 @@ test('предмет той стороны улицы стоит там, где 
 
 test('рисунок предмета не выходит за габариты, по которым Python проверяет камеру и обводку', async () => {
   const outside = [];
-  for (const thing of STAGE.objects) {
-    const built = place(await build(thing), thing);
-    built.updateMatrixWorld(true);
-    const drawn = new THREE.Box3().setFromObject(built, true); // по вершинам: повёрнутая шапка не раздувает охват
-    const told = bounds([thing]);
-    for (const axis of /** @type {const} */ (['x', 'z'])) // по высоте рисунок выше габаритов на снег уступов
-      if (drawn.min[axis] < told.min[axis] - 1e-6 || drawn.max[axis] > told.max[axis] + 1e-6)
-        outside.push(`${thing.id}: по ${axis} ${drawn.min[axis]}…${drawn.max[axis]}, габариты ${told.min[axis]}…${told.max[axis]}`);
-    if (drawn.min.y < told.min.y - 1e-6) outside.push(`${thing.id}: ниже габаритов`);
-  }
+  for (const [stage, kit] of SAMPLES)
+    for (const thing of stage.objects) {
+      const built = place(await build(thing, kit), thing);
+      built.updateMatrixWorld(true);
+      const drawn = new THREE.Box3().setFromObject(built, true); // по вершинам: повёрнутая шапка не раздувает охват
+      const told = bounds([thing]);
+      for (const axis of /** @type {const} */ (['x', 'z'])) // по высоте рисунок выше габаритов на снег уступов
+        if (drawn.min[axis] < told.min[axis] - 1e-6 || drawn.max[axis] > told.max[axis] + 1e-6)
+          outside.push(`${thing.id}: по ${axis} ${drawn.min[axis]}…${drawn.max[axis]}, габариты ${told.min[axis]}…${told.max[axis]}`);
+      if (drawn.min.y < told.min.y - 1e-6) outside.push(`${thing.id}: ниже габаритов`);
+    }
   assert.deepEqual(outside, []);
+});
+
+test('мокрая земля: мостовая, тротуар и бордюр темнее в darken раз и блестят; без мокрого — прежние', async () => {
+  const { darken } = WET.wet;
+  for (const kind of ['pavement', 'kerb', 'road']) {
+    const thing = /** @type {Thing} */ (WET.objects.find((one) => one.kind === kind));
+    const [dry] = materials(await build(thing, { ...WET_KIT, wet: null }));
+    const [wet] = materials(await build(thing, WET_KIT));
+    assert.equal(wet.color.getHex(), toned(Number(thing.tone) * darken), `${kind}: тон мокрого`);
+    assert.ok(wet.roughness < dry.roughness, `${kind}: мокрое блестит`);
+    assert.equal(dry.color.getHex(), toned(Number(thing.tone)), `${kind}: сухое — своего тона`);
+    assert.deepEqual([dry.roughness, dry.metalness], [1, 0], `${kind}: сухое матовое, как до мокрого`);
+  }
+});
+
+test('сухое место: плоское пятно на верху своего габарита, тона земли, матовое, с неровным краем от имени', async () => {
+  const thing = /** @type {Thing} */ (WET.objects.find((one) => one.kind === 'dry'));
+  const built = await build(thing, WET_KIT);
+  built.updateMatrixWorld(true);
+  const drawn = new THREE.Box3().setFromObject(built, true);
+  const top = thing.parts.patch[4];
+  assert.ok(Math.abs(drawn.min.y - top) < 1e-6 && Math.abs(drawn.max.y - top) < 1e-6, 'пятно плоское, на верху габарита');
+  const [patch] = materials(built);
+  assert.equal(patch.color.getHex(), toned(Number(thing.tone)), 'тон земли под ним');
+  assert.deepEqual([patch.roughness, patch.metalness], [1, 0], 'сухое — матовое');
+  const corners = /** @type {[number, number][]} */ (thing.outline).length;
+  assert.ok(shape(built)[0].length / 3 > corners * 4, 'край — из многих точек, а не по углам контура');
+  assert.notDeepEqual(shape(await build({ ...thing, id: 'other' }, WET_KIT)), shape(built), 'другое имя — другой край');
 });
 
 test('освобождение сцены отдаёт всё: геометрии, материалы, текстуры, свет', async () => {

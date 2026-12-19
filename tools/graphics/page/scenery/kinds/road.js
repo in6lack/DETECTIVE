@@ -1,13 +1,17 @@
-// Мостовая.
+// Мостовая: камень, мокрый или сухой.
 import * as THREE from 'three';
-import { block, grey } from '../common.js';
+import { block, ground } from '../common.js';
 
 /** @import { Thing } from '../../types.js' */
+/** @import { Kit } from '../common.js' */
 
-/** @param {Thing} thing */
-export function build(thing) {
+/**
+ * @param {Thing} thing
+ * @param {Kit} kit
+ */
+export function build(thing, kit) {
   const group = new THREE.Group();
-  const body = block(thing.parts.body, grey(thing.tone ?? 0));
+  const body = block(thing.parts.body, ground(thing.tone ?? 0, kit));
   body.castShadow = false;
   group.add(body);
   return group;

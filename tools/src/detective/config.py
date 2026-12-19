@@ -451,6 +451,20 @@ class PinsConfig(Strict):
     line_px: float = Field(gt=0)  # выноска
 
 
+class WetConfig(Strict):
+    """Мокрая земля (`docs/TZ/rain.md`, ФТ-1): та же мостовая, тротуар и бордюр, но темнее и с бликами огней."""
+
+    darken: float = Field(gt=0, le=1)  # тон мокрого камня — доля тона сухого
+    shine: float = Field(ge=0, le=1)  # блеск: от матового 0
+
+
+class WeatherConfig(Strict):
+    """Погода картинки загадки, кроме снега. Свой раздел, а не shorts.scene: его целиком помнит отпечаток каждого плана
+    загадки, а погода доходит до плана собранной сценой — и только там, где она есть."""
+
+    wet: WetConfig
+
+
 class ShortsConfig(Strict):
     """Короткие загадки (`docs/TZ/shorts.md`)."""
 
@@ -465,6 +479,7 @@ class ShortsConfig(Strict):
     parts: str  # силуэты фигурок, от корня проекта
     red: RedConfig
     scene: SceneConfig
+    weather: WeatherConfig
     comic: ComicConfig
     stopwatch: StopwatchConfig
     camera: CameraConfig

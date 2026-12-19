@@ -76,6 +76,7 @@ export async function show(stage, view) {
   const kit = {
     warm: new THREE.Color(stage.warm),
     lying: stage.snow.lying,
+    wet: stage.wet ?? null,
     night: stage.time === 'night',
     canvas: (/** @type {number} */ w, /** @type {number} */ h) => makeCanvas(w, h),
   };
