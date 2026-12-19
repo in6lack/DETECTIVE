@@ -12,4 +12,26 @@ pauses:                        # сколько тишины озвучка ос
   "The whole photograph, nothing circled. Four labels on it: \"Gale left 5:00\" at Gale's place, \"Morris taken 6:30\" where the Morris stood, \"Rain 0:00–6:00\" on the wet flagstones, \"Crash 1:00\" at the gate. A timer: ten seconds.": 6
   "The yard, seen from above, fades to paper: the two places labelled, beneath them a strip of times — the rain, the crash, Gale leaving, the Morris taken. The rubric title above.": 3.5  # сводка: двор бледнеет до бумаги — до призыва
 
-# Шумы и музыка сцен — после картинок (AGENTS.md, «Звуки сцены — сразу после её картинок»).
+# Шумы и музыка сцен: громкость level — к голосу, дБ; ровный шум под речью — около −16, короткие стуки — от −4 до −8
+# (подобрано на слух владельца во второй серии). Файлы — series/sounds.yaml, нарезка — sounds/source/make-dry.py.
+# Дождь льёт до шести: ливень — в ночных планах, с половины седьмого — капель. Тема канала — как в первых двух загадках:
+# под рассказом со сцены 2, на вопросе её нет, на сводке снова.
+scenes:
+  1:
+    - {play: rain, at: start, to: {remark: "Morning, a wet yard in front of a house. The doctor in the doorway; a sergeant gets in behind the wheel of a Morris."}, level: -12}
+    # Машина проносится до слов Пайка: пик в файле на 2,5 с, отсюда — на 0,8 с плана.
+    - {play: car-pass, at: start, from_s: 1.7, level: -3}
+    - {play: drips, at: {remark: "Morning, a wet yard in front of a house. The doctor in the doorway; a sergeant gets in behind the wheel of a Morris."}, begin: fade, level: -16}
+    - {play: car-door, at: {remark: "Morning, a wet yard in front of a house. The doctor in the doorway; a sergeant gets in behind the wheel of a Morris."}, level: -6}
+  2:
+    - {play: rain, at: start, to: {remark: "The sergeant drives the Morris out of the yard."}, begin: fade, level: -14}
+    - {play: theme, at: start, begin: fade, level: -6, under: -16}  # затухает в паузе перед вопросом
+    - {play: freewheel, at: {remark: "The High Street; an overturned bicycle by the kerb."}, level: -12}
+    - {play: drive-off, at: {remark: "The doctor's yard: the Morris and the neighbour's Austin. The Austin pulls out in the rain."}, to: {remark: "The sergeant drives the Morris out of the yard."}, level: -12}
+    - {play: drips, at: {remark: "The sergeant drives the Morris out of the yard."}, begin: fade, level: -16}
+    - {play: drive-off, at: {remark: "The sergeant drives the Morris out of the yard."}, to: {remark: "Kira's photograph: the yard in the half-light before dawn, the lamp at the gate still lit. Both places in view: Gale's flagstones are wet; where the Morris stood, a pale patch with a ragged edge."}, level: -12}
+  4:
+    - {play: drips, at: start, begin: fade, level: -16}
+  5:
+    - {play: drips, at: start, begin: fade, from_s: 12, level: -18}
+    - {play: theme, at: {remark: "The yard, seen from above, fades to paper: the two places labelled, beneath them a strip of times — the rain, the crash, Gale leaving, the Morris taken. The rubric title above."}, begin: fade, level: -1, under: -16}

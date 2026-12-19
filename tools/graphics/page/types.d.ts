@@ -240,13 +240,13 @@ export interface Thing {
   [field: string]: unknown;
 }
 
-// Мокрая земля картинки: тон камня — доля сухого, блеск от матового 0 (docs/TZ/rain.md).
+// Мокрая земля картинки: тон камня — доля сухого, блеск от матового 0 (docs/ARCHIVE/TZ-rain.md).
 export interface Wet {
   darken: number;
   shine: number;
 }
 
-// Дождь картинки: косые струи кусками мира вокруг камеры (docs/TZ/rain.md; поля — tools/config.yaml, shorts.weather.rain).
+// Дождь картинки: косые струи кусками мира вокруг камеры (docs/ARCHIVE/TZ-rain.md; поля — tools/config.yaml, shorts.weather.rain).
 export interface Rain {
   density: number;
   length: number;

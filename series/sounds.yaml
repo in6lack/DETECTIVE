@@ -277,3 +277,39 @@ car-far:
   source: "Freesound — chiasso, «car approaching.WAV» (старый дизель подъезжает), https://freesound.org/people/chiasso/sounds/353186/; 40,5–48,5 с записи, верх срезан, эхо долины, вход и уход по 2 с (sounds/source/make.py)"
   license: "Creative Commons 0 — по выдаче поиска 18.12.2026, скачал владелец"
   sha256: 9a5220f793d43debd6928e4a01e3ec4b25d8f7a06012d5c87621c504c3f490e2
+
+rain:
+  file: rain.wav
+  source: "Freesound — SpliceSound, «Heavy rain, splatty on stone.wav» (ливень по каменному патио ночью), https://freesound.org/people/SpliceSound/sounds/338109/; целиком, края по 0,5 с (sounds/source/make-dry.py)"
+  license: "Creative Commons 0 — по выдаче поиска 19.12.2026, скачал владелец"
+  sha256: 8e9e0eb6e5fc3ed9d115fb5a4643d7d0ee3f81de12b14fb51e800c6f8ff616f1
+
+car-pass:
+  file: car-pass.wav
+  source: "Freesound — Breviceps, «Passing Car (Wet road)» (машина около 100 км/ч по мокрой дороге), https://freesound.org/people/Breviceps/sounds/462862/; целиком, пик на 2,5 с (sounds/source/make-dry.py)"
+  license: "Creative Commons 0 — по выдаче поиска 19.12.2026, скачал владелец"
+  sha256: 04b33b06ad3c01c6ffa47d334ff8eebe12dab81393bd03f158ac54f4180b9786
+
+car-door:
+  file: car-door.wav
+  source: "Freesound — mrspivey, «Car door close» (дверцу закрывают снаружи), https://freesound.org/people/mrspivey/sounds/805166/; удар на 0,2 с (sounds/source/make-dry.py)"
+  license: "Creative Commons 0 — по выдаче поиска 19.12.2026, скачал владелец"
+  sha256: c2dc5b9a3d91a8a064bc6aca87ad1649aeb1ca3ebb785248a76bf4998d04e0e9
+
+drips:
+  file: drips.wav
+  source: "Freesound — bruno.auzet, «soft rain drops.wav» (капли из водостоков на дерево и металл), https://freesound.org/s/664162/; 120–155 с записи, края по 1 с (sounds/source/make-dry.py)"
+  license: "Creative Commons 0 — по выдаче поиска 19.12.2026, скачал владелец"
+  sha256: f2fa116304f5f0296c40468b720054ab92f36ce4fbeddb5a46580807354c408e
+
+freewheel:
+  file: freewheel.wav
+  source: "Freesound — yurkobb, «bike-wheel-free-looped.flac» (колесо крутится свободно, петля), https://freesound.org/people/yurkobb/sounds/274481/; петля повторена и замедляется до 0,55, за 9 с тише на 12 дБ (sounds/source/make-dry.py)"
+  license: "Creative Commons 0 — по выдаче поиска 19.12.2026, скачал владелец"
+  sha256: 38f73795024418ee0b8de8bf9db2f346587a67b2c41d2e1f9cf1b29b010bb5d9
+
+drive-off:
+  file: drive-off.wav
+  source: "Freesound — monotraum, «car, start, drive away.wav» (мотор заводится, машина уезжает), https://freesound.org/people/monotraum/sounds/210859/; запуск 0–3 с и отъезд 47,5–59,4 с записи, стык за 0,5 с (sounds/source/make-dry.py)"
+  license: "Creative Commons 0 — по выдаче поиска 19.12.2026, скачал владелец"
+  sha256: 667e6b2ef8cd5470eb52428d498b4a703f99dd6b4a0f96cd6d450bfc867433be

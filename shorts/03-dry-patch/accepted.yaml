@@ -1,0 +1,42 @@
+# Планы, сверенные со сценарием. Пишет detective accept; руками не править.
+1:
+  morning:
+    frames: 5ca4d24b9697a8aa
+    task: 9abf57434527d42f
+  street:
+    frames: f49d4fb71255ce61
+    task: d371b2ddf92bb696
+2:
+  cab:
+    frames: f3096902d5d4c46f
+    task: f44ad33d3d58471d
+  crash:
+    frames: 158e45a1d7682a24
+    task: fb0cb6260f3e3504
+  photo:
+    frames: 442da16d8ef2929b
+    task: cfbb98c4e8774080
+  roofs:
+    frames: 8443743687d660b0
+    task: 97b6fe27a2990a7e
+  taken:
+    frames: dfc39ce54afea121
+    task: bee5a7021afd6ff2
+  yard:
+    frames: 910d646d7d087c6c
+    task: c7f58777c15b9167
+3:
+  question:
+    frames: 5bf02d3c51fb13f7
+    task: 9bc2de1d87bb4996
+4:
+  dry:
+    frames: 8f5be9a592606a85
+    task: a1a06324f01c7cdd
+  wet:
+    frames: 708a1a64bd693905
+    task: e308a47a6bbad2f4
+5:
+  end:
+    frames: c08ffb1497eb937e
+    task: e98243a5652d9b6a
