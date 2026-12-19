@@ -1,0 +1,15 @@
+# Звук загадки: паузы по ремаркам, таймер, шумы и музыка сцен (docs/TZ/shorts.md). Громкость level — к голосу,
+# в дБ. Часы таймера, карандаш обводок и карандаш сводки звучат сами, здесь их нет.
+
+aloud_s: 1.5                   # пауза рассказчика; вслух Лазар здесь не говорит, задана по правилу проекта
+
+timer:                         # таймер после вопроса: от начала первой ремарки ровно shorts.timer_s из tools/config.yaml
+  start: "The whole photograph. A timer: ten seconds."   # её пауза — timer_s − nudge_s: подгонялка за 4 с до конца
+  end: "Time is up."           # после подгонялки; её паузу досчитывает voice — остаток до конца таймера
+
+pauses:                        # сколько тишины озвучка оставляет на ремарке, с; пересборка voice знаков не тратит
+  "Night. A pale blind in a ground-floor window. On it, the shadow of a small old man; behind him, a huge shadow with a raised stick. A blow. In the window opposite, a man.": 1.5  # тени и удар до первых слов
+  "The whole photograph. A timer: ten seconds.": 6
+  "From the side, the study fades to paper: the lamp, Ashby at the blind, the two possible attackers; a single ray from the lamp passes through both possible heads to one mark on the blind. The rubric title above.": 3.5  # сводка: кабинет бледнеет до бумаги — до призыва
+
+# Шумы и музыка сцен — после картинок (AGENTS.md, «Звуки сцены — сразу после её картинок»).

@@ -1,0 +1,15 @@
+# Звук загадки: паузы по ремаркам, таймер, шумы и музыка сцен (docs/TZ/shorts.md). Громкость level — к голосу,
+# в дБ. Часы таймера, карандаш обводок и карандаш сводки звучат сами, здесь их нет.
+
+aloud_s: 1.5                   # пауза рассказчика; вслух Лазар здесь не говорит, задана по правилу проекта
+
+timer:                         # таймер после вопроса: от начала первой ремарки ровно shorts.timer_s из tools/config.yaml
+  start: "The whole photograph, nothing circled. By the places, labels: \"Gale left 5:00\", \"Morris taken 6:30\"; above the photograph, \"Rain 0:00–6:00\", \"Crash 1:00\". A timer: ten seconds."
+  end: "Time is up."           # после подгонялки; её паузу досчитывает voice — остаток до конца таймера
+
+pauses:                        # сколько тишины озвучка оставляет на ремарке, с; пересборка voice знаков не тратит
+  "Night, pouring rain. The High Street under a lamp. A car with no lights tears past; at the back, on the spare wheel, a pale cover. By a cab in the rain, the cabman.": 1  # машина проносится до первых слов
+  "The whole photograph, nothing circled. By the places, labels: \"Gale left 5:00\", \"Morris taken 6:30\"; above the photograph, \"Rain 0:00–6:00\", \"Crash 1:00\". A timer: ten seconds.": 6
+  "The yard, seen from above, fades to paper: the two places labelled, beneath them a strip of times — the rain, the crash, Gale leaving, the Morris taken. The rubric title above.": 3.5  # сводка: двор бледнеет до бумаги — до призыва
+
+# Шумы и музыка сцен — после картинок (AGENTS.md, «Звуки сцены — сразу после её картинок»).

@@ -1,0 +1,6 @@
+# Голоса ролей загадки из библиотеки ElevenLabs. Подбор агента, выбор владельца, 19.12.2026.
+# Имя роли — как перед репликой в SCRIPT-EN.md. Лазар и Кира — в series/voices.yaml.
+# gain_db — на сколько громче записи: оба записаны громко, сведены к полосе ролей «Кто видел лицо» (−19…−23 дБ при Лазаре −27).
+voices:
+  PIKE: {voice: 2ajXGJNYBR0iNHpS4VZb, name: Rob, gain_db: -3}
+  DR MARSH: {voice: H538pP1BbhodCGiYVMKD, name: Harry, gain_db: -5}

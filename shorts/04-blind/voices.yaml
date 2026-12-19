@@ -1,0 +1,5 @@
+# Голоса ролей загадки из библиотеки ElevenLabs. Подбор агента, выбор владельца, 19.12.2026.
+# Имя роли — как перед репликой в SCRIPT-EN.md. Лазар и Кира — в series/voices.yaml.
+voices:
+  LOWE: {voice: Ix8C14HEHgIQkJswik2o, name: Peter Baker}
+  GERALD: {voice: NXaTw4ifg0LAguvKuIwZ, name: Posh Josh}
